@@ -1014,7 +1014,7 @@ Total.
 - instanceCasting is false for a unit that doesn't exist
 - an empower start re-evaluates target_casting visibility
 
-### test_icongrid_render.lua (42)
+### test_icongrid_render.lua (46)
 
 - the render helpers are published for testing
 - SafeUnpackColor reads both the array and hash color shapes
@@ -1054,6 +1054,10 @@ Total.
 - the unit label's text is part of the display while shown on the grid
 - a label attached to the cast bar is a member only while the bar is anchored (KC-REV-1)
 - a tooltip that grows after it is placed is placed again, re-clamped to the screen
+- a tooltip refilled before its first size event is placed again on the next frame (RV124A-KC)
+- OnLeave hides only a tooltip the icon still owns (RV124A-KC)
+- with a Tooltip 1 copy winning LibStub the icon's tooltip is still placed beside the display
+- the icon tooltip keeps no growth hook of its own: Tooltip.FollowGrowth owns it (RV124A-KC)
 - with no room on either side the icon's tooltip is attached above the icon
 - an icon whose geometry cannot be read gets its tooltip above the icon, never at the cursor
 - an icon shows no tooltip while the tooltip option is off
@@ -2292,6 +2296,11 @@ Total.
 - client globals: every allowlist row has a reason and a finding to excuse
 - client globals: the check is falsifiable, a planted bare call is flagged for both clients
 
+### test_toc_paths.lua (2)
+
+- toc paths: every core/modules/settings path a TOC comment names exists
+- toc paths: the check is falsifiable, a planted stale path fails and a live one passes
+
 ## Totals
 
 | Suite | Cases |
@@ -2346,7 +2355,7 @@ Total.
 | test_icongrid_layout_pass.lua | 9 |
 | test_icongrid_apply.lua | 14 |
 | test_icongrid_visibility.lua | 23 |
-| test_icongrid_render.lua | 42 |
+| test_icongrid_render.lua | 46 |
 | test_layers.lua | 14 |
 | test_icongrid_curves.lua | 13 |
 | test_icongrid_curve_link.lua | 6 |
@@ -2414,5 +2423,6 @@ Total.
 | test_skin_values.lua | 3 |
 | test_skin_switch.lua | 23 |
 | test_client_globals.lua | 3 |
+| test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1929** |
+| **Total** | **1935** |

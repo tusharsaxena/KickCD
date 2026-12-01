@@ -27,7 +27,7 @@ check in the WoW Forever theme names its client (`Client: Retail.`, `Client: WoW
 | PROFILE-1 – 14 | Profiles | both | The Profiles page, switches, copies and resets, their debug lines, the `/kcd profile` verb |
 | STATE-1 – 15 | Enable, lock and visibility | both | The master switch and stand-down, lock and drag, `resetposition`, the four visibility modes |
 | COMBAT-1 – 11 | Combat | both | Settings refusals and the combat cover, debug dumps and diagnostics in combat, the protected-interrupt taint pass |
-| GRID-1 – 26 | Icon grid | both | Layout, cooldown swipe and text, GCD suppression, ready glow, render gating, the charges badge, the ticker owning time, the strip's tooltip above it, the icon tooltip beside the display, the any-cast glow on a friendly caster, the per-style glow knobs and their clamp, the glow through LibKa0s-Glow-1.0 |
+| GRID-1 – 27 | Icon grid | both | Layout, cooldown swipe and text, GCD suppression, ready glow, render gating, the charges badge, the ticker owning time, the strip's tooltip above it, the icon tooltip beside the display, the any-cast glow on a friendly caster, the per-style glow knobs and their clamp, the glow through LibKa0s-Glow-1.0, the icon tooltip following its growth through the library |
 | CAST-1 – 23 | Cast bar | both | A cast on the bar, auto-size, per-state colors, anchor modes, the drag strip, two bars at once, empowered casts, the strip's tooltip above it, flipping below at the screen's top, the primary anchor on an empty grid (17 – 18 retired into SIM), the class colors in the preview and after a swap |
 | FOCUS-1 – 19 | Focus tracking | both | The second instance, independent gating, link, unlink, copy styling, per-unit alpha and tint |
 | LABEL-1 – 17 | Text label | both | Every label control, visibility follow, the drag strip clearing the label, rapid changes, the class color in the preview and after a target or focus swap |
@@ -716,7 +716,7 @@ you had before the update is still yours.
   an icon opens right of the grid and label only. Move the grid near the screen's bottom edge and hover
   an icon whose spell you have not looked at this session (its data loads late, so the tooltip grows a
   moment after it opens) → once it grows it still sits wholly on screen, its bottom clear of the
-  screen's bottom edge (review fix: the size hook re-places it). Fail: a tooltip at the icon's top-right corner (the
+  screen's bottom edge (review fix: the size hook re-places it; since RV124A-KC, LibKa0s Tooltip.FollowGrowth). Fail: a tooltip at the icon's top-right corner (the
   old `ANCHOR_RIGHT`), at the cursor, or over any part of the display. Repeat on Focus. Result: pending
 - **GRID-25. The grid strip reads [?][settings][close], and its X turns the unit off (AF-STRIP-KC, LibKa0s v1.107.0).**
   `/kcd unlock` → each grid strip ends in `?`, gear, X, left to right, the X in the strip's right
@@ -736,6 +736,17 @@ you had before the update is still yours.
   a left click on its gear lands. Close the panel and right-click the `?`, then the gear, then the X →
   each opens the same page, and the X's right-click turns nothing off. Repeat on the Focus strip → the
   band on Focus. Fail: any right-click that opens the panel's parent page, or opens nothing. Result:
+- **GRID-27. The icon tooltip follows its growth and hides for its owner through LibKa0s (RV124A-KC, LibKa0s v1.124.0 Tooltip minor 2).**
+  `/kcd lock`, Icons → Show tooltips on, out of combat. Hover a Target icon → its spell tooltip opens
+  beside the whole display exactly as GRID-24 describes (right of the grid, level with the icon's top;
+  left when the right side is short). Move the grid near the screen's bottom edge, `/reload`, and hover
+  an icon whose spell you have not looked at since → once the tooltip fills in it sits wholly on
+  screen, its bottom clear of the screen's bottom edge, with no visible jump to the cursor or a corner.
+  Move off the icon → the tooltip hides. Now hover an icon, then move straight onto a frame of another
+  addon or the game that shows its own tooltip (a bag item, an action button) → that tooltip stays up,
+  and does not jump next to the KickCD display when it resizes. Repeat on Focus, and on WoW Forever.
+  Fail: a tooltip left hanging after the pointer leaves the icon, another frame's tooltip dismissed or
+  moved, or a grown tooltip running off the screen's bottom. Result: pending
 
 ## CAST
 
@@ -2135,6 +2146,8 @@ The feedback batch (FB-KC-01 of Ka0sAddonsCommonTasks `docs/2026-11-24-FEEDBACK_
 The feedback batch round 2 (FB2-KC-01 of Ka0sAddonsCommonTasks `docs/2026-11-24-FEEDBACK_BATCH/R2_SMOKE_FEEDBACK.md`, LibKa0s v1.113.0, standard v2.120.0) leaves the step panel to the library, which now opens it on every start, and drops the simulator's own copy of the sample characters: it adds SIM-21 and SIM-22. Owed: SIM-21, SIM-22.
 
 On 2026-11-24 the owner reported that these checks passed on their smoke sheet (a copy of `Ka0sPendingSmoke-2026-11-23.csv`, with the KickCD and Multi Meters port's rows reported in chat), recorded on the owner's word on each `Result:` line as `pass (owner, 2026-11-24)`: from the skin-defaults run (Ka0sAddonsCommonTasks `docs/2026-11-20-LIBKA0S_94_97_99_100/`) SKIN-49 and SKIN-50 on Retail; from the WoW Forever port (Ka0sAddonsCommonTasks `docs/2026-11-23-MULTIMETERS_KICKCD_FOREVER_PORT/`) SPELLS-19 to SPELLS-24 and FOREVER-1 to FOREVER-16, each on the client it names. A FOREVER check carries its result on the line after its `Result:`, which the theme's doc-shape test keeps empty.
+
+The LibKa0s v1.124.0 re-vendor run (RV124A-KC of Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`) moves the icon tooltip's placement, growth re-placement and owner-checked hide onto LibKa0s-Tooltip-1.0 minor 2 (`PlaceOr`, `FollowGrowth`, `HideFor`), retiring the module's own size hook. It adds GRID-27. Owed: GRID-24, GRID-27.
 
 ## Help glyph (2026-11-27)
 

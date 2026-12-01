@@ -60,8 +60,9 @@ local EMPTY_CURVES = {}
 --
 -- LATE GROWTH. SetSpellByID on a spell whose data is not cached yet shows a short tooltip that
 -- the client fills, and resizes, when the data arrives. The placement was clamped for the smaller
--- height, so the tooltip's OnSizeChanged runs the library's Replace while an icon of ours still
--- owns it: the same placer, the same group, re-clamped for the new height.
+-- height, so LibKa0s-Tooltip-1.0's FollowGrowth (minor 2) re-runs it on each OnSizeChanged and once
+-- on the next frame while an icon of ours still owns the shown tooltip: the same placer, the same
+-- group, re-clamped for the new height. Another owner, or the tooltip hiding, ends the follow.
 
 local TIP_MAJOR = "LibKa0s-Tooltip-1.0"
 -- The standard's gap, for the no-library fallback only; with the major present it is read off
@@ -104,48 +105,38 @@ local function tipGroup(unit)
     return frames
 end
 
--- The icon whose tooltip was last placed, cleared on its OnLeave; the size hook re-places only
--- while that icon still owns the tooltip, so another addon's tooltip is never moved.
-local placedIcon
-local sizeHooked = setmetatable({}, { __mode = "k" })
-local replacing = false
-
-local function onTipSizeChanged(tip)
-    if replacing or not placedIcon then return end
-    if not (tip.IsShown and tip:IsShown()) then return end
-    if not (tip.GetOwner and rawequal(tip:GetOwner(), placedIcon)) then return end
-    local Tip = LibStub and LibStub(TIP_MAJOR, true)
-    if not (Tip and Tip.Replace) then return end
-    replacing = true
-    Tip.Replace(tip)
-    replacing = false
-end
-
-local function hookTipSize(tip)
-    if sizeHooked[tip] or not tip.HookScript then return end
-    sizeHooked[tip] = true
-    tip:HookScript("OnSizeChanged", onTipSizeChanged)
-end
-
 --- Place the shown spell tooltip of icon `btn`: beside its display (PlaceBeside, which falls back
 --- to above the icon when neither side fits), else attached above the icon (PlaceAttached), else
---- -- unreadable geometry, or no Tooltip major -- by a relative point above it. Never the cursor.
+--- -- unreadable geometry -- by a relative point above it. Never the cursor. With Tooltip minor 2
+--- this is one PlaceOr, remembered for Replace, and FollowGrowth re-places it as the tooltip grows;
+--- a Tooltip 1 copy places the same chain by hand and does not follow growth; no major at all
+--- takes the relative point.
 local function placeIconTip(tip, btn)
     local Tip = LibStub and LibStub(TIP_MAJOR, true)
-    placedIcon = btn
-    hookTipSize(tip)
+    local unit = btn.unit or "target"
+    local function group() return tipGroup(unit) or btn end
+    if Tip and type(Tip.PlaceOr) == "function" then
+        Tip.PlaceOr(tip, btn, nil, group)
+        Tip.FollowGrowth(tip, btn)
+        return
+    end
     if Tip then
-        local unit = btn.unit or "target"
-        if Tip.PlaceBeside(tip, btn, function() return tipGroup(unit) or btn end) then return end
+        if Tip.PlaceBeside(tip, btn, group) then return end
         if Tip.PlaceAttached(tip, btn) then return end
     end
     tip:ClearAllPoints()
     tip:SetPoint("BOTTOM", btn, "TOP", 0, (Tip and Tip.TIP_GAP) or TIP_GAP_FALLBACK)
 end
 
---- The icon's OnLeave: stop re-placing for it.
-local function releaseIconTip(btn)
-    if rawequal(placedIcon, btn) then placedIcon = nil end
+--- The icon's OnLeave: hide the tooltip only while `btn` still owns it (Tooltip.HideFor), so
+--- another frame's hover is never dismissed.
+local function hideIconTip(btn)
+    local Tip = LibStub and LibStub(TIP_MAJOR, true)
+    if Tip and type(Tip.HideFor) == "function" then
+        Tip.HideFor(GameTooltip, btn)
+    elseif GameTooltip and GameTooltip:GetOwner() == btn then
+        GameTooltip:Hide()
+    end
 end
 
 local function safeUnpackColor(c, fr, fg, fb, fa)
@@ -419,7 +410,7 @@ local function CreateIconWidget(parent)
     -- While unlocked, EnableMouse(false) so the grid frame retains the
     -- mouse for dragging. Owned at ANCHOR_NONE and placed beside the unit's
     -- display by placeIconTip (AD-92-KC; was ANCHOR_RIGHT, a corner offset), and
-    -- re-placed by the size hook if the spell's data arrives late and the tooltip grows.
+    -- re-placed by Tooltip.FollowGrowth if the spell's data arrives late and the tooltip grows.
     btn:SetScript("OnEnter", function(self)
         local cfg = NS.Units.Icons(self.unit or "target")
         if not (cfg and cfg.showTooltip and self.spellID) then return end
@@ -436,10 +427,7 @@ local function CreateIconWidget(parent)
         -- moved the mouse from this icon onto another addon's frame
         -- that owns the tooltip, indiscriminately calling :Hide()
         -- would dismiss someone else's hover.
-        releaseIconTip(self)
-        if GameTooltip and GameTooltip:GetOwner() == self then
-            GameTooltip:Hide()
-        end
+        hideIconTip(self)
     end)
 
     -- Mix in the Icon methods. The button itself is the public widget.

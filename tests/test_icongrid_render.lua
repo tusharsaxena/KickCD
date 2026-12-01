@@ -557,7 +557,7 @@ end)
 test("a tooltip that grows after it is placed is placed again, re-clamped to the screen", function()
     -- SetSpellByID on uncached data: the client fills the tooltip later and it grows. Placed for
     -- 100 px tall, its top sits level with the icon's (440); grown to 500 px it would run 60 px off
-    -- the screen's bottom, so the size hook re-runs the placement (Tooltip.Replace) and the top
+    -- the screen's bottom, so Tooltip.FollowGrowth re-runs the placement (Tooltip.Replace) and the top
     -- clamps to 500. Red under a placement made once, right after Show.
     local w = tipWorld(1920, 600, 200)
     w.btn:_run("OnEnter")
@@ -578,6 +578,67 @@ test("a tooltip that grows after it is placed is placed again, re-clamped to the
     local _, _, _, _, yAfter = pointOf(w.tip)
     assertEqual(yAfter, 500, "a tooltip no icon of ours owns is left where it is")
     w.scr.restore()
+end)
+
+test("a tooltip refilled before its first size event is placed again on the next frame (RV124A-KC)", function()
+    -- The refill can land before OnSizeChanged ever fires (ItemSearch's finding, LibKa0s#124):
+    -- Tooltip.FollowGrowth's next-frame pass re-places it anyway. Red under the bespoke size hook,
+    -- which re-placed only on a size event.
+    local w = tipWorld(1920, 600, 200)
+    w.btn:_run("OnEnter")
+    local _, _, _, _, y = pointOf(w.tip)
+    assertEqual(y, 440)
+    geom(w.tip, nil, nil, 250, 500)
+    w.m.__fireTimers()
+    local point, _, _, x, yGrown = pointOf(w.tip)
+    assertEqual(point, "TOPLEFT")
+    assertEqual(x, 802, "still beside the display")
+    assertEqual(yGrown, 500, "re-clamped on the next frame with no size event")
+    w.scr.restore()
+end)
+
+test("OnLeave hides only a tooltip the icon still owns (RV124A-KC)", function()
+    local w = tipWorld(1920, 600, 200)
+    w.btn:_run("OnEnter")
+    assertTrue(w.tip:IsShown(), "the icon's tooltip shows")
+    w.btn:_run("OnLeave")
+    assertFalse(w.tip:IsShown(), "the icon's own tooltip hides on leave")
+    w.tip:SetOwner(w.m.UIParent, "ANCHOR_NONE")
+    w.tip:Show()
+    w.btn:_run("OnLeave")
+    assertTrue(w.tip:IsShown(), "another frame's tooltip stays")
+    w.scr.restore()
+end)
+
+test("with a Tooltip 1 copy winning LibStub the icon's tooltip is still placed beside the display", function()
+    -- Feature detection (RV124A-KC): PlaceOr / FollowGrowth / HideFor are Tooltip 2; a version 1
+    -- copy keeps the PlaceBeside / PlaceAttached / attach-above path and the GetOwner hide guard.
+    local w = tipWorld(1920, 600, 200)
+    local Tip = w.m.LibStub("LibKa0s-Tooltip-1.0")
+    local saved = { Tip.PlaceOr, Tip.FollowGrowth, Tip.HideFor }
+    Tip.PlaceOr, Tip.FollowGrowth, Tip.HideFor = nil, nil, nil
+    local ok, err = pcall(function()
+        w.btn:_run("OnEnter")
+        local point, _, _, x, y = pointOf(w.tip)
+        assertEqual(point, "TOPLEFT")
+        assertEqual(x, 802)
+        assertEqual(y, 440)
+        w.btn:_run("OnLeave")
+        assertFalse(w.tip:IsShown(), "the icon's own tooltip hides on leave")
+    end)
+    Tip.PlaceOr, Tip.FollowGrowth, Tip.HideFor = saved[1], saved[2], saved[3]
+    w.scr.restore()
+    assert(ok, err)
+end)
+
+test("the icon tooltip keeps no growth hook of its own: Tooltip.FollowGrowth owns it (RV124A-KC)", function()
+    local fh = assert(io.open(T.root .. "/modules/IconGrid_Render.lua", "r"))
+    local src = fh:read("*a")
+    fh:close()
+    for _, name in ipairs({ "placedIcon", "hookTipSize", "onTipSizeChanged", "releaseIconTip" }) do
+        assertFalse(src:find(name, 1, true) ~= nil, name .. " is retired")
+    end
+    assertFalse(src:find('HookScript("OnSizeChanged"', 1, true) ~= nil, "no bespoke size hook")
 end)
 
 test("with no room on either side the icon's tooltip is attached above the icon", function()
