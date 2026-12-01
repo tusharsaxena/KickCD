@@ -504,6 +504,9 @@ function Castbar:Reskin(inst, force)
 
     ReskinStructure(inst, c, intCfg, unintCfg, force)
     ReskinColors(inst, intCfg, unintCfg)
+    -- The structure pass can resize the bar (size, orientation, auto-size): the drag strip is
+    -- placed again while it shows (modules/Castbar_Handle.lua, PS-KC).
+    if self.PlaceHandle then self.PlaceHandle(inst) end
 
     -- Apply the secret-bool-driven alpha + name color now so a config
     -- change that arrives mid-cast picks up the new per-state values.

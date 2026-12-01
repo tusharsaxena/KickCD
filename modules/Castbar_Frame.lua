@@ -88,6 +88,8 @@ local function saveAnchor(inst, frame)
     if NS.db and NS.db.profile then
         NS.Units.SetAnchor(inst.unit, "castbar", NS.Util.SaveAnchor(frame))
     end
+    -- A drop is a move, which fires no script: the strip decides its side again (PS-KC).
+    if Castbar.PlaceHandle then Castbar.PlaceHandle(inst) end
     -- CR-34: complete the bus contract by announcing the anchor write.
     -- No subscriber listens for "castbar" anchor changes today (the bar
     -- has already moved itself), but firing it makes the bus self-
@@ -171,6 +173,9 @@ function Castbar:ApplyAnchor(inst)
     local saved = NS.Units.Anchor(inst.unit, "castbar")
     NS.Util.ApplyAnchor(frame, saved or
         { point = "CENTER", relativePoint = "CENTER", x = 0, y = -260 })
+    -- A restored or reset position is a move, which fires no script: the strip (shown only on a
+    -- FREE bar, which is the only mode that reaches here with a target) is placed again (PS-KC).
+    if Castbar.PlaceHandle then Castbar.PlaceHandle(inst) end
 end
 
 function Castbar:ApplyLock(inst)
@@ -192,7 +197,12 @@ function Castbar:ApplyLock(inst)
     if allowed then
         frame:EnableMouse(true)
         frame:RegisterForDrag("LeftButton")
-        if frame.dragHandle then frame.dragHandle:Show() end
+        -- Placed again when already up (a label or lock edit lands here); one coming up places
+        -- on its own show, after its block is fitted (PS-KC).
+        if frame.dragHandle then
+            if Castbar.PlaceHandle then Castbar.PlaceHandle(inst) end
+            frame.dragHandle:Show()
+        end
     else
         frame:EnableMouse(false)
         frame:RegisterForDrag()

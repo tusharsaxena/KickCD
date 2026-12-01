@@ -238,15 +238,23 @@ end
 --- next lock toggle: the overlap the owner still saw after /reload (2026-09-26). A SetPoint
 --- against a region is live, so the strip can hang off the text before Apply has placed it, and
 --- it follows the text when Apply moves it or changes its font size.
-function UnitLabel:FrameAbove(unit, attach)
+local function frameOnEdge(self, unit, attach, edge)
     local style = NS.Units.LabelStyle(unit)
     if sv(style, "attach") ~= attach then return nil end
     if not (NS.Units.IsEnabled(unit) and NS.Units.LabelShow(unit)) then return nil end
-    if not tostring(sv(style, "relPoint")):find("TOP", 1, true) then return nil end
+    if not tostring(sv(style, "relPoint")):find(edge, 1, true) then return nil end
     local inst = self:GetInstance(unit)
     self:EnsureFrame(inst)
     return inst.text or inst.frame
 end
+
+function UnitLabel:FrameAbove(unit, attach) return frameOnEdge(self, unit, attach, "TOP") end
+
+--- The label region hanging off a BOTTOM edge of `attach`, or nil: FrameAbove's mirror, read the
+--- same way off the config. Asked by the drag strips' place spec (PS-KC, LibKa0s#120), which puts a
+--- strip UNDER its display for a grid growing up, or flipped near the screen's top, where a label
+--- under the display would otherwise sit beneath it.
+function UnitLabel:FrameBelow(unit, attach) return frameOnEdge(self, unit, attach, "BOTTOM") end
 
 function UnitLabel:ApplyAll()
     for _, u in ipairs(NS.Units.LIST) do

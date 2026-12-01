@@ -293,7 +293,16 @@ end)
 --
 -- The decision is UnitLabel's (FrameAbove), read off the CONFIG rather than off the label frame's
 -- shown state, because both modules answer the same CONFIG_CHANGED and nothing orders them.
--- `__anchorTo` is what IconGrid recorded, for a fake frame that keeps no points.
+-- RE-PINNED (PS-KC, LibKa0s#120): these cases read `handle.__anchorTo`, the region the host
+-- anchored the strip to by hand. The place spec now places the strip on the unit's BLOCK
+-- (NS.Util.FitHandleBlock), and the label is what bounds the block's top: `topOf` reads that, after
+-- checking that the block is the strip's extent.
+
+--- The region bounding the top of `inst`'s block, the strip's extent.
+local function topOf(inst)
+    assertTrue(rawequal(inst.handle:Extent(), inst.handleBlock), "the strip's extent is the unit's block")
+    return inst.handleBlock.__top
+end
 
 --- Seed the label's APPEARANCE and its show flag where the resolvers actually read them:
 --- `label.style.*` for Units.LabelStyle and `label.show` for Units.LabelShow (core/Units.lua).
@@ -316,7 +325,7 @@ test("the strip hangs above the unit LABEL when one is parked on the grid", func
     local labelRegion = lbl:FrameAbove("target", "icons")
     assertTrue(labelRegion ~= nil, "the label reports itself as being above the grid")
     -- red under the old anchor, which was always the grid frame
-    assertEqual(inst.handle.__anchorTo, labelRegion, "the strip clears the label")
+    assertEqual(topOf(inst), labelRegion, "the strip clears the label")
     -- AND it is the FONTSTRING, not the 1x1 frame the text is centered on. Anchoring to that
     -- frame put the strip on the top half of the label -- the first attempt did exactly that and
     -- the overlap was still visible in the client.
@@ -331,7 +340,7 @@ test("the strip keeps its old place when no label is above the grid", function()
     local lbl = NS:GetModule("UnitLabel")
     lbl:Apply(lbl:GetInstance("target"))
     setLocked(NS, IconGrid, inst, false)
-    assertEqual(inst.handle.__anchorTo, inst.grid, "with the label off, the grid is the anchor")
+    assertEqual(topOf(inst), inst.grid, "with the label off, the grid is the anchor")
 end)
 
 test("a label parked on the CAST BAR is not in the grid strip's way", function()
@@ -341,7 +350,7 @@ test("a label parked on the CAST BAR is not in the grid strip's way", function()
     lbl:Apply(lbl:GetInstance("target"))
     setLocked(NS, IconGrid, inst, false)
     assertTrue(lbl:FrameAbove("target", "icons") == nil, "it is above the cast bar, not the grid")
-    assertEqual(inst.handle.__anchorTo, inst.grid, "so the strip stays on the grid")
+    assertEqual(topOf(inst), inst.grid, "so the strip stays on the grid")
 end)
 
 test("a label anchored UNDER the grid is not in the strip's way either", function()
@@ -351,7 +360,7 @@ test("a label anchored UNDER the grid is not in the strip's way either", functio
     lbl:Apply(lbl:GetInstance("target"))
     setLocked(NS, IconGrid, inst, false)
     assertTrue(lbl:FrameAbove("target", "icons") == nil, "the point is configurable; BOTTOM is not above")
-    assertEqual(inst.handle.__anchorTo, inst.grid)
+    assertEqual(topOf(inst), inst.grid)
 end)
 
 -- ── the strip clears the label with NO manual re-apply (owner, in the client, 2026-09-26) ────
@@ -379,7 +388,7 @@ test("after a plain load both units' strips already clear the default label", fu
         assertTrue(inst.handle ~= nil and inst.handle:IsShown(), u .. ": the unlocked strip is up")
         local region = lbl:FrameAbove(u, "icons")
         assertTrue(region ~= nil, u .. ": the default label sits above the grid")
-        assertEqual(inst.handle.__anchorTo, region,
+        assertEqual(topOf(inst), region,
             u .. ": the strip hangs off the label's text, not the grid it shares a top edge with")
     end
 end)
@@ -397,16 +406,223 @@ test("toggling the label re-places both units' strips through the bus", function
         units.focus.link = false
         units[u].label.show = false
         fireLabelChanged(NS, u)
-        assertEqual(inst.handle.__anchorTo, inst.grid, u .. ": label off, the strip sits on the grid")
+        assertEqual(topOf(inst), inst.grid, u .. ": label off, the strip sits on the grid")
         units[u].label.show = true
         fireLabelChanged(NS, u)
-        assertEqual(inst.handle.__anchorTo, lbl:FrameAbove(u, "icons"),
+        assertEqual(topOf(inst), lbl:FrameAbove(u, "icons"),
             u .. ": label back on, the strip moves above it")
         units[u].label.style.attach = "castbar"
         fireLabelChanged(NS, u)
-        assertEqual(inst.handle.__anchorTo, inst.grid,
+        assertEqual(topOf(inst), inst.grid,
             u .. ": label moved to the cast bar, the grid's strip returns to the grid")
         units[u].label.style.attach = "icons"
         fireLabelChanged(NS, u)
     end
+end)
+
+-- ── the place spec (PS-KC, LibKa0s#120: WidgetsDragHandle 18, WidgetsDragPlace 1) ────────────
+--
+-- The strip's placement and width are the library's: `place = { extent = <the unit's block>, grow =
+-- <the grid's growth> }`, with no onDrop and no snap, so IconGrid's onDragStop stays the one save.
+-- These cases arm a fake screen (tests/_kit/mock_screen.lua) and the block's geometry, then read
+-- the points the library set. Every one is red under the pre-PS-KC module, which built no block
+-- and anchored the strip BOTTOM to the label or the grid by hand.
+
+--- Arm `inst`'s block at `top` / `bottom` (UIParent units) and `width`, on a 1000x800 screen.
+local function armBlock(mocks, inst, top, bottom, width)
+    local scr = dofile(T.root .. "/tests/_kit/mock_screen.lua")(mocks, { width = 1000, height = 800 })
+    for k, v in pairs({ GetTop = top, GetBottom = bottom, GetWidth = width, GetEffectiveScale = 1 }) do
+        rawset(inst.handleBlock, k, function() return v end)
+    end
+    return scr
+end
+
+local function gapOf(mocks) return mocks.LibStub(WIDGETS, true).DRAG_HANDLE.GAP end
+
+test("PS-KC: the strip's extent is the unit's block, a child of the grid", function()
+    local _, _, inst = fresh()
+    assertTrue(inst.handleBlock ~= nil, "EnsureGrid builds the block with the strip")
+    assertTrue(rawequal(inst.handle:Extent(), inst.handleBlock), "the place spec measures the block")
+    assertTrue(rawequal(inst.handleBlock:GetParent(), inst.grid), "parented to the grid, so it hides with it")
+end)
+
+test("PS-KC: a grid growing down carries its strip centered on the block's top, one GAP clear", function()
+    local NS, IconGrid, inst, mocks = fresh()
+    setLocked(NS, IconGrid, inst, false)
+    local scr = armBlock(mocks, inst, 400, 300, 120)
+    assertEqual(inst.handle:Place(), "TOP")
+    local point, rel, relPoint, x, y = inst.handle:GetPoint(1)
+    assertEqual(point, "BOTTOM"); assertTrue(rawequal(rel, inst.handleBlock)); assertEqual(relPoint, "TOP")
+    assertEqual(x, 0); assertEqual(y, gapOf(mocks))
+    assertFalse(inst.handle:IsFlipped())
+    scr.restore()
+end)
+
+test("PS-KC: the strip sits on the edge the grid grows away from", function()
+    local NS, IconGrid, inst, mocks = fresh()
+    setLocked(NS, IconGrid, inst, false)
+    local scr = armBlock(mocks, inst, 400, 300, 120)
+    local icons = NS.db.profile.units.target.icons
+    local cases = {
+        { "RIGHT_MIDDLE", "down_right", "TOP" },
+        { "RIGHT_MIDDLE", "right_up",   "BOTTOM" },
+        { "LEFT_MIDDLE",  "up_left",    "BOTTOM" },
+        { "TOP_CENTER",   "right_down", "BOTTOM" },   -- the secondaries stack above the primary
+        { "BOTTOM_LEFT",  "right_up",   "TOP" },      -- ...and below it
+    }
+    for _, c in ipairs(cases) do
+        icons.anchor, icons.secondaryGrow = c[1], c[2]
+        assertEqual(inst.handle:Place(), c[3], c[1] .. " + " .. c[2])
+    end
+    local point, _, relPoint, _, y = inst.handle:GetPoint(1)
+    assertEqual(point, "BOTTOM"); assertEqual(relPoint, "TOP"); assertEqual(y, gapOf(mocks))
+    icons.anchor, icons.secondaryGrow = "RIGHT_MIDDLE", "right_up"
+    inst.handle:Place()
+    point, _, relPoint, _, y = inst.handle:GetPoint(1)
+    assertEqual(point, "TOP"); assertEqual(relPoint, "BOTTOM"); assertEqual(y, -gapOf(mocks))
+    scr.restore()
+end)
+
+test("PS-KC: the strip flips under the block when on top it would leave the screen", function()
+    local NS, IconGrid, inst, mocks = fresh()
+    setLocked(NS, IconGrid, inst, false)
+    local scr = armBlock(mocks, inst, 795, 700, 120)
+    assertEqual(inst.handle:Place(), "BOTTOM")
+    assertTrue(inst.handle:IsFlipped(), "a strip on top would pass the screen's top")
+    scr.restore()
+end)
+
+test("PS-KC: the default grid's strip does not flip", function()
+    -- The stacking check the plan asks for: the default grid sits at CENTER -180 on the screen, so
+    -- the strip (and a sim strip stacked beyond it) has the room on top that the label leaves.
+    local NS, IconGrid, inst, mocks = fresh()
+    setLocked(NS, IconGrid, inst, false)
+    local anchor = NS.Units.Anchor("target", "icons") or { y = -180 }
+    local top = 400 + (anchor.y or -180) + 24 + 20   -- grid half-height and the label above it
+    local scr = armBlock(mocks, inst, top, top - 68, 120)
+    assertEqual(inst.handle:Place(), "TOP")
+    assertFalse(inst.handle:IsFlipped())
+    scr.restore()
+end)
+
+test("PS-KC: the strip spans the block, or its own natural width over a narrower one", function()
+    local NS, IconGrid, inst, mocks = fresh()
+    setLocked(NS, IconGrid, inst, false)
+    local scr = armBlock(mocks, inst, 400, 300, 600)
+    inst.handle:Place()
+    assertEqual(inst.handle:GetWidth(), 600, "as wide as the display it moves")
+    rawset(inst.handleBlock, "GetWidth", function() return 10 end)
+    inst.handle:Place()
+    assertEqual(inst.handle:GetWidth(), inst.handle:Measure(), "never narrower than its label and marks")
+    scr.restore()
+end)
+
+-- The block's edges: the outermost region on each side of the grid.
+
+local function castbarCfg(NS, over)
+    local c = NS.db.profile.units.target.castbar
+    for k, v in pairs(over) do c[k] = v end
+end
+
+test("PS-KC: the default anchored cast bar, under the primary, bounds the block's bottom", function()
+    local NS, IconGrid, inst = fresh()
+    setLocked(NS, IconGrid, inst, false)
+    local bar = NS:GetModule("Castbar"):GetCastbarFrame("target")
+    assertTrue(bar ~= nil, "sanity: the target's bar exists")
+    assertTrue(rawequal(inst.handleBlock.__bottom, bar), "the strip under the grid clears the bar")
+    castbarCfg(NS, { anchorMode = "FREE" })
+    IconGrid:PlaceHandle(inst)
+    assertTrue(rawequal(inst.handleBlock.__bottom, inst.grid), "a free bar is its own display")
+    castbarCfg(NS, { anchorMode = "PRIMARY", enabled = false })
+    IconGrid:PlaceHandle(inst)
+    assertTrue(rawequal(inst.handleBlock.__bottom, inst.grid), "a disabled bar occupies nothing")
+end)
+
+test("PS-KC: a cast bar anchored above the primary bounds the block's top, beyond it its label", function()
+    local NS, IconGrid, inst = fresh()
+    setLocked(NS, IconGrid, inst, false)
+    local bar = NS:GetModule("Castbar"):GetCastbarFrame("target")
+    castbarCfg(NS, { anchorMode = "PRIMARY", castbarPoint = "BOTTOM_LEFT", anchorPoint = "TOP_LEFT" })
+    labelStyle(NS, "target", false, { attach = "icons", relPoint = "TOP" })
+    IconGrid:PlaceHandle(inst)
+    assertTrue(rawequal(inst.handleBlock.__top, bar), "the bar above the grid")
+    assertTrue(rawequal(inst.handleBlock.__bottom, inst.grid), "and nothing under it")
+    labelStyle(NS, "target", true, { attach = "castbar", relPoint = "TOP" })
+    IconGrid:PlaceHandle(inst)
+    assertTrue(rawequal(inst.handleBlock.__top, NS:GetModule("UnitLabel"):FrameAbove("target", "castbar")),
+        "the label above that bar is the outermost")
+    castbarCfg(NS, { castbarPoint = "CENTER", anchorPoint = "CENTER" })
+    labelStyle(NS, "target", false, {})
+    IconGrid:PlaceHandle(inst)
+    assertTrue(rawequal(inst.handleBlock.__top, inst.grid), "a bar over the icons bounds nothing")
+    assertTrue(rawequal(inst.handleBlock.__bottom, inst.grid))
+end)
+
+test("PS-KC: a label under the grid bounds the block's bottom", function()
+    local NS, IconGrid, inst = fresh()
+    setLocked(NS, IconGrid, inst, false)
+    labelStyle(NS, "target", true, { attach = "icons", relPoint = "BOTTOM" })
+    IconGrid:PlaceHandle(inst)
+    local below = NS:GetModule("UnitLabel"):FrameBelow("target", "icons")
+    assertTrue(below ~= nil, "sanity: the label reports itself under the grid")
+    assertTrue(rawequal(inst.handleBlock.__bottom, below), "a strip under the grid clears the label")
+    assertTrue(rawequal(inst.handleBlock.__top, inst.grid))
+end)
+
+test("PS-KC: the block spans the grid's width from its top region to its bottom region", function()
+    local NS, IconGrid, inst = fresh()
+    setLocked(NS, IconGrid, inst, false)
+    local block, pts = inst.handleBlock, {}
+    for i = 1, block:GetNumPoints() do
+        local p, rel, rp = block:GetPoint(i)
+        pts[p] = { rel, rp }
+    end
+    assertTrue(rawequal(pts.LEFT[1], inst.grid) and pts.LEFT[2] == "LEFT")
+    assertTrue(rawequal(pts.RIGHT[1], inst.grid) and pts.RIGHT[2] == "RIGHT")
+    assertTrue(rawequal(pts.TOP[1], block.__top) and pts.TOP[2] == "TOP")
+    assertTrue(rawequal(pts.BOTTOM[1], block.__bottom) and pts.BOTTOM[2] == "BOTTOM")
+end)
+
+-- Every host move path places the strip (without place.onDrop the library places only on the
+-- strip's show and hide and the extent's size change).
+
+local function countPlaces(inst)
+    local n, real = { 0 }, inst.handle.Place
+    inst.handle.Place = function(self, ...) n[1] = n[1] + 1; return real(self, ...) end
+    return n
+end
+
+test("PS-KC: a drop, a layout, a scale pass, a lock pass and a cast bar edit each place the strip", function()
+    local NS, IconGrid, inst = fresh()
+    setLocked(NS, IconGrid, inst, false)
+    local n = countPlaces(inst)
+    inst.grid.StartMoving = function() end
+    inst.handle:GetScript("OnDragStart")(inst.handle)
+    inst.handle:GetScript("OnDragStop")(inst.handle)
+    assertTrue(n[1] >= 1, "a drop places it"); n[1] = 0
+    IconGrid:Layout(inst)
+    assertEqual(n[1], 1, "a layout pass places it"); n[1] = 0
+    IconGrid:ApplyGeneral(inst)
+    assertEqual(n[1], 1, "a scale pass places it"); n[1] = 0
+    IconGrid:ApplyLock(inst)
+    assertEqual(n[1], 1, "a lock pass over a shown strip places it"); n[1] = 0
+    NS:SendMessage(NS.MSG.CONFIG_CHANGED, { section = "castbar" })
+    assertTrue(n[1] >= 1, "a cast bar edit places it")
+end)
+
+test("PS-KC: a locked grid's passes place nothing", function()
+    local NS, IconGrid, inst = fresh()
+    setLocked(NS, IconGrid, inst, true)
+    local n = countPlaces(inst)
+    IconGrid:Layout(inst)
+    IconGrid:ApplyGeneral(inst)
+    IconGrid:ApplyLock(inst)
+    assertEqual(n[1], 0, "a hidden strip places itself on its next show")
+end)
+
+test("PS-KC: the strip keeps all three marks and no host point", function()
+    -- AF-STRIP-KC: [?][settings][close] stay on a place-spec strip.
+    local _, _, inst = fresh()
+    assertTrue(inst.handle.help ~= nil and inst.handle.settings ~= nil and inst.handle.close ~= nil)
+    assertEqual(inst.handle.__anchorTo, nil, "the host records no hand-made anchor any more")
 end)

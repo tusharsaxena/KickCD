@@ -109,17 +109,22 @@ end
 --- wearing this addon's strings and callbacks. Parented to the BAR, so it hides,
 --- restrata's and dies with it and no teardown path has to learn a new frame.
 ---
---- WIDTH IS NATURAL, FLOORED AT NOTHING (`ApplyWidth(0)`), and that is a
---- correctness call rather than a taste one. ConsumableMaster floors its strip at
---- the macro bar's width and AuraMaster at one element; flooring at this frame's
---- width would be wrong, because the bar's long axis SWAPS with orientation
---- (modules/Castbar_Skin.lua's applyBarGeometry: VERTICAL sets
---- frame:SetSize(barThick, barLong)), so a VERTICAL bar would floor the strip at
---- its ~20px thickness and the label would truncate inside its own reserve. The
---- strip is fitted once here; from LibKa0s v1.82.0 (WidgetsDragHandle minor 8, LK-09)
---- the library re-fits every fitted strip it owns on each repaint of its skin, in
---- the strip's own font with 2 px of slack, so a skin or font change re-measures
---- the title with no hook of this addon's.
+--- WHERE IT HANGS AND HOW WIDE IT IS ARE THE LIBRARY'S (PS-KC, LibKa0s#120:
+--- WidgetsDragHandle 18, WidgetsDragPlace 1). The place spec centers the strip on
+--- the bar's top edge one DRAG_HANDLE.GAP clear (a bar does not grow, so no `grow`
+--- and the side is the top), flips it under the bar, with the docked sim strip,
+--- while the stack would leave the top of the screen, and sizes it to
+--- max(the bar's width, its own natural width). Through PS-KC this file set the
+--- point once at build and the width to the label alone (`ApplyWidth(0)`), because
+--- flooring at the frame's width read a VERTICAL bar's ~20px thickness
+--- (modules/Castbar_Skin.lua's applyBarGeometry swaps the long axis); the library's
+--- max() never truncates the label, so that reason is gone, and a horizontal bar's
+--- strip now spans the bar it moves.
+---
+--- THE EXTENT IS THE BAR'S BLOCK (NS.Util.FitHandleBlock): the bar's width, from the
+--- unit label above it (UnitLabel:FrameAbove, when the label is parked on the bar's
+--- top) to the label below it (FrameBelow), else the bar's own edges, so the strip
+--- clears the label on either side it sits (the owner's 2026-09-21 overlap ruling).
 ---
 --- NO `edge` AND NO `number`: this addon has no house edge painter, and the bar is
 --- a plain UIParent child -- nothing here is parented to a protected frame, so no
@@ -135,8 +140,20 @@ end
 ---
 --- @return table|nil  nil without LibKa0s-Widgets-1.0, and in a client that
 ---                    cannot make the frame -- ApplyLock guards on the field.
+--- Fit the bar's block to the label above and below it, re-asked on every PlaceHandle because the
+--- label can be parked on the bar, moved or hidden long after the strip was made.
+local function fitBlock(inst, frame)
+    local block = frame and frame.handleBlock
+    if not block then return end
+    local lbl = NS:GetModule("UnitLabel", true)
+    local top = lbl and lbl.FrameAbove and lbl:FrameAbove(inst.unit, "castbar") or nil
+    local bottom = lbl and lbl.FrameBelow and lbl:FrameBelow(inst.unit, "castbar") or nil
+    NS.Util.FitHandleBlock(block, frame, top, bottom)
+end
+
 local function buildHandle(inst, frame)
     if not (KW and KW.DragHandle) then return nil end
+    frame.handleBlock = frame.handleBlock or NS.Util.NewHandleBlock(frame)
     local handle = KW.DragHandle(frame, {
         -- The skin owner (skinning-§1): the strip and its help mark wear KickCD's skin.
         owner        = addonName,
@@ -168,24 +185,29 @@ local function buildHandle(inst, frame)
             title = L["KickCD castbar"],
             body  = { L["Drag to move. Right-click for settings."] },
         },
+        -- The placement and the width (PS-KC): the library's, on the bar's block. No onDrop
+        -- and no snap, so Castbar.SaveAnchor stays the one save; every move calls PlaceHandle.
+        place        = { extent = frame.handleBlock },
     })
     if not handle then return nil end
-    handle:ApplyWidth(0)
-    -- The hint's own place and the hint's own gap, except the 2 is now read off
-    -- the widget (lib.DRAG_HANDLE.GAP) instead of typed here, so the strip and
-    -- every sibling addon's strip keep the same standoff from what they move.
-    -- ABOVE THE UNIT LABEL when one is parked on this bar, else above the bar itself. The
-    -- strip's natural home is the frame's TOP edge and so is the label's, so the two drew on top
-    -- of each other on the grid (owner, in the client, 2026-09-21) and would do the same here the
-    -- moment a player set the label's attach to the cast bar. UnitLabel:FrameAbove resolves its
-    -- own attach, show and anchor config and answers nil for every case that is not in the way --
-    -- see there for why that is read off the config rather than off the frame's shown state.
-    local lbl = NS:GetModule("UnitLabel", true)
-    local above = lbl and lbl.FrameAbove and lbl:FrameAbove(inst.unit, "castbar") or nil
-    handle:SetPoint("BOTTOM", above or frame, "TOP", 0, KW.DRAG_HANDLE.GAP)
+    fitBlock(inst, frame)
     return handle
+end
+
+--- Fit the block and place the strip and its docked sim strip again: after every move the host
+--- makes (a drop, ApplyAnchor on a config, profile or grid-layout pass, a re-skin that resizes the
+--- bar, a label edit), because a move fires no script and without place.onDrop the library
+--- re-places only on the strip's show and hide and the block's size change. Only while the strip
+--- shows, unless `force` (modules/SimStrip.lua): a hidden strip places itself on its next show.
+local function placeHandle(inst, force)
+    local frame = inst and inst.frame
+    local handle = frame and frame.dragHandle
+    if not (handle and handle.Place) then return end
+    fitBlock(inst, frame)
+    if force or handle:IsShown() then handle:Place() end
 end
 
 -- Published rather than local: EnsureFrame (Castbar_Frame.lua) is the only caller and it
 -- reaches this file through the module table, the same way it reaches Castbar_Skin.
 Castbar.BuildHandle = buildHandle
+Castbar.PlaceHandle = placeHandle

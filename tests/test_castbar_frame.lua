@@ -770,6 +770,111 @@ test("the focus bar's strip is labeled for ITS unit", function()
     assertEqual(frame.dragHandle.label:GetText(), "Focus castbar")
 end)
 
+-- ── where the cast bar's strip hangs, and how wide it is (PS-KC, LibKa0s#120) ──────────────
+--
+-- RE-PINNED by PS-KC. Written first as characterization of the hand placement: the strip anchored
+-- BOTTOM on the bar's TOP (or on the label's text parked there) one GAP clear, set once at build,
+-- and sized to its label alone (ApplyWidth(0)). The place spec now places it on the bar's BLOCK
+-- (NS.Util.FitHandleBlock: the bar's width, from the label above it to the label below it) and
+-- sizes it to max(the bar's width, its natural width).
+
+local function armScreen(mocks, block, top, bottom, width)
+    local scr = dofile(T.root .. "/tests/_kit/mock_screen.lua")(mocks, { width = 1000, height = 800 })
+    for k, v in pairs({ GetTop = top, GetBottom = bottom, GetWidth = width, GetEffectiveScale = 1 }) do
+        rawset(block, k, function() return v end)
+    end
+    return scr
+end
+
+local function freeBar(NS, Castbar, unit)
+    local inst = Castbar:GetInstance(unit or "target")
+    NS.db.profile.locked = false
+    NS.Units.Castbar(unit or "target").anchorMode = "FREE"
+    Castbar:ApplyLock(inst)
+    return inst, inst.frame
+end
+
+test("the cast bar's strip hangs BOTTOM on the bar's block TOP, one GAP clear", function()
+    local NS, mocks, Castbar = enabled()
+    local _, frame = freeBar(NS, Castbar)
+    local h = frame.dragHandle
+    assertTrue(rawequal(h:Extent(), frame.handleBlock), "the place spec measures the bar's block")
+    assertTrue(rawequal(frame.handleBlock:GetParent(), frame), "the block is the bar's child")
+    local scr = armScreen(mocks, frame.handleBlock, 300, 280, 200)
+    assertEqual(h:Place(), "TOP", "a bar does not grow: the strip is on top")
+    local GAP = mocks.LibStub("LibKa0s-Widgets-1.0", true).DRAG_HANDLE.GAP
+    local point, rel, relPoint, x, y = h:GetPoint(1)
+    assertEqual(point, "BOTTOM")
+    assertTrue(rawequal(rel, frame.handleBlock), "anchored on the bar's block")
+    assertEqual(relPoint, "TOP")
+    assertEqual(x, 0)
+    assertEqual(y, GAP)
+    scr.restore()
+end)
+
+test("near the screen's top the cast bar's strip flips under its bar", function()
+    local NS, mocks, Castbar = enabled()
+    local _, frame = freeBar(NS, Castbar)
+    local scr = armScreen(mocks, frame.handleBlock, 795, 775, 200)
+    assertEqual(frame.dragHandle:Place(), "BOTTOM")
+    assertTrue(frame.dragHandle:IsFlipped())
+    scr.restore()
+end)
+
+test("with the label parked on the bar's top, the bar's block reaches the label", function()
+    local NS, _, Castbar = enabled()
+    NS.db.profile.units.target.label.style.attach = "castbar"
+    local lbl = NS:GetModule("UnitLabel")
+    local inst = Castbar:GetInstance("target")
+    inst.frame = nil
+    local frame = Castbar:EnsureFrame(inst)
+    assertTrue(rawequal(frame.handleBlock.__top, lbl:FrameAbove("target", "castbar")),
+        "the label's text is what the strip clears")
+    assertTrue(rawequal(frame.handleBlock.__bottom, frame))
+    NS.db.profile.units.target.label.style.relPoint = "BOTTOM"
+    NS:SendMessage(NS.MSG.CONFIG_CHANGED, { section = "label" })
+    assertTrue(rawequal(frame.handleBlock.__top, frame), "a label edit re-fits the block")
+    assertTrue(rawequal(frame.handleBlock.__bottom, lbl:FrameBelow("target", "castbar")),
+        "a label under the bar bounds the bottom, where a flipped strip goes")
+end)
+
+test("the cast bar's strip spans its bar, or its natural width over a thin one", function()
+    local NS, mocks, Castbar = enabled()
+    mocks.LibStub("LibKa0s-Widgets-1.0", true).__DragHandleMeasurer = function()
+        return { SetText = function() end, GetStringWidth = function() return 80 end }
+    end
+    local _, frame = freeBar(NS, Castbar)
+    local h = frame.dragHandle
+    local scr = armScreen(mocks, frame.handleBlock, 300, 280, 300)
+    h:Place()
+    assertEqual(h:GetWidth(), 300, "a horizontal bar: the strip spans it")
+    rawset(frame.handleBlock, "GetWidth", function() return 20 end)
+    h:Place()
+    assertEqual(h:GetWidth(), h:Measure(), "a vertical bar's thickness never truncates the label")
+    scr.restore()
+end)
+
+test("a drop, a re-anchor, a re-skin and a label edit each place the cast bar's strip", function()
+    local NS, _, Castbar = enabled()
+    local inst, frame = freeBar(NS, Castbar)
+    local h, n = frame.dragHandle, 0
+    local real = h.Place
+    h.Place = function(self, ...) n = n + 1; return real(self, ...) end
+    h:_run("OnDragStart"); h:_run("OnDragStop")
+    assertTrue(n >= 1, "a drop places it"); n = 0
+    Castbar:ApplyAnchor(inst)
+    assertEqual(n, 1, "a restored position places it"); n = 0
+    Castbar:Reskin(inst)
+    assertEqual(n, 1, "a re-skin places it"); n = 0
+    NS:SendMessage(NS.MSG.CONFIG_CHANGED, { section = "label" })
+    assertTrue(n >= 1, "a label edit places it"); n = 0
+    NS.db.profile.locked = true
+    Castbar:ApplyLock(inst)
+    n = 0
+    Castbar:ApplyAnchor(inst); Castbar:Reskin(inst)
+    assertEqual(n, 0, "a hidden strip places itself on its next show")
+end)
+
 test("ApplyLock shows the strip exactly where a drag would move the bar", function()
     local NS, _, Castbar = enabled()
     local inst  = Castbar:GetInstance("target")

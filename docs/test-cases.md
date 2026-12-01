@@ -810,16 +810,16 @@ Total.
 - Client shape: each per-client feature's answer is the running client's
 - Client shape: docs/smoke-tests.md names each theme's client and carries the WoW Forever theme
 
-### test_sim_marker.lua (21)
+### test_sim_marker.lua (22)
 
 - sim marker: modules/SimStrip.lua loads straight after modules/SimScenario.lua, before Diagnostics
 - sim marker: the strip's line is in the locale
 - sim marker: idle, no strip is built and no bus target is held
 - sim marker: a start shows a cyan strip docked on each enabled grid's top edge, parented to it
 - sim marker: with the label above the grid, the grid's strip stacks clear of the label
-- sim marker: with no label above the grid, an anchored cast bar is what the strip clears
-- sim marker: with the label above an anchored cast bar, the grid's strip stacks clear of that label
-- sim marker: with the label on an anchored cast bar but not above it, the bar is what the strip clears
+- sim marker: with no label above the grid, an anchored cast bar under the grid bounds the block below
+- sim marker: with the label above a cast bar anchored above the grid, the block reaches that label
+- sim marker: with the label on a cast bar above the grid but not above the bar, the bar bounds the block
 - sim marker: a cast bar anchored to its grid carries no strip of its own
 - sim marker: a free cast bar carries its own strip, docked on it and parented to it
 - sim marker: a CONFIG_CHANGED mid-session re-docks: a bar set free gains its strip
@@ -833,6 +833,7 @@ Total.
 - sim marker: the panel stays up across the session's steps
 - sim marker: a stop gives the idle panel its close mark back
 - sim marker: a stop puts the panel back on UISpecialFrames, once
+- sim marker: PS-KC: a layout pass mid-session places the drag strip's stack, though it is hidden
 
 ### test_sim_checkbox.lua (12)
 
@@ -1178,7 +1179,7 @@ Total.
 - Anchor mode draws the anchor rows only while the bar is anchored
 - a switched row stays reachable while hidden
 
-### test_icongrid_handle.lua (20)
+### test_icongrid_handle.lua (33)
 
 - the grid carries a drag strip once its frame exists
 - the strip's label names the addon and which grid it moves
@@ -1200,6 +1201,19 @@ Total.
 - a label anchored UNDER the grid is not in the strip's way either
 - after a plain load both units' strips already clear the default label
 - toggling the label re-places both units' strips through the bus
+- PS-KC: the strip's extent is the unit's block, a child of the grid
+- PS-KC: a grid growing down carries its strip centered on the block's top, one GAP clear
+- PS-KC: the strip sits on the edge the grid grows away from
+- PS-KC: the strip flips under the block when on top it would leave the screen
+- PS-KC: the default grid's strip does not flip
+- PS-KC: the strip spans the block, or its own natural width over a narrower one
+- PS-KC: the default anchored cast bar, under the primary, bounds the block's bottom
+- PS-KC: a cast bar anchored above the primary bounds the block's top, beyond it its label
+- PS-KC: a label under the grid bounds the block's bottom
+- PS-KC: the block spans the grid's width from its top region to its bottom region
+- PS-KC: a drop, a layout, a scale pass, a lock pass and a cast bar edit each place the strip
+- PS-KC: a locked grid's passes place nothing
+- PS-KC: the strip keeps all three marks and no host point
 
 ### test_lifecycle.lua (7)
 
@@ -1294,7 +1308,7 @@ Total.
 - AutoSizeLong matches on-screen extents for frames at different scales
 - AutoSizeLong accounts for scale INHERITED from a parent frame
 
-### test_castbar_frame.lua (55)
+### test_castbar_frame.lua (60)
 
 - EnsureFrame builds the full widget stack once and reuses it
 - EnsureFrame creates BOTH state bars and both backgrounds
@@ -1346,6 +1360,11 @@ Total.
 - the Target cast bar X hides a linked Focus's bar too, and only Target's when unlinked
 - the cast bar strip's X says what it hides and how to bring it back
 - the focus bar's strip is labeled for ITS unit
+- the cast bar's strip hangs BOTTOM on the bar's block TOP, one GAP clear
+- near the screen's top the cast bar's strip flips under its bar
+- with the label parked on the bar's top, the bar's block reaches the label
+- the cast bar's strip spans its bar, or its natural width over a thin one
+- a drop, a re-anchor, a re-skin and a label edit each place the cast bar's strip
 - ApplyLock shows the strip exactly where a drag would move the bar
 - a drag finished on the strip persists the bar's new position
 - the strip refuses a drag in PRIMARY mode and persists nothing
@@ -2343,7 +2362,7 @@ Total.
 | test_sim_clients.lua | 20 |
 | test_probe.lua | 18 |
 | test_client_shape.lua | 9 |
-| test_sim_marker.lua | 21 |
+| test_sim_marker.lua | 22 |
 | test_sim_checkbox.lua | 12 |
 | test_sim_start_panel.lua | 9 |
 | test_sample_names.lua | 3 |
@@ -2364,13 +2383,13 @@ Total.
 | test_icongrid_glowgate.lua | 10 |
 | test_icongrid_glow_knobs.lua | 13 |
 | test_switched_sections.lua | 4 |
-| test_icongrid_handle.lua | 20 |
+| test_icongrid_handle.lua | 33 |
 | test_lifecycle.lua | 7 |
 | test_unitlabel.lua | 4 |
 | test_unitlabel_apply.lua | 26 |
 | test_castbar.lua | 8 |
 | test_castbar_helpers.lua | 33 |
-| test_castbar_frame.lua | 55 |
+| test_castbar_frame.lua | 60 |
 | test_castbar_skin.lua | 49 |
 | test_castbar_debug.lua | 19 |
 | test_debug_secrets.lua | 8 |
@@ -2425,4 +2444,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1935** |
+| **Total** | **1954** |

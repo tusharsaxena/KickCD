@@ -316,10 +316,11 @@ relative to the frame's parent (frame-layering, standard v2.88.0; `tests/test_la
   ordered swipe < border < glow < countdown and charges); the cast bar, above its grid (fill < border
   < spark and text); the unit label, over both; the two drag handles (edit chrome, the band's top);
   and, while a simulation runs, the library's sim strip on each grid and free cast bar
-  (`modules/SimStrip.lua`, AD-88-KC): docked `dock = "hud"`, its strata the display's and its level
-  the display's plus 5, set by the library (Widgets minor 27), so KickCD keeps no `HUD.MARKER` slot.
-  It stacks clear of the label (or an anchored cast bar) above the grid, and no drag handle shows
-  during a session. The step panel stays up beside it.
+  (`modules/SimStrip.lua`, AD-88-KC): docked `dock = "anchor"` on the display's drag handle (PS-KC,
+  Widgets minor 31), its strata the display's and its level the display's plus 5, set by the library,
+  so KickCD keeps no `HUD.MARKER` slot. No drag handle shows during a session, so the strip takes the
+  handle's slot, beyond the unit's block (the label and an anchored cast bar). The step panel stays up
+  beside it.
 - **Library and Blizzard tiers**, relied on and never set here: the debug console, perf panel and
   sim panel (`DIALOG`, toplevel), the copy window (`FULLSCREEN`), menus, autocomplete and AceGUI
   pullouts (`FULLSCREEN_DIALOG`), the reorder ghost and tooltips (`TOOLTIP`), the Settings panel

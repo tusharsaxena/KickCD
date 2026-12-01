@@ -5,10 +5,11 @@ local addonName, NS = ...
 --
 -- While a simulation runs, every icon grid it plays on, and every cast bar the player positions on
 -- its own, carries LibKa0s-Widgets-1.0's mode strip in its sim flavor: a cyan band that says the
--- cooldowns and casts under it are not the player's. The library places it (`dock = "hud"`, Widgets
--- minor 27): on the display's top edge, outside it, spanning its width, flipped under its bottom
--- edge when the top would leave the screen, with no mouse and one chrome level band over the
--- display. Nothing here anchors it. The step panel stays up as well (modules/Sim.lua's
+-- cooldowns and casts under it are not the player's. The library places it, docked `dock = "anchor"`
+-- on the display's drag strip (PS-KC, LibKa0s#120: Widgets minor 31, WidgetsDragPlace 1): beyond the
+-- strip on the strip's side, as wide as it, in the strip's slot while the strip is hidden (always,
+-- here: see below), and flipped with it when the stack would leave the screen, one chrome level band
+-- over the display. Nothing here anchors it. The step panel stays up as well (modules/Sim.lua's
 -- Host.PinPanel): the strip does not replace it.
 --
 -- THIS REVERSES RULING D-13 (KC-02 of the 2026-10-30 skin fonts run, image-46), which removed
@@ -19,11 +20,12 @@ local addonName, NS = ...
 -- WHICH DISPLAYS. One strip per enabled unit's grid (`<unit>:icons`). A cast bar on `anchorMode`
 -- FREE is a display of its own and carries its own (`<unit>:castbar`); one anchored to its grid's
 -- primary icon (PRIMARY, the default) is part of the grid's display, so the grid's strip marks both.
--- THE CLEAR FRAME. A grid's strip stacks beyond the unit's label when the label sits above the grid
--- (UnitLabel:FrameAbove, the default), else beyond a label above an anchored cast bar, else beyond
--- the anchored bar itself, which may sit above the grid; a free bar's strip stacks beyond a label
--- above the bar. The drag handles never show during a
--- session (modules/Sim.lua refuses a sim unlocked and stops one on unlock), so no strip meets one.
+-- WHAT IT CLEARS. The drag strip's place spec measures the unit's block (NS.Util.FitHandleBlock):
+-- a grid's spans the label and an anchored cast bar on either edge, a free bar's the label on
+-- either edge, so the sim strip in the drag strip's slot clears them as the drag strip does. Through
+-- PS-KC this file named a `clear` frame per display for `dock = "hud"`. The drag strips never show
+-- during a session (modules/Sim.lua refuses a sim unlocked and stops one on unlock), so each place
+-- here is forced through the module's PlaceHandle, which places a hidden strip's stack too.
 --
 -- BUILT LAZILY, on the first start: an idle addon holds no strip frame and no bus registration
 -- (tests/test_disabled.lua's registration set). While a session runs the strips re-dock on
@@ -34,7 +36,6 @@ local addonName, NS = ...
 local L = NS.L
 
 local WIDGETS = "LibKa0s-Widgets-1.0"
-local GAP = 2   -- px between the strip and what it stacks on
 
 NS.SimStrip = NS.SimStrip or {}
 local SimStrip = NS.SimStrip
@@ -62,12 +63,8 @@ end
 
 local function anchored(unit) return (NS.Units.Castbar(unit).anchorMode or "PRIMARY") == "PRIMARY" end
 
-local function labelAbove(unit, attach)
-    local lbl = module("UnitLabel")
-    return lbl and lbl.FrameAbove and lbl:FrameAbove(unit, attach) or nil
-end
-
---- The displays `unit` shows a strip on, as { key, frame, clear } rows; empty while it is disabled.
+--- The displays `unit` shows a strip on, as { key, frame, handle, place } rows (`handle` the
+--- display's drag strip, `place` the call that places its stack); empty while it is disabled.
 local function displaysOf(unit)
     if not NS.Units.IsEnabled(unit) then return {} end
     local IconGrid, Castbar = module("IconGrid"), module("Castbar")
@@ -75,22 +72,25 @@ local function displaysOf(unit)
     local bar = Castbar and Castbar.GetCastbarFrame and Castbar:GetCastbarFrame(unit) or nil
     local rows = {}
     if grid then
-        -- Beyond the outermost thing above the grid: its own label, else an anchored bar's label
-        -- (which sits beyond the bar), else the anchored bar.
-        local clear = labelAbove(unit, "icons")
-            or (anchored(unit) and (labelAbove(unit, "castbar") or bar)) or nil
-        rows[#rows + 1] = { key = unit .. ":icons", frame = grid, clear = clear }
+        local inst = IconGrid:GetInstance(unit)
+        rows[#rows + 1] = { key = unit .. ":icons", frame = grid, handle = inst.handle,
+            place = function() IconGrid:PlaceHandle(inst, true) end }
     end
     if bar and not anchored(unit) then
-        rows[#rows + 1] = { key = unit .. ":castbar", frame = bar, clear = labelAbove(unit, "castbar") }
+        local inst = Castbar:GetInstance(unit)
+        rows[#rows + 1] = { key = unit .. ":castbar", frame = bar, handle = bar.dragHandle,
+            place = function() if Castbar.PlaceHandle then Castbar.PlaceHandle(inst, true) end end }
     end
     return rows
 end
 
---- Dock `row`'s strip on its display, building it on first use; nil when the library cannot.
+--- Dock `row`'s strip on its display's drag strip, building it on first use; nil when the library
+--- cannot. A display with no placing drag strip (a library copy without the place spec) docks on
+--- the display's top edge, as before PS-KC.
 local function dock(W, row)
     local strip = SimStrip.__strips[row.key]
-    local spec = { dock = "hud", target = row.frame, gap = GAP, clear = row.clear }
+    local h = row.handle
+    local spec = (h and h.Place) and { dock = "anchor", handle = h } or { dock = "hud", target = row.frame }
     if strip and strip:GetParent() == row.frame then
         W.DockTestStrip(strip, spec)
         return strip
@@ -102,7 +102,7 @@ local function dock(W, row)
         owner = addonName,
         text = "",
         icon = NS.Icon and NS.Icon("info") or nil,
-        dock = spec.dock, target = spec.target, gap = spec.gap, clear = spec.clear,
+        dock = spec.dock, handle = spec.handle, target = spec.target,
     })
     SimStrip.__strips[row.key] = strip
     return strip
@@ -121,6 +121,8 @@ function SimStrip:Place()
             if strip then
                 strip.text:SetText(text)
                 strip:Show()
+                -- A layout or config pass may have moved the display: place the drag strip's stack.
+                row.place()
                 live[row.key] = true
             end
         end
