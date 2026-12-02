@@ -12,8 +12,12 @@
 --
 -- One strip per icon grid, and one per cast bar the player positions on its own (`anchorMode`
 -- FREE). A cast bar anchored to its grid's primary icon is part of that grid's display, so the
--- grid's strip marks both, and stacks clear of the bar (the dock's `clear`) where no label sits
--- above the grid, or clear of a label above the bar when one sits there.
+-- grid's strip marks both.
+--
+-- RE-PINNED by PS-KC (LibKa0s#120, Widgets 31): the strip docks `dock = "anchor"` on the display's
+-- drag strip instead of `dock = "hud"` on the display with a `clear` frame. It takes the hidden drag
+-- strip's slot on the unit's block (NS.Util.FitHandleBlock), and the block is what clears the label
+-- and an anchored bar now: these cases read the block's edges where they read the dock's `clear`.
 --
 -- These cases drive the addon's own NS.Sim on the `test` scenario tests/sim_support.lua injects,
 -- with the host's real Prepare (`host = true`), which opens the panel and shows the strips.
@@ -71,6 +75,7 @@ end
 
 local function gridOf(NS, unit) return NS:GetModule("IconGrid"):GetGridFrame(unit) end
 local function barOf(NS, unit) return NS:GetModule("Castbar"):GetCastbarFrame(unit) end
+local function blockOf(NS, unit) return NS:GetModule("IconGrid"):GetInstance(unit).handleBlock end
 
 --- The W.TestStrip call that built the strip parented to `parent`, or nil.
 local function callFor(ctx, parent)
@@ -119,8 +124,9 @@ test("sim marker: a start shows a cyan strip docked on each enabled grid's top e
         local c = callFor(ctx, grid)
         assertTrue(c ~= nil, unit .. ": no strip was built on the grid")
         assertEqual(c.opts.kind, "sim", unit .. ": not the sim flavor")
-        assertEqual(c.opts.dock, "hud", unit .. ": the strip is not HUD-docked")
-        assertEqual(c.opts.target, grid, unit .. ": the dock's target is not the grid")
+        local inst = NS:GetModule("IconGrid"):GetInstance(unit)
+        assertEqual(c.opts.dock, "anchor", unit .. ": the strip is not docked on the drag strip")
+        assertTrue(rawequal(c.opts.handle, inst.handle), unit .. ": the dock's handle is not the grid's strip")
         assertEqual(c.opts.owner, "KickCD", unit .. ": the strip wears no skin owner")
         assertEqual(c.opts.icon, NS.Icon("info"))
         local strip = NS.SimStrip.__strips[unit .. ":icons"]
@@ -129,7 +135,8 @@ test("sim marker: a start shows a cyan strip docked on each enabled grid's top e
         assertEqual(strip.text:GetText(), NS.L[LINE]:format("Test"))
         assertEqual(strip:GetParent(), grid, unit .. ": the strip is not parented to its grid")
         local p = strip.__points and strip.__points[1]
-        assertTrue(p ~= nil and p.relativeTo == grid, unit .. ": the strip is not anchored on the grid")
+        assertTrue(p ~= nil and p.relativeTo == inst.handleBlock,
+            unit .. ": the strip is not anchored on the grid's block, in the hidden drag strip's slot")
         assertTrue(type(strip.Place) == "function", unit .. ": the strip was never docked (no strip:Place)")
     end
     stop(ctx)
@@ -141,42 +148,49 @@ test("sim marker: with the label above the grid, the grid's strip stacks clear o
     local NS = ctx.NS
     local above = NS:GetModule("UnitLabel"):FrameAbove("target", "icons")
     assertTrue(above ~= nil, "sanity: the default profile shows the label above the grid")
-    assertEqual(NS.SimStrip.__strips["target:icons"].__dock.clear, above)
+    assertEqual(blockOf(NS, "target").__top, above)
     stop(ctx)
 end)
 
-test("sim marker: with no label above the grid, an anchored cast bar is what the strip clears", function()
+test("sim marker: with no label above the grid, an anchored cast bar under the grid bounds the block below", function()
     local ctx = ready(function(p) p.units.target.label.show = false end)
     start(ctx)
     local NS = ctx.NS
     assertEqual(NS.Units.Castbar("target").anchorMode or "PRIMARY", "PRIMARY", "sanity: the default bar is anchored")
-    assertEqual(NS.SimStrip.__strips["target:icons"].__dock.clear, barOf(NS, "target"))
+    assertEqual(blockOf(NS, "target").__top, gridOf(NS, "target"), "nothing above the grid")
+    assertEqual(blockOf(NS, "target").__bottom, barOf(NS, "target"), "the default bar sits under the primary")
     stop(ctx)
 end)
 
 -- A label attached to an anchored cast bar's TOP sits beyond the bar: clearing the bar alone would
 -- lay the grid's strip over the label (preview-mode: the strip covers nothing).
-test("sim marker: with the label above an anchored cast bar, the grid's strip stacks clear of that label", function()
-    local ctx = ready(function(p) p.units.target.label.style.attach = "castbar" end)
+test("sim marker: with the label above a cast bar anchored above the grid, the block reaches that label", function()
+    local ctx = ready(function(p)
+        p.units.target.label.style.attach = "castbar"
+        p.units.target.castbar.castbarPoint = "BOTTOM_LEFT"
+        p.units.target.castbar.anchorPoint = "TOP_LEFT"
+    end)
     start(ctx)
     local NS = ctx.NS
     assertNil(NS:GetModule("UnitLabel"):FrameAbove("target", "icons"), "sanity: no label above the grid")
     local above = NS:GetModule("UnitLabel"):FrameAbove("target", "castbar")
     assertTrue(above ~= nil, "sanity: the label sits above the cast bar")
     assertEqual(NS.Units.Castbar("target").anchorMode or "PRIMARY", "PRIMARY", "sanity: the default bar is anchored")
-    assertEqual(NS.SimStrip.__strips["target:icons"].__dock.clear, above)
+    assertEqual(blockOf(NS, "target").__top, above)
     stop(ctx)
 end)
 
-test("sim marker: with the label on an anchored cast bar but not above it, the bar is what the strip clears", function()
+test("sim marker: with the label on a cast bar above the grid but not above the bar, the bar bounds the block", function()
     local ctx = ready(function(p)
         p.units.target.label.style.attach = "castbar"
         p.units.target.label.style.relPoint = "CENTER"
+        p.units.target.castbar.castbarPoint = "BOTTOM_LEFT"
+        p.units.target.castbar.anchorPoint = "TOP_LEFT"
     end)
     start(ctx)
     local NS = ctx.NS
     assertNil(NS:GetModule("UnitLabel"):FrameAbove("target", "castbar"), "sanity: the label is not above the bar")
-    assertEqual(NS.SimStrip.__strips["target:icons"].__dock.clear, barOf(NS, "target"))
+    assertEqual(blockOf(NS, "target").__top, barOf(NS, "target"))
     stop(ctx)
 end)
 
@@ -200,14 +214,14 @@ test("sim marker: a free cast bar carries its own strip, docked on it and parent
     assertTrue(bar ~= nil, "sanity: the target's cast bar frame exists")
     local c = callFor(ctx, bar)
     assertTrue(c ~= nil, "no strip was built on the free cast bar")
-    assertEqual(c.opts.dock, "hud")
-    assertEqual(c.opts.target, bar)
+    assertEqual(c.opts.dock, "anchor")
+    assertTrue(rawequal(c.opts.handle, bar.dragHandle), "docked on the bar's own drag strip")
     assertEqual(c.opts.kind, "sim")
     local strip = NS.SimStrip.__strips["target:castbar"]
     assertTrue(strip:IsShown(), "the free cast bar's strip is not shown")
     assertEqual(strip:GetParent(), bar)
-    assertTrue(NS.SimStrip.__strips["target:icons"].__dock.clear ~= bar,
-        "a free bar is the grid strip's clear frame")
+    assertTrue(blockOf(NS, "target").__top ~= bar and blockOf(NS, "target").__bottom ~= bar,
+        "a free bar bounds the grid's block")
     stop(ctx)
 end)
 
@@ -346,4 +360,23 @@ test("sim marker: a stop puts the panel back on UISpecialFrames, once", function
         if name == PANEL_NAME then n = n + 1 end
     end
     assertTrue(n == 1, "the panel is on UISpecialFrames " .. n .. " times")
+end)
+
+-- ── the anchor dock (PS-KC) ─────────────────────────────────────────────────
+
+test("sim marker: PS-KC: a layout pass mid-session places the drag strip's stack, though it is hidden", function()
+    -- red under: a host Place gated on the drag strip's shown state alone, which never placed the
+    -- stack while the session (always locked) keeps the drag strip hidden.
+    local ctx = ready()
+    start(ctx)
+    local NS = ctx.NS
+    local IconGrid = NS:GetModule("IconGrid")
+    local inst = IconGrid:GetInstance("target")
+    IconGrid:ApplyLock(inst)
+    assertFalse(inst.handle:IsShown(), "sanity: a session runs locked")
+    local n, real = 0, inst.handle.Place
+    inst.handle.Place = function(self, ...) n = n + 1; return real(self, ...) end
+    IconGrid:Layout(inst)
+    assertTrue(n >= 1, "the GRID_LAYOUT re-dock did not place the stack")
+    stop(ctx)
 end)

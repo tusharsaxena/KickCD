@@ -69,6 +69,45 @@ function Util.ApplyAnchor(frame, anchor)
 end
 
 -- ---------------------------------------------------------------------------
+-- The drag strips' extent (PS-KC, LibKa0s#120)
+-- ---------------------------------------------------------------------------
+--
+-- The DragHandle place spec takes ONE extent: the frame whose width the strip matches and whose
+-- edge it sits on, "the whole visible block, not one element" (libs/LibKa0s/WidgetsDragPlace.lua).
+-- A KickCD display is more than its frame: the unit label can hang off the frame's top or bottom
+-- edge (the owner's 2026-09-21 overlap ruling: the strip clears it), and a grid's anchored cast bar
+-- can sit above or below the grid. The block is an empty child frame spanning the display's own
+-- width and the outermost of those regions vertically, so the library's placement clears them all.
+-- It is anchored, not measured, so it follows the display, the label and the bar wherever they move;
+-- which regions bound it is the host's config question, re-asked by FitHandleBlock on every pass
+-- that can change the answer. No art, no mouse: it is geometry only.
+
+--- A new block over `frame`, fitted to the frame alone.
+function Util.NewHandleBlock(frame)
+    local block = CreateFrame("Frame", nil, frame)
+    return Util.FitHandleBlock(block, frame)
+end
+
+--- Fit `block` to `frame`'s width and from `top`'s TOP edge to `bottom`'s BOTTOM edge (each the
+--- frame itself when nil). Answers the block; `block.__top` / `block.__bottom` record the decision.
+function Util.FitHandleBlock(block, frame, top, bottom)
+    top, bottom = top or frame, bottom or frame
+    block:ClearAllPoints()
+    if top == frame and bottom == frame then
+        block:SetAllPoints(frame)
+    else
+        -- The horizontal edges are the frame's and the vertical ones the regions'; the client
+        -- resolves each axis from its edge points and ignores the centers the extra points carry.
+        block:SetPoint("LEFT", frame, "LEFT")
+        block:SetPoint("RIGHT", frame, "RIGHT")
+        block:SetPoint("TOP", top, "TOP")
+        block:SetPoint("BOTTOM", bottom, "BOTTOM")
+    end
+    block.__top, block.__bottom = top, bottom
+    return block
+end
+
+-- ---------------------------------------------------------------------------
 -- Deep copy
 -- ---------------------------------------------------------------------------
 

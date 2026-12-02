@@ -226,6 +226,9 @@ function Castbar:OnConfigChanged(_evt, payload)
                 self:Reevaluate(inst)
             end
         end)
+    elseif section == "label" then
+        -- The unit label parked on the bar bounds its drag strip's block (PS-KC).
+        forEachEnabled(function(inst) self.PlaceHandle(inst) end)
     end
 end
 

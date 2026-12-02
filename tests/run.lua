@@ -353,6 +353,8 @@ local SUITES = {
     { name = "test_skin_values", dir = "tests/_kit/" },
     { name = "test_skin_switch", dir = "tests/_kit/" },
     { name = "test_client_globals", dir = "tests/_kit/" },
+    -- Kit revision 68's TOC comment gate: every path a KickCD.toc comment names must resolve.
+    { name = "test_toc_paths", dir = "tests/_kit/" },
 }
 
 -- ---------------------------------------------------------------------------

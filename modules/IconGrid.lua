@@ -466,6 +466,10 @@ end
 --- so they need not reach back through GetGridFrame / GetPrimaryIcon. primaryIcon is nil for an
 --- empty list; subscribers fall back to the public accessor or skip.
 local function announceLayout(inst, primary, w, h)
+    -- A layout pass resizes the grid and can move the primary the cast bar hangs off: the drag
+    -- strip is placed again (modules/IconGrid_Handle.lua, PS-KC). Before the bus, which is where the
+    -- sim strip re-docks.
+    if IconGrid.PlaceHandle then IconGrid:PlaceHandle(inst) end
     if not NS.SendMessage then return end
     NS:SendMessage(NS.MSG.GRID_LAYOUT, {
         unit        = inst.unit,
@@ -540,6 +544,8 @@ function IconGrid:ApplyGeneral(inst)
     if not profile then return end
     grid:SetScale(profile.scale or 1.0)
     grid:SetAlpha(profile.alpha or 1.0)
+    -- The scale moves the grid's edges on screen, so the strip decides its side again (PS-KC).
+    if IconGrid.PlaceHandle then IconGrid:PlaceHandle(inst) end
 end
 
 -- ---------------------------------------------------------------------------
@@ -556,6 +562,9 @@ local function onDragStop(inst, frame)
     if NS.db and NS.db.profile then
         NS.Units.SetAnchor(inst.unit, "icons", NS.Util.SaveAnchor(frame))
     end
+    -- A drop is a move, which fires no script, and with no place.onDrop the library does not
+    -- re-place after one either: the strip decides its side again (PS-KC).
+    if IconGrid.PlaceHandle then IconGrid:PlaceHandle(inst) end
     -- Fire the closed bus message so any future "anchor-aware"
     -- subscriber (e.g. a hypothetical Castbar mode that follows the
     -- grid's free-floating position) gets notified. IconGrid's own
@@ -925,6 +934,9 @@ function IconGrid:OnConfigChanged(_evt, payload)
         -- the strip kept the label's previous answer until the next lock toggle (owner, in the
         -- client, 2026-09-26). Every enabled unit, because a linked Focus reads Target's label.
         forEachEnabled(function(inst) self:ApplyLock(inst) end)
+    elseif section == "castbar" then
+        -- An anchored cast bar's mode, points and enable bound the drag strip's block (PS-KC).
+        forEachEnabled(function(inst) self:PlaceHandle(inst) end)
     end
 end
 

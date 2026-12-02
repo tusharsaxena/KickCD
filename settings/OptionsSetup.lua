@@ -418,6 +418,11 @@ if not lib then
         -- settings-panel Keybindings tab. Both are reached only while a page renders, which never
         -- happens here, so the same inert no-op applies.
         "KeybindingsTab", "KeybindRows",
+        -- IconChooser and its lease (StandDown, StandUp), new at LibKa0s v1.124.0 (Options 39,
+        -- OptionsIconChooser minor 1). This addon draws no icon chooser row, and the members are reached
+        -- only while a page renders, so the same inert no-op applies. IconChooserLease answers nil, as it
+        -- does live with no browser; IconChooserIsStoodDown answers false below.
+        "IconChooser", "IconChooserLease", "IconChooserStandDown", "IconChooserStandUp",
     }) do
         Helpers[name] = function() end
     end
@@ -426,6 +431,8 @@ if not lib then
     -- sentence. With no library both answer an empty string, a tooltip with nothing to add, rather
     -- than a copy of the library's words (options-ui-§1).
     Helpers.StrataTooltip      = function() return "" end
+    -- IconChooserIsStoodDown (OptionsIconChooser minor 1): no chooser is ever stood down without a library.
+    Helpers.IconChooserIsStoodDown = function() return false end
     Helpers.KEYBINDS_UNCHANGED = ""
     -- ResetAllTooltip (OptionsCompose minor 11, after LK-95 moved the v1.77.0 tag) is the General
     -- page's Reset all tooltip, read only while a page renders; it answers "" for the same reason.

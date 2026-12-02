@@ -27,12 +27,12 @@ check in the WoW Forever theme names its client (`Client: Retail.`, `Client: WoW
 | PROFILE-1 – 14 | Profiles | both | The Profiles page, switches, copies and resets, their debug lines, the `/kcd profile` verb |
 | STATE-1 – 15 | Enable, lock and visibility | both | The master switch and stand-down, lock and drag, `resetposition`, the four visibility modes |
 | COMBAT-1 – 11 | Combat | both | Settings refusals and the combat cover, debug dumps and diagnostics in combat, the protected-interrupt taint pass |
-| GRID-1 – 26 | Icon grid | both | Layout, cooldown swipe and text, GCD suppression, ready glow, render gating, the charges badge, the ticker owning time, the strip's tooltip above it, the icon tooltip beside the display, the any-cast glow on a friendly caster, the per-style glow knobs and their clamp, the glow through LibKa0s-Glow-1.0 |
-| CAST-1 – 23 | Cast bar | both | A cast on the bar, auto-size, per-state colors, anchor modes, the drag strip, two bars at once, empowered casts, the strip's tooltip above it, flipping below at the screen's top, the primary anchor on an empty grid (17 – 18 retired into SIM), the class colors in the preview and after a swap |
+| GRID-1 – 28 | Icon grid | both | Layout, cooldown swipe and text, GCD suppression, ready glow, render gating, the charges badge, the ticker owning time, the strip's tooltip above it, the icon tooltip beside the display, the any-cast glow on a friendly caster, the per-style glow knobs and their clamp, the glow through LibKa0s-Glow-1.0, the icon tooltip following its growth through the library, the grid strip placed by the library's place spec |
+| CAST-1 – 24 | Cast bar | both | A cast on the bar, auto-size, per-state colors, anchor modes, the drag strip, two bars at once, empowered casts, the strip's tooltip above it, flipping below at the screen's top, the primary anchor on an empty grid (17 – 18 retired into SIM), the class colors in the preview and after a swap, the bar strip placed by the library's place spec |
 | FOCUS-1 – 19 | Focus tracking | both | The second instance, independent gating, link, unlink, copy styling, per-unit alpha and tint |
 | LABEL-1 – 17 | Text label | both | Every label control, visibility follow, the drag strip clearing the label, rapid changes, the class color in the preview and after a target or focus swap |
 | SPELLS-1 – 24 | Spell lists | both | Spec, talent and pet rebuilds, the Spells page and `/kcd spells`, resets, racials, the two ids the 2026-11-15 seed check corrected, WoW Forever's default lists, its ranks as one row, Feral Charge's forms an existing Forever profile's seed, the Forever add gate and the Forever Spells page and words |
-| SIM-1 – 22 | Simulator | both | `/kcd sim`: the duration probe, the party of sample characters, refusals, the four scenarios, the docked sim strip on the grids and a free cast bar, auto-stops, destructive refusals, stand-down, diagnostics, the step panel pinned up for the session, target and focus casting together, the step delay slider, a slow pace keeping the story, the Master controls Sim mode box, the box ticked while the step panel is open or a sim runs, every start path showing the step panel, the party read from the library alone |
+| SIM-1 – 23 | Simulator | both | `/kcd sim`: the duration probe, the party of sample characters, refusals, the four scenarios, the docked sim strip on the grids and a free cast bar, auto-stops, destructive refusals, stand-down, diagnostics, the step panel pinned up for the session, target and focus casting together, the step delay slider, a slow pace keeping the story, the Master controls Sim mode box, the box ticked while the step panel is open or a sim runs, every start path showing the step panel, the party read from the library alone, the sim strip docked on the hidden drag strip |
 | DIAG-1 – 49 | Debug and diagnostics | both | `/kcd debug` subcommands, the report verbs in the console with one chat pointer, the traces, the console and its chrome, the perf panel, `/kcd diagnostics`, resizing the console, copy window and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own Slash and Lifecycle lines, state lines at enable, Clear re-arming the gates, the interrupt dump's secret sentinel, no line under any window title, the library windows' header band, their settings marks opening KickCD's panel |
 | DEGRADED-1 – 17 | Library-absent install | both | `libs/LibKa0s` renamed aside: fallbacks, refusals, the shared cause clause, restore, plain sub-help rows, the interrupt dump's sentinel, the HUD on its stored picks, the reports in chat |
 | SKIN-1 – 50 | Skins | both | The skinning rollout: Ka0s Default's one HUD change (O2), the one-time reset per profile, the Skin tab, each skin live on the HUD, the "Use the skin's ..." boxes, the settings pages and tool surfaces on the skin, the font and texture overrides, Ignore fonts (the HUD included), EllesmereUI on and off, the copy, profiles, combat, the first-run skin picker and its preview, Apply, gear, stand-down, combat and cross-addon queue, then LibKa0s v1.82.0: the Font outline, From skin flags and their one-time step, `/kcd skin`, HUD and window width parity, picked HUD fonts kept off the skin, a stored pick of the deleted Friz, the skin list closing on an outside press, the Spells page's icons cropped and edged, the round 6 picker copy and its unlock eye, the Font shadow row following its skin box, the charges badge's shadow |
@@ -716,7 +716,7 @@ you had before the update is still yours.
   an icon opens right of the grid and label only. Move the grid near the screen's bottom edge and hover
   an icon whose spell you have not looked at this session (its data loads late, so the tooltip grows a
   moment after it opens) → once it grows it still sits wholly on screen, its bottom clear of the
-  screen's bottom edge (review fix: the size hook re-places it). Fail: a tooltip at the icon's top-right corner (the
+  screen's bottom edge (review fix: the size hook re-places it; since RV124A-KC, LibKa0s Tooltip.FollowGrowth). Fail: a tooltip at the icon's top-right corner (the
   old `ANCHOR_RIGHT`), at the cursor, or over any part of the display. Repeat on Focus. Result: pending
 - **GRID-25. The grid strip reads [?][settings][close], and its X turns the unit off (AF-STRIP-KC, LibKa0s v1.107.0).**
   `/kcd unlock` → each grid strip ends in `?`, gear, X, left to right, the X in the strip's right
@@ -736,6 +736,33 @@ you had before the update is still yours.
   a left click on its gear lands. Close the panel and right-click the `?`, then the gear, then the X →
   each opens the same page, and the X's right-click turns nothing off. Repeat on the Focus strip → the
   band on Focus. Fail: any right-click that opens the panel's parent page, or opens nothing. Result:
+- **GRID-27. The icon tooltip follows its growth and hides for its owner through LibKa0s (RV124A-KC, LibKa0s v1.124.0 Tooltip minor 2).**
+  `/kcd lock`, Icons → Show tooltips on, out of combat. Hover a Target icon → its spell tooltip opens
+  beside the whole display exactly as GRID-24 describes (right of the grid, level with the icon's top;
+  left when the right side is short). Move the grid near the screen's bottom edge, `/reload`, and hover
+  an icon whose spell you have not looked at since → once the tooltip fills in it sits wholly on
+  screen, its bottom clear of the screen's bottom edge, with no visible jump to the cursor or a corner.
+  Move off the icon → the tooltip hides. Now hover an icon, then move straight onto a frame of another
+  addon or the game that shows its own tooltip (a bag item, an action button) → that tooltip stays up,
+  and does not jump next to the KickCD display when it resizes. Repeat on Focus, and on WoW Forever.
+  Fail: a tooltip left hanging after the pointer leaves the icon, another frame's tooltip dismissed or
+  moved, or a grown tooltip running off the screen's bottom. Result: pending
+- **GRID-28. The grid strip is placed and sized by the library's place spec (PS-KC, LibKa0s#120).**
+  Out of combat, Target and Focus enabled, the defaults otherwise, several spells on the Target list.
+  `/kcd unlock` → each grid strip sits centered 2 px above its unit label (the label above the grid,
+  untouched), and is as wide as the grid of icons, or its own label and three marks where the grid is
+  narrower; the gear, `?` and X keep their places at its right end. Remove spells from the list until
+  one icon is left, then add them back → the strip narrows and widens with the grid without a
+  `/reload`. Units → Label: untick the label → the strip drops to 2 px above the icons; anchor the
+  label under the grid → the strip stays on top. Icons: set *Secondary grow* to an up direction (for
+  example `right_up`) → the strip moves under the display, clear of the cast bar under the primary
+  icon (unlocked, its placeholder shows where); set the label under the grid as well → the strip sits
+  under the label instead. Restore the grow. Drag the grid by its strip to the top edge of the
+  screen → on the drop the strip flips under the display, below the cast bar; drag it back down → it
+  returns on top. `/kcd resetposition` and a profile switch put the strip back on top beside its
+  grid. Repeat on Focus, and on WoW Forever. Fail: a strip over the label, the icons or the anchored
+  cast bar, a strip left behind after a move or a layout change, a strip off the screen's top, a
+  missing mark, or a Lua error. Result:
 
 ## CAST
 
@@ -840,6 +867,15 @@ you had before the update is still yours.
   target a player of one class while they cast, then retarget a player of another class → the fill,
   background and time text follow the new target's class without a /reload. Fail: the stored swatch on
   the preview, or the previous target's class after the swap. Result:
+- **CAST-24. The cast bar strip is placed and sized by the library's place spec (PS-KC, LibKa0s#120).**
+  `anchorMode FREE` on Target, `/kcd unlock`, out of combat → the bar's strip sits centered 2 px above
+  the bar and is as wide as a horizontal bar (wider than the bar only when the bar is shorter than
+  the strip's own label and marks). Set the bar VERTICAL → the strip is its natural width, its label
+  not clipped. Units → Label: park the label on the cast bar's top → the strip sits 2 px above the
+  label's text; park it under the bar and drag the bar by its strip to the screen's top edge → on the
+  drop the strip flips under the bar and below the label. Drag it back down → on top again.
+  Change the bar's width → the strip follows. Fail: a strip over the bar or the label, a clipped
+  label, a strip left behind after a drag or a size change, or a Lua error. Result:
 
 ## FOCUS
 
@@ -1245,6 +1281,15 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   Sampleforge**'s Shield Bash, taking turns. `/kcd sim start leave` → the Warrior leaves on both
   clients. Fail: a different name, a lua error naming `modules/SimScenario.lua`, or a step label with a
   blank name. Result:
+- **SIM-23. The sim strip docks on the hidden drag strip's slot (PS-KC, LibKa0s#120, Widgets minor 31).**
+  `/kcd lock`, the defaults, `/kcd sim start pull` → on each grid the cyan strip sits 2 px above the
+  unit label, centered, as wide as the drag strip would be (the grid, or the drag strip's natural
+  width over a narrow grid), never over the label or the icons. Set the Target cast bar FREE and
+  restart → the bar carries its own cyan strip above it. Stop, move the grid (unlock, drag, lock) to
+  the top edge of the screen and start again → the grid's cyan strip sits under the display, below
+  the cast bar. Change the Target spell list mid-session (add a spell) → the strip follows the grid's
+  new width. `/kcd sim stop` → every strip goes. Fail: a cyan strip over the label, the icons or the
+  cast bar, one off the screen's top, one left behind after the stop, or a Lua error. Result:
 
 ## DIAG
 
@@ -2135,6 +2180,10 @@ The feedback batch (FB-KC-01 of Ka0sAddonsCommonTasks `docs/2026-11-24-FEEDBACK_
 The feedback batch round 2 (FB2-KC-01 of Ka0sAddonsCommonTasks `docs/2026-11-24-FEEDBACK_BATCH/R2_SMOKE_FEEDBACK.md`, LibKa0s v1.113.0, standard v2.120.0) leaves the step panel to the library, which now opens it on every start, and drops the simulator's own copy of the sample characters: it adds SIM-21 and SIM-22. Owed: SIM-21, SIM-22.
 
 On 2026-11-24 the owner reported that these checks passed on their smoke sheet (a copy of `Ka0sPendingSmoke-2026-11-23.csv`, with the KickCD and Multi Meters port's rows reported in chat), recorded on the owner's word on each `Result:` line as `pass (owner, 2026-11-24)`: from the skin-defaults run (Ka0sAddonsCommonTasks `docs/2026-11-20-LIBKA0S_94_97_99_100/`) SKIN-49 and SKIN-50 on Retail; from the WoW Forever port (Ka0sAddonsCommonTasks `docs/2026-11-23-MULTIMETERS_KICKCD_FOREVER_PORT/`) SPELLS-19 to SPELLS-24 and FOREVER-1 to FOREVER-16, each on the client it names. A FOREVER check carries its result on the line after its `Result:`, which the theme's doc-shape test keeps empty.
+
+The LibKa0s v1.124.0 re-vendor run (RV124A-KC of Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`) moves the icon tooltip's placement, growth re-placement and owner-checked hide onto LibKa0s-Tooltip-1.0 minor 2 (`PlaceOr`, `FollowGrowth`, `HideFor`), retiring the module's own size hook. It adds GRID-27. Owed: GRID-24, GRID-27.
+
+The same run's PS-KC (LibKa0s#120, WidgetsDragHandle 18, Widgets 31) hands both drag strips' placement and width to the library's place spec, on a block spanning the display and the label and anchored cast bar beside it, and docks the sim strip `dock = "anchor"` on the drag strip: it adds GRID-28, CAST-24 and SIM-23, and SIM-12's expected strip (along the grid's top edge, above its label, as wide as the grid) still holds by default. Owed: GRID-28, CAST-24, SIM-23.
 
 ## Help glyph (2026-11-27)
 
