@@ -1,0 +1,1 @@
+RV1241-KC pass: libs/LibKa0s + tests/_kit byte-identical to v1.124.1 archive (only declared icon prune + undeclared media/sounds pruned); provenance v1.124.1, icons line intact; only CLAUDE.md/testing.md pins + new revendor bundle, no tests touched; eol CRLF as declared; gate Retail 1954 passed/0 failed/1 skipped, Forever 1944/0/11 of 1955, luacheck 0/0 in 182 files, seeds 56 OK
