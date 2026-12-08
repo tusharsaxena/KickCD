@@ -112,7 +112,7 @@ Which checks to run for a partial change:
   STATE-5, STATE-9, PANEL-26 – 27, PROFILE-8, SLASH-12 – 13, DIAG-48 (the library windows' gears open
   the opener the launcher registers). A wrong TGA format draws nothing and
   raises nothing, so no gate reports it.
-- **The Grid page** (`settings/Grid.lua`, `settings/Panel_Render.lua`, the three entry files):
+- **The Units page** (key `grid`) (`settings/Grid.lua`, `settings/Panel_Render.lua`, the three entry files):
   PANEL-1 – 13, PANEL-17, PANEL-29, FOCUS-6 – 7, COMBAT-4 and SLASH-9.
 - **Skins** (`core/SkinSetup.lua`, an `NS.Skin` / `NS.SkinResolve` / `NS.SkinColor` call site, a
   "Use the skin's ..." companion, `Database:MigrateHudSkin`, an `owner` handed to a LibKa0s factory, or
@@ -253,7 +253,7 @@ you had before the update is still yours.
   Result: pass (owner-marked 2026-10-10)
 - **PANEL-2. The landing page.** Click Ka0s KickCD itself → the logo and the slash command list.
   Result: pass (owner-marked 2026-10-10)
-- **PANEL-3. The Grid page's shape.** Open Grid → the Unit picker is a band across the top, full
+- **PANEL-3. The Units page's shape.** Open Units → the Unit picker is a band across the top, full
   width; the rail is on the left with Icons · Cast bar · Text Label; the page opens on Icons; the
   rail's top edge is level with the top of the tab art. Click every tab on Icons → the Unit picker
   stays in the band, naming the same unit, on each one. Result: pass (owner-marked 2026-10-10)
@@ -323,7 +323,7 @@ you had before the update is still yours.
   edge is flush with the controls stacked with it, with the chosen style's swatch inside the bar and
   no gap or tile to its left. The open list previews each row. Rewritten for the one media picker
   (PANEL-39): the 2026-10-10 pass covered the retired widget. Result:
-- **PANEL-24. The pooled tab strip.** On General, Grid → Icons and Grid → Cast bar, cycle every tab three
+- **PANEL-24. The pooled tab strip.** On General, Units → Icons and Units → Cast bar, cycle every tab three
   times, ending on the first → each pass shows each tab's own label, the tab you pressed selected, the
   body under the right tab, and a band that never changes height. Result: pass (owner-marked 2026-10-10)
 - **PANEL-25. JetBrains Mono is offered.** Grid → Text Label → Font → JetBrains Mono is listed with the
@@ -544,16 +544,16 @@ you had before the update is still yours.
 - **COMBAT-2. `/kcd set` in combat.** `/kcd set units.target.icons.primarySize 50` in combat → applies
   live. Result: pass (owner-marked 2026-10-10)
 - **COMBAT-3. The AddOns sidebar in combat.** In combat, Game Menu → Options → AddOns → Ka0s KickCD,
-  then General, Grid, Spells and Profiles in turn → each page shows under the cover reading "Settings
+  then General, Units, Spells and Profiles in turn → each page shows under the cover reading "Settings
   are locked during combat.", nothing on it can be clicked, and the Settings window stays open. Chat
   prints one gray `settings are locked during combat — changes are refused until it ends` line on the
   first page and none on the others (once per combat). Leave combat → the page on screen draws
   normally. This path skips `OpenOptionsPanel` and is guarded only by the library's page cover, so run
   all five pages, not a sample. Result: pass (owner-marked 2026-10-10)
-- **COMBAT-4. The combat cover.** Open Grid, enter combat, click a rail entry → the whole page, rail
+- **COMBAT-4. The combat cover.** Open Units, enter combat, click a rail entry → the whole page, rail
   included, is under the cover reading "Settings are locked during combat."; nothing changes; one gray
   locked line prints. After combat the page draws normally on the entry you were on. Result: pass (owner-marked 2026-10-10)
-- **COMBAT-5. The linked note under the cover.** Open Grid with a linked Focus picked in the band, so
+- **COMBAT-5. The linked note under the cover.** Open Units with a linked Focus picked in the band, so
   the Linked-to-Target note shows, then pull a dummy → the cover goes over the note as well. Click the
   note's link → nothing happens: the page does not switch to General and no `cannot open settings
   during combat` line prints (the link's own combat refusal sits under the cover). Result: pass (owner-marked 2026-10-10)
