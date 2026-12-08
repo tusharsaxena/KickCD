@@ -220,6 +220,16 @@ test("R7-SIM: the sim window's OnShow and OnHide repaint the open settings page"
     H.RefreshScalars = real
 end)
 
+test("R7-SIM: the repaint rides the library's panel.onShown, not a host hook on the frame", function()
+    -- red under: modules/Sim.lua hooking KickCDSimPanel's OnShow / OnHide itself again
+    -- (LIB-ABT-13: Sim minor 7's d.panel.onShown, LibKa0s v1.129.0)
+    local fh = assert(io.open(T.root .. "/modules/Sim.lua", "r"))
+    local src = fh:read("*a")
+    fh:close()
+    assertTrue(src:find("HookScript", 1, true) == nil, "the host lays no script hook on the library's window")
+    assertTrue(src:find("onShown", 1, true) ~= nil, "the descriptor's panel passes onShown")
+end)
+
 test("R7-SIM: the launcher's Sim mode entry reads the same rule", function()
     -- the launcher descriptor carries NS.IsSimMode itself (the shared-pair case above), so its tick
     -- is the box's: ticked with the window open and idle, unticked once it closes

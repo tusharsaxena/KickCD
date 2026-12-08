@@ -843,7 +843,7 @@ Total.
 - sim marker: a stop puts the panel back on UISpecialFrames, once
 - sim marker: PS-KC: a layout pass mid-session places the drag strip's stack, though it is hidden
 
-### test_sim_checkbox.lua (12)
+### test_sim_checkbox.lua (13)
 
 - Sim mode is a session-only Master controls row at state.sim, beside Lock frame
 - the launcher and the box share NS.IsSimMode / NS.ToggleSim, the acts of `/kcd sim`
@@ -855,6 +855,7 @@ Total.
 - R7-SIM: a sim running with its window hidden reads ticked
 - R7-SIM: unticking a running sim stops it and hides its window
 - R7-SIM: the sim window's OnShow and OnHide repaint the open settings page
+- R7-SIM: the repaint rides the library's panel.onShown, not a host hook on the frame
 - R7-SIM: the launcher's Sim mode entry reads the same rule
 - Reset all settings stops a running sim and never starts an idle one
 
@@ -2389,7 +2390,7 @@ Total.
 | test_probe.lua | 23 |
 | test_client_shape.lua | 9 |
 | test_sim_marker.lua | 22 |
-| test_sim_checkbox.lua | 12 |
+| test_sim_checkbox.lua | 13 |
 | test_sim_start_panel.lua | 9 |
 | test_sample_names.lua | 3 |
 | test_debuglog.lua | 13 |
@@ -2471,4 +2472,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1977** |
+| **Total** | **1978** |
