@@ -60,7 +60,7 @@ The eight open decisions of 03_FIX_LIST.md, answered:
 
 | ID | Fix | Status | Commit |
 |---|---|---|---|
-| TS-1 | Spell-list resets refuse during a session (H5) | pending | |
+| TS-1 | Spell-list resets refuse during a session (H5) | done: the interference case was red before the fix (`spells reset` reset the list), SIM-24 added | this commit |
 | TS-3 | `Delay` step: pushback in `boss` | pending | |
 | TS-4 | Shield-up step in `miss` | pending | |
 | TS-2 | Uninterruptible look: the `/kcd sim start miss` hint | pending | |

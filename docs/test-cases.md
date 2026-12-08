@@ -696,7 +696,7 @@ Total.
 - Host.DelayAfter reads the sim.stepDelay setting, else a step's wait, else 1 s (R3-SIM-KC)
 - Sim run: waits the sim.stepDelay setting between steps, and a change lands from the next step (R3-SIM-KC)
 
-### test_sim_interference.lua (12)
+### test_sim_interference.lua (13)
 
 - Sim interference: a REAL PLAYER_REGEN_DISABLED stops with `combat`, and real combat stays
 - Sim interference: a REAL PLAYER_ENTERING_WORLD stops with `world`
@@ -706,6 +706,7 @@ Total.
 - Sim interference: unticking Lock frame (Store.Set locked false) stops with `unlocked`
 - Sim interference: /kcd unlock, /kcd toggle and NS.ToggleLock refuse while a session runs
 - Sim interference: /kcd resetall refuses while a session runs, and KickCDDB is unchanged
+- Sim interference: the spells resets and the Spells Defaults popup refuse while a session runs
 - Sim interference: /kcd disable stops the session FIRST, before any module suspends
 - Sim interference: a REAL target change and a REAL cast start are absorbed
 - Sim interference: the watch target registers only while a session runs
@@ -2386,7 +2387,7 @@ Total.
 | test_sim_seam.lua | 9 |
 | test_sim_world.lua | 17 |
 | test_sim_session.lua | 22 |
-| test_sim_interference.lua | 12 |
+| test_sim_interference.lua | 13 |
 | test_sim_drivers.lua | 28 |
 | test_sim_e2e.lua | 13 |
 | test_sim_clients.lua | 20 |
@@ -2475,4 +2476,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1981** |
+| **Total** | **1982** |

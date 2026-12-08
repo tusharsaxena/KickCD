@@ -265,8 +265,15 @@ every read its handlers make from the simulated world, so it is absorbed.
 
 The destructive CLI verbs refuse instead, with `End the simulation first (/kcd sim stop).` and a
 `[Set]` debug line naming the guard `simulation running`: `unlock`, `toggle` and the launcher's
-*Locked* entry (all through `setLocked`, when the write would unlock) and `resetall`. `lock` still
-runs. Pinned by `tests/test_sim_interference.lua`.
+*Locked* entry (all through `setLocked`, when the write would unlock) and `resetall`. The three
+spell-list resets refuse with the same line, under a `[Spells]` debug line: `/kcd spells reset`,
+`/kcd spells resetall` and the Spells page's **Defaults** popup, checked at its **Yes** (test and sim
+re-look 2026-12-09, TS-1). `lock` still runs. Pinned by `tests/test_sim_interference.lua`.
+
+The settings panel's **Reset all settings** is the one destructive route that does not refuse: it
+stops the session and then resets, as options-ui-§15 asks of the *Sim mode* row
+(`tests/test_sim_checkbox.lua`, SIM-17). `/kcd resetall` refuses, which is the host contract H5
+reading for a typed verb.
 
 ## Degraded verbs: a load without LibKa0s
 
@@ -349,7 +356,7 @@ At the command line SPEC is still typed as a name: `Util.ResolveSpecID` accepts 
 | `remove <id> [CLASS SPEC]` | Drop a spell from the list. |
 | `enable <id> [CLASS SPEC]` / `disable <id> [CLASS SPEC]` | Flip the entry's `enabled` flag. This reuse of the reserved pair is allowed; see [below](#spells-enable-and-disable-are-not-the-reserved-verbs). |
 | `category <id> <cat> [CLASS SPEC]` | Re-categorize an entry. Allowed: `interrupt`, `stun`, `knockback`, `incapacitate`, `silence`, `root`, `fear`, `displace`, `racial`, `other`. |
-| `reset [CLASS SPEC]` | Rebuild one `(CLASS, SPEC)` list from `NS.DefaultSpells`, plus the player's racial cast-stopper when it is their own class, through `Database:ResetSpellList`, the same verb the Spells panel's Defaults popup calls. Intentionally narrower than `/kcd spells resetall` (which wipes every spec via `Database:ResetAllSpells`). |
+| `reset [CLASS SPEC]` | Rebuild one `(CLASS, SPEC)` list from `NS.DefaultSpells`, plus the player's racial cast-stopper when it is their own class, through `Database:ResetSpellList`, the same verb the Spells panel's Defaults popup calls. Intentionally narrower than `/kcd spells resetall` (which wipes every spec via `Database:ResetAllSpells`). Both refuse while a simulation runs ([While a simulation runs](#while-a-simulation-runs-what-stops-it-what-refuses)). |
 
 Every mutating subcommand fires `Ka0s_KickCD_ConfigChanged { section = "spells" }`. The Spells panel subscribes to that message in `ensurePanel` and re-renders rows when it arrives, so the open editor stays in sync after a CLI write — no direct cross-module call from the slash dispatch into the panel module.
 

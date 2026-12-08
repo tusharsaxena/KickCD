@@ -4,8 +4,8 @@
 -- stops first) and H8 (a diagnostics section); design-kc-sim D10 and §6. A session stops by itself
 -- when the REAL client enters combat, shows a loading screen or puts the player in a group, when the
 -- profile switches and when the grids are unlocked from the settings panel. The CLI's unlock and
--- resetall refuse while a session runs, the stand-down stops the session before any module
--- suspends, and `/kcd diagnostics` carries a `sim` section.
+-- resetall, and the three spell-list resets (TS-1), refuse while a session runs, the stand-down
+-- stops the session before any module suspends, and `/kcd diagnostics` carries a `sim` section.
 --
 -- "Real" events here go through the kit's AceEvent (`mocks.__fireEvent`) or a cast-filter frame's
 -- own OnEvent, the way the client delivers them; "simulated" ones go through NS.Sim:Fire. Every case
@@ -176,6 +176,38 @@ test("Sim interference: /kcd resetall refuses while a session runs, and KickCDDB
     assertTrue(#lines >= 1 and lines[#lines]:find(NS.L[REFUSE], 1, true) ~= nil, table.concat(lines, " || "))
     assertTrue(deepEqual(before, env.snapshotDB()), "resetall wrote KickCDDB")
     assertTrue(NS.Sim:IsActive())
+    NS.Sim:Stop()
+end)
+
+-- The three spell-list resets are destructive too (test and sim re-look 2026-12-09, TS-1): the
+-- per-spec `/kcd spells reset`, the every-spec `/kcd spells resetall`, and the Spells page's
+-- Defaults popup, checked at its Yes (a session can start while the popup is open).
+-- red under: the spells verbs and KICKCD_RESET_SPELLS's OnAccept with no NS.Sim:IsActive() check.
+test("Sim interference: the spells resets and the Spells Defaults popup refuse while a session runs", function()
+    local env = running()
+    local NS = env.NS
+    for _, ctx in ipairs(NS.Settings.Helpers.__panels()) do ctx.panel:Show() end
+    NS.Settings.SpellsPanel:SeedSelectionToPlayer()
+    -- Mangle every stored list, so a reset that ran would show.
+    for _, byClass in pairs(NS.db.profile.spells) do
+        for _, list in pairs(byClass) do
+            if type(list) == "table" and list[1] then list[1].enabled = not list[1].enabled end
+        end
+    end
+    local before = env.snapshotDB()
+    local runs = {
+        { "spells reset", function() NS:OnSlashCommand("spells reset") end },
+        { "spells resetall", function() NS:OnSlashCommand("spells resetall") end },
+        { "the Defaults popup", function() env.mocks.StaticPopupDialogs["KICKCD_RESET_SPELLS"].OnAccept() end },
+    }
+    for _, run in ipairs(runs) do
+        local lines = said(NS, run[2])
+        assertTrue(#lines >= 1 and lines[#lines]:find(NS.L[REFUSE], 1, true) ~= nil,
+            run[1] .. ": " .. table.concat(lines, " || "))
+        env.advance(1)
+        assertTrue(deepEqual(before, env.snapshotDB()), run[1] .. " wrote KickCDDB")
+        assertTrue(NS.Sim:IsActive(), run[1] .. " stopped the session")
+    end
     NS.Sim:Stop()
 end)
 

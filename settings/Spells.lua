@@ -455,7 +455,12 @@ StaticPopupDialogs["KICKCD_RESET_SPELLS"] = {
     -- The same verb `/kcd spells reset` calls: the selected spec from the
     -- defaults, plus the player's racial when it is their own class. The
     -- [Spells] trace is the writer's (core/Database.lua), not this handler's.
+    -- Refused while a simulation runs, as `/kcd spells reset` is (the Sim major's host contract H5,
+    -- TS-1). Checked at Yes, not at show: a session can start while the popup is open.
     OnAccept = function()
+        if NS.Sim and NS.Sim:IsActive() then
+            return notify(L["End the simulation first (/kcd sim stop)."])
+        end
         if writer("ResetSpellList") then commitSoon() end
     end,
 }

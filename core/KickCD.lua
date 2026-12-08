@@ -817,6 +817,12 @@ local function spellsRefuse(self, sub, guard, msg, detail)
     return refuse(self, "Spells", "spells", sub, guard, msg, detail)
 end
 
+-- The spell-list resets are destructive while a simulation runs (the Sim major's host contract H5,
+-- test and sim re-look 2026-12-09 TS-1), as `/kcd resetall` is: they refuse, writing nothing. The
+-- check is here, in the routes, never in Database's writers, which *Reset all settings* also reaches
+-- after it has stopped the session (options-ui-§15).
+local function simRunning() return NS.Sim and NS.Sim:IsActive() end
+
 local function spellsList(self, rest)
     local args = tokenize(rest)
     local class, spec, bad = resolveClassSpec(args, 1)
@@ -953,6 +959,9 @@ local function spellsReset(self, rest)
         return spellsRefuse(self, "reset", "class/spec unresolved", NS.Util.SpellsWords("Could not determine class+spec"))
     end
     if not self.Database then return spellsRefuse(self, "reset", "db not ready", "db not ready") end
+    if simRunning() then
+        return spellsRefuse(self, "reset", "simulation running", NS.L["End the simulation first (/kcd sim stop)."])
+    end
     if not self.Database:ResetSpellList(class, spec) then
         return p(self, "db not ready")
     end
@@ -983,6 +992,9 @@ local SPELLS_COMMANDS = {
         function(self)
             if not (self.Database and self.Database.ResetAllSpells) then
                 return spellsRefuse(self, "resetall", "db not ready", "Database not ready")
+            end
+            if simRunning() then
+                return spellsRefuse(self, "resetall", "simulation running", NS.L["End the simulation first (/kcd sim stop)."])
             end
             self.Database:ResetAllSpells()
             p(self, "spells reset to defaults")
