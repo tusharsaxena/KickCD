@@ -120,6 +120,10 @@ local function standDown()
     -- still up to take the cleanup. Covers `disable` and the perf hold alike.
     if NS.Sim and NS.Sim.IsActive and NS.Sim:IsActive() then NS.Sim:Stop("standDown") end
     if NS.State and NS.State.StandDown then NS.State.StandDown() end
+    -- The WoW Forever probe (modules/Probe.lua) is a debug recorder, not a module, and
+    -- slash-commands-§7 carves no debug surface out: its events, its post-cast read and its
+    -- db.global.probe writes stop here (KCD-2). The record stays; start it again once up.
+    if NS.Probe and NS.Probe.IsRunning and NS.Probe.IsRunning() then NS.Probe.Stop() end
     eachModule(true, function(m) if m.Suspend then m:Suspend() end end)
     -- The Spells editor is a settings page rather than an AceAddon module, so it
     -- is not in the loop above -- but its five subscriptions (two bus messages,

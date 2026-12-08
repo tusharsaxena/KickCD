@@ -31,13 +31,14 @@ local function slash(inst, line) inst.NS:OnSlashCommand(line) end
 local function store(inst) return inst.NS.db.global.probe end
 local function last(inst) local s = store(inst); return s.entries[#s.entries] end
 
-local function frame(inst) return inst.NS.Probe._state.frame end
+local function target(inst) return inst.NS.Probe._state.target end
 
---- Fire `event` on the probe's private frame, as the client would.
+--- Fire `event` at the probe's private AceEvent target, as AceEvent would: the handler it holds.
 local function fire(inst, event, ...)
-    local f = frame(inst)
-    assertTrue(f ~= nil and f.__events[event] ~= nil, event .. " is not registered on the probe frame")
-    f:_fire(event, ...)
+    local f = target(inst)
+    local handler = f and f.__events[event]
+    assertTrue(type(handler) == "function", event .. " is not registered on the probe's target")
+    handler(event, ...)
 end
 
 -- ── the verbs ───────────────────────────────────────────────────────────────
@@ -89,7 +90,7 @@ end)
 test("Probe: stop unregisters every event and stamps the record; start again resumes it", function()
     local inst = forever()
     slash(inst, "debug probe start")
-    local f = frame(inst)
+    local f = target(inst)
     assertTrue(next(f.__events) ~= nil, "the probe registers while running")
     slash(inst, "debug probe stop")
     assertNil(next(f.__events), "nothing stays registered")

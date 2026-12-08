@@ -2077,7 +2077,7 @@ Total.
 - with LibKa0s absent `/kcd profile` prints the library-absent line and switches nothing
 - with LibKa0s absent and the addon disabled, `/kcd profile` is not refused
 
-### test_disabled.lua (20)
+### test_disabled.lua (22)
 
 - baseline: an ENABLED addon registers something worth standing down
 - DISABLED: the registration set is EMPTY, by count and by name
@@ -2090,6 +2090,8 @@ Total.
 - DISABLED: both diagnostics forms write the report and stand nothing up
 - DISABLED: the launcher's LEFT click opens the settings panel and writes nothing
 - DISABLED: the RIGHT click's menu keeps Enabled live and grays Locked
+- DISABLED: a running Forever probe stops with the addon: no registration, no timer, no write
+- DISABLED: `debug probe start` refuses on the disabled line and writes nothing
 - RE-ENABLED: the registration set comes back, exactly
 - the Cooldown Manager cache's invalidator is in the set, and stands down with it
 - RE-ENABLED: it rebuilds from CURRENT state, not from a snapshot
@@ -2431,7 +2433,7 @@ Total.
 | test_slash.lua | 53 |
 | test_slash_degraded.lua | 21 |
 | test_slash_profile.lua | 15 |
-| test_disabled.lua | 20 |
+| test_disabled.lua | 22 |
 | test_opensettings.lua | 8 |
 | test_perfsetup.lua | 25 |
 | test_perfsetup_latch.lua | 7 |
@@ -2451,4 +2453,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1957** |
+| **Total** | **1959** |

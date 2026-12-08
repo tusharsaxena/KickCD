@@ -508,6 +508,52 @@ end)
 -- Step 9: back up, from CURRENT state
 -- ---------------------------------------------------------------------------
 
+test("DISABLED: a running Forever probe stops with the addon: no registration, no timer, no write", function()
+    -- slash-commands-§7 (What MUST stand down) has no carve-out for a debug recorder: the probe's
+    -- twelve events, its post-cast read and its db.global.probe writes all go with the addon (KCD-2,
+    -- KCD-6). The post-cast read is ARMED first, so "no timer" can fail.
+    --
+    -- red under: drop the NS.Probe.Stop call from core/LifecycleSetup.lua's standDown
+    local inst = baseline()
+    local P = inst.NS.Probe
+    assertTrue(P.Start(), "sanity: the probe starts on an enabled addon")
+    P.OnEvent("UNIT_SPELLCAST_SUCCEEDED", "player", "cast", 1766)
+    assertTrue(#inst.mocks.__timers() > 0, "sanity: the post-cast read is armed")
+
+    setEnabled(inst, false, true)
+    assertFalse(P.IsRunning(), "the stand-down stops the probe")
+    local _, n = registrations(inst)
+    assertEqual(n, 0, "a disabled addon's probe must be registered for nothing; still live: " .. survivors(inst))
+    assertEqual(#inst.mocks.__timers(), 0, "the probe's post-cast read must be canceled")
+
+    local before = svSnapshot(inst)
+    inst.mocks.__fireEvent("PLAYER_REGEN_DISABLED")
+    P.OnEvent("PLAYER_REGEN_DISABLED")
+    -- Defense in depth: even a running flag left set records nothing while the addon stands down.
+    P._state.running = true
+    assertNil(P.Record("combat", {}), "a stood-down addon records nothing")
+    P._state.running = false
+    local writes = svDiff(before, svSnapshot(inst))
+    assertEqual(#writes, 0, "a stood-down probe wrote: " .. table.concat(writes, ", "))
+end)
+
+test("DISABLED: `debug probe start` refuses on the disabled line and writes nothing", function()
+    -- red under: drop the IsDown refusal from modules/Probe.lua's P.Start
+    local inst = baseline()
+    setEnabled(inst, false)
+    local Sl = inst.mocks.LibStub("LibKa0s-Slash-1.0", true)
+    local expected = Sl.DISABLED_LINE_FORMAT:format("Ka0s KickCD", "/kcd enable")
+    local before = svSnapshot(inst)
+    local lines = say(inst, function() inst.NS:OnSlashCommand("debug probe start") end)
+    assertEqual(#lines, 1, "one line: " .. table.concat(lines, " / "))
+    assertEqual(lines[1], expected, "the collection's disabled line, byte for byte")
+    assertFalse(inst.NS.Probe.IsRunning(), "the probe did not start")
+    local _, n = registrations(inst)
+    assertEqual(n, 0, "and registered nothing: " .. survivors(inst))
+    local writes = svDiff(before, svSnapshot(inst))
+    assertEqual(#writes, 0, "a refused start wrote: " .. table.concat(writes, ", "))
+end)
+
 test("RE-ENABLED: the registration set comes back, exactly", function()
     local inst, before = baseline()
     setEnabled(inst, false)

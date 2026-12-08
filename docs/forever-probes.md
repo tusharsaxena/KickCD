@@ -17,7 +17,7 @@ sheet:
 
 | Verb | What it does |
 |---|---|
-| `/kcd debug probe start` | Starts recording, stamps the record with the client key, its version and build, and the addon version, and writes a `start` entry. |
+| `/kcd debug probe start` | Starts recording, stamps the record with the client key, its version and build, and the addon version, and writes a `start` entry. While the addon is disabled it refuses on the disabled line (the perf line during a capture), and disabling the addon stops a running probe; the record stays. |
 | `/kcd debug probe stop` | Stops recording: every probe event unregistered, every pending read canceled. |
 | `/kcd debug probe status` (or bare `/kcd debug probe`) | One chat line: running or stopped, entries against the cap, dropped count, client and build. |
 | `/kcd debug probe clear` | Drops the record. While running, recording goes on in a fresh record. |

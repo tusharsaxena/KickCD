@@ -341,9 +341,9 @@ client patch that may have retired an event it listens to.
 
 The `probe` row in `core/KickCD.lua`, answered by `modules/Probe.lua` (the WoW Forever port,
 MKF-KC-16). It is not a report: it records client facts into `db.global.probe` inside `KickCDDB`
-while started, on a private frame that no simulated event reaches, and each verb answers one chat
+while started, on a private AceEvent target that no simulated event reaches, and each verb answers one chat
 line (`probe: running, 12 entries (cap 500), forever 1.60.1 71037`). The kinds it records and the
-probes they answer are in [forever-probes.md](forever-probes.md).
+probes they answer are in [forever-probes.md](forever-probes.md). It stands down with the addon: disabling stops it, and a start while disabled refuses on the disabled line.
 
 **Use it when** a WoW Forever fact the port shipped a safe default for needs its answer from the
 live client.

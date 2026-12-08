@@ -26,10 +26,12 @@ local P = NS.Probe
 -- game mode (U23).
 --
 -- WHAT IT IS NOT. Session-only: a reload or relog stops it (the record stays; start it again), like
--- the debug flag. It is not a capture path: it registers on a private frame, never through
--- NS.RegisterEventList, so no simulated event reaches it and it changes nothing the addon draws. It
--- records nothing while a simulation runs (the start refuses; an entry during one is dropped), so
--- every fact is the live client's. Every value passes `plain` first: a secret, a function or a table
+-- the debug flag. It is not a capture path: it registers on a private AceEvent target
+-- (NS.NewBusTarget, events-frames-taint-§1), never through NS.RegisterEventList, so no simulated
+-- event reaches it and it changes nothing the addon draws. It records nothing while a simulation
+-- runs (the start refuses; an entry during one is dropped), so every fact is the live client's. It
+-- stands down with the addon (slash-commands-§7): the stand-down stops it, the start refuses on the
+-- disabled line (or the perf line) while the addon is down, and an entry while down is dropped. Every value passes `plain` first: a secret, a function or a table
 -- never reaches the SavedVariables, and a long string is cut at TEXT_MAX. The reads below are client
 -- reads no handler of the addon makes, read here and nowhere else (the LootHistory precedent).
 
@@ -55,7 +57,7 @@ P.EVENTS = {
 local CAST_UNITS = { target = true, focus = true }
 
 local Compat = NS.Compat
-local state = { running = false, frame = nil, timers = {}, rejected = {}, lastBook = nil }
+local state = { running = false, target = nil, timers = {}, rejected = {}, lastBook = nil }
 P._state = state
 
 -- ── values ────────────────────────────────────────────────────────────────────────────────
@@ -145,10 +147,12 @@ local function simActive()
     return sim ~= nil and type(sim.IsActive) == "function" and sim:IsActive() == true
 end
 
---- Append one entry; drop the oldest non-start entry past CAP. Nothing while stopped or while a
---- simulation runs. Answers the entry, or nil.
+local function isDown() return NS.IsDown ~= nil and NS.IsDown() == true end
+
+--- Append one entry; drop the oldest non-start entry past CAP. Nothing while stopped, while a
+--- simulation runs or while the addon stands down. Answers the entry, or nil.
 function P.Record(kind, entry)
-    if not state.running or simActive() then return nil end
+    if not state.running or simActive() or isDown() then return nil end
     local store = P.Store(true)
     if not store then return nil end
     entry = entry or {}
@@ -385,7 +389,7 @@ local HANDLERS = {
 }
 P._handlers = HANDLERS
 
---- A client event reaching the probe frame. A raise is recorded as an entry, never thrown.
+--- A client event reaching the probe's target. A raise is recorded as an entry, never thrown.
 function P.OnEvent(event, ...)
     local fn = HANDLERS[event]
     if not (fn and state.running) then return end
@@ -395,27 +399,39 @@ end
 
 -- ── the verbs ─────────────────────────────────────────────────────────────────────────────
 
-local function frame()
-    if not state.frame and type(_G.CreateFrame) == "function" then
-        state.frame = _G.CreateFrame("Frame")
-        state.frame:SetScript("OnEvent", function(_, event, ...) P.OnEvent(event, ...) end)
-    end
-    return state.frame
+-- The private AceEvent target (events-frames-taint-§1: ordinary event traffic rides AceEvent),
+-- made on first need. Nil without AceEvent, and the start then answers "unavailable".
+local function target()
+    if not state.target then state.target = NS.NewBusTarget and NS.NewBusTarget() or nil end
+    return state.target
 end
+
+local function onEvent(event, ...) P.OnEvent(event, ...) end
 
 function P.IsRunning() return state.running end
 
---- Start recording. Answers false and a reason when it cannot.
+--- The refusal while the addon stands down: the reason word and the line the verb prints, the perf
+--- line during a capture (it holds the same latch) and the collection's disabled line otherwise.
+local function downRefusal()
+    if NS.Perf and NS.Perf.on then
+        return "perf capture", NS.L and NS.L["A performance capture is running: finish it first (/kcd perf finish)."]
+    end
+    local cli = NS.Slash and NS.Slash.cli
+    return "stood down", cli and cli.DisabledLine and cli:DisabledLine() or nil
+end
+
+--- Start recording. Answers false, a reason and, for a stand-down, the line to print when it cannot.
 function P.Start()
     if state.running then return false, "already running" end
+    if isDown() then return false, downRefusal() end
     if simActive() then return false, "simulation" end
     local store = P.Store(true)
-    local f = frame()
-    if not (store and f) then return false, "unavailable" end
+    local t = target()
+    if not (store and t) then return false, "unavailable" end
     stamp(store)
     store.started, store.stopped = _G.time and _G.time() or 0, nil
     state.running, state.lastBook = true, nil
-    for _, event in ipairs(P.EVENTS) do NS.SafeRegisterEvent(f, event, nil, state.rejected) end
+    for _, event in ipairs(P.EVENTS) do NS.SafeRegisterEvent(t, event, onEvent, state.rejected) end
     local rejected = {}
     for i, name in ipairs(state.rejected) do rejected[i] = plain(name) end
     store.rejected = rejected
@@ -428,8 +444,8 @@ function P.Stop()
     if not state.running then return false, "not running" end
     P.Record("stop", {})
     state.running = false
-    local f = state.frame
-    if f and f.UnregisterAllEvents then f:UnregisterAllEvents() end
+    local t = state.target
+    if t and t.UnregisterAllEvents then t:UnregisterAllEvents() end
     cancelTimers()
     local store = P.Store(false)
     if store then store.stopped = _G.time and _G.time() or 0 end
@@ -465,9 +481,9 @@ local function say(line) NS.Util.print(line) end
 
 local VERBS = {
     start = function()
-        local ok, why = P.Start()
+        local ok, why, line = P.Start()
         if ok then return say("probe started; /kcd debug probe stop ends it. The record is saved at logout.") end
-        say(("probe not started: %s"):format(why))
+        say(line or ("probe not started: %s"):format(why))
     end,
     stop = function()
         local ok, why = P.Stop()
