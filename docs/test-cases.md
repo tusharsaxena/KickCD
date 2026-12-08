@@ -2077,11 +2077,13 @@ Total.
 - with LibKa0s absent `/kcd profile` prints the library-absent line and switches nothing
 - with LibKa0s absent and the addon disabled, `/kcd profile` is not refused
 
-### test_disabled.lua (22)
+### test_disabled.lua (24)
 
 - baseline: an ENABLED addon registers something worth standing down
 - DISABLED: the registration set is EMPTY, by count and by name
 - DISABLED: nothing is left armed to wake up
+- DISABLED: the skin notice's combat retry is canceled with the addon
+- DISABLED: a debounced set-log line is settled, its timer canceled, with the addon
 - DISABLED: every frame that was on screen is off it
 - DISABLED: firing every event it USED to watch changes nothing
 - DISABLED: a settings change does not bring it back
@@ -2433,7 +2435,7 @@ Total.
 | test_slash.lua | 53 |
 | test_slash_degraded.lua | 21 |
 | test_slash_profile.lua | 15 |
-| test_disabled.lua | 22 |
+| test_disabled.lua | 24 |
 | test_opensettings.lua | 8 |
 | test_perfsetup.lua | 25 |
 | test_perfsetup_latch.lua | 7 |
@@ -2453,4 +2455,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1959** |
+| **Total** | **1961** |

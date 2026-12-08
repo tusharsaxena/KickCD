@@ -141,6 +141,10 @@ local function standDown()
     -- preview put back, a held combat start dropped), so it comes back on the next login the
     -- addon stands up for (core/SkinSetup.lua).
     if NS.HideSkinPicker then NS.HideSkinPicker() end
+    -- The two one-shot timers outside the modules (KCD-3): the skin notice's combat retry, and the
+    -- settings layer's debounced [Set] lines, logged now rather than left armed.
+    if NS.CancelSkinNotice then NS.CancelSkinNotice() end
+    if NS.Settings and NS.Settings.FlushPendingSets then NS.Settings.FlushPendingSets() end
 end
 
 --- Stand the addon back up, FROM CURRENT STATE rather than from a snapshot

@@ -492,9 +492,17 @@ end
 -- A release that wants every account to learn skins exist raises lib.SKIN_NOTICE_VERSION. The first
 -- addon to ask in a session claims the notice and shows the picker; every other addon records the
 -- version and stays quiet. The record is `db.global.skinNotice`, a number: account-wide, so a profile
--- switch never shows it twice. In combat nothing is claimed; it asks again every NOTICE_RETRY seconds until combat ends.
+-- switch never shows it twice. In combat nothing is claimed; it asks again every NOTICE_RETRY seconds until combat ends,
+-- on a C_Timer.NewTimer handle the stand-down cancels (NS.CancelSkinNotice; slash-commands-§7, KCD-3).
 local NOTICE_RETRY = 5   -- seconds between asks while the player is in combat
-local noticeWaiting = false
+local noticeTimer = nil
+
+--- Cancel a pending combat retry of the notice. The stand-down calls it; a later login asks again.
+function NS.CancelSkinNotice()
+    local h = noticeTimer
+    noticeTimer = nil
+    if h and h.Cancel then h:Cancel() end
+end
 
 local function noticeGlobal()
     local d = NS.db
@@ -516,10 +524,9 @@ function NS.MaybeShowSkinNotice()
     end
     local spec = NS.SkinPickerSpec()
     local frame, why = O.SkinNotice(spec, noticeStore)
-    if why == "combat" and not noticeWaiting and type(_G.C_Timer) == "table" and _G.C_Timer.After then
-        noticeWaiting = true
-        _G.C_Timer.After(NOTICE_RETRY, function()
-            noticeWaiting = false
+    if why == "combat" and not noticeTimer and type(_G.C_Timer) == "table" and _G.C_Timer.NewTimer then
+        noticeTimer = _G.C_Timer.NewTimer(NOTICE_RETRY, function()
+            noticeTimer = nil
             NS.MaybeShowSkinNotice()
         end)
     end

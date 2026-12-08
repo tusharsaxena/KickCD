@@ -247,6 +247,40 @@ test("DISABLED: nothing is left armed to wake up", function()
     assertEqual(#inst.mocks.__timers(), 0, "a disabled addon armed a timer after the fact")
 end)
 
+test("DISABLED: the skin notice's combat retry is canceled with the addon", function()
+    -- Step 4 for the one-shot the notice used to arm with C_Timer.After, which hands back no handle
+    -- and so cannot be canceled: in combat the notice asks again every 5 seconds, and a stand-down
+    -- inside that window must leave nothing to wake up (KCD-3).
+    --
+    -- red under: arm the retry with C_Timer.After again, or drop NS.CancelSkinNotice from standDown
+    local inst = baseline()
+    local NS, mocks = inst.NS, inst.mocks
+    NS.db.global.skinNotice = nil
+    mocks.LibStub("LibKa0s-Options-1.0").__noticeClaimed = nil
+    mocks.InCombatLockdown = function() return true end
+    local _, why = NS.MaybeShowSkinNotice()
+    assertEqual(why, "combat", "sanity: the notice waits out combat")
+    assertTrue(#mocks.__timers() > 0, "sanity: the retry is armed")
+    setEnabled(inst, false, true)
+    assertEqual(#mocks.__timers(), 0, "a disabled addon must leave the notice retry canceled")
+end)
+
+test("DISABLED: a debounced set-log line is settled, its timer canceled, with the addon", function()
+    -- The per-path [Set] debounce (settings/SchemaSetup.lua's logSet) is armed only while the debug
+    -- log is on. It used to be a C_Timer.After, so a stand-down inside its window left it armed
+    -- (KCD-3). The line is logged at once instead, and the timer goes.
+    --
+    -- red under: arm logSet's debounce with C_Timer.After again
+    local inst = baseline()
+    local NS, mocks = inst.NS, inst.mocks
+    NS.State.debug = true
+    NS.Settings.Helpers.SetAndRefresh("locked", false)
+    assertTrue(#mocks.__timers() > 0, "sanity: the set-log debounce is armed")
+    setEnabled(inst, false, true)
+    assertEqual(#mocks.__timers(), 0, "a disabled addon must leave no set-log debounce armed")
+    assertTrue(NS.DebugLog:FindLine("[Set] locked = false"), "the pending line was logged, not lost")
+end)
+
 test("DISABLED: every frame that was on screen is off it", function()
     -- Step 5, and it is enforced at the SOURCE rather than by hiding: the show ladders' first rung
     -- asks the latch (NS.IsDown), so a combat transition, a target swap or a settings change cannot

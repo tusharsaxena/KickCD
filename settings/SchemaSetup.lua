@@ -53,15 +53,25 @@ NS.Settings.WRITE_THROUGH = { "enabled", "locked" }
 -- every throttled drag tick (~20/sec), so a per-path TRAILING debounce
 -- collapses a whole drag/gesture to a single line carrying the final value,
 -- emitted SET_LOG_DEBOUNCE after the last write. Each write bumps a per-path
--- generation token and schedules a fresh timer; only the timer whose token is
--- still current fires, so earlier writes in the gesture are superseded rather
--- than each producing their own line. String-building stays behind the debug
+-- generation token, cancels that path's armed timer and schedules a fresh one;
+-- only the timer whose token is still current fires, so earlier writes in the
+-- gesture are superseded rather than each producing their own line. The timers
+-- are C_Timer.NewTimer handles, never C_Timer.After, so the stand-down's flush
+-- cancels every one of them (slash-commands-§7, KCD-3). String-building stays behind the debug
 -- gate (debug-logging-§4 zero-alloc): the library asks debugEnabled before it formats, and the
 -- extra per-tick timers only exist while debug is on.
 local SET_LOG_DEBOUNCE = 0.3
 -- pendingSet[path] = { value, seq }: the value the timer will log, and when it
 -- was written, so a flush can put several pending lines back in write order.
 local pendingSet, setGen, setSeq = {}, {}, 0
+-- setTimer[path] = the armed debounce's handle, canceled by a flush or a newer write.
+local setTimer = {}
+
+local function cancelSetTimer(path)
+    local h = setTimer[path]
+    setTimer[path] = nil
+    if h and h.Cancel then h:Cancel() end
+end
 
 local function fmtSetValue(v)
     if type(v) ~= "table" then return tostring(v) end
@@ -78,8 +88,10 @@ local function debugOn() return NS.State ~= nil and NS.State.debug == true end
 --- line left pending from a write just before it would otherwise print AFTER the
 --- act, carrying a value the act has since replaced. Each path's generation is
 --- bumped rather than cleared, so the retired timer cannot match a later write
---- that starts counting again.
+--- that starts counting again. Every armed handle is canceled, so the
+--- stand-down (core/LifecycleSetup.lua) calls this to leave nothing armed.
 local function flushPendingSets()
+    for path in pairs(setTimer) do cancelSetTimer(path) end
     if next(pendingSet) == nil then return end
     local order = {}
     for path, p in pairs(pendingSet) do order[#order + 1] = { path = path, value = p[1], seq = p[2] } end
@@ -101,8 +113,10 @@ local function logSet(path, shown)
     pendingSet[path] = { shown, setSeq }
     local gen = (setGen[path] or 0) + 1
     setGen[path] = gen
-    _G.C_Timer.After(SET_LOG_DEBOUNCE, function()
+    cancelSetTimer(path)
+    setTimer[path] = _G.C_Timer.NewTimer(SET_LOG_DEBOUNCE, function()
         if setGen[path] ~= gen then return end   -- superseded by a later write
+        setTimer[path] = nil
         local p = pendingSet[path]
         pendingSet[path] = nil
         setGen[path] = nil
