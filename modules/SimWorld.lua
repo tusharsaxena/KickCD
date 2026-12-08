@@ -123,6 +123,15 @@ function W.StartCast(key, cast)
     }
 end
 
+--- Enemy `key`'s cast is pushed back: its end moves `seconds` later (UNIT_SPELLCAST_DELAYED, or
+--- CHANNEL_UPDATE for a channel; the drivers fire it). The start stays, so the readers answer the
+--- longer duration and the bar's range grows.
+function W.DelayCast(key, seconds)
+    local w = world()
+    local e = w and w.enemies[key]
+    if e and e.cast then e.cast.duration = e.cast.duration + (tonumber(seconds) or 0) end
+end
+
 --- Enemy `key`'s cast ends (kicked, completed or stopped).
 function W.EndCast(key)
     local w = world()

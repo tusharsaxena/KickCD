@@ -32,7 +32,7 @@ check in the WoW Forever theme names its client (`Client: Retail.`, `Client: WoW
 | FOCUS-1 – 19 | Focus tracking | both | The second instance, independent gating, link, unlink, copy styling, per-unit alpha and tint |
 | LABEL-1 – 17 | Text label | both | Every label control, visibility follow, the drag strip clearing the label, rapid changes, the class color in the preview and after a target or focus swap |
 | SPELLS-1 – 24 | Spell lists | both | Spec, talent and pet rebuilds, the Spells page and `/kcd spells`, resets, racials, the two ids the 2026-11-15 seed check corrected, WoW Forever's default lists, its ranks as one row, Feral Charge's forms an existing Forever profile's seed, the Forever add gate and the Forever Spells page and words |
-| SIM-1 – 24 | Simulator | both | `/kcd sim`: the duration probe, the party of sample characters, refusals, the four scenarios, the docked sim strip on the grids and a free cast bar, auto-stops, destructive refusals, stand-down, diagnostics, the step panel pinned up for the session, target and focus casting together, the step delay slider, a slow pace keeping the story, the Master controls Sim mode box, the box ticked while the step panel is open or a sim runs, every start path showing the step panel, the party read from the library alone, the sim strip docked on the hidden drag strip, the spell-list resets refusing during a session |
+| SIM-1 – 25 | Simulator | both | `/kcd sim`: the duration probe, the party of sample characters, refusals, the four scenarios, the docked sim strip on the grids and a free cast bar, auto-stops, destructive refusals, stand-down, diagnostics, the step panel pinned up for the session, target and focus casting together, the step delay slider, a slow pace keeping the story, the Master controls Sim mode box, the box ticked while the step panel is open or a sim runs, every start path showing the step panel, the party read from the library alone, the sim strip docked on the hidden drag strip, the spell-list resets refusing during a session, a pushed-back cast |
 | DIAG-1 – 49 | Debug and diagnostics | both | `/kcd debug` subcommands, the report verbs in the console with one chat pointer, the traces, the console and its chrome, the perf panel, `/kcd diagnostics`, resizing the console, copy window and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own Slash and Lifecycle lines, state lines at enable, Clear re-arming the gates, the interrupt dump's secret sentinel, no line under any window title, the library windows' header band, their settings marks opening KickCD's panel |
 | DEGRADED-1 – 17 | Library-absent install | both | `libs/LibKa0s` renamed aside: fallbacks, refusals, the shared cause clause, restore, plain sub-help rows, the interrupt dump's sentinel, the HUD on its stored picks, the reports in chat |
 | SKIN-1 – 50 | Skins | both | The skinning rollout: Ka0s Default's one HUD change (O2), the one-time reset per profile, the Skin tab, each skin live on the HUD, the "Use the skin's ..." boxes, the settings pages and tool surfaces on the skin, the font and texture overrides, Ignore fonts (the HUD included), EllesmereUI on and off, the copy, profiles, combat, the first-run skin picker and its preview, Apply, gear, stand-down, combat and cross-addon queue, then LibKa0s v1.82.0: the Font outline, From skin flags and their one-time step, `/kcd skin`, HUD and window width parity, picked HUD fonts kept off the skin, a stored pick of the deleted Friz, the skin list closing on an outside press, the Spells page's icons cropped and edged, the round 6 picker copy and its unlock eye, the Font shadow row following its skin box, the charges badge's shadow |
@@ -1316,6 +1316,14 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   unchanged. The session keeps playing through all three. `/kcd sim stop`, then each of the three again
   → each resets as before. Fail: a reset that runs during the session, a refusal that stops the session,
   or a reset refused once the session has stopped. Result:
+- **SIM-25. A cast pushed back in the `boss` scenario (test and sim re-look 2026-12-09, TS-3).**
+  `/kcd lock`, open the step panel with `/kcd sim`, pick `boss` and play it step by step from the
+  panel. At "Hollow King: cast 4" the target bar starts filling; at the next
+  step, "Hollow King's cast is pushed back", the bar's fill steps back (the cast now ends a second
+  later) and its time text grows by a second. Your kick at the next step still ends the cast. Let a
+  second run play on its own at a **Simulation step delay** of 4 → the pushed-back cast is still on the
+  bar when the kick lands. Fail: a bar that does not move at the pushback, a cast that ends at its old
+  end, or a Lua error. Result:
 
 ## DIAG
 
@@ -2211,7 +2219,7 @@ The LibKa0s v1.124.0 re-vendor run (RV124A-KC of Ka0sAddonsCommonTasks `docs/202
 
 The same run's PS-KC (LibKa0s#120, WidgetsDragHandle 18, Widgets 31) hands both drag strips' placement and width to the library's place spec, on a block spanning the display and the label and anchored cast bar beside it, and docks the sim strip `dock = "anchor"` on the drag strip: it adds GRID-28, CAST-24 and SIM-23, and SIM-12's expected strip (along the grid's top edge, above its label, as wide as the grid) still holds by default. Owed: GRID-28, CAST-24, SIM-23.
 
-The test and sim mode re-look of 2026-12-09 (`docs/test-sim/2026-12-09/`) refuses the three spell-list resets during a session (TS-1): it adds SIM-24. Owed: SIM-24.
+The test and sim mode re-look of 2026-12-09 (`docs/test-sim/2026-12-09/`) refuses the three spell-list resets during a session (TS-1) and pushes back the `boss` scenario's fourth cast (TS-3): it adds SIM-24 and SIM-25. Owed: SIM-24, SIM-25.
 
 ## Help glyph (2026-11-27)
 

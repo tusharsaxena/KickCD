@@ -238,6 +238,7 @@ function TIMELINES.boss()
         cast(k, L["%s: cast 3, a channel"]:format(n), { channel = true }),
         partyKick(KICKER.tank, k),
         cast(k, L["%s: cast 4"]:format(n)),
+        step("Delay", { enemy = k, label = L["%s's cast is pushed back"]:format(n) }),
         kick(k),
         step("Expire", { spell = "kick",
             label = charged and L["Your kick's charges come back"] or L["Your kick comes back"] }),

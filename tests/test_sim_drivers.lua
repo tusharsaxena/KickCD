@@ -84,7 +84,7 @@ test("SimDrivers: the module publishes DRIVERS and EVENTS, one EVENTS row per dr
     local D = NS.SimDrivers
     assertTrue(type(D) == "table" and type(D.DRIVERS) == "table" and type(D.EVENTS) == "table")
     for _, kind in ipairs({ "Setup", "Combat", "Target", "Focus", "CastStart", "ChannelStart", "Interruptible",
-        "Kick", "PartyKick", "Complete", "Cc", "Die", "Leave", "Expire" }) do
+        "Kick", "PartyKick", "Complete", "Cc", "Die", "Leave", "Expire", "Delay" }) do
         assertTrue(type(D.DRIVERS[kind]) == "function", "no driver for " .. kind)
         assertTrue(type(D.EVENTS[kind]) == "table" and #D.EVENTS[kind] > 0, "no EVENTS row for " .. kind)
     end
@@ -225,6 +225,61 @@ test("SimDrivers Interruptible: flips the flag and fires UNIT_SPELLCAST_INTERRUP
         assertEqual(ctx.names(), "UNIT_SPELLCAST_INTERRUPTIBLE")
         assertEqual(ctx.events[1][2], "target")
         assertEqual(ctx.world.enemies.a.cast.notInterruptible, false)
+    end)
+end)
+
+-- ── pushback (test and sim re-look 2026-12-09, TS-3) ────────────────────────
+--
+-- The cast bar routes UNIT_SPELLCAST_DELAYED and UNIT_SPELLCAST_CHANNEL_UPDATE to OnCastDelayed,
+-- and no step fired either. The Delay kind lengthens the held cast by D.PUSHBACK story seconds (at
+-- the pace) and fires the client's event per unit showing it, with (unit, castGUID, spellID).
+-- red under: no Delay driver, or one that fires without lengthening the cast the readers answer.
+test("SimDrivers Delay: lengthens the held cast and fires UNIT_SPELLCAST_DELAYED per unit showing it", function()
+    inSession(function(ctx)
+        local NS, D = ctx.NS, ctx.D
+        casting(ctx, "a", { "target", "focus" })
+        local cast = ctx.world.enemies.a.cast
+        local before = cast.duration
+        local detail = ctx.play({ kind = "Delay", enemy = "a" })
+        assertEqual(ctx.names(), "UNIT_SPELLCAST_DELAYED,UNIT_SPELLCAST_DELAYED")
+        assertEqual(ctx.events[1][2], "target"); assertEqual(ctx.events[2][2], "focus")
+        assertEqual(ctx.events[1][3], cast.castGUID); assertEqual(ctx.events[1][4], ENEMY_SPELL)
+        assertTrue(type(D.PUSHBACK) == "number" and D.PUSHBACK > 0, "no D.PUSHBACK")
+        assertEqual(cast.duration, before + D.PUSHBACK * D.Pace())
+        assertEqual(NS.Compat.UnitCastingDuration("target"):GetTotalDuration(), before + D.PUSHBACK * D.Pace())
+        assertEqual(detail, NS.L["pushed back"])
+    end)
+end)
+
+test("SimDrivers Delay: a channel fires UNIT_SPELLCAST_CHANNEL_UPDATE; no cast fires nothing", function()
+    inSession(function(ctx)
+        local NS = ctx.NS
+        casting(ctx, "a", { "target" }, { kind = "ChannelStart", enemy = "a", spell = CHANNEL_SPELL, duration = 5 })
+        ctx.play({ kind = "Delay", enemy = "a" })
+        assertEqual(ctx.names(), "UNIT_SPELLCAST_CHANNEL_UPDATE")
+        assertEqual(ctx.events[1][4], CHANNEL_SPELL)
+        ctx.play({ kind = "Target", enemy = "b" })
+        ctx.reset()
+        assertEqual(ctx.play({ kind = "Delay", enemy = "b" }), NS.L["no cast"])
+        assertEqual(ctx.names(), "")
+    end)
+end)
+
+-- red under: endOnTime's timer armed once at the cast's start, so a pushed-back cast ends at its old end.
+test("SimDrivers Delay: a pushed-back cast runs to its new end, not the old one", function()
+    inSession(function(ctx)
+        local D = ctx.D
+        casting(ctx, "a", { "target" })
+        local cast = ctx.world.enemies.a.cast
+        local oldEnd = cast.duration
+        ctx.play({ kind = "Delay", enemy = "a" })
+        ctx.reset()
+        ctx.env.advance(oldEnd)
+        assertEqual(ctx.names(), "", "the pushed-back cast ended at its old end")
+        assertTrue(ctx.world.enemies.a.cast == cast, "the world dropped the cast early")
+        ctx.env.advance(D.PUSHBACK * D.Pace())
+        assertEqual(ctx.names(), "UNIT_SPELLCAST_SUCCEEDED,UNIT_SPELLCAST_STOP")
+        assertNil(ctx.world.enemies.a.cast)
     end)
 end)
 

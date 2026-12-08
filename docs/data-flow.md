@@ -153,6 +153,7 @@ Each simulator step is one driver call (`modules/SimDrivers.lua`, KC-07; `Setup`
 | `CastStart {enemy, spell, duration, uninterruptible?}` | `StartCast` | `UNIT_SPELLCAST_START` per unit | - |
 | `ChannelStart` | `StartCast` (a channel) | `UNIT_SPELLCAST_CHANNEL_START` per unit | - |
 | `Interruptible {enemy}` | `SetInterruptible` | `UNIT_SPELLCAST_INTERRUPTIBLE` per unit (`_NOT_INTERRUPTIBLE` with `interruptible = false`) | no cast |
+| `Delay {enemy}` | `DelayCast` (the end moves `PUSHBACK` = 1 story second later, at the pace) | `UNIT_SPELLCAST_DELAYED` per unit (a channel: `_CHANNEL_UPDATE`) | no cast (detail only) |
 | `Kick {enemy}` | `StartCooldown` (15 s) or `UseCharge` (15 s recharge); `EndCast` | `UNIT_SPELLCAST_SUCCEEDED` (`player`), `SPELL_UPDATE_COOLDOWN`, `SPELL_UPDATE_CHARGES` (a charge spell), then `UNIT_SPELLCAST_INTERRUPTED` (a channel: `_CHANNEL_STOP`) per unit | no kick tracked; no cast; uninterruptible; on cooldown with no charge (`(Ns)` left) |
 | `PartyKick {member, enemy}` | `EndCast` | `UNIT_SPELLCAST_INTERRUPTED` (a channel: `_CHANNEL_STOP`) per unit, after the `[sim]` line | no cast |
 | `Complete {enemy}` | `EndCast` | `UNIT_SPELLCAST_SUCCEEDED` per unit, then `UNIT_SPELLCAST_STOP` (a channel: `_CHANNEL_STOP`) per unit | no cast (detail only) |
@@ -161,7 +162,7 @@ Each simulator step is one driver call (`modules/SimDrivers.lua`, KC-07; `Setup`
 | `Leave {member}` | - | `GROUP_ROSTER_UPDATE`, after the `[sim]` line: no KickCD handler, so it reaches 0, and the interference watch is not a route | - |
 | `Expire {spell = "kick"\|"cc"}` | `ClearCooldown` (the timer canceled, a charge spell back to full) | `SPELL_UPDATE_CHARGES` (a charge spell), `SPELL_UPDATE_COOLDOWN` | - |
 
-Expiries that run out on their own (a cooldown, a recharge, the GCD) fire from `NS.Sim:After` timers the world scheduled: `SPELL_UPDATE_COOLDOWN`, with `SPELL_UPDATE_CHARGES` first for a recharge.
+Expiries that run out on their own (a cooldown, a recharge, the GCD) fire from `NS.Sim:After` timers the world scheduled: `SPELL_UPDATE_COOLDOWN`, with `SPELL_UPDATE_CHARGES` first for a recharge. A cast left to run ends on its own timer the same way, and a cast a `Delay` step pushed back re-arms that timer for the time left, so it ends at its new end.
 
 ## Lock and anchor
 

@@ -352,6 +352,17 @@ test("Sim e2e boss: your kick's charges go 2 -> 1 -> 0, and the expire step brin
             assertEqual(ctx.state(KICK).charges, 0)
             assertTrue(ctx.state(KICK).isActive, "no charge left, yet the kick is not locked")
         end
+        -- TS-3 (test and sim re-look 2026-12-09): cast 4 is pushed back, and the bar re-reads it.
+        -- red under: no Delay step in the boss timeline.
+        c[nth(steps, "Delay")] = function(_, _, from)
+            local e = ctx.delivered("UNIT_SPELLCAST_DELAYED", "target", from)
+            assertTrue(e ~= nil, "the pushback fired no UNIT_SPELLCAST_DELAYED on the target")
+            local cur = ctx.bar("target").current
+            assertTrue(cur ~= nil, "the pushed-back cast left the bar")
+            local D = ctx.NS.SimDrivers
+            assertEqual(cur.duration:GetTotalDuration(), ctx.NS.SimScenario.CAST + D.PUSHBACK * D.Pace(),
+                "the bar did not take the pushed-back length")
+        end
         c[nth(steps, "Expire")] = function()
             assertEqual(ctx.state(KICK).charges, 2)
             assertFalse(ctx.state(KICK).isActive)

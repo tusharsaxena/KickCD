@@ -712,7 +712,7 @@ Total.
 - Sim interference: the watch target registers only while a session runs
 - Sim diagnostics: the sim section says idle, then names the running session
 
-### test_sim_drivers.lua (28)
+### test_sim_drivers.lua (31)
 
 - SimDrivers: the module publishes DRIVERS and EVENTS, one EVENTS row per driver
 - TOC: modules/SimDrivers.lua loads between modules/SimWorld.lua and modules/Sim.lua
@@ -724,6 +724,9 @@ Total.
 - SimDrivers CastStart: an uninterruptible cast, shown on no unit, fires nothing
 - SimDrivers ChannelStart: fires UNIT_SPELLCAST_CHANNEL_START with (unit, castGUID, spellID)
 - SimDrivers Interruptible: flips the flag and fires UNIT_SPELLCAST_INTERRUPTIBLE
+- SimDrivers Delay: lengthens the held cast and fires UNIT_SPELLCAST_DELAYED per unit showing it
+- SimDrivers Delay: a channel fires UNIT_SPELLCAST_CHANNEL_UPDATE; no cast fires nothing
+- SimDrivers Delay: a pushed-back cast runs to its new end, not the old one
 - SimDrivers Kick (a): no cast narrates, fires nothing, and answers `no cast`
 - SimDrivers Kick (b): an uninterruptible cast narrates and fires nothing
 - SimDrivers Kick (d): lands: cooldown, then SUCCEEDED, SPELL_UPDATE_COOLDOWN and INTERRUPTED per unit
@@ -2388,7 +2391,7 @@ Total.
 | test_sim_world.lua | 17 |
 | test_sim_session.lua | 22 |
 | test_sim_interference.lua | 13 |
-| test_sim_drivers.lua | 28 |
+| test_sim_drivers.lua | 31 |
 | test_sim_e2e.lua | 13 |
 | test_sim_clients.lua | 20 |
 | test_probe.lua | 23 |
@@ -2476,4 +2479,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1982** |
+| **Total** | **1985** |

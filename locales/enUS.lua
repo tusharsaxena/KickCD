@@ -278,6 +278,8 @@ L["interruptible"] =
     "interruptible"
 L["not interruptible"] =
     "not interruptible"
+L["pushed back"] =
+    "pushed back"
 L["kicked %s"] =
     "kicked %s"
 L["No kick is tracked, so nothing is kicked."] =
@@ -377,6 +379,8 @@ L["%s: cast 3, a channel"] =
     "%s: cast 3, a channel"
 L["%s: cast 4"] =
     "%s: cast 4"
+L["%s's cast is pushed back"] =
+    "%s's cast is pushed back"
 L["%s: cast 5"] =
     "%s: cast 5"
 L["Your kick's charges come back"] =
