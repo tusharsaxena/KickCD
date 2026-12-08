@@ -44,24 +44,28 @@
 --            HudLabelColor (the rest), else fontColor
 --   bar      the two parts O.BarGroup emits, each on its own: barTextureFromSkin, S.BarTexture,
 --            else the LSM statusbar barTexture, flat where none resolves; barColorFromSkin,
---            S.BarFillColor(), else barColor. Its shape (minor 2): barHeight px (1..12, default 2),
---            barPosition "bottom" (the row's foot) or "top" (its top inner edge), barFrom "left" or
---            "right" (the edge it is anchored at, inset by the border), barDirection "drain" (it
---            shrinks as the hold runs out) or "fill" (it grows from empty, drawing 1 - frac). Set in
---            Restyle, so a Refresh re-anchors and re-sizes it; the row reserves no space for it.
---            On the pixel grid (minor 4) where the client answers PixelUtil's factor and the row
---            an effective scale: barHeight stays UI units and draws as max(1, round(barHeight x
---            pixels per unit)) WHOLE physical pixels, the border inset the nearest whole number of
---            them, so every bar of one height draws the same lines wherever it sits; otherwise UI
---            units, unsnapped, as before
+--            S.BarFillColor(), else barColor, its alpha times barAlpha (minor 6). Its shape
+--            (minor 2): barHeight px (1..12, default 2), barPosition "bottom" (the row's foot) or
+--            "top" (its top inner edge), barFrom "left" or "right" (the edge it is anchored at,
+--            inset by the border), barDirection "drain" (it shrinks as the hold runs out) or
+--            "fill" (it grows from empty, drawing 1 - frac). Set in Restyle, so a Refresh
+--            re-anchors and re-sizes it; the row reserves no space for it. On the pixel grid
+--            (minor 4) where the client answers PixelUtil's factor and the row an effective
+--            scale: barHeight stays UI units and draws as max(1, round(barHeight x pixels per
+--            unit)) WHOLE physical pixels, the border inset the nearest whole number of them, so
+--            every bar of one height draws the same lines wherever it sits; else unsnapped
 --   track    barTrack (default off): a flat texture behind the bar across the whole inner width,
 --            at its height and edge, in barTrackColor, the skin's `bar.bg` under
 --            barTrackColorFromSkin; made on first use, shown while the countdown runs (a frac over
 --            0, whichever the direction) and hidden with the bar's fade
---   icon     S.IconBorder(holder, { fromSkin, hud }) crops 0.07 and draws the HUD's icon edge; a
---            spec.tint draws its edge in the tint, over the skin's
---   glow     ADD-blend WHITE8X8 strips on a holder at the top of the row's band: spec.highlight when it
---            is a color, else the skin's GlowColor, else `sem.gold`, else glowColor
+--   icon     S.IconBorder(holder, { fromSkin, hud, zoom }) crops iconZoom (0.07) and draws
+--            the HUD's icon edge, a spec.tint edge over it; iconAlpha (minor 6). Under
+--            iconBorderFromSkin false the skin's edge hides and the icon's own draws as the
+--            row border does (iconBorderStyle, iconBorderSize, spec.iconBorderColor else
+--            iconBorderColor), with no tint edge (a host's quality color rides iconBorderColor)
+--   glow     ADD-blend WHITE8X8 strips on a holder at the top of the row's band: spec.highlight
+--            when it is a color, else the skin's GlowColor, else `sem.gold`, else glowColor;
+--            glowThickness UI units wide (minor 7, default 2), breathing up to glowIntensity (0.7)
 --
 -- THE DEGRADED LOOK. No Core facade, no Skin major or an unregistered owner: the style's stored
 -- values are the fallback (skinning-§6), FromSkin companion or not. So the fill is bgType in
@@ -74,28 +78,22 @@
 --
 -- LEVELS (frame-layering-§3). A row's band is ROW_BAND levels over its base, the container's level
 -- plus 1 plus ROW_BAND times its build index (wrapping after ROW_BANDS): the row at +0, the icon
--- holder +1 (the skin's icon edge holder +2, which IconBorder makes one over it), the tint edge and
--- the badge +3, the LSM backdrop edge +4, the glow +5. Set once at build, before any child exists,
--- so overlapping rows (one fading where it stood while the stack slides over it) never interleave.
+-- holder +1 (the skin's icon edge holder +2, which IconBorder makes one over it), the tint edge,
+-- the badge and the style's icon edge +3, the LSM backdrop edge +4, the glow +5. Set once at
+-- build, before any child exists, so rows that overlap (one fading where it stood while the stack
+-- slides over it) never interleave.
 --
--- Minor 1 (LootHistory#38, task S2 of the Feed build): the rows.
--- Minor 2 (Loot History's feedback round, F25): the bar's height, edge, anchor side and direction,
--- and its track, from the style; the anchor moves from Place to Restyle, which also drops the
--- bar's width cache, so a Refresh that changes only the direction re-sizes the bar.
--- Minor 3 (Loot History's feedback round, F17): a part's own text style; parts that fit their line.
--- Minor 4 (Loot History's feedback round 2, F34 and F38): the parts-and-fit block peeled to
--- FeedRowFit.lua (this file would otherwise pass layout-§1's 1000-line band); Place records the
--- row's geometry on R.geo for FeedPreview's Regions; the bar's height and inset snap to the pixel
--- grid (Row.Bar's width counts the snapped inset). Row.PartOf, Row.EMPTY and the three gaps are
--- published for FeedRowFit.lua. barHeight stays UI units, as at minor 3 (the owner's ruling of
--- 2026-12-01 on F38, F39), its drawn height snapped to max(1, round(barHeight x pixels per unit))
--- whole physical pixels. An unreleased cut of this minor counted it in physical pixels (1 was 1 px at
--- any scale); it was superseded before v1.124.0 and never shipped.
+-- Minors (Loot History): 1 the rows (#38); 2 the bar's shape and track (F25); 3 part styles and
+-- fitted parts (F17); 4 the fit peeled to FeedRowFit.lua, R.geo, Row.PartOf, Row.EMPTY, the gaps
+-- and the bar on whole physical pixels (F34, F38); 6 the corner count, the icon's zoom, alpha and own
+-- edge, barAlpha in every color (#43); 7 glowThickness and glowIntensity, re-applied in Restyle (plan
+-- 2026-12-07 K1), every default drawn as minor 6 drew it; 8 the glow's ADD side strips inset by its
+-- thickness so no corner is lit twice (LKA-24), and a zero glowIntensity no glow and no clock (LKA-23).
 
 local lib = LibStub and LibStub("LibKa0s-Feed-1.0", true)
 if not lib then return end
 
-local ROW_MINOR = 5
+local ROW_MINOR = 8
 -- Paired on the SHELL's minor as well as this file's own, as FeedModel.lua is.
 if lib.__rowMinor and lib.__rowMinor >= ROW_MINOR and lib.__rowShellMinor == lib.MINOR then return end
 lib.__rowMinor, lib.__rowShellMinor = ROW_MINOR, lib.MINOR
@@ -109,7 +107,7 @@ local HUGE = math.huge
 local WHITE8 = "Interface\\Buttons\\WHITE8X8"
 local ICON_CROP = 0.07
 local BAR_HEIGHT = 2
-local GLOW_SIZE = 2
+local GLOW_SIZE, GLOW_PEAK = 2, 0.7   -- the glow's width and breath peak unstyled (minor 7)
 local TITLE_GAP, COUNT_GAP, LINE_GAP = 3, 4, 4
 local STYLE_MIN, STYLE_MAX = 8, 24   -- a part style's size, clamped like the style's fontSize2
 local OUTLINES = { NONE = "", OUTLINE = "OUTLINE", THICKOUTLINE = "THICKOUTLINE" }
@@ -233,17 +231,17 @@ local function edges(owner, layer)
   return t
 end
 
---- The four edges hung on `frame`'s sides, `size` px thick.
-local function hangEdges(list, frame, size)
+--- The four edges hung on `frame`'s sides, `size` thick; `ring` insets the sides by it, no corner twice.
+local function hangEdges(list, frame, size, ring)
   local top, bottom, left, right = list[1], list[2], list[3], list[4]
   top:ClearAllPoints(); top:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
   top:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, 0); top:SetHeight(size)
   bottom:ClearAllPoints(); bottom:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 0, 0)
   bottom:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, 0); bottom:SetHeight(size)
-  left:ClearAllPoints(); left:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
-  left:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 0, 0); left:SetWidth(size)
-  right:ClearAllPoints(); right:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, 0)
-  right:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, 0); right:SetWidth(size)
+  left:ClearAllPoints(); left:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, ring and -size or 0)
+  left:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 0, ring and size or 0); left:SetWidth(size)
+  right:ClearAllPoints(); right:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, ring and -size or 0)
+  right:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, ring and size or 0); right:SetWidth(size)
 end
 
 local function colorEdges(list, r, g, b, a)
@@ -278,15 +276,16 @@ local function buildIcon(R, f)
   R.iconHolder = holder
   R.icon = holder:CreateTexture(nil, "ARTWORK")
   R.icon:SetAllPoints(holder)
-  R.iconOpts = { fromSkin = true, hud = true, icon = R.icon }
+  R.iconOpts = { fromSkin = true, hud = true, icon = R.icon, zoom = ICON_CROP }
   -- The tint's own edge and the badge, two levels over the holder: the skin's icon edge hangs on
-  -- a holder of its own one level over it.
-  local over = CreateFrame("Frame", nil, holder)
+  -- a holder of its own one level over it. A backdrop frame: the style's LSM icon edge (minor 6).
+  local over = CreateFrame("Frame", nil, holder, "BackdropTemplate")
   over:SetAllPoints(holder)
   over:SetFrameLevel(level(f) + 3)
   R.iconOver = over
   R.iconTint = edges(over, "OVERLAY")
   hangEdges(R.iconTint, over, 1)
+  R.iconEdges, R.iconBackdrop = edges(over, "BORDER"), {}   -- the style's own icon edge (minor 6)
   R.badge = text(over)
   R.badge:SetPoint("TOPLEFT", holder, "TOPLEFT", 1, -1)
 end
@@ -301,7 +300,8 @@ local function buildGlow(R, f)
     R.glow[i]:SetTexture(WHITE8)
     R.glow[i]:SetBlendMode("ADD")
   end
-  hangEdges(R.glow, g, GLOW_SIZE)
+  hangEdges(R.glow, g, GLOW_SIZE, true)
+  R.glowSize, R.glowHalf = GLOW_SIZE, GLOW_PEAK / 2
   g:Hide()
 end
 
@@ -364,10 +364,13 @@ local function placeTitleLeft(R, f, l, y, hasPrefix)
   at(R.count, "TOPLEFT", R.title, "TOPRIGHT", COUNT_GAP, 0)
 end
 
-local function placeTitle(R, f, l, r, y, right)
+--- countEdge (minor 6): the count at the far text edge (near, right-aligned), the title as without one.
+local function placeTitle(R, f, l, r, y, right, edge)
   local spec = R.spec
   local hasPrefix, hasCount = filled(spec.prefix), filled(spec.count)
-  if right then placeTitleRight(R, f, r, y, hasCount) else placeTitleLeft(R, f, l, y, hasPrefix) end
+  if right then placeTitleRight(R, f, r, y, hasCount and not edge) else placeTitleLeft(R, f, l, y, hasPrefix) end
+  local corner = right and "TOPLEFT" or "TOPRIGHT"
+  if edge and hasCount then at(R.count, corner, f, corner, right and l or -r, y) end
   R.title:SetJustifyH(right and "RIGHT" or "LEFT")
   R.prefix:SetShown(hasPrefix)
   R.count:SetShown(hasCount)
@@ -503,7 +506,8 @@ function Row.Place(R, L, st)
   local G = R.geo   -- what FeedPreview's Regions reads (minor 4)
   G.W, G.H, G.l, G.r, G.IW, G.right, G.pad = L.width, h, l, r, L.width - l - r, right, L.padding
   G.iconSize, G.iconRight, G.lineSize, G.titleY, G.titleH = L.iconSize, onRight, lineSize, y, top + 2
-  placeTitle(R, f, l, r, y, right)
+  G.countEdge = L.countEdge == true
+  placeTitle(R, f, l, r, y, right, G.countEdge)
   y = placeLines(R, spec, f, l, r, y - (top + 2), right, lineSize)
   G.subY, G.subH = y, sizeOn(R, R.sub, lineSize) + 2
   placeSub(R, f, l, r, y, right)
@@ -516,14 +520,14 @@ end
 
 -- == paint: the fill and the border =========================================================
 
---- The skin's own window fill under a row whose fill is now the host's: Shell keeps its regions
---- across a keepEdge call, so the fill it drew is hidden here, through Skin's public `painted`
---- record (Core's ApplySkin hand-off reads it the same way).
-local function hideSkinFill(f)
+--- A region the skin drew on `f` hidden, through Skin's public `painted` record (Core's ApplySkin
+--- hand-off reads it the same way): the window fill under a row whose fill is now the host's (Shell
+--- keeps its regions across a keepEdge call), the icon edge's holder under the style's own edge.
+local function hideSkinPart(f, part)
   local Skin = resolve("LibKa0s-Skin-1.0")
   local rec = Skin and type(Skin.painted) == "table" and Skin.painted[f]
-  local fill = type(rec) == "table" and type(rec.regions) == "table" and rec.regions.fill
-  if type(fill) == "table" and type(fill.Hide) == "function" then fill:Hide() end
+  local r = type(rec) == "table" and type(rec.regions) == "table" and rec.regions[part]
+  if type(r) == "table" and type(r.Hide) == "function" then r:Hide() end
 end
 
 local BG = {}
@@ -559,7 +563,7 @@ local function paintFill(R, S, st)
   end
   if shell then
     shell(f, SHELL_KEEP)
-    hideSkinFill(f)
+    hideSkinPart(f, "fill")
   end
   local draw = BG[st.bgType] or BG.solid
   draw(R, st.bgColor, st.bgColor2, st.bgTexture)
@@ -810,6 +814,7 @@ local function paintBar(R, S, st)
   paintTrack(R, S, st)
   placeBar(R, st)
   local r, g, b, a = barColor(S, st)
+  a = a * (finite(st.barAlpha) and st.barAlpha or 1)   -- minor 6: in every color mode
   if S and st.barTextureFromSkin and type(S.BarTexture) == "function" then
     return S.BarTexture(R.bar, r, g, b, a)
   end
@@ -821,17 +826,53 @@ local function paintBar(R, S, st)
   R.bar:SetColorTexture(r, g, b, a)
 end
 
-local function paintIcon(R, S)
-  local spec = R.spec
-  if spec.icon ~= nil then R.icon:SetTexture(spec.icon) end
-  if S and type(S.IconBorder) == "function" then
+-- The icon edge's LSM border on the backdrop over the icon: one table, set on change.
+local function iconBackdrop(R, path, size, r, g, b, a)
+  local over, bd = R.iconOver, R.iconBackdrop
+  if type(over.SetBackdrop) ~= "function" or not (path or bd.edgeFile) then return end
+  if bd.edgeFile ~= path or bd.edgeSize ~= size then bd.edgeFile, bd.edgeSize = path, size; over:SetBackdrop(path and bd or nil) end
+  if path then over:SetBackdropBorderColor(r, g, b, a) end
+end
+
+--- The icon's own edge off the skin (minor 6), drawn as the row's border is: none, flat edges
+--- iconBorderSize thick, or an LSM border (iconBackdrop); `on` false hides it.
+local function paintIconEdge(R, st, on)
+  local style, size = st.iconBorderStyle or "Solid", st.iconBorderSize or 1
+  local r, g, b, a = rgba(R.spec.iconBorderColor)
+  if not r then r, g, b, a = rgba(st.iconBorderColor) end
+  on = on and r ~= nil and style ~= "none" and style ~= "None"
+  local path = on and style ~= "Solid" and media("border", style) or nil
+  if on and not path then
+    if R.iconEdgeSize ~= size then hangEdges(R.iconEdges, R.iconOver, size); R.iconEdgeSize = size end
+    colorEdges(R.iconEdges, r, g, b, a)
+  else colorEdges(R.iconEdges, nil) end
+  iconBackdrop(R, path, size, r, g, b, a)
+end
+
+--- The crop is set before the skin's call, which only tightens, so a looser iconZoom loosens. A
+--- skin switch's replay shows a hidden skin edge again until the feed's repaint hides it.
+local function paintIcon(R, S, st)
+  local spec, icon = R.spec, R.icon
+  if spec.icon ~= nil then icon:SetTexture(spec.icon) end
+  local own = st.iconBorderFromSkin == false
+  local skin = not own and S and type(S.IconBorder) == "function"
+  local z = finite(st.iconZoom) and st.iconZoom or ICON_CROP
+  icon:SetTexCoord(z, 1 - z, z, 1 - z)
+  if skin then
+    R.iconOpts.zoom = z
     S.IconBorder(R.iconHolder, R.iconOpts)
-  else
-    R.icon:SetTexCoord(ICON_CROP, 1 - ICON_CROP, ICON_CROP, 1 - ICON_CROP)
+  elseif own then
+    hideSkinPart(R.iconHolder, "holder")
   end
-  local r, g, b, a = rgba(spec.tint)
-  if not (r or S) then r, g, b, a = unpack(DEGRADED_EDGE) end
-  colorEdges(R.iconTint, r, g, b, a)
+  icon:SetAlpha(finite(st.iconAlpha) and st.iconAlpha or 1)
+  paintIconEdge(R, st, own)
+  if own then
+    colorEdges(R.iconTint, nil)   -- the own edge is the icon's border; a quality color rides it
+  else
+    local r, g, b, a = rgba(spec.tint)
+    if not (r or S) then r, g, b, a = unpack(DEGRADED_EDGE) end
+    colorEdges(R.iconTint, r, g, b, a)
+  end
   R.badge:SetText(filled(spec.badge) and spec.badge or "")
 end
 
@@ -850,10 +891,13 @@ end
 
 local function paintGlow(R, S, st)
   local hl = R.spec.highlight
-  local on = hl ~= nil and hl ~= false
+  local on = hl ~= nil and hl ~= false and (st.glowIntensity or GLOW_PEAK) > 0   -- a zero peak: no glow, no clock
   local r, g, b, a = glowColor(R, S, st)
   R.glowOn, R.glowR, R.glowG, R.glowB, R.glowA = on, r, g, b, a
   R.glowHolder:SetShown(on)
+  local size = st.glowThickness or GLOW_SIZE
+  if size ~= R.glowSize then hangEdges(R.glow, R.glowHolder, size, true); R.glowSize = size end
+  R.glowHalf = (st.glowIntensity or GLOW_PEAK) / 2   -- the breath runs 0..peak around half of it
   if not on then return end
   for i = 1, 4 do R.glow[i]:SetVertexColor(r, g, b, a) end
 end
@@ -869,7 +913,7 @@ function Row.Restyle(R, cfg)
   paintFonts(R, S, st)
   paintColors(R, S, st)
   paintBar(R, S, st)
-  paintIcon(R, S)
+  paintIcon(R, S, st)
   paintGlow(R, S, st)
   if R.pulsing then
     alphaEdges(R.edges, 1)
@@ -937,7 +981,7 @@ function Row.Animate(R, pulse, clock)
     end
     R.countPulsing = nil
   end
-  if R.glowOn then R.glowHolder:SetAlpha(0.35 + 0.35 * sin((clock or 0) * 4)) end
+  if R.glowOn then R.glowHolder:SetAlpha(R.glowHalf + R.glowHalf * sin((clock or 0) * 4)) end
 end
 
 --- A released row's look put back: hidden, full alpha, no pulse, no glow, no bar.

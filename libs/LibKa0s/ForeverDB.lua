@@ -18,7 +18,12 @@
 -- ForeverDB_Full's `spz` when that addon is loaded, then `spm`, then the base `spw` world
 -- coordinates converted to map positions by WorldToMap over ForeverDB's own `umaa` and `zbord`
 -- tables, and answers which table it came from; VendorPriceAt and VendorPrice read `vendx` prices
--- beside `vp`; FullStatus, LoadFull and FullCost load ForeverDB_Full on a host's demand.
+-- beside `vp`; FullStatus, LoadFull and FullCost load ForeverDB_Full on a host's demand. Minor 5
+-- (Ka0s TradeCraft) reads ForeverDB_Full's uncapped source rows once it is loaded: ItemSources,
+-- SkinnedFrom, VendorPrice and VendorPriceAt take Full's `drop`, `odrop`, `idrop`, `vend`, `skin`,
+-- `vendx` and `vp` row where Full has one and the base's where it has none, ItemSources says which
+-- (`origin`) and adds `vendorInfo` (each vendor's `vendx` stock limit and price), and Status() says
+-- which database answers (`sources`).
 --
 -- ForeverDB is an OPTIONAL runtime dependency. A host lists it in `## OptionalDeps` (and MAY list it
 -- under `.pkgmeta`'s `optional-dependencies`), never in `## Dependencies`: no player needs it
@@ -30,8 +35,10 @@
 --
 --   1. The first lookup is what loads. Every lookup calls Available() first, and Available() is the
 --      ONLY caller of C_AddOns.LoadAddOn("ForeverDB"), once a session. ForeverDB_Full loads only
---      when a host calls LoadFull(), its one caller of C_AddOns.LoadAddOn("ForeverDB_Full"), never
---      in combat. Nothing loads at file load or at login. IsLoaded(), Status() and FullStatus()
+--      when a host calls LoadFull(), its one caller of C_AddOns.LoadAddOn("ForeverDB_Full"). Neither
+--      load runs in combat: each refuses with "combat", not kept, so a later call tries again
+--      (Available() from minor 6, LKA-21; LoadFull() since minor 4). Nothing loads at file load
+--      or at login. IsLoaded(), Status() and FullStatus()
 --      never load: they are the diagnostics' reads.
 --   2. WoW Forever only. "Is this WoW Forever" is answered by LibKa0s-Compat-1.0's IsForever,
 --      looked up at call time (clients-§3); without Compat the answer is "not Forever". On any other
@@ -48,14 +55,14 @@
 --
 -- Depends on LibStub and LibKa0s-Core-1.0 (the floor, no member called), and on
 -- LibKa0s-Compat-1.0 at call time with no floor. No addon framework, no frames, no events. Reads
--- ForeverDB's base addon and, from minor 4, ForeverDB_Full's `spz` once a host has loaded it;
--- ForeverDB_Locales is not read.
+-- ForeverDB's base addon and, from minor 4, ForeverDB_Full's `spz` once a host has loaded it (from
+-- minor 5 its source rows too); ForeverDB_Locales is not read.
 
 local core = LibStub and LibStub("LibKa0s-Core-1.0", true)
 local NEEDS_CORE = 1
 if not core or (core.MINOR or 0) < NEEDS_CORE then return end   -- no NewLibrary; module absent
 
-local MAJOR, MINOR = "LibKa0s-ForeverDB-1.0", 4
+local MAJOR, MINOR = "LibKa0s-ForeverDB-1.0", 6
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
 
@@ -137,12 +144,19 @@ local nameIndex, questIndex
 -- built from.
 local geoIndex, spwMemo
 
+-- True while InCombatLockdown() (read bare, at call time) answers true.
+local function inCombat()
+  local combat = InCombatLockdown
+  return type(combat) == "function" and combat() and true or false
+end
+
 local function evaluate()
   if not isForever() then return false, "client" end
   local A = addons()
   if not exists(A) then return false, "missing" end
   if not loadedNow(A) then
     if not A.LoadAddOn then return false, "missing" end
+    if inCombat() then return false, "combat" end
     local loaded, reason = A.LoadAddOn(ADDON)
     if not loaded then return false, str(reason) or "failed" end
   end
@@ -155,18 +169,22 @@ end
 --- `true, nil` when it is loaded and its global is a table. Otherwise `false` and the reason:
 --- `"client"` (not WoW Forever, through Compat's IsForever; without Compat, not Forever),
 --- `"missing"` (the client does not know the addon), the client's own LoadAddOn reason
---- (`"DISABLED"`, `"DEP_MISSING"` and the rest; `"failed"` when it gives none), or `"reshaped"`
---- (it loaded, but `ForeverDB` is not a table).
+--- (`"DISABLED"`, `"DEP_MISSING"` and the rest; `"failed"` when it gives none), `"reshaped"`
+--- (it loaded, but `ForeverDB` is not a table), or `"combat"` (minor 6, LKA-21: the addon is not
+--- loaded and InCombatLockdown() answers true, so nothing loads now).
 ---
 --- The FIRST call does the work and is the one place this library calls
 --- `C_AddOns.LoadAddOn("ForeverDB")`, and only when the addon is not already loaded; the answer is
---- kept for the session, so later calls cost nothing and never load again. A load is some 12 MB, so
+--- kept for the session, so later calls cost nothing and never load again. `"combat"` is the one
+--- answer never kept: the next call out of combat loads. An addon another addon already loaded
+--- answers in combat too, since there is no load to refuse. A load is some 12 MB, so
 --- a host makes its first call where the player asked for the feature, never at login.
 ---
 --- @return boolean ok, string|nil reason
 function lib.Available()
   if not cached then
     local ok, reason = evaluate()
+    if reason == "combat" then return false, "combat" end
     cached = { ok, reason }
   end
   return cached[1], cached[2]
@@ -185,7 +203,8 @@ end
 --- TOC Version, read without loading and only when `present`; `build` and `hash` are the
 --- database's `meta` fields, only when it is loaded and its global is a table. `full` (minor 4) is
 --- FullStatus()'s answer, and `fullCost` a new copy of FullCost()'s, nil before this library loaded
---- ForeverDB_Full. Never loads anything, and is not gated on the client.
+--- ForeverDB_Full. `sources` (minor 5) is `"full"` when `full` is `"loaded"`, so the source lookups
+--- read Full's rows first, else `"base"`. Never loads anything, and is not gated on the client.
 ---
 --- @return table
 function lib.Status()
@@ -199,6 +218,7 @@ function lib.Status()
     out.build, out.hash = str(D.meta.build), str(D.meta.hash)
   end
   out.full, out.fullCost = lib.FullStatus(), lib.FullCost()
+  out.sources = out.full == "loaded" and "full" or "base"
   return out
 end
 
@@ -227,6 +247,44 @@ local function row(name, key)
   if not t then return nil end
   local r = t[key]
   if type(r) == "table" then return r end
+  return nil
+end
+
+--- Row `key` of ForeverDB_Full's table `name`, when the global and both are tables (minor 4).
+local function fullRow(name, key)
+  local F = ForeverDBFull
+  if type(F) ~= "table" then return nil end
+  local t = F[name]
+  local r = type(t) == "table" and t[key]
+  if type(r) == "table" then return r end
+  return nil
+end
+
+--- Whether Full's rows may answer (minor 5): ForeverDB is Available() (cached, so free after the
+--- first call), ForeverDB_Full is loaded now and its global is a table. Full never answers while
+--- the base library reports itself unavailable. A lookup asks once and passes the answer down.
+local function fullLoaded()
+  return (lib.Available() and loadedNow(addons(), FULL) and type(ForeverDBFull) == "table") == true
+end
+
+--- Row `key` of table `name` from ForeverDB_Full when `full` (fullLoaded()'s answer) and Full has
+--- that row, else the base's, and whether the row was Full's (minor 5). Full's rows are uncapped,
+--- the base's a slice.
+local function sourceRow(name, key, full)
+  local r = full and fullRow(name, key)
+  if r then return r, true end
+  return row(name, key), false
+end
+
+--- `[npc][item]` entry of table `name` (`vendx` or `vp`), Full's when `full` and it has one, else
+--- the base's (minor 5).
+local function vendorEntry(name, npcID, itemID, full)
+  local r = full and fullRow(name, npcID)
+  local e = r and r[itemID]
+  if type(e) == "table" then return e end
+  r = row(name, npcID)
+  e = r and r[itemID]
+  if type(e) == "table" then return e end
   return nil
 end
 
@@ -354,11 +412,12 @@ local function byChance(a, b)
   return a.id < b.id
 end
 
---- `{ id, chance }` rows from a flat `{ sourceId, chancePer10000, ... }` list, most likely first.
-local function sources(name, itemID)
+--- `{ id, chance }` rows from a flat `{ sourceId, chancePer10000, ... }` list, most likely first,
+--- and whether the list was ForeverDB_Full's (minor 5). `full` is fullLoaded()'s answer.
+local function sources(name, itemID, full)
   local out = {}
-  local list = row(name, itemID)
-  if not list then return out end
+  local list, fromFull = sourceRow(name, itemID, full)
+  if not list then return out, false end
   for i = 1, #list - 1, 2 do
     local src, c = id(list[i]), num(list[i + 1])
     if src then
@@ -366,37 +425,7 @@ local function sources(name, itemID)
     end
   end
   table.sort(out, byChance)
-  return out
-end
-
---- Where an item comes from: a new table `{ creatures, objects, items, vendors, worldMinLevel }`,
---- or nil when ForeverDB names no source at all.
----
---- `creatures` (from `drop`), `objects` (`odrop`) and `items` (`idrop`, the containers it comes
---- out of) are arrays of `{ id = sourceID, chance = 0..1 }`, the most likely first (an unknown
---- rate last, then by id). `chance` is the database's per-10000 figure over 10000, and nil where it
---- says 0 (the rate unknown) or anything outside 0..10000. `vendors` is an array of creature ids
---- (`vend`). `worldMinLevel` is the minimum level of a world drop (`world`), or nil. Every array
---- is present, empty when it has none.
----
---- @param itemID number
---- @return table|nil
-function lib.ItemSources(itemID)
-  itemID = id(itemID)
-  if not itemID or not lib.Available() then return nil end
-  local out = {
-    creatures = sources("drop", itemID), objects = sources("odrop", itemID),
-    items = sources("idrop", itemID), vendors = {},
-  }
-  for _, n in ipairs(row("vend", itemID) or {}) do
-    if id(n) then out.vendors[#out.vendors + 1] = n end
-  end
-  local world = tbl("world")
-  out.worldMinLevel = world and num(world[itemID]) or nil
-  if #out.creatures + #out.objects + #out.items + #out.vendors == 0 and not out.worldMinLevel then
-    return nil
-  end
-  return out
+  return out, fromFull
 end
 
 --- A price in copper, or nil: a number that is not negative.
@@ -406,11 +435,23 @@ local function copper(v)
   return nil
 end
 
+--- VendorPriceAt's answer from an already-read `vendx` entry `x` (or nil): `x.p`, else the `vp`
+--- entry's first field. `full` is fullLoaded()'s answer.
+local function priceFrom(x, npcID, itemID, full)
+  local price = x and copper(x.p)
+  if price then return price, "vendx" end
+  local r = vendorEntry("vp", npcID, itemID, full)
+  price = r and copper(r[1])
+  if price then return price, "vp" end
+  return nil, nil
+end
+
 --- What one vendor asks for one item: `price, origin` (copper; exactly two values), or nil, nil
 --- (minor 4).
 ---
 --- From `vendx[npc][item].p` (origin `"vendx"`), else `vp[npc][item][1]` (origin `"vp"`). A price
---- that is not a number, or is negative, is no answer from that table.
+--- that is not a number, or is negative, is no answer from that table. From minor 5 each entry is
+--- ForeverDB_Full's while Full is loaded and has one, else the base's; the origin names the table.
 ---
 --- @param npcID number
 --- @param itemID number
@@ -418,15 +459,65 @@ end
 function lib.VendorPriceAt(npcID, itemID)
   npcID, itemID = id(npcID), id(itemID)
   if not (npcID and itemID) then return nil, nil end
-  local vx = row("vendx", npcID)
-  local r = vx and vx[itemID]
-  local price = type(r) == "table" and copper(r.p)
-  if price then return price, "vendx" end
-  local vp = row("vp", npcID)
-  r = vp and vp[itemID]
-  price = type(r) == "table" and copper(r[1])
-  if price then return price, "vp" end
-  return nil, nil
+  local full = fullLoaded()
+  return priceFrom(vendorEntry("vendx", npcID, itemID, full), npcID, itemID, full)
+end
+
+--- ItemSources' `vendors`, its `vendorInfo` and whether the `vend` row was Full's (minor 5). Each
+--- vendor's `vendx` entry is read once, for both its stock (`.s`, a number of 1 or more) and price.
+local function vendorsFor(itemID, full)
+  local list, fromFull = sourceRow("vend", itemID, full)
+  local ids, info = {}, {}
+  for _, n in ipairs(list or {}) do
+    if id(n) then
+      local x = vendorEntry("vendx", n, itemID, full)
+      local stock = x and num(x.s)
+      if not (stock and stock >= 1) then stock = nil end
+      ids[#ids + 1] = n
+      info[#info + 1] = {
+        id = n, limited = stock ~= nil, stock = stock, price = (priceFrom(x, n, itemID, full)),
+      }
+    end
+  end
+  return ids, info, fromFull
+end
+
+--- Where an item comes from: a new table `{ creatures, objects, items, vendors, vendorInfo,
+--- worldMinLevel, origin }`, or nil when ForeverDB names no source at all.
+---
+--- `creatures` (from `drop`), `objects` (`odrop`) and `items` (`idrop`, the containers it comes
+--- out of) are arrays of `{ id = sourceID, chance = 0..1 }`, the most likely first (an unknown
+--- rate last, then by id). `chance` is the database's per-10000 figure over 10000, and nil where it
+--- says 0 (the rate unknown) or anything outside 0..10000. `vendors` is an array of creature ids
+--- (`vend`). `worldMinLevel` is the minimum level of a world drop (`world`), or nil. Every array
+--- is present, empty when it has none.
+---
+--- Minor 5: while ForeverDB_Full is loaded (FullStatus() `"loaded"`), each of `drop`, `odrop`,
+--- `idrop` and `vend` is read from Full's row for the item, which is uncapped, and from the base's
+--- where Full has no row (a Full table or row that is not a table reads as no row). `origin` is
+--- `"full"` when any of the four came from Full, else `"base"`. `vendorInfo` is an array beside
+--- `vendors`, in its order, of new `{ id = npcID, limited = bool, stock = n | nil, price = copper |
+--- nil }`: `stock` is the vendor's `vendx[npc][item].s` when that is a number of 1 or more (Full's
+--- entry first), `limited` is whether there is one, and `price` is VendorPriceAt's. `vendors` keeps
+--- its id form, because hosts index it.
+---
+--- @param itemID number
+--- @return table|nil
+function lib.ItemSources(itemID)
+  itemID = id(itemID)
+  if not itemID or not lib.Available() then return nil end
+  local full, out, fromFull = fullLoaded(), {}, {}
+  out.creatures, fromFull[1] = sources("drop", itemID, full)
+  out.objects, fromFull[2] = sources("odrop", itemID, full)
+  out.items, fromFull[3] = sources("idrop", itemID, full)
+  out.vendors, out.vendorInfo, fromFull[4] = vendorsFor(itemID, full)
+  out.origin = (fromFull[1] or fromFull[2] or fromFull[3] or fromFull[4]) and "full" or "base"
+  local world = tbl("world")
+  out.worldMinLevel = world and num(world[itemID]) or nil
+  if #out.creatures + #out.objects + #out.items + #out.vendors == 0 and not out.worldMinLevel then
+    return nil
+  end
+  return out
 end
 
 --- The lowest price any vendor was seen asking for an item: `price, npcID` (copper; exactly two
@@ -434,18 +525,19 @@ end
 ---
 --- Reads `vend[item]` for the vendors and, for each one, VendorPriceAt's price (`vendx`, then
 --- `vp`; from minor 4, so the answer can be lower than minor 3's); the first vendor in `vend`'s
---- order wins a tie.
+--- order wins a tie. From minor 5 `vend` is ForeverDB_Full's row while Full is loaded and has one.
 ---
 --- @param itemID number
 --- @return number|nil price, number|nil npcID
 function lib.VendorPrice(itemID)
   itemID = id(itemID)
   if not itemID then return nil, nil end
-  local vendors = row("vend", itemID)
+  local full = fullLoaded()
+  local vendors = sourceRow("vend", itemID, full)
   if not vendors then return nil, nil end
   local best, bestNpc
   for _, npc in ipairs(vendors) do
-    local price = id(npc) and lib.VendorPriceAt(npc, itemID)
+    local price = id(npc) and priceFrom(vendorEntry("vendx", npc, itemID, full), npc, itemID, full)
     if price and (not best or price < best) then best, bestNpc = price, npc end
   end
   return best, bestNpc
@@ -483,16 +575,6 @@ local function mapSpots(maps)
   end
   if not any then return nil end
   return out
-end
-
---- Row `key` of ForeverDB_Full's table `name`, when the global and both are tables (minor 4).
-local function fullRow(name, key)
-  local F = ForeverDBFull
-  if type(F) ~= "table" then return nil end
-  local t = F[name]
-  local r = type(t) == "table" and t[key]
-  if type(r) == "table" then return r end
-  return nil
 end
 
 -- -- minor 4: world coordinates to map positions ------------------------------------------------
@@ -954,13 +1036,14 @@ end
 ---
 --- From the flat `skin[item] = { npcId, chancePer10000, ... }`; `chance` is 0..1, nil where the
 --- database says 0 (the rate unknown) or anything outside 0..10000; `name` is `npc[id]`'s, or nil.
+--- From minor 5 the `skin` row is ForeverDB_Full's while Full is loaded and has one.
 ---
 --- @param itemID number
 --- @return table
 function lib.SkinnedFrom(itemID)
   itemID = id(itemID)
   if not itemID then return {} end
-  local out = sources("skin", itemID)
+  local out = sources("skin", itemID, fullLoaded())
   for _, src in ipairs(out) do
     local r = row("npc", src.id)
     src.name = r and str(r[1]) or nil
@@ -1022,13 +1105,13 @@ end
 --- session (nothing, when another addon already loaded it) and keeps the answer: `true, nil`, the
 --- client's load reason, or `"reshaped"` when `ForeverDBFull` is still not a table. A load it made
 --- is measured for FullCost(): `collectgarbage("count")` before and after, and `debugprofilestop()`
---- when the client has it. When to call it is the host's policy, never this library's.
+--- when the client has it. Refusing in combat is this library's policy, for this load and for
+--- Available()'s (minor 6); when outside combat to call it is the host's.
 ---
 --- @return boolean ok, string|nil reason
 function lib.LoadFull()
   if fullCached then return fullCached[1], fullCached[2] end
-  local combat = InCombatLockdown
-  if type(combat) == "function" and combat() then return false, "combat" end
+  if inCombat() then return false, "combat" end
   if not isForever() then return false, "client" end
   if not lib.Available() then return false, "base" end
   local status = lib.FullStatus()

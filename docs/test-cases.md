@@ -2045,7 +2045,7 @@ Total.
 - bare `/kcd spells` names the default spec by SpecDisplay
 - a spells sub-verb is matched case-insensitively and its remainder keeps its case
 
-### test_slash_degraded.lua (21)
+### test_slash_degraded.lua (22)
 
 - a disabled feature verb says so on ONE line, and does NOT act
 - every feature verb refuses, and NONE of them reaches the write seam
@@ -2055,6 +2055,7 @@ Total.
 - nothing refuses while the addon is ENABLED
 - the refusal line is the LIBRARY's, and this addon does not re-spell it
 - the stub's DisabledLine format is the library constant, byte for byte
+- the stub's PerfHeldLine reads the library constant's bytes through the locale
 - the stub carries no copy of the library's reserved verbs
 - the host's feature verbs are exactly the verbs the live gate refuses
 - degraded gate while disabled refuses feature verbs and nothing else
@@ -2444,7 +2445,7 @@ Total.
 | test_prose.lua | 15 |
 | test_slash_style.lua | 10 |
 | test_slash.lua | 53 |
-| test_slash_degraded.lua | 21 |
+| test_slash_degraded.lua | 22 |
 | test_slash_profile.lua | 15 |
 | test_disabled.lua | 25 |
 | test_opensettings.lua | 8 |
@@ -2466,4 +2467,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1972** |
+| **Total** | **1973** |

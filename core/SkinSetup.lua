@@ -592,6 +592,14 @@ if not Skin then
 
     S.Token = function(name) return NS.SKIN_FALLBACK[name] end
     S.Color = color
+    -- LibKa0s v1.129.0 (Skin minor 19): `text` in the token's color as an inline escape, from the
+    -- host copy; the text alone for a token the copy does not hold, as the live facade answers.
+    S.Escape = function(token, text)
+        local r, g, b = color(token)
+        if type(r) ~= "number" then return tostring(text) end
+        local function byte(v) return math.floor(math.max(0, math.min(1, v)) * 255 + 0.5) end
+        return ("|cff%02x%02x%02x%s|r"):format(byte(r), byte(g), byte(b), tostring(text))
+    end
     -- A HUD value that follows the skin keeps the player's stored value when the host copy holds no
     -- token for it, so a degraded HUD draws what it drew before skins rather than nothing.
     S.Resolve = function(kind, value, fromSkin)

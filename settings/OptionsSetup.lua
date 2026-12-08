@@ -452,6 +452,15 @@ if not lib then
     -- without the library, so nil, "absent", and NS.RunSkinVerb prints the library-absent line.
     Helpers.SkinVerb       = function() return nil, "absent" end
     Helpers.SkinNotice = function() return nil, "unavailable" end
+    -- The notice's combat retry (LibKa0s v1.129.0, OptionsSkinPickerQueue minor 2). No library,
+    -- no notice to ask: a handle whose Ask answers what SkinNotice above does, with nothing armed.
+    Helpers.SkinNoticeArm = function()
+        return {
+            Ask = function() return nil, "unavailable" end,
+            Cancel = function() end,
+            Pending = function() return false end,
+        }
+    end
     -- A label's font (LibKa0s v1.85.0, OptionsWidgets minor 43), owed by every Options stub. No
     -- library, no widget to set it on.
     Helpers.LabelFont      = function() end

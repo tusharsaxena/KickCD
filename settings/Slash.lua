@@ -371,6 +371,10 @@ if not SlashLib then
         stub.DisabledLine = function()
             return DISABLED_LINE_FORMAT:format(tostring(d.brandName or d.slash), d.slash .. " enable")
         end
+        -- The perf-hold line (Slash minor 24): a locale key like any other player-facing string
+        -- (slash-commands-§7, *Which refusal, by hold*), not a second verbatim library copy
+        -- (slash-commands-§1 allows one). tests/test_slash_degraded.lua pins it to the live line.
+        stub.PerfHeldLine = function() return NS.L["Not available during a performance capture."] end
         stub.LandingRows = function() return SlashLib.CommandRows(d.slash, d.commands, "") end
         stub.HelpRows = function() return SlashLib.CommandRows(d.slash, d.commands, "  ") end
         stub.PrintHelp = function()

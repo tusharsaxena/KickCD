@@ -41,9 +41,11 @@ so a relative path that resolved from one would be broken in the others.
 | `mock_layers.lua` | Opt-in frame-layer recorder (`local restore = dofile("tests/_kit/mock_layers.lua")(M)`): wraps `M.CreateFrame` so every later frame, and `M.UIParent`, answers strata and level (inherited through parents; `SetParent` drops an explicit level), fixed strata and level, toplevel, clamp, parent alpha, counted `Raise` / `Lower` and `GetParent`, with the survey `M.__layers(frame)`; an unknown strata raises (kit revision 42) |
 | `mock_paint.lua` | Opt-in paint recorder (`local restore = dofile("tests/_kit/mock_paint.lua")(M)`): wraps `M.CreateFrame` so every later frame, and `M.UIParent`, answers `CreateTexture` / `CreateFontString` with distinct, recording regions it owns (`GetRegions`, and `GetChildren` over the recorded frames parented to it), records `SetBackdrop` and its two colors and `SetAlpha`, and builds a `NineSlice` child with the client's nine pieces for a NineSlice template (or `M.__paintNineSlice(frame)`). Textures record color texture, file, atlas, vertex color, gradient, tex coords, alpha and desaturation; font strings record text, text color, font, font object and shadow; a method a region does not have raises. Survey `M.__paint(obj)`, in-place decoration `M.__paintFrame(frame)`; off by default, and `mock_base.lua`'s frame-aliasing divergence stands without it (kit revision 43). A FontString told `SetTextColor` with no alpha keeps the one it had, as the client does (kit revision 45) |
 | `mock_screen.lua` | Opt-in fake screen and tooltip recorder (`local scr = dofile("tests/_kit/mock_screen.lua")(M, { width, height, scale })`): sets UIParent's size, scale and edges by rawset (`scr.restore()` puts them back, `scr.resize` moves them); `scr.frame(spec)` builds a frame answering its edges, center, effective scale, parent and shown state from the spec (a missing figure answers nil); `scr.tooltip(spec)` builds one that records `SetOwner`, `ClearAllPoints`, `SetPoint` and `SetAnchorType` in one ordered log and answers its size and scale; `scr.rectOf(tip)` answers where it landed in screen units and `scr.ops(tip)` its log. For the standard's tooltip-placement cases (standalone-windows, *Tooltip placement*, Verification); off by default (kit revision 57) |
-| `mock_foreverdb.lua` | Opt-in fake of the ForeverDB data addon (`local FDB = dofile("tests/_kit/mock_foreverdb.lua")`; `local fake = FDB.install(M, { preset, client, data, loaded, reason, value, version })`): presets `present`, `missing`, `loadfails` and `reshaped`; replaces `M.C_AddOns` with a copy of the mock's own that adds `DoesAddOnExist`, `GetAddOnInfo`, `IsAddOnLoaded`, `LoadAddOn` and `GetAddOnMetadata` for the name `ForeverDB`; hands `M.ForeverDB` over at the load, never before it, and counts the loads (`fake.loads`), so a suite proves nothing loads at login; `client = "forever"` or `"retail"` sets the project constants; `fake.loadNow()`, `fake.restore()`. The database (`FDB.fixture()`, ids in `FDB.IDS`) is invented in ForeverDB's shape and holds no row of its GPL data. For `LibKa0s-ForeverDB-1.0` and the hosts that read it; off by default (kit revision 61). The fixture carries `qx`, `rew`, `start` and `skin` rows for ForeverDB minor 2's lookups (kit revision 63), and `obj` rows (a shared name, a nameless row, a row that is not a table) with an item that drops from them, for minor 3's `Object` (kit revision 64). Revision 65 adds minor 4's rows (an invented continent in `umaa` with `zbord` zones, `spw` world coordinates, a `vendx` price) and the ForeverDB_Full fake: `opts.full` (`present`, `missing`, `disabled`, `loadfails`, `reshaped`), `fullData`, `fullLoaded`, `onFullLoad`, `fake.fullLoads`, `FDB.fullFixture()` |
+| `mock_foreverdb.lua` | Opt-in fake of the ForeverDB data addon (`local FDB = dofile("tests/_kit/mock_foreverdb.lua")`; `local fake = FDB.install(M, { preset, client, data, loaded, reason, value, version })`): presets `present`, `missing`, `loadfails` and `reshaped`; replaces `M.C_AddOns` with a copy of the mock's own that adds `DoesAddOnExist`, `GetAddOnInfo`, `IsAddOnLoaded`, `LoadAddOn` and `GetAddOnMetadata` for the name `ForeverDB`; hands `M.ForeverDB` over at the load, never before it, and counts the loads (`fake.loads`), so a suite proves nothing loads at login; `client = "forever"` or `"retail"` sets the project constants; `fake.loadNow()`, `fake.restore()`. The database (`FDB.fixture()`, ids in `FDB.IDS`) is invented in ForeverDB's shape and holds no row of its GPL data. For `LibKa0s-ForeverDB-1.0` and the hosts that read it; off by default (kit revision 61). The fixture carries `qx`, `rew`, `start` and `skin` rows for ForeverDB minor 2's lookups (kit revision 63), and `obj` rows (a shared name, a nameless row, a row that is not a table) with an item that drops from them, for minor 3's `Object` (kit revision 64). Revision 65 adds minor 4's rows (an invented continent in `umaa` with `zbord` zones, `spw` world coordinates, a `vendx` price) and the ForeverDB_Full fake: `opts.full` (`present`, `missing`, `disabled`, `loadfails`, `reshaped`), `fullData`, `fullLoaded`, `onFullLoad`, `fake.fullLoads`, `FDB.fullFixture()`. Revision 69 adds minor 5's rows: an invented ore (`FDB.IDS.ore`) and ForeverDB_Full source rows (`drop`, `odrop`, `vend`, a `vendx` entry with a stock, a `skin` row) that outnumber the base's |
+| `mock_recipes.lua` | Opt-in fake recipe table for `LibKa0s-Recipes-1.0` (`local MR = dofile("tests/_kit/mock_recipes.lua")`; `local fake = MR.install(M, { recipes, nodes, build, none })`): installs an invented fixture (`MR.fixture()`, six recipes and a two-recipe cycle, ids in `MR.IDS`, all in 990000..990999) and two invented gathering nodes (`MR.nodes()`) into the live major in place of the generated WoW Forever table, under either kit profile; counts the builder's runs (`fake.builds`, `fake.gatherBuilds`), so a suite proves nothing builds before the first lookup and the builder runs once; `none = true` installs no source, as on Retail; `fake.restore()`. Off by default (kit revision 70) |
 | `bindings_xml.lua` | `Kit.assertBindingsXml(path, opts)`, the `launcher-§6` Bindings.xml shape check: comments stripped, every Binding in `opts.category`, no `header=` or `default=`, names equal to `opts.commands` in order (strings or `NS.BINDINGS` records), each `BINDING_NAME_` global a non-empty string (equal to `opts.labels` where given) and the category global the brand; answers the list. Also `Kit.keybindThroughTab(row, slot, key, mods, mock)`, the `options-ui-§20` Keybindings tab driven as a player drives it, through `mock` when given (kit revision 68), else the mock `Kit.expose` recorded: a left click on the row's slot, then `key` (with `mods` held through `M.setModifiers`) run through `lib.__keybindListener`'s `OnKeyDown`; answers the row's outcome line. Slot 1 is the row's one key button; on a one-button row (OptionsKeybinds minor 4) slot 2 is the second key, the one a player sets on Options -> Keybindings, written through `lib.__keybindSet(command, 2, chord)` and the row repainted, answering `KEY_BOUND` or the refusal's words. Both published by `Kit.expose`. `framework.lua` loads it from its own folder; nothing else does (kit revision 42) |
 | `glyphs.lua` | The display-glyph guard: `Kit.assertDisplayGlyphs(opts)` reads every tracked `.lua` file outside `libs/`, `tests/` and `tools/` and fails a string literal (escapes decoded, long strings and locale values included) carrying a character some shipped skin face cannot draw, leaving out comments, debug-log calls, `glyph: mono` / `glyph: data` lines and `\|T` / `\|A` texture markup; `Kit.assertGlyphSafe(s, label)` checks one string, `Kit.glyphUnsafe(s)` lists the characters, `Kit.scanGlyphSource(text, path, opts)` scans one chunk. The safe set (ASCII and the code points every face in `LibKa0s/media/fonts` draws) is the generated block LibKa0s's `tools/glyph_safe_set.py` writes. Published by `Kit.expose`. `framework.lua` loads it from its own folder; nothing else does (kit revision 45) |
+| `flush_notes.lua` | The flush-note check: `Kit.flushNotes(container [, allow [, isSpacer]])` lists every text child of `container` (a `Label` or `InteractiveLabel`) whose next sibling is not text, not a `Heading` and not a spacer LibKa0s-Options-1.0's `O.AddSpacer` made, each `{ index, text, next }`; empty is a clean page. `allow` is a set of texts ruled to sit flush; `isSpacer` overrides the predicate, which defaults to the library's `lib.__isSpacer` (OptionsWidgets minor 47) and, with no such copy, recognizes nothing, so the check fails rather than passing silently. Published by `Kit.expose`. `framework.lua` loads it from its own folder; nothing else does (kit revision 72, LibKa0s#127) |
 | `vendor_sync.lua` | The consumer-side vendoring gate |
 | `run-automated-tests.sh` | The consolidated automated-test runner |
 | `test_eol.lua` | The line-ending gates, a kit suite |
@@ -61,7 +63,7 @@ so a relative path that resolved from one would be broken in the others.
 | `skin_switch.lua` | The probe skin, the setter spies and the two passes `test_skin_switch.lua` loads from its own folder (kit revision 50; each setter family on its own, the StatusBar fill check and `expect` / `hold` / `clear` from 58) |
 | `README.md` | This file |
 
-They vendor as one folder. A copy that leaves out `asserts.lua`, `inventory.lua`, `secrets.lua`, `latch.lua`, `bindings_xml.lua`, `glyphs.lua`, `client_globals.lua`, `client_globals_live.lua`, `client_globals_forever.lua`, `mock_ace.lua`, `mock_record.lua`,
+They vendor as one folder. A copy that leaves out `asserts.lua`, `inventory.lua`, `secrets.lua`, `latch.lua`, `bindings_xml.lua`, `glyphs.lua`, `flush_notes.lua`, `client_globals.lua`, `client_globals_live.lua`, `client_globals_forever.lua`, `mock_ace.lua`, `mock_record.lua`,
 `mock_events.lua`, `mock_resize.lua`, `mock_lines.lua`, `prose_lists.lua`, `prose_coverage.lua`, `prose_selftests.lua`,
 `skin_values.lua`, `skin_switch.lua`, `toc_paths.lua` or `lizard_sighted.lua` fails at load rather than passing over nothing; without `lizard_sighted.lua` the
 runner's complexity suite is a skip.
@@ -775,6 +777,32 @@ behind each bound, are in `docs/api/testkit/version-23-docs.md` in the LibKa0s r
 Because the bounds hold per run, **several repos' suites can run at once** — nothing here asks for
 one-at-a-time. `--jobs auto` also caps its worker count by available memory.
 
+### Releasing what a suite leaves behind: `afterSuite` (kit revision 71)
+
+The leak gate measures the live heap each time the run leaves a suite. When what a finished suite
+left alive is held by the harness rather than by the code under test (a mock's list of every widget
+it made, a library's listener list with no unsubscribe), the host releases it in a per-suite hook:
+
+```lua
+Kit.run{ dir = "tests/", suites = { ... }, afterSuite = function(suiteName)
+  -- suiteName is the suite's basename, "test_panel" for tests/test_panel.lua
+end }
+```
+
+- **When.** Once per suite, after its last case, whether that case ran or was a skip (a suite of
+  declared skips is finished by its last skip), and **before** the leak gate measures that suite, so
+  whatever the hook lets go is not counted. The final suite is covered too: the hook runs before the
+  run's last leak check and its totals. A suite that registered no case gets no call. Under `--jobs`
+  each shard calls it for the suites it owns. The run's heap-budget stop calls no hook.
+- **Errors.** An error raised by the hook prints `FAIL  afterSuite <suite>.lua` with the error,
+  counts one failure, and the run goes on to the leak gate and the next suite, so the exit code is
+  1. The hook runs under the same CPU ceiling as a case. A `Kit.skip` raised from the hook is
+  counted as a failure too (there is no case to skip), its reason printed in the FAIL line. A
+  non-function `afterSuite` raises at `Kit.run`.
+- **The registry lets go too.** From revision 71 the runner drops each case's body once it has run,
+  so a finished suite's file locals are not held by the registry; a host no longer wraps `Kit.test`
+  for that, and reading `Kit.__tests()` for it was never a public seam.
+
 
 `Kit.expose` merges `test` and the assertions into the table you pass, so each repo keeps its own
 global name (`AT_TEST`, `LK_TEST`, `KICKCD_TEST`, …) and its own extra keys, and **no existing suite
@@ -806,6 +834,27 @@ A failure names its order, and the helper releases perf and re-enables before it
 takes the perf hold through the latch directly, not through `P.Suspend`. **The `-- red under:`
 comment stays at the call site** (`testing-§12`): the helper does not carry the consumer's
 falsification claim for it.
+
+## A note flush on the control below it
+
+LibKa0s-Options-1.0's `O.TextRow(ctx, text, { gapBelow = true })` (OptionsWidgets minor 47) puts the
+schema row gap under a note that sits on a control the host draws itself; the kit ships the check that
+it was not forgotten from **revision 72** as `Kit.flushNotes` (`flush_notes.lua`, published by
+`Kit.expose`). One case per settings page, written red before the fix:
+
+```lua
+test("General page has no flush note", function()
+  local ctx = renderGeneralPage()          -- the host's own page builder, on the headless panel
+  local flush = T.flushNotes(ctx.scroll)   -- { { index, text, next }, ... }
+  assertEqual(#flush, 0, flush[1] and (flush[1].text .. " sits on a " .. flush[1].next) or "")
+end)
+```
+
+Only the container's own children are walked, so a note drawn into a nested group is checked by
+passing that group. A caption that sits on its control on purpose goes in the second argument,
+`{ ["<its text>"] = true }`. Spacers are recognized by the library's record, never by shape (a host's
+holder is a `SimpleGroup` with a fixed height too), so a harness without LibKa0s-Options-1.0 minor 47
+reads every gap as missing.
 
 ## What an addon's `tests/wow_mock.lua` looks like
 
@@ -853,6 +902,20 @@ method name, or as a function, after `UnregisterEvent` / `UnregisterAllEvents`: 
 keeps each event's handler as `__kitEver` on the `__events` table's metatable, which unregister
 never clears and `pairs` never sees, and the record wins over a method that merely shares the
 event's name. See `docs/api/testkit/version-39-docs.md`.
+
+From **revision 72** `M.__fire` walks the fired event's own registrations rather than the
+`M.__registrations()` survey, so what one fire allocates no longer grows with registrations for other
+events (an offline perf ceiling measured over it tracked the subscriber count, `LIB-ORB-3`); who it
+reaches, and in what order, are unchanged. The same revision records the **one-way registrations**,
+the ones no stand-down can remove: every `hooksecurefunc` (both forms, still never called through)
+and every frame's `HookScript` (still chained). **`M.__hooks()`** lists them as
+`{ kind, target, name, fn }` in install order (`kind` is `hooksecurefunc` or `HookScript`, `target`
+nil for the global form), and **`M.__fireHooks(filter, ...)`** fires the hooks alone, never what they
+were installed on, and answers how many ran. `filter` is nil (all), a hooked name, or a table of
+`target` / `name` / `kind` that must all match. A `HookScript` hook receives its frame first, a
+`hooksecurefunc` hook `...` verbatim. That is slash-commands-§7 step 6's one-way half in one call:
+`assertEqual(m.__fireHooks("NotifyInspect", "party1"), 1)`, then the three zeros (`LIB-DW-18`). See
+`docs/api/testkit/version-72-docs.md`.
 
 The same revision models **`AceBucket-3.0`** (`RegisterBucketEvent`, `RegisterBucketMessage`,
 `UnregisterBucket`, `UnregisterAllBuckets`), because a bucket is a registration a stand-down has to

@@ -43,6 +43,9 @@ L["Slash Commands"]              = "Slash Commands"
 -- every schema verb a load without LibKa0s cannot serve.
 L["%s is unavailable: the LibKa0s library did not load."] =
     "%s is unavailable: the LibKa0s library did not load."
+-- The perf-hold refusal (slash-commands-§7, *Which refusal, by hold*): the collection's wording,
+-- LibKa0s-Slash-1.0's PERF_HELD_LINE, which the Slash stub answers through this key.
+L["Not available during a performance capture."] = "Not available during a performance capture."
 
 -- The diagnostics report's two help rows (debug-logging-§14): the `/kcd
 -- diagnostics` COMMANDS row and its `/kcd debug diagnostics` twin. The report

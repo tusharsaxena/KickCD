@@ -232,6 +232,14 @@ test("the stub's DisabledLine format is the library constant, byte for byte", fu
         "the degraded DisabledLine must equal the live one")
 end)
 
+test("the stub's PerfHeldLine reads the library constant's bytes through the locale", function()
+    -- red under: the locale value behind the stub's PerfHeldLine drifting from lib.PERF_HELD_LINE
+    local inst = degraded()
+    T.assertLibraryConstant(inst.NS.Slash.cli:PerfHeldLine(), "LibKa0s-Slash-1.0", "PERF_HELD_LINE")
+    assertEqual(inst.NS.Slash.cli:PerfHeldLine(), T.NS.Slash.cli:PerfHeldLine(),
+        "the degraded PerfHeldLine must equal the live one")
+end)
+
 test("the stub carries no copy of the library's reserved verbs", function()
     -- slash-commands-§1 lets a stub carry ONE library string, DISABLED_LINE_FORMAT.
     -- The gate below is the host's own list of its feature verbs instead.
