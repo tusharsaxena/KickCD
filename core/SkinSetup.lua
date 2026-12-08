@@ -497,7 +497,7 @@ local NOTICE_RETRY = 5   -- seconds between asks while the player is in combat
 local noticeWaiting = false
 
 local function noticeGlobal()
-    local d = NS.db or (NS.addon and NS.addon.db)
+    local d = NS.db
     return d and d.global or nil
 end
 
@@ -509,7 +509,7 @@ local noticeStore = {
 function NS.MaybeShowSkinNotice()
     local O = options()
     if not (O and type(O.SkinNotice) == "function" and noticeGlobal()) then return nil, "unavailable" end
-    if NS.IsStoodDown and NS.IsStoodDown() then
+    if NS.IsDown and NS.IsDown() then
         -- A stood-down addon shows nothing, but a seen record still silences the rest (SG-L3).
         O.SkinNotice(nil, noticeStore, true)
         return nil, "standdown"

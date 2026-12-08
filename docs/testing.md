@@ -178,7 +178,7 @@ cast bar, the label over the bar it is attached to and re-leveled after each rep
 strip over all of it. Two static gates close it: no `SetFrameStrata` literal, and no unnamed or
 absolute `SetFrameLevel`, in `core/`, `modules/` or `settings/`.
 
-The skin (`LibKa0s-Skin-1.0`, the 2026-10-29 skinning rollout) has six suites of its own, each on a real load
+The skin (`LibKa0s-Skin-1.0`, the 2026-10-29 skinning rollout) has seven suites of its own, each on a real load
 with the vendored library. `tests/test_skinsetup.lua` pins `core/SkinSetup.lua`: the owner and its
 facade, the eight `skin.*` keys and their `skipRender` rows on the Skin tab, `/kcd set` refusing an
 unregistered skin and reaching each half, a copy repainting once, a profile switch and reset, and the
@@ -194,7 +194,7 @@ and nothing resolved while stood down (counted at `NS.SkinResolve`, since every 
 its title face, which the library's tool surfaces fetch), and the one-time reset running once per
 profile. `tests/test_skin_picker.lua` pins the first-run picker: its spec, the login and profile-event
 showings, the combat hold, the stand-down, and the real window's title (*Choose a skin*) and owner line
-(`frame.ownerLabel`, *Ka0s KickCD*), Apply, close and gear, and the eye in unlock mode (R6-PV): a picker opened with the frames locked unlocks them through `NS.SetLocked`, the eye locks and unlocks, Apply, the close control, Escape, the gear and `NS.HideSkinPicker` each relock, frames already unlocked are left alone, a `/kcd lock` made while up is not undone, a profile switch relocks the old profile and not the new one, and a reset keeps the reset profile's lock. `tests/wow_mock.lua`'s AceDB fires `OnProfileShutdown` before a switch, as AceDB-3.0 does. `tests/test_skin_fonts.lua`
+(`frame.ownerLabel`, *Ka0s KickCD*), Apply, close and gear, and the eye in unlock mode (R6-PV): a picker opened with the frames locked unlocks them through `NS.SetLocked`, the eye locks and unlocks, Apply, the close control, Escape, the gear and `NS.HideSkinPicker` each relock, frames already unlocked are left alone, a `/kcd lock` made while up is not undone, a profile switch relocks the old profile and not the new one, and a reset keeps the reset profile's lock. `tests/wow_mock.lua`'s AceDB fires `OnProfileShutdown` before a switch, as AceDB-3.0 does. `tests/test_skin_notice.lua` pins the one-time skin notice on a stood-down addon: no picker at a disabled login, an unclaimed notice left unrecorded and a claimed one recorded, and no retry timer armed in combat (KCD-1). `tests/test_skin_fonts.lua`
 pins what LibKa0s v1.82.0 asks of the seam: the Font outline (`skin.outline`, stored through the write
 seam and applied at load, on a profile event and on its row's write), `/kcd skin` (its row after
 `config`, the spec it hands `O.SkinVerb`, the library-absent line), From skin on every Font flags row
