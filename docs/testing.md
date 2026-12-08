@@ -43,12 +43,18 @@ which is what makes "the set is empty" falsifiable in the useful direction.
   set, so over an empty registry it runs nothing — "no write, no line, no frame shown" would then be
   a statement about the harness rather than about the addon. Step 6 therefore fires at the RECORDED
   targets whether or not they are still registered, which is what proves a survivor would have been
-  caught.
+  caught. `fireAt` answers how many handlers it reached, and the case asserts every recorded
+  registration was reached (`testing-§12`): a 0 would mean the harness had nothing to fire at. A
+  bus message's handler is the callable taken from `mocks.__msgRegistry` while it was live, since
+  unregister drops it (KCD-10).
 - **The timer step arms one first.** An addon idling in a headless harness has nothing scheduled, so
   "no timer is armed after disabling" is true of a stand-down that cancels nothing at all. A
   `SPELL_UPDATE_COOLDOWN` arms Cooldowns' coalescing throttle, and the case deliberately does not
   flush the queue before asserting — a flush would fire the pending timer and empty the queue either
-  way.
+  way. `baseline()` records step 1's `T_on`, the armed-timer count, and the re-enable case asserts
+  the stand-up comes back to it.
+- **The launcher's grayed entries are clicked anyway.** Step 8 checks *Locked* and *Sim mode* are
+  both grayed while disabled, then `Click`s and `ForceClick`s each: zero writes, and no sim panel.
 
 **It was proved red before it was relied on**, one mutation at a time: making `NS.RefreshEnabledHold`
 a no-op (which is exactly the draw gate this addon shipped before its LibKa0s v1.42.0 re-vendor) reddens steps 3, 4, 6 and

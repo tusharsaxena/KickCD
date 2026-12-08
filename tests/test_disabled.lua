@@ -176,7 +176,8 @@ local function setEnabled(inst, on, keepTimers)
     if not keepTimers then inst.mocks.__flushTimers() end
 end
 
---- A fresh, fully enabled instance with its baseline surveys taken.
+--- A fresh, fully enabled instance with its baseline surveys taken: the registration set as a bag
+--- and its size, and T_on, the armed-timer count (slash-commands-§7 step 1 captures both).
 ---
 --- PLAYER_LOGIN is fired first because in the client OnEnable IS PLAYER_LOGIN, so by the time a
 --- player can type `/kcd disable` the one-shot login listener in core/State.lua has seeded the flag
@@ -188,7 +189,8 @@ local function baseline()
     inst.mocks.__fireEvent("PLAYER_LOGIN")
     inst.mocks.__flushTimers()
     local bag, n = registrations(inst)
-    return inst, bag, n
+    local tOn = #inst.mocks.__timers()
+    return inst, bag, n, tOn
 end
 
 -- ---------------------------------------------------------------------------
@@ -198,9 +200,10 @@ end
 test("baseline: an ENABLED addon registers something worth standing down", function()
     -- Step 1. Without this every later assertion is trivially true: an addon that registers nothing
     -- when it is on passes "registers nothing when it is off" without being tested at all.
-    local inst, _, n = baseline()
+    local inst, _, n, tOn = baseline()
     assertTrue(n > 20,
         "an enabled KickCD must hold a real registration set; got " .. n)
+    assertEqual(type(tOn), "number", "step 1 records T_on, the armed-timer set's size")
     assertTrue(#shownFrames(inst) > 0, "and must be drawing something")
 end)
 
@@ -309,10 +312,17 @@ end)
 --- Frames go through the host mock's own `_fire` rather than the kit's `__fireUnconditional`,
 --- because this addon's frames keep their scripts as a LIST (HookScript stacks them) and the kit's
 --- helper expects the single-function shape.
+---
+--- Answers how many handlers it reached, 1 or 0 (testing-§12): a 0 means the harness had nothing to
+--- fire at, not that the addon is quiet, so step 6 asserts the count per recorded registration.
 local function fireAt(inst, target, event, ...)
-    if type(target) ~= "table" then return end
-    if target._fire then return target:_fire(event, ...) end
-    return inst.mocks.__fireUnconditional(target, event, ...)
+    if type(target) ~= "table" then return 0 end
+    if target._fire then
+        if not target._onevent then return 0 end
+        target:_fire(event, ...)
+        return 1
+    end
+    return inst.mocks.__fireUnconditional(target, event, ...) or 0
 end
 
 test("DISABLED: firing every event it USED to watch changes nothing", function()
@@ -329,16 +339,25 @@ test("DISABLED: firing every event it USED to watch changes nothing", function()
     -- publish then reaches the modules and the debug line reaches chat
     local inst = baseline()
     local recorded = {}
+    local bus = inst.mocks.__msgRegistry or {}
     for _, reg in ipairs(inst.mocks.__registrationSet()) do
-        recorded[#recorded + 1] = { target = reg.target, event = reg.event, unit = reg.unit }
+        -- A bus message's handler is the callable CallbackHandler stored, which unregister drops:
+        -- taken NOW, while it is live, so the stood-down addon's handler can still be reached below.
+        local fn = reg.kind == "message" and bus[reg.event] and bus[reg.event][reg.target] or nil
+        recorded[#recorded + 1] = { target = reg.target, event = reg.event, unit = reg.unit, fn = fn }
     end
     setEnabled(inst, false)
 
     local before = svSnapshot(inst)
     local shownBefore = #shownFrames(inst)
+    local unreached = {}
     local lines = say(inst, function()
         for _, reg in ipairs(recorded) do
-            fireAt(inst, reg.target, reg.event, reg.unit or "target")
+            -- red under: a fireAt that dispatches nothing (the count is 0 for every registration)
+            local n
+            if reg.fn then reg.fn(reg.event); n = 1
+            else n = fireAt(inst, reg.target, reg.event, reg.unit or "target") end
+            if n < 1 then unreached[#unreached + 1] = tostring(reg.event) end
         end
         -- Named explicitly, in both directions, whether or not the survey happened to carry them.
         for _, ev in ipairs({ "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "PLAYER_ENTERING_WORLD" }) do
@@ -348,6 +367,10 @@ test("DISABLED: firing every event it USED to watch changes nothing", function()
         inst.mocks.__flushTimers()
     end)
 
+    -- slash-commands-§7 step 6's falsification half: every recorded registration's handler was
+    -- REACHED, so the silence below is the addon's and not the harness's.
+    assertTrue(#recorded > 0, "sanity: the enabled addon recorded registrations to fire at")
+    assertEqual(#unreached, 0, "fired at a handler the harness could not reach: " .. table.concat(unreached, ", "))
     local writes = svDiff(before, svSnapshot(inst))
     assertEqual(#writes, 0, "a disabled addon wrote to SavedVariables: " .. table.concat(writes, ", "))
     assertEqual(#lines, 0, "a disabled addon spoke to the player: " .. table.concat(lines, " / "))
@@ -527,12 +550,19 @@ test("DISABLED: the RIGHT click's menu keeps Enabled live and grays Locked", fun
     assertEqual(texts[2], "Locked (enable the addon first)")
     assertFalse(m:Find("Enabled").enabled == false, "Enabled must stay clickable")
     assertEqual(m:Find("Locked").enabled, false, "Locked must be grayed")
+    -- Sim mode drives a feature too (Launcher minor 7, core/LauncherSetup.lua's isSimMode /
+    -- toggleSim), so the library grays it the same way.
+    -- red under: a host toggleSim that ignores the library's gray
+    assertEqual(m:Find("Sim mode").enabled, false, "Sim mode must be grayed")
 
     local before = svSnapshot(inst)
     say(inst, function() m:Click("Locked") end)
     say(inst, function() m:ForceClick("Locked") end)
+    say(inst, function() m:Click("Sim mode") end)
+    say(inst, function() m:ForceClick("Sim mode") end)
     local writes = svDiff(before, svSnapshot(inst))
-    assertEqual(#writes, 0, "a grayed Locked wrote: " .. table.concat(writes, ", "))
+    assertEqual(#writes, 0, "a grayed Locked or Sim mode wrote: " .. table.concat(writes, ", "))
+    assertFalse(inst.NS.IsSimMode(), "a grayed Sim mode opened nothing")
 
     say(inst, function() m:Click("Enabled") end)
     assertTrue(inst.NS.db.profile.enabled, "the menu's Enabled turns the addon back on")
@@ -592,9 +622,11 @@ test("DISABLED: `debug probe start` refuses on the disabled line and writes noth
 end)
 
 test("RE-ENABLED: the registration set comes back, exactly", function()
-    local inst, before = baseline()
+    local inst, before, _, tOn = baseline()
     setEnabled(inst, false)
     setEnabled(inst, true)
+    -- red under: a stand-up that re-arms a ticker the baseline did not hold, or loses one it did
+    assertEqual(#inst.mocks.__timers(), tOn, "the armed-timer set comes back to T_on")
     local after = registrations(inst)
     for name, n in pairs(before) do
         assertEqual(after[name], n, "a registration did not come back: " .. name)
