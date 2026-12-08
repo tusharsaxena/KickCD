@@ -150,7 +150,7 @@ dropdown, because a media pack may register its keys after the settings files lo
 three modes, `hud` by default (`all` before LibKa0s v1.83.0, ruling D-10: a stored mode stays, nothing migrates); every Font flags row left at From skin follows it, and the write
 seam stores it from `media.outline` (the tab's dropdown and another addon's copy). Each row's
 `onChange` moves only its own half of the applied skin through `LibKa0s-Skin-1.0`
-([ARCHITECTURE.md → Skins](ARCHITECTURE.md#skins)). The defaults are Ka0s Default from both halves on Retail:
+([skins.md](skins.md)). The defaults are Ka0s Default from both halves on Retail:
 the skin is `NS.DEFAULT_SKIN`, the library's `Skin:DefaultSkin()` read once at load (`core/SkinSetup.lua`,
 skinning-§2, SD-SK-KC.2), which is the pre-store fallback too, and the source stays `"ka0s"`. A profile
 that never opened the Skin tab wears Ka0s Default; `pickerSeen` is false on every profile,
