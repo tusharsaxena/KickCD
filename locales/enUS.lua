@@ -109,6 +109,9 @@ L["Simulation stopped: the grids were unlocked."] =
     "Simulation stopped: the grids were unlocked."
 L["Simulation stopped: the addon stood down."] =
     "Simulation stopped: the addon stood down."
+-- The simulator's stood-down refusal when no slash instance exists to build the disabled line.
+L["The addon is disabled: /kcd enable turns it back on."] =
+    "The addon is disabled: /kcd enable turns it back on."
 -- The simulation strip on each HUD display (modules/SimStrip.lua, AD-88-KC); %s is the scenario label.
 L["Simulation: %s - /kcd sim stop ends it."] =
     "Simulation: %s - /kcd sim stop ends it."

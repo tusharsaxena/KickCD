@@ -150,6 +150,13 @@ test("Sim refusals: each condition alone refuses with exactly its line and build
     end
 end)
 
+test("Sim refusals: stood down with no slash instance refuses with the fallback line, not an error", function()
+    local env = ready()
+    env.NS.IsDown = function() return true end
+    env.NS.Slash = nil
+    assertRefused(env, env.NS.L["The addon is disabled: /kcd enable turns it back on."], "no slash instance")
+end)
+
 test("Sim refusals: InCombatLockdown alone refuses as combat", function()
     local env = ready()
     env.mocks.InCombatLockdown = function() return true end

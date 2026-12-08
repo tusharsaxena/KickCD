@@ -668,11 +668,12 @@ Total.
 - SimWorld.CanBuild: true with a duration constructor, false when NewDuration answers nil
 - SimWorld: the mutators are no-ops with no world installed
 
-### test_sim_session.lua (21)
+### test_sim_session.lua (22)
 
 - TOC: modules/Sim.lua loads straight after modules/SimDrivers.lua, under a LOAD-BEARING comment
 - Sim session: NS.Sim is the live instance bound to NS.SimSeam, not core/SimSetup.lua's stub
 - Sim refusals: each condition alone refuses with exactly its line and builds nothing
+- Sim refusals: stood down with no slash instance refuses with the fallback line, not an error
 - Sim refusals: InCombatLockdown alone refuses as combat
 - Sim refusals: with every condition set they refuse in CHECKS order, one by one
 - Sim refusals: the library refuses an unknown scenario and a second session first
@@ -2372,7 +2373,7 @@ Total.
 | test_interrupt_flag.lua | 5 |
 | test_sim_seam.lua | 9 |
 | test_sim_world.lua | 17 |
-| test_sim_session.lua | 21 |
+| test_sim_session.lua | 22 |
 | test_sim_interference.lua | 12 |
 | test_sim_drivers.lua | 28 |
 | test_sim_e2e.lua | 13 |
@@ -2462,4 +2463,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1968** |
+| **Total** | **1969** |

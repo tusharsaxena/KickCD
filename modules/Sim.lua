@@ -128,13 +128,19 @@ end
 -- The library runs the refusal inside NS.SimSeam:Live, so every read below answers the real client,
 -- and it has already refused an unknown scenario and a second session.
 local PERF_LINE = L["A performance capture is running: finish it first (/kcd perf finish)."]
+-- The stood-down line when settings/Slash.lua never built NS.Slash.cli (a load failure).
+local DISABLED_FALLBACK = L["The addon is disabled: /kcd enable turns it back on."]
+local function disabledLine()
+    local cli = NS.Slash and NS.Slash.cli
+    return cli and cli.DisabledLine and cli:DisabledLine() or DISABLED_FALLBACK
+end
 local CHECKS = {
     function()
         -- The perf harness holds the same stand-down latch as `disable`, so a capture reads as
         -- stood down; it answers its own line rather than the disabled one, which would be false.
         if not (NS.IsDown and NS.IsDown()) then return nil end
         if NS.Perf and NS.Perf.on then return PERF_LINE, "perf capture" end
-        return NS.Slash.cli:DisabledLine(), "stood down"
+        return disabledLine(), "stood down"
     end,
     function()
         if NS.Perf and NS.Perf.on then return PERF_LINE, "perf capture" end
