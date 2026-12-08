@@ -870,6 +870,10 @@ local PANEL_EVENTS = {
 --- receivers on the shared KickCD addon object would risk clobbering a future
 --- receiver of the same message.
 function Spells.RegisterPanelEvents()
+    -- Nothing while the addon stands down (slash-commands-§7): a combat /reload parks the options
+    -- build past OnEnable's disabled hold, and its replay reaches here through ensurePanel (KCD-11).
+    -- Spells.StandUp calls this again on the up edge.
+    if NS.IsDown and NS.IsDown() then return end
     Spells.__ev = Spells.__ev or (NS.NewBusTarget and NS.NewBusTarget())
     local ev = Spells.__ev
     if ev then

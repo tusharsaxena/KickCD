@@ -659,6 +659,44 @@ test("the Cooldown Manager cache's invalidator is in the set, and stands down wi
         "and the stand-up puts it back")
 end, T.RETAIL_ONLY)
 
+test("DISABLED at a combat /reload: the parked options build registers no Spells-page events", function()
+    -- Under InCombatLockdown the library parks CreateOptionsPanel (OptionsRegistry minor 24) and
+    -- replays it at PLAYER_REGEN_ENABLED, AFTER OnEnable took the disabled hold. The replay builds
+    -- the Spells page, whose ensurePanel calls Spells.RegisterPanelEvents (KCD-11).
+    --
+    -- red under: drop the NS.IsDown early return from settings/Spells.lua's RegisterPanelEvents
+    local inCombat = true
+    local inst = T.load(true, true, function(m)
+        m.KickCDDB = { global = { schemaVersion = 10 }, profiles = { Default = { enabled = false } } }
+        m.InCombatLockdown = function() return inCombat end
+    end)
+    local NS, mocks = inst.NS, inst.mocks
+    assertTrue(NS.IsDown(), "sanity: the stored switch took the disabled hold at login")
+    local O = mocks.LibStub("LibKa0s-Options-1.0")
+    assertTrue(#O.__parkedPanels > 0, "sanity: the options registration is parked for combat's end")
+    inCombat = false
+    O.__OnParkEvent("PLAYER_REGEN_ENABLED")
+    mocks.__flushTimers()
+    assertEqual(#O.__parkedPanels, 0, "sanity: the parked registration replayed")
+    local live = {}
+    for _, reg in ipairs(mocks.__registrationSet()) do
+        if NS.Settings.SpellsPanel.__ev ~= nil and reg.target == NS.Settings.SpellsPanel.__ev then
+            live[#live + 1] = tostring(reg.event)
+        end
+    end
+    assertEqual(#live, 0, "a stood-down addon's Spells page registered: " .. table.concat(live, ", "))
+    local _, n = registrations(inst)
+    assertEqual(n, 0, "and the whole set stays empty: " .. survivors(inst))
+
+    -- The up edge puts the page's subscriptions back (Spells.StandUp).
+    setEnabled(inst, true)
+    local back = 0
+    for _, reg in ipairs(mocks.__registrationSet()) do
+        if reg.target == NS.Settings.SpellsPanel.__ev then back = back + 1 end
+    end
+    assertEqual(back, 5, "the enable re-registers the page's three events and two messages")
+end)
+
 test("RE-ENABLED: it rebuilds from CURRENT state, not from a snapshot", function()
     -- performance-§6, applied to the latch in full. A setting changed while the addon was down has to
     -- be reflected when it comes back, which is why standUp rebuilds rather than replaying what was

@@ -94,7 +94,11 @@ setting changed while the addon was off has to come back as it is now):
   left armed.
 - **`settings/Spells.lua`'s five subscriptions** (two bus messages, three game events) — the
   editor's refreshers — and **`core/SpellInput.lua`'s two**, the Cooldown Manager cache
-  invalidator. The **page** survives; its reaction to game events does not.
+  invalidator. The **page** survives; its reaction to game events does not. A page built while the
+  addon is already down registers none of the five: after a combat `/reload` the library parks the
+  options build past the disabled hold and replays it at combat's end, so
+  `Spells.RegisterPanelEvents` asks `NS.IsDown` first and the up edge's `Spells.StandUp` registers
+  them (KCD-11).
 - **The WoW Forever probe** (`modules/Probe.lua`) — a running `/kcd probe` stops: its twelve
   events (on its own AceEvent target), its pending post-cast reads and its `db.global.probe` writes go,
   and the record stays. While down, `/kcd probe start` (and its alias `/kcd debug probe start`) refuses on the disabled line (the perf

@@ -2080,7 +2080,7 @@ Total.
 - with LibKa0s absent `/kcd profile` prints the library-absent line and switches nothing
 - with LibKa0s absent and the addon disabled, `/kcd profile` is not refused
 
-### test_disabled.lua (24)
+### test_disabled.lua (25)
 
 - baseline: an ENABLED addon registers something worth standing down
 - DISABLED: the registration set is EMPTY, by count and by name
@@ -2099,6 +2099,7 @@ Total.
 - DISABLED: `debug probe start` refuses on the disabled line and writes nothing
 - RE-ENABLED: the registration set comes back, exactly
 - the Cooldown Manager cache's invalidator is in the set, and stands down with it
+- DISABLED at a combat /reload: the parked options build registers no Spells-page events
 - RE-ENABLED: it rebuilds from CURRENT state, not from a snapshot
 - two disable/enable cycles create no frames
 - LATCH: releasing the perf hold does NOT resurrect a disabled addon
@@ -2438,7 +2439,7 @@ Total.
 | test_slash.lua | 53 |
 | test_slash_degraded.lua | 21 |
 | test_slash_profile.lua | 15 |
-| test_disabled.lua | 24 |
+| test_disabled.lua | 25 |
 | test_opensettings.lua | 8 |
 | test_perfsetup.lua | 25 |
 | test_perfsetup_latch.lua | 7 |
@@ -2458,4 +2459,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1964** |
+| **Total** | **1965** |
