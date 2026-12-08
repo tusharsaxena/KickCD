@@ -369,11 +369,12 @@ end
 --- Escape leaves it. Its Stop row and `/kcd sim stop` end the session; `/kcd sim panel` still
 --- toggles it on purpose. Host.UnpinPanel reverses it at the stop.
 ---
---- COMPOSED, NOT A DESCRIPTOR FIELD. The step panel's renderer takes `close = false`, but
---- LibKa0s-Sim-1.0 (SimPanel.lua at v1.82.0) does not forward a host's `panel.close` to it and
---- puts the frame on UISpecialFrames whatever; so this reaches the frame by its documented name,
---- `<name>SimPanel`, after the first ShowPanel built it. Idempotent; a frame or close mark that is
---- not there is left alone.
+--- COMPOSED, NOT A DESCRIPTOR FIELD. LibKa0s-Sim-1.0 forwards a host's `panel.close = false` since
+--- v1.129.0, but reads it once, when the panel is built, so the pin is fixed for the instance: it
+--- cannot pin the panel only while a session runs and give the idle panel its close mark and Escape
+--- back (SIM-13). So this reaches the frame by its name, `<name>SimPanel`, after the first ShowPanel
+--- built it (an upstream gap, recorded for LibKa0s v1.130.0). Idempotent; a frame or close mark
+--- that is not there is left alone.
 function Host.PinPanel()
     local name = addonName .. "SimPanel"
     local frame = _G[name]

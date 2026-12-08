@@ -356,10 +356,13 @@ local COMMANDS = {
             for _, line in ipairs(NS.Perf.OnCommand(rest or "")) do p(NS, line) end
         end},
     -- `sim` is the simulator's ONE row (LibKa0s-Sim-1.0's host contract H7, KickCD#38): the
-    -- library's verbs (`start`, `step`, `run`, `stop`, `panel`, ...) parse the rest. Slash-only, by
-    -- the major's own ruling (OWNER_SCOPE C.11): no launcher entry and no key binding. NS.Sim is
-    -- read at call time -- the live instance, or core/SimSetup.lua's stub, which says the simulator
-    -- needs the library. A feature verb: refused while the addon is disabled (below).
+    -- library's verbs (`start`, `step`, `run`, `stop`, `panel`, ...) parse the rest. No key binding.
+    -- It is not the only route: preview-mode's three surfaces add the launcher's *Sim mode* entry
+    -- (core/LauncherSetup.lua) and the Master controls *Sim mode* box, all onto NS.ToggleSim
+    -- (core/SimSetup.lua). The major's own text still says slash-only (H7, OWNER_SCOPE C.11), which
+    -- the standard overrides. NS.Sim is read at call time -- the live instance, or
+    -- core/SimSetup.lua's stub, which says the simulator needs the library. A feature verb: refused
+    -- while the addon is disabled (below).
     {"sim",           NS.L["Run a simulation of interrupts and cooldowns — try `/kcd sim`"],
         function(rest) NS.Sim:RunVerb(rest or "") end},
     -- `probe` is RESERVED (slash-commands-§2, Reserved sub-verbs): the WoW Forever port's probe

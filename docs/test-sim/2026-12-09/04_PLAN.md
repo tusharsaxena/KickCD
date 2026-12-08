@@ -64,5 +64,5 @@ The eight open decisions of 03_FIX_LIST.md, answered:
 | TS-3 | `Delay` step: pushback in `boss` | done: four cases red before the fix (no driver, no step), and the new-end case red under a one-shot end timer; SIM-25 added | this commit |
 | TS-4 | Shield-up step in `miss` | done: the miss e2e case and the pace case were red before the step; SIM-11 amended, its new half owing a sign-off | this commit |
 | TS-2 | Uninterruptible look: the `/kcd sim start miss` hint | done: the `test_schema` case was red before the override; README, scope, settings-panel and SIM-11's amendment name it | this commit |
-| TS-8 | Nameless cast case | pending | |
-| TS-10 | Stale simulator comments | pending | |
+| TS-8 | Nameless cast case | done: a characterization case (no fix owed), red under a `truncateName` that measures nil | this commit |
+| TS-10 | Stale simulator comments | done: comment-only, in `core/KickCD.lua`, `core/SimSetup.lua` and `modules/Sim.lua` | this commit |

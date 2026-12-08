@@ -1325,7 +1325,7 @@ Total.
 - AutoSizeLong matches on-screen extents for frames at different scales
 - AutoSizeLong accounts for scale INHERITED from a parent frame
 
-### test_castbar_frame.lua (60)
+### test_castbar_frame.lua (61)
 
 - EnsureFrame builds the full widget stack once and reuses it
 - EnsureFrame creates BOTH state bars and both backgrounds
@@ -1337,6 +1337,7 @@ Total.
 - Start renders the cast name into the bar's FontString
 - Start applies the user's name truncation
 - Start blanks the name entirely when showName is off
+- Start renders a record with no name without error and draws an empty name
 - Start pushes the cast's icon texture onto the icon widget
 - a CAST fills the bar 0 -> total
 - a CHANNEL drains the bar total -> 0
@@ -2424,7 +2425,7 @@ Total.
 | test_unitlabel_apply.lua | 26 |
 | test_castbar.lua | 8 |
 | test_castbar_helpers.lua | 33 |
-| test_castbar_frame.lua | 60 |
+| test_castbar_frame.lua | 61 |
 | test_castbar_skin.lua | 49 |
 | test_castbar_debug.lua | 19 |
 | test_debug_secrets.lua | 8 |
@@ -2480,4 +2481,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1986** |
+| **Total** | **1987** |
