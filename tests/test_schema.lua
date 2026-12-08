@@ -329,6 +329,24 @@ test("Show spell name's tooltip points to where the spell name's color is set", 
     end
 end)
 
+test("Non-interruptible > Fill's Bar color tooltip names /kcd sim start miss as the way to see the look", function()
+    -- Test and sim re-look 2026-12-09, TS-2 (a): the unlocked placeholder draws the interruptible look
+    -- only (modules/Castbar.lua applyPreviewVisuals), and the preview-mode exception gives KickCD no
+    -- held state word, so the state tab's first color row says how to see this look: the `miss`
+    -- scenario. It keeps the composer's own sentence and the class-color note.
+    -- red under: no `tooltips.barColor` override on the Non-interruptible Fill block.
+    for _, unit in ipairs({ "target", "focus" }) do
+        local row = T.NS.Settings.Store.FindRow("units." .. unit .. ".castbar.uninterruptible.barColor")
+        assertTrue(row ~= nil, unit .. ": the Non-interruptible Bar color is a schema row")
+        local body = tostring(row.tooltip or row.desc)
+        assertTrue(body:find("/kcd sim start miss", 1, true) ~= nil, unit .. ": " .. body)
+        assertTrue(body:find("The color the bar's fill is drawn in.", 1, true) ~= nil, unit .. ": " .. body)
+        local other = T.NS.Settings.Store.FindRow("units." .. unit .. ".castbar.interruptible.barColor")
+        assertTrue(tostring(other.tooltip or other.desc):find("/kcd sim", 1, true) == nil,
+            unit .. ": the interruptible look is the placeholder's own and needs no hint")
+    end
+end)
+
 test("Text label > Placement pairs the attached widget's point first, then the label's", function()
     -- KIC-L24 (XC-32): a two-point anchor names both elements, target first.
     -- red under: point declared before relPoint again, or the alignment rows

@@ -340,7 +340,7 @@ Total.
 - the link row repaints structurally only when the link actually changes
 - CopyStyling onto an already-unlinked Focus still refreshes the panels once
 
-### test_schema.lua (43)
+### test_schema.lua (44)
 
 - Settings.Schema is assembled from the settings/* files
 - Validate reports 0 errors on the shipped schema
@@ -356,6 +356,7 @@ Total.
 - PartitionUnitRows splits alwaysPerUnit rows from styled rows
 - debug console stays session-only: it is a row, and it never reaches the db
 - Show spell name's tooltip points to where the spell name's color is set
+- Non-interruptible > Fill's Bar color tooltip names /kcd sim start miss as the way to see the look
 - Text label > Placement pairs the attached widget's point first, then the label's
 - every pinned tab draws its subsection headings in the designed order
 - every page partitions into the designed tab strip, in strip order
@@ -2374,7 +2375,7 @@ Total.
 | test_event_routes.lua | 13 |
 | test_locale.lua | 17 |
 | test_units.lua | 26 |
-| test_schema.lua | 43 |
+| test_schema.lua | 44 |
 | test_schema_store.lua | 10 |
 | test_database.lua | 27 |
 | test_color_shape.lua | 28 |
@@ -2479,4 +2480,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1985** |
+| **Total** | **1986** |

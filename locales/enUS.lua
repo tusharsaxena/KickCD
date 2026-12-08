@@ -839,6 +839,9 @@ L["RGBA bar fill color when the target's cast is interruptible."] =
     "RGBA bar fill color when the target's cast is interruptible."
 L["RGBA bar fill color when the target's cast cannot be interrupted."] =
     "RGBA bar fill color when the target's cast cannot be interrupted."
+-- The Non-interruptible Fill block's Bar color tooltip (test and sim re-look 2026-12-09, TS-2).
+L["The color the bar's fill is drawn in. Unlocking previews the interruptible look only: to see this one on your bar, lock the frames and run /kcd sim start miss."] =
+    "The color the bar's fill is drawn in. Unlocking previews the interruptible look only: to see this one on your bar, lock the frames and run /kcd sim start miss."
 L["Background color"]            = "Background color"
 L["RGBA color drawn behind the bar."] =
     "RGBA color drawn behind the bar."

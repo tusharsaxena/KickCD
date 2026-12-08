@@ -606,6 +606,11 @@ H.AddComposed(H.BarGroup{
     keys     = { barTexture = "statusBarTexture" },
     fromSkin = true,   -- "Use the skin's texture": statusBarTextureFromSkin, default true (X3)
     colorFromSkin = false,   -- a cast state (MC), as the interruptible block says
+    -- The unlocked placeholder draws the interruptible look only, and the preview-mode exception gives
+    -- KickCD no held state word, so the state tab's first color row says how to see this look: the
+    -- `miss` scenario (test and sim re-look 2026-12-09, TS-2). The composer's own sentence is kept,
+    -- and it appends the class-color note itself (compose minor 10, options-ui-§16).
+    tooltips = { barColor = L["The color the bar's fill is drawn in. Unlocking previews the interruptible look only: to see this one on your bar, lock the frames and run /kcd sim start miss."] },
     defaults = { barAlpha = 1, barTextureFromSkin = true,
                  barColor = { r = 0.85, g = 0.10, b = 0.10, a = 1 } },
     classColor = { source = "unit", unit = unit },

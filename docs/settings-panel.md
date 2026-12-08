@@ -109,7 +109,7 @@ Font, border and bar blocks are **emitted by the library**, never typed out — 
 |---|---|---|
 | `H.FontGroup` | Font · Font size · Font color · Use class color · Font flags · Font shadow · *(Use the skin's font)* | Icons > Annotations > Cooldown text, Cast bar > Text > Font (both texts), Text label > Font |
 | `H.BorderGroup` | *(Show border)* · Border style · Border thickness (px) · Border color · Use class color · *(Use the skin's border)* | Icons > Appearance > Border, Cast bar > Interruptible / Non-interruptible |
-| `H.BarGroup` | Bar texture · Bar opacity · Bar color · Use class color · *(Use the skin's texture)* | Cast bar > Interruptible / Non-interruptible |
+| `H.BarGroup` | Bar texture · Bar opacity · Bar color · Use class color · *(Use the skin's texture)* | Cast bar > Interruptible / Non-interruptible (the Non-interruptible *Bar color* tooltip overridden to name `/kcd sim start miss`, TS-2) |
 | `H.ColorPair` | a swatch and its companion, and nothing else | the cooldown tint, the two glow colors, both background swatches, both spell-name swatches |
 | `H.MasterControls` | the **seven** canonical rows above, plus the button-pair hook that draws the two resets | General > Master controls |
 

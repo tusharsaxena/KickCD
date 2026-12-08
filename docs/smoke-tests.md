@@ -1203,7 +1203,9 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   takes the uninterruptible colors mid-cast, and the next kick prints *Shadowcaster's cast is
   uninterruptible.* and leaves the cast running until "Shadowcaster's cast completes". Fail: the bar
   keeping the interruptible colors after the shield goes up, a kick that lands through it, or the cast
-  ending before the completion step. Result:
+  ending before the completion step. Then `/kcd config` → Units → Cast bar → **Non-interruptible** →
+  hover **Bar color** → its tooltip names `/kcd sim start miss` as the way to see this look (TS-2), and
+  the **Interruptible** tab's Bar color tooltip does not. Result:
 - **SIM-12. The `leave` scenario, and the docked strip on the grids (KC-08; AD-88-KC, LibKa0s#88,
   reversing D-13).** `/kcd sim start leave` → after Mockshield (Valeera before AD-87-KC) leaves, the focus bar clears and the
   target bar picks up Bonecaller's cast mid-way, and your kick interrupts it. While it runs, a cyan
@@ -2225,7 +2227,7 @@ The LibKa0s v1.124.0 re-vendor run (RV124A-KC of Ka0sAddonsCommonTasks `docs/202
 
 The same run's PS-KC (LibKa0s#120, WidgetsDragHandle 18, Widgets 31) hands both drag strips' placement and width to the library's place spec, on a block spanning the display and the label and anchored cast bar beside it, and docks the sim strip `dock = "anchor"` on the drag strip: it adds GRID-28, CAST-24 and SIM-23, and SIM-12's expected strip (along the grid's top edge, above its label, as wide as the grid) still holds by default. Owed: GRID-28, CAST-24, SIM-23.
 
-The test and sim mode re-look of 2026-12-09 (`docs/test-sim/2026-12-09/`) refuses the three spell-list resets during a session (TS-1) and pushes back the `boss` scenario's fourth cast (TS-3), and raises a shield mid-cast in `miss` (TS-4): it adds SIM-24 and SIM-25 and amends SIM-11. Owed: SIM-11, SIM-24, SIM-25.
+The test and sim mode re-look of 2026-12-09 (`docs/test-sim/2026-12-09/`) refuses the three spell-list resets during a session (TS-1) and pushes back the `boss` scenario's fourth cast (TS-3), and raises a shield mid-cast in `miss` (TS-4), with the Non-interruptible *Bar color* tooltip pointing there (TS-2): it adds SIM-24 and SIM-25 and amends SIM-11. Owed: SIM-11, SIM-24, SIM-25.
 
 ## Help glyph (2026-11-27)
 
