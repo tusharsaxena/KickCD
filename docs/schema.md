@@ -48,6 +48,20 @@ db.global = {
                                  -- does not move a player's buttons and
                                  -- `Reset all settings` -- a profile reset by
                                  -- definition -- cannot un-hide one they hid.
+    probe = {                    -- NAMED NON-SETTING STATE (architecture-§5): the WoW
+        entries = { ... },       -- Forever probe's record (modules/Probe.lua, MKF-KC-16),
+        dropped = <int>,         -- made on the first `/kcd probe start`. Capped at
+        client, version, build,  -- NS.Probe.CAP (500) entries, stamped with the client
+        addonVersion,            -- and the addon version; absent until a start and
+        started, stopped,        -- after a `clear` while stopped. No default, no row.
+        rejected = { ... },      -- See ARCHITECTURE.md -> Settings schema and
+    },                           -- forever-probes.md.
+    skinNotice = <int>,          -- NAMED NON-SETTING STATE (architecture-§5): the one-time
+                                 -- skin notice's seen record, the version number of
+                                 -- LibKa0s's SKIN_NOTICE_VERSION last recorded
+                                 -- (core/SkinSetup.lua's noticeStore, OptionsSkinPicker
+                                 -- minor 9). Account-wide, so a profile switch never
+                                 -- shows the notice twice. No default, no row.
 }
 ```
 

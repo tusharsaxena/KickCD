@@ -271,6 +271,18 @@ Each entry's `enabled` and `category` fields are player preferences, not members
 
   No addon code writes it, and there is no forget, purge or delete verb over it. `/kcd perf cancel` saves nothing.
 
+**Named non-setting state: the WoW Forever probe's record (`architecture-§5`).** Recorded client facts for the port's lead to read out of the SavedVariables file, not configuration. No control sets it and no row addresses it.
+
+- **Storage key.** `db.global.probe`, inside `KickCDDB` (no SavedVariables global of its own): `entries`, `dropped`, the stamp (`client`, `version`, `build`, `addonVersion`), `started`, `stopped` and `rejected`. No declared default; it exists from the first start until a `clear` while stopped.
+- **Owner.** `modules/Probe.lua` (`NS.Probe`); `P.Store(create)` is its one constructor.
+- **Writers, with the act that reaches each.** `P.Start` stamps it (`/kcd probe start`); `P.Record` appends an entry and drops the oldest past `NS.Probe.CAP` (the start, the probe's own events, `P.Stop`'s `stop` entry); `P.Stop` writes `stopped` (`/kcd probe stop`, and the stand-down); `P.Clear` drops it, and while running makes and stamps a fresh one (`/kcd probe clear`). Each verb has its `/kcd debug probe` alias. Nothing writes it while the addon stands down. [forever-probes.md](forever-probes.md) describes the entries.
+
+**Named non-setting state: the skin notice's seen record (`architecture-§5`).** A one-time-notice latch, not a preference. No control sets it and no row addresses it.
+
+- **Storage key.** `db.global.skinNotice`, a number: the `SKIN_NOTICE_VERSION` last recorded. Account-wide, so a profile switch never shows the notice twice. No declared default.
+- **Owner.** `core/SkinSetup.lua`, whose `noticeStore` is the `get`/`set` pair it hands the library.
+- **Writer, with the act that reaches it.** `noticeStore.set`, called only by `LibKa0s-Options-1.0`'s `O.SkinNotice` (OptionsSkinPicker minor 9) from `NS.MaybeShowSkinNotice`, through `NS.MaybeShowSkinPicker` at login (`core/KickCD.lua`) and on a profile change (`core/Database.lua`), and on the combat retry. It records the version when this addon shows the notice, and when another addon already claimed it this session, stood down or not; a stood-down addon with no claim to follow records nothing.
+
 **The launcher, and the one table it shares with a library (`launcher-§1`/`§3`).** The minimap button and the broker plugin are **one** LibDataBroker-1.1 object registered twice — once with LibDataBroker, once with LibDBIcon-1.0 — so there is one `OnClick`, one icon and one name. Written as two features it would be two click implementations that drift on the first behavior change (anti-pattern #81).
 
 - **Owner.** `core/LauncherSetup.lua` (`NS.Launcher`), the `LibKa0s-Launcher-1.0` descriptor. It supplies the four answers that are genuinely this addon's: the **folder name** (`addonName`, which LibDBIcon keys the button's saved position by, so it is not cosmetic), the icon (`media/logos/kickcd.logo.128.tga`, the same file the TOC's `## IconTexture` names), `openSettings`, and the options menu's pairs. The **`label`** is `Ka0s KickCD` — the brand name in **plain text**, which `launcher-§1` fixes because a broker display prints it beside the other ten Ka0s addons. It is deliberately not the TOC's `## Title` (a Title may carry color escapes, and one in the collection does) and not the folder name, which is `name`.
