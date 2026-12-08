@@ -77,7 +77,7 @@ and the stub says so once. It renders no line of its own (`debug-logging-§3`).
 | `Open` | `core/KickCD.lua` | The settings panel opening, or refused (in combat, or the options layer did not load) |
 | `Events` | `core/CoreSetup.lua`, `core/Events.lua` | Each event name the client refused to register; during a simulation, a delivered handler that raised, `handler for <event> failed: <error>`, and once per session `deliver: AceEvent registry unreadable` when the delivery cannot read AceEvent's registry |
 | `Launcher` | LibKa0s-Launcher-1.0, through `core/LauncherSetup.lua`'s `debug` and `debugAtEnable` sinks | Launcher registration (or the missing library that skipped it), held for the first enable, and the minimap button shown or hidden |
-| `Cfg` | LibKa0s-Options-1.0, through `settings/OptionsSetup.lua`'s `debug` sink | The settings panel opening and registering, including an open refused, a register parked in combat and its `register flushed (combat ended)`; each act the combat lock refuses, `<what> refused (in combat)`, once per combat (a write, Defaults, a button, a tab; the Grid page's `section <key>` and `defaults grid/<entry>` among them) |
+| `Cfg` | LibKa0s-Options-1.0, through `settings/OptionsSetup.lua`'s `debug` sink | The settings panel opening and registering, including an open refused, a register parked in combat and its `register flushed (combat ended)`; each act the combat lock refuses, `<what> refused (in combat)`, once per combat (a write, Defaults, a button, a tab; the Units page's `section <key>` and `defaults grid/<entry>` among them) |
 
 A new tag is a one-word string at the call site. Add its row here in the same change. The report's
 own tags are listed with its sections below; the report writes them through the ungated append, not
@@ -339,11 +339,12 @@ client patch that may have retired an event it listens to.
 
 ### `/kcd debug probe start|stop|status|clear`
 
-The `probe` row in `core/KickCD.lua`, answered by `modules/Probe.lua` (the WoW Forever port,
+The alias of the top-level `/kcd probe` (KCD-7; `slash-commands-§2` reserves `probe` at the top
+level): the `probe` rows of `core/KickCD.lua`'s `COMMANDS` and `DEBUG_COMMANDS`, both answered by `modules/Probe.lua` (the WoW Forever port,
 MKF-KC-16). It is not a report: it records client facts into `db.global.probe` inside `KickCDDB`
-while started, on a private frame that no simulated event reaches, and each verb answers one chat
+while started, on a private AceEvent target that no simulated event reaches, and each verb answers one chat
 line (`probe: running, 12 entries (cap 500), forever 1.60.1 71037`). The kinds it records and the
-probes they answer are in [forever-probes.md](forever-probes.md).
+probes they answer are in [forever-probes.md](forever-probes.md). It stands down with the addon: disabling stops it, and a start while disabled refuses on the disabled line.
 
 **Use it when** a WoW Forever fact the port shipped a safe default for needs its answer from the
 live client.

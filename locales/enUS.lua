@@ -43,6 +43,9 @@ L["Slash Commands"]              = "Slash Commands"
 -- every schema verb a load without LibKa0s cannot serve.
 L["%s is unavailable: the LibKa0s library did not load."] =
     "%s is unavailable: the LibKa0s library did not load."
+-- The perf-hold refusal (slash-commands-§7, *Which refusal, by hold*): the collection's wording,
+-- LibKa0s-Slash-1.0's PERF_HELD_LINE, which the Slash stub answers through this key.
+L["Not available during a performance capture."] = "Not available during a performance capture."
 
 -- The diagnostics report's two help rows (debug-logging-§14): the `/kcd
 -- diagnostics` COMMANDS row and its `/kcd debug diagnostics` twin. The report
@@ -57,6 +60,103 @@ L["Write the full diagnostic report (same as /kcd diagnostics)"] =
 -- switched / unknown / combat lines) are LibKa0s-Slash-1.0's PROFILE_* strings.
 L["List profiles, or switch to one: profile <name>"] =
     "List profiles, or switch to one: profile <name>"
+
+-- The `/kcd probe` COMMANDS row (KCD-7, modules/Probe.lua), also its `/kcd debug probe` alias row.
+L["Record client facts for the WoW Forever port: probe start, stop, status or clear"] =
+    "Record client facts for the WoW Forever port: probe start, stop, status or clear"
+-- The probe's own chat lines (modules/Probe.lua's verbs and StatusLine, KCD-15). A refusal's
+-- reason word (`already running`, `simulation`, `unavailable`) is the code P.Start answers and
+-- fills the %s. The status line is one sentence per state and count form; the client stamp after
+-- it is data, not prose.
+L["probe started; /kcd probe stop ends it. The record is saved at logout."] =
+    "probe started; /kcd probe stop ends it. The record is saved at logout."
+L["probe not started: %s"] =
+    "probe not started: %s"
+L["probe not stopped: %s"] =
+    "probe not stopped: %s"
+L["usage: /kcd probe start, stop, status or clear"] =
+    "usage: /kcd probe start, stop, status or clear"
+L["probe: running, %d entry (cap %d)"] =
+    "probe: running, %d entry (cap %d)"
+L["probe: running, %d entries (cap %d)"] =
+    "probe: running, %d entries (cap %d)"
+L["probe: stopped, %d entry (cap %d)"] =
+    "probe: stopped, %d entry (cap %d)"
+L["probe: stopped, %d entries (cap %d)"] =
+    "probe: stopped, %d entries (cap %d)"
+L[", %d dropped"] =
+    ", %d dropped"
+
+-- The remaining `/kcd help` rows (core/KickCD.lua's COMMANDS, KCD-15). `Enable KickCD` is the
+-- General checkbox's key, defined with the settings strings below, and reused by the `enable` row.
+L["List available commands"] =
+    "List available commands"
+L["Print the addon version"] =
+    "Print the addon version"
+L["Open the settings panel"] =
+    "Open the settings panel"
+L["Disable KickCD — `/kcd enable` turns it back on"] =
+    "Disable KickCD — `/kcd enable` turns it back on"
+L["Lock the icon grid in place"] =
+    "Lock the icon grid in place"
+L["Unlock the icon grid for dragging"] =
+    "Unlock the icon grid for dragging"
+L["Toggle the icon grid lock state"] =
+    "Toggle the icon grid lock state"
+L["List every setting and its current value"] =
+    "List every setting and its current value"
+L["Print a setting's current value — `/kcd get <path>`"] =
+    "Print a setting's current value — `/kcd get <path>`"
+L["Set a setting — `/kcd set <path> <value>` (try /kcd list)"] =
+    "Set a setting — `/kcd set <path> <value>` (try /kcd list)"
+L["Reset one setting to its default — `/kcd reset <path>`"] =
+    "Reset one setting to its default — `/kcd reset <path>`"
+L["Reset every schema-driven panel AND every spec's spell list to defaults"] =
+    "Reset every schema-driven panel AND every spec's spell list to defaults"
+L["Restore the icon grids to their default screen positions"] =
+    "Restore the icon grids to their default screen positions"
+L["Spell-list editor — try `/kcd spells` for the list"] =
+    "Spell-list editor — try `/kcd spells` for the list"
+L["Debug subcommands — try `/kcd debug` for the list"] =
+    "Debug subcommands — try `/kcd debug` for the list"
+L["Measure performance — try `/kcd perf` for the workflow"] =
+    "Measure performance — try `/kcd perf` for the workflow"
+
+-- The `/kcd debug` rows (core/KickCD.lua's DEBUG_COMMANDS, KCD-15).
+L["Write the watched spell list with cooldown state to the debug console"] =
+    "Write the watched spell list with cooldown state to the debug console"
+L["Write a unit's cast bar state to the debug console (target by default, or focus)"] =
+    "Write a unit's cast bar state to the debug console (target by default, or focus)"
+L["Write the UnitCastingInfo / UnitChannelInfo positions of [target|focus] (target by default) with each type + secret-tainted flag, plus what the visibility logic decides — use to diagnose 12.0 secret-value handling (to the debug console)"] =
+    "Write the UnitCastingInfo / UnitChannelInfo positions of [target|focus] (target by default) with each type + secret-tainted flag, plus what the visibility logic decides — use to diagnose 12.0 secret-value handling (to the debug console)"
+L["Toggle the debug console window"] =
+    "Toggle the debug console window"
+L["Enable debug logging (session only)"] =
+    "Enable debug logging (session only)"
+L["Disable debug logging"] =
+    "Disable debug logging"
+L["Toggle debug logging (session only)"] =
+    "Toggle debug logging (session only)"
+L["List event names this client refused to register (to the debug console)"] =
+    "List event names this client refused to register (to the debug console)"
+
+-- The `/kcd spells` rows (core/KickCD.lua's SPELLS_COMMANDS, KCD-15).
+L["List spells to the debug console — `... list [CLASS SPEC]`"] =
+    "List spells to the debug console — `... list [CLASS SPEC]`"
+L["Add a spell — `... add <id|name> [CLASS SPEC]`"] =
+    "Add a spell — `... add <id|name> [CLASS SPEC]`"
+L["Remove a spell — `... remove <id> [CLASS SPEC]`"] =
+    "Remove a spell — `... remove <id> [CLASS SPEC]`"
+L["Enable a spell — `... enable <id> [CLASS SPEC]`"] =
+    "Enable a spell — `... enable <id> [CLASS SPEC]`"
+L["Disable a spell — `... disable <id> [CLASS SPEC]`"] =
+    "Disable a spell — `... disable <id> [CLASS SPEC]`"
+L["Set category — `... category <id> <cat> [CLASS SPEC]`"] =
+    "Set category — `... category <id> <cat> [CLASS SPEC]`"
+L["Reset one spec to defaults — `... reset [CLASS SPEC]`"] =
+    "Reset one spec to defaults — `... reset [CLASS SPEC]`"
+L["Rebuild EVERY spec's list from the defaults — `... resetall`"] =
+    "Rebuild EVERY spec's list from the defaults — `... resetall`"
 
 -- Simulator
 -- Every key from here to the settings block below is the simulator's (core/SimSetup.lua,
@@ -104,6 +204,9 @@ L["Simulation stopped: the grids were unlocked."] =
     "Simulation stopped: the grids were unlocked."
 L["Simulation stopped: the addon stood down."] =
     "Simulation stopped: the addon stood down."
+-- The simulator's stood-down refusal when no slash instance exists to build the disabled line.
+L["The addon is disabled: /kcd enable turns it back on."] =
+    "The addon is disabled: /kcd enable turns it back on."
 -- The simulation strip on each HUD display (modules/SimStrip.lua, AD-88-KC); %s is the scenario label.
 L["Simulation: %s - /kcd sim stop ends it."] =
     "Simulation: %s - /kcd sim stop ends it."

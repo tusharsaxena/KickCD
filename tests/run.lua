@@ -307,6 +307,8 @@ local SUITES = {
     -- The first-run skin picker (KC-04): its spec, when it shows (login, the profile events, never
     -- stood down, held through combat), what marks it seen, the real window. Its own instance.
     "test_skin_picker",
+    -- The one-time skin notice on a stood-down addon: no window, no retry armed (KCD-1).
+    "test_skin_notice",
     "test_grid",
     "test_settings_layout_guard",
     "test_settings_refreshers",

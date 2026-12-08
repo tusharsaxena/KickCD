@@ -371,6 +371,10 @@ if not SlashLib then
         stub.DisabledLine = function()
             return DISABLED_LINE_FORMAT:format(tostring(d.brandName or d.slash), d.slash .. " enable")
         end
+        -- The perf-hold line (Slash minor 24): a locale key like any other player-facing string
+        -- (slash-commands-§7, *Which refusal, by hold*), not a second verbatim library copy
+        -- (slash-commands-§1 allows one). tests/test_slash_degraded.lua pins it to the live line.
+        stub.PerfHeldLine = function() return NS.L["Not available during a performance capture."] end
         stub.LandingRows = function() return SlashLib.CommandRows(d.slash, d.commands, "") end
         stub.HelpRows = function() return SlashLib.CommandRows(d.slash, d.commands, "  ") end
         stub.PrintHelp = function()
@@ -483,6 +487,15 @@ NS.Slash.cli = SlashLib:New({
     -- the gate and the stand-down can never disagree about whether the addon is
     -- on.
     isEnabled = function() return NS.MasterEnabled() end,
+    -- The perf-hold refusal (Slash minor 24, LibKa0s v1.129.0; slash-commands-§7, *Which refusal,
+    -- by hold*): while the perf harness alone holds the latch a feature verb answers the
+    -- collection's `Not available during a performance capture.`, never the disabled line, which
+    -- the library keeps for the `disabled` hold (both held: the disabled line wins). Asked at
+    -- dispatch time, of the latch rather than of NS.Perf, so it reads what the stand-down reads.
+    isPerfHeld = function()
+        local lc = NS.Lifecycle
+        return lc ~= nil and lc:IsHeld(NS.HOLD_PERF) == true
+    end,
     -- THE BRAND NAME IN PLAIN TEXT, the same string core/LauncherSetup.lua gives
     -- the LDB object as its `label` (launcher-§1 forbids escape sequences there,
     -- which is what makes it safe to drop into a colored line). Never the TOC

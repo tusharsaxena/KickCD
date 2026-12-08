@@ -70,7 +70,14 @@ parent instead of silently claiming `stateEmit` for every call.
 ```sh
 lua tests/perf.lua                                    # print the table
 lua tests/perf.lua --out /tmp/kcd.json --label wip    # also emit a record
+KA0S_KIT_CLIENT=forever lua tests/perf.lua            # the WoW Forever world (KCD-5)
 ```
+
+**Both clients** (clients-§6). Under `KA0S_KIT_CLIENT=forever` the runner loads the WoW Forever world
+the way `tests/run.lua`'s `{ world = "forever" }` does (the kit's forever profile, then
+`tests/wow_mock_forever.lua`), with a Rogue who knows every rank, so the Forever seed and the rank
+resolver (`core/SpellRanks.lua`) are measured. The header names the client, and the table carries a
+`book/iter` column, the `C_SpellBook` reads per iteration, beside `api/iter` (the `C_Spell` calls).
 
 **Outside the green gate** (`performance-§9`). `lua tests/run.lua` does not invoke it and no commit
 depends on it. The vendored runner drives it as its `perf` suite and keeps the output in the run
@@ -86,11 +93,12 @@ generator that trains people to ignore the suite.
 | Scenario | What it drives | What is asserted |
 |---|---|---|
 | `spellPoll` | `Cooldowns:Refresh` over the watched set | exactly 3 WoW API calls per watched spell |
+| `spellPollRanks` / `spellPollRanksCold` | WoW Forever only: the same pass through the rank resolver, the cache warm, then dropped before each pass as `SPELLS_CHANGED` drops it | warm: exactly 1 `C_SpellBook` read per watched spell (the base rank's live availability, never a walk over its ranks) and 3 `C_Spell` calls per watched spell; cold: more spellbook reads than warm. Measured 2026-12-08 over 3 watched spells: warm 3.0 book / 9.0 api / 2496.1 bytes per pass, cold 14.0 book / 9.0 api / 3584.1 bytes |
 | `spellState` | `IconGrid:OnSpellState`, fanning out to every enabled unit | recorded only |
 | `iconApply` | `Icon:Apply` in steady state — same logical state re-applied, so the plain-state gate holds and only the charges badge is refreshed | recorded only |
 | `probeOverheadOff` / `probeOverheadOn` | the same `Icon:Apply` path with the brackets dormant, then armed | the **zero-overhead** assertions below |
 | `castStart` | `Castbar:Start` / `Castbar:Stop`, one cast start and its teardown | that both starts install the **same** `OnUpdate` handler object, plus a byte ceiling (288 bytes/pair; measured 208.0) |
-| `cdText` | `Icon:_TickCooldown` for one icon on a full cooldown, the handle held constant (KickCD#9) | exactly 2 WoW API calls per tick (the plain `isActive` read and the handle fetch); the bytes column is mostly the mock's own recording and is not asserted |
+| `cdText` | `Icon:_TickCooldown` for one icon on a full cooldown, the handle held constant (KickCD#9); the cooldown is parked on the resolved id (the spell on Retail, its highest known rank on WoW Forever) | exactly 2 WoW API calls per tick (the plain `isActive` read and the handle fetch), on both clients; the bytes column is mostly the mock's own recording and is not asserted |
 
 The `probeOverheadOff` / `probeOverheadOn` pair is the one `performance-§9` requires by name (it is
 no longer the last row in that table), and it carries three assertions:

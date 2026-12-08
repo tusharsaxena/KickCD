@@ -205,8 +205,8 @@ settings\General.lua
 settings\Icons.lua
 settings\Castbar.lua
 settings\Label.lua
-# LOAD-BEARING POSITION: the Grid page (KickCD#33) registers here, and page order is
-# registration order, so the tree reads General, Grid, Spells, Profiles. It binds the
+# LOAD-BEARING POSITION: the Units page (key grid, KickCD#33) registers here, and page order is
+# registration order, so the tree reads General, Units, Spells, Profiles. It binds the
 # entries settings\Icons.lua, Castbar.lua and Label.lua registered above it.
 settings\Grid.lua
 settings\Spells.lua

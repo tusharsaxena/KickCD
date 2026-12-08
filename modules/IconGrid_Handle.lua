@@ -128,6 +128,23 @@ local function barEdge(unit)
     return nil
 end
 
+--- UnitLabel's answer for `unit`'s label on one side of `attach` ("icons" or "castbar"), or nil.
+local function labelFrame(lbl, query, unit, attach)
+    local fn = lbl and lbl[query]
+    return fn and fn(lbl, unit, attach) or nil
+end
+
+--- The outermost region on one `side` ("TOP" or "BOTTOM") of the grid: the label on that side of
+--- the grid, else, when the cast bar sits on that side (`edge`), the label beyond the bar or the
+--- bar, else nil (the grid bounds it). Split out of fitBlock for the CCN 15 ceiling (KCD-4).
+local function edgeFrame(lbl, unit, side, bar, edge)
+    local query = side == "TOP" and "FrameAbove" or "FrameBelow"
+    local own = labelFrame(lbl, query, unit, "icons")
+    if own then return own end
+    if bar and edge == side then return labelFrame(lbl, query, unit, "castbar") or bar end
+    return nil
+end
+
 --- Fit this unit's block to the regions its strip has to clear (the header above). Re-asked on
 --- every PlaceHandle, because the label and the bar can be moved long after the strip was made.
 local function fitBlock(inst)
@@ -135,18 +152,11 @@ local function fitBlock(inst)
     if not (block and grid) then return end
     local unit = inst.unit
     local lbl = NS:GetModule("UnitLabel", true)
-    local function label(edge, attach)
-        local fn = lbl and lbl[edge]
-        return fn and fn(lbl, unit, attach) or nil
-    end
     local edge = barEdge(unit)
     local Castbar = (edge ~= nil) and NS:GetModule("Castbar", true) or nil
     local bar = Castbar and Castbar.GetCastbarFrame and Castbar:GetCastbarFrame(unit) or nil
-    local top = label("FrameAbove", "icons")
-        or (bar and edge == "TOP" and (label("FrameAbove", "castbar") or bar)) or nil
-    local bottom = label("FrameBelow", "icons")
-        or (bar and edge == "BOTTOM" and (label("FrameBelow", "castbar") or bar)) or nil
-    NS.Util.FitHandleBlock(block, grid, top, bottom)
+    NS.Util.FitHandleBlock(block, grid, edgeFrame(lbl, unit, "TOP", bar, edge),
+        edgeFrame(lbl, unit, "BOTTOM", bar, edge))
 end
 
 --- The grid's growth for the place spec's side: the block of secondaries ABOVE the primary grows

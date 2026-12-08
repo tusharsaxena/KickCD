@@ -48,6 +48,20 @@ db.global = {
                                  -- does not move a player's buttons and
                                  -- `Reset all settings` -- a profile reset by
                                  -- definition -- cannot un-hide one they hid.
+    probe = {                    -- NAMED NON-SETTING STATE (architecture-§5): the WoW
+        entries = { ... },       -- Forever probe's record (modules/Probe.lua, MKF-KC-16),
+        dropped = <int>,         -- made on the first `/kcd probe start`. Capped at
+        client, version, build,  -- NS.Probe.CAP (500) entries, stamped with the client
+        addonVersion,            -- and the addon version; absent until a start and
+        started, stopped,        -- after a `clear` while stopped. No default, no row.
+        rejected = { ... },      -- See ARCHITECTURE.md -> Settings schema and
+    },                           -- forever-probes.md.
+    skinNotice = <int>,          -- NAMED NON-SETTING STATE (architecture-§5): the one-time
+                                 -- skin notice's seen record, the version number of
+                                 -- LibKa0s's SKIN_NOTICE_VERSION last recorded
+                                 -- (core/SkinSetup.lua's noticeStore, OptionsSkinPicker
+                                 -- minor 9). Account-wide, so a profile switch never
+                                 -- shows the notice twice. No default, no row.
 }
 ```
 
@@ -136,7 +150,7 @@ dropdown, because a media pack may register its keys after the settings files lo
 three modes, `hud` by default (`all` before LibKa0s v1.83.0, ruling D-10: a stored mode stays, nothing migrates); every Font flags row left at From skin follows it, and the write
 seam stores it from `media.outline` (the tab's dropdown and another addon's copy). Each row's
 `onChange` moves only its own half of the applied skin through `LibKa0s-Skin-1.0`
-([ARCHITECTURE.md → Skins](ARCHITECTURE.md#skins)). The defaults are Ka0s Default from both halves on Retail:
+([skins.md](skins.md)). The defaults are Ka0s Default from both halves on Retail:
 the skin is `NS.DEFAULT_SKIN`, the library's `Skin:DefaultSkin()` read once at load (`core/SkinSetup.lua`,
 skinning-§2, SD-SK-KC.2), which is the pre-store fallback too, and the source stays `"ka0s"`. A profile
 that never opened the Skin tab wears Ka0s Default; `pickerSeen` is false on every profile,

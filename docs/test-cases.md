@@ -291,7 +291,7 @@ Total.
 - DeliverEvent: an unreadable AceEvent registry answers 0 and says so once
 - each module's RegisterLifecycleEvents sits directly under its own doc block (KC-REV-6)
 
-### test_locale.lua (15)
+### test_locale.lua (17)
 
 - frFR Elemental Shaman seeds a non-empty default spell list (issue #8)
 - frFR and enUS Elemental Shaman seed byte-identical spell lists
@@ -308,6 +308,8 @@ Total.
 - every recorded residue literal is still unrouted in the file that names it
 - every residue entry carries one of the declared classes
 - the three reworded cast-bar descs are keyed as the panel renders them
+- every slash help row in core/KickCD.lua reads its description through NS.L
+- every slash-row and probe key locales/enUS.lua defines is read (no dead keys)
 
 ### test_units.lua (26)
 
@@ -668,11 +670,12 @@ Total.
 - SimWorld.CanBuild: true with a duration constructor, false when NewDuration answers nil
 - SimWorld: the mutators are no-ops with no world installed
 
-### test_sim_session.lua (21)
+### test_sim_session.lua (22)
 
 - TOC: modules/Sim.lua loads straight after modules/SimDrivers.lua, under a LOAD-BEARING comment
 - Sim session: NS.Sim is the live instance bound to NS.SimSeam, not core/SimSetup.lua's stub
 - Sim refusals: each condition alone refuses with exactly its line and builds nothing
+- Sim refusals: stood down with no slash instance refuses with the fallback line, not an error
 - Sim refusals: InCombatLockdown alone refuses as combat
 - Sim refusals: with every condition set they refuse in CHECKS order, one by one
 - Sim refusals: the library refuses an unknown scenario and a second session first
@@ -777,7 +780,7 @@ Total.
 - Cast routes (Forever): the empowered cast is absent by declaration, the rest kept
 - Util.AddClientRoutes: adds the routes only on a client the declaration names
 
-### test_probe.lua (18)
+### test_probe.lua (23)
 
 - Probe: a bare probe and `status` answer one line, stopped and empty before a start
 - Probe: start stamps the client, its build and the addon, and writes a start entry
@@ -786,11 +789,16 @@ Total.
 - Probe: stop unregisters every event and stamps the record; start again resumes it
 - Probe: clear drops the record; while running a fresh, stamped one goes on
 - Probe: an unknown word prints the usage line
+- Probe: its chat lines are read through NS.L (KCD-15)
+- Probe: `/kcd probe` is a top-level verb and `debug probe` its alias, the same line each
 - Probe: the `/kcd debug` list names the probe
 - Probe: a target's cast records whether its flag is nil, plain or secret
 - Probe: a cast on a unit the addon does not track is not recorded
 - Probe: a form change records the form and Feral Charge's override (U16)
 - Probe: a spellbook change is recorded only when its answers changed (U17)
+- Probe: clear forgets the last spellbook answers, so the next change records a baseline
+- Probe: the spellbook signature walks every Spell Lock rank in P.SPELL_LOCK
+- Probe: a fired after-cast read drops its handle, so the list stays bounded
 - Probe: combat start records the tracked kick's cooldown secrecy (U20)
 - Probe: past the cap the oldest entry that is not a start goes, and is counted
 - Probe: a long string is cut, and a table or function is stored as its type
@@ -835,7 +843,7 @@ Total.
 - sim marker: a stop puts the panel back on UISpecialFrames, once
 - sim marker: PS-KC: a layout pass mid-session places the drag strip's stack, though it is hidden
 
-### test_sim_checkbox.lua (12)
+### test_sim_checkbox.lua (13)
 
 - Sim mode is a session-only Master controls row at state.sim, beside Lock frame
 - the launcher and the box share NS.IsSimMode / NS.ToggleSim, the acts of `/kcd sim`
@@ -847,6 +855,7 @@ Total.
 - R7-SIM: a sim running with its window hidden reads ticked
 - R7-SIM: unticking a running sim stops it and hides its window
 - R7-SIM: the sim window's OnShow and OnHide repaint the open settings page
+- R7-SIM: the repaint rides the library's panel.onShown, not a host hook on the frame
 - R7-SIM: the launcher's Sim mode entry reads the same rule
 - Reset all settings stops a running sim and never starts an idle one
 
@@ -1179,7 +1188,7 @@ Total.
 - Anchor mode draws the anchor rows only while the bar is anchored
 - a switched row stays reachable while hidden
 
-### test_icongrid_handle.lua (33)
+### test_icongrid_handle.lua (35)
 
 - the grid carries a drag strip once its frame exists
 - the strip's label names the addon and which grid it moves
@@ -1210,6 +1219,8 @@ Total.
 - PS-KC: the default anchored cast bar, under the primary, bounds the block's bottom
 - PS-KC: a cast bar anchored above the primary bounds the block's top, beyond it its label
 - PS-KC: a label under the grid bounds the block's bottom
+- PS-KC: a cast bar under the primary with its label under it: the label bounds the bottom
+- PS-KC: the grid's own label wins its edge over a cast bar on that edge
 - PS-KC: the block spans the grid's width from its top region to its bottom region
 - PS-KC: a drop, a layout, a scale pass, a lock pass and a cast bar edit each place the strip
 - PS-KC: a locked grid's passes place nothing
@@ -1872,6 +1883,16 @@ Total.
 - Skin picker eye: a /kcd skin refused in combat does not unhook a later reset's drop
 - Skin picker eye: an unlock the simulation refuses leaves nothing to undo
 
+### test_skin_notice.lua (7)
+
+- stood down at login: the notice shows no picker and answers standdown
+- stood down at login: a notice another addon claimed is recorded, silently
+- stood down in combat: the notice arms no retry timer
+- in combat: the notice waits, and asking twice arms ONE retry
+- the retry asks again once combat ends, and the notice is claimed
+- a stood-down retry does nothing: the cancel puts it out, and NS.CancelSkinNotice is idempotent
+- the host carries no hand-rolled notice retry: O.SkinNoticeArm owns it
+
 ### test_grid.lua (12)
 
 - grid: Icons, Cast bar and Text label register as Units entries under their page keys, on both builds
@@ -2029,7 +2050,7 @@ Total.
 - bare `/kcd spells` names the default spec by SpecDisplay
 - a spells sub-verb is matched case-insensitively and its remainder keeps its case
 
-### test_slash_degraded.lua (21)
+### test_slash_degraded.lua (22)
 
 - a disabled feature verb says so on ONE line, and does NOT act
 - every feature verb refuses, and NONE of them reaches the write seam
@@ -2039,6 +2060,7 @@ Total.
 - nothing refuses while the addon is ENABLED
 - the refusal line is the LIBRARY's, and this addon does not re-spell it
 - the stub's DisabledLine format is the library constant, byte for byte
+- the stub's PerfHeldLine reads the library constant's bytes through the locale
 - the stub carries no copy of the library's reserved verbs
 - the host's feature verbs are exactly the verbs the live gate refuses
 - degraded gate while disabled refuses feature verbs and nothing else
@@ -2071,21 +2093,27 @@ Total.
 - with LibKa0s absent `/kcd profile` prints the library-absent line and switches nothing
 - with LibKa0s absent and the addon disabled, `/kcd profile` is not refused
 
-### test_disabled.lua (20)
+### test_disabled.lua (26)
 
 - baseline: an ENABLED addon registers something worth standing down
 - DISABLED: the registration set is EMPTY, by count and by name
 - DISABLED: nothing is left armed to wake up
+- DISABLED: the skin notice's combat retry is canceled with the addon
+- DISABLED: a debounced set-log line is settled, its timer canceled, with the addon
 - DISABLED: every frame that was on screen is off it
 - DISABLED: firing every event it USED to watch changes nothing
 - DISABLED: a settings change does not bring it back
 - DISABLED: every reserved verb still answers, and the bare /kcd opens the panel
 - DISABLED: a feature verb refuses on ONE line and reaches no write seam
+- PERF HOLD: a feature verb answers the perf line on ONE line, never the disabled line
 - DISABLED: both diagnostics forms write the report and stand nothing up
 - DISABLED: the launcher's LEFT click opens the settings panel and writes nothing
 - DISABLED: the RIGHT click's menu keeps Enabled live and grays Locked
+- DISABLED: a running Forever probe stops with the addon: no registration, no timer, no write
+- DISABLED: `debug probe start` refuses on the disabled line and writes nothing
 - RE-ENABLED: the registration set comes back, exactly
 - the Cooldown Manager cache's invalidator is in the set, and stands down with it
+- DISABLED at a combat /reload: the parked options build registers no Spells-page events
 - RE-ENABLED: it rebuilds from CURRENT state, not from a snapshot
 - two disable/enable cycles create no frames
 - LATCH: releasing the perf hold does NOT resurrect a disabled addon
@@ -2338,7 +2366,7 @@ Total.
 | test_state.lua | 25 |
 | test_events.lua | 6 |
 | test_event_routes.lua | 13 |
-| test_locale.lua | 15 |
+| test_locale.lua | 17 |
 | test_units.lua | 26 |
 | test_schema.lua | 42 |
 | test_schema_store.lua | 10 |
@@ -2355,15 +2383,15 @@ Total.
 | test_interrupt_flag.lua | 5 |
 | test_sim_seam.lua | 9 |
 | test_sim_world.lua | 17 |
-| test_sim_session.lua | 21 |
+| test_sim_session.lua | 22 |
 | test_sim_interference.lua | 12 |
 | test_sim_drivers.lua | 28 |
 | test_sim_e2e.lua | 13 |
 | test_sim_clients.lua | 20 |
-| test_probe.lua | 18 |
+| test_probe.lua | 23 |
 | test_client_shape.lua | 9 |
 | test_sim_marker.lua | 22 |
-| test_sim_checkbox.lua | 12 |
+| test_sim_checkbox.lua | 13 |
 | test_sim_start_panel.lua | 9 |
 | test_sample_names.lua | 3 |
 | test_debuglog.lua | 13 |
@@ -2383,7 +2411,7 @@ Total.
 | test_icongrid_glowgate.lua | 10 |
 | test_icongrid_glow_knobs.lua | 13 |
 | test_switched_sections.lua | 4 |
-| test_icongrid_handle.lua | 33 |
+| test_icongrid_handle.lua | 35 |
 | test_lifecycle.lua | 7 |
 | test_unitlabel.lua | 4 |
 | test_unitlabel_apply.lua | 26 |
@@ -2411,6 +2439,7 @@ Total.
 | test_skin_flip.lua | 33 |
 | test_class_color_follow.lua | 10 |
 | test_skin_picker.lua | 29 |
+| test_skin_notice.lua | 7 |
 | test_grid.lua | 12 |
 | test_settings_layout_guard.lua | 1 |
 | test_settings_refreshers.lua | 5 |
@@ -2422,9 +2451,9 @@ Total.
 | test_prose.lua | 15 |
 | test_slash_style.lua | 10 |
 | test_slash.lua | 53 |
-| test_slash_degraded.lua | 21 |
+| test_slash_degraded.lua | 22 |
 | test_slash_profile.lua | 15 |
-| test_disabled.lua | 20 |
+| test_disabled.lua | 26 |
 | test_opensettings.lua | 8 |
 | test_perfsetup.lua | 25 |
 | test_perfsetup_latch.lua | 7 |
@@ -2444,4 +2473,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1954** |
+| **Total** | **1979** |

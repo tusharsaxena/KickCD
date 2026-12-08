@@ -58,8 +58,8 @@ test("COMMANDS carries `profile` beside the settings verbs, in a pinned order", 
     for _, e in ipairs(T.NS.COMMANDS) do order[#order + 1] = e[1] end
     assertEqual(table.concat(order, " "),
         "help version config skin enable disable lock unlock toggle list get set reset resetall "
-        .. "profile resetposition spells debug diagnostics perf sim")
-    assertEqual(#T.NS.COMMANDS, 21, "twenty-one verbs")
+        .. "profile resetposition spells debug diagnostics perf sim probe")
+    assertEqual(#T.NS.COMMANDS, 22, "twenty-two verbs")
 end)
 
 test("the `profile` description is the locale's, and names the <name> form", function()

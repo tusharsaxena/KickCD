@@ -55,6 +55,9 @@ local Lifecycle = LibStub and LibStub("LibKa0s-Lifecycle-1.0", true)
 -- literal is the degraded install's only spelling of it, and it is here — once —
 -- rather than at the two call sites below.
 local HOLD_DISABLED = (Lifecycle and Lifecycle.HOLD_DISABLED) or "disabled"
+-- The perf harness's hold key, the same way: LibKa0s-Perf-1.0 takes it, and settings/Slash.lua's
+-- `isPerfHeld` asks it (slash-commands-§7, *Which refusal, by hold*).
+NS.HOLD_PERF = (Lifecycle and Lifecycle.HOLD_PERF) or "perf"
 
 --- True when the master enable flag is set — THE one reader of the stored path.
 --- Every module reader routes here: Cooldowns' and IconGrid's isEnabled (the
@@ -103,6 +106,31 @@ local function eachModule(reverse, fn)
     end
 end
 
+--- The stand-down of what lives outside the AceAddon modules: settings-layer registrations, the
+--- skin picker and the one-shot timers. Split out of standDown for the CCN 15 ceiling (KCD-4).
+local function standDownOutsideModules()
+    -- The Spells editor is a settings page rather than an AceAddon module, so it
+    -- is not in standDown's module loop -- but its five subscriptions (two bus messages,
+    -- three game events) are registrations
+    -- like any other and slash-commands-§7 does not carve the settings layer out of "actually
+    -- UNREGISTERED". The PAGE survives (it still opens, still draws, still
+    -- writes); what goes is its reaction to game events. settings/Spells.lua
+    -- argues the line in full.
+    local sp = NS.Settings and NS.Settings.SpellsPanel
+    if sp and sp.StandDown then sp.StandDown() end
+    -- The Cooldown Manager cache's invalidator (core/SpellInput.lua) is the same
+    -- kind of registration, owned by the resolver both add surfaces share.
+    if NS.SpellInput and NS.SpellInput.StandDown then NS.SpellInput.StandDown() end
+    -- The first-run skin picker is a window this addon shows; it goes down unmarked (its pending
+    -- preview put back, a held combat start dropped), so it comes back on the next login the
+    -- addon stands up for (core/SkinSetup.lua).
+    if NS.HideSkinPicker then NS.HideSkinPicker() end
+    -- The two one-shot timers outside the modules (KCD-3): the skin notice's combat retry, and the
+    -- settings layer's debounced [Set] lines, logged now rather than left armed.
+    if NS.CancelSkinNotice then NS.CancelSkinNotice() end
+    if NS.Settings and NS.Settings.FlushPendingSets then NS.Settings.FlushPendingSets() end
+end
+
 --- Stand the addon down: every event, message and per-unit cast filter it
 --- owns actually UNREGISTERED, every timer and ticker canceled, every frame
 --- hidden through the show ladder rather than imperatively.
@@ -120,23 +148,12 @@ local function standDown()
     -- still up to take the cleanup. Covers `disable` and the perf hold alike.
     if NS.Sim and NS.Sim.IsActive and NS.Sim:IsActive() then NS.Sim:Stop("standDown") end
     if NS.State and NS.State.StandDown then NS.State.StandDown() end
+    -- The WoW Forever probe (modules/Probe.lua) is a debug recorder, not a module, and
+    -- slash-commands-§7 carves no debug surface out: its events, its post-cast read and its
+    -- db.global.probe writes stop here (KCD-2). The record stays; start it again once up.
+    if NS.Probe and NS.Probe.IsRunning and NS.Probe.IsRunning() then NS.Probe.Stop() end
     eachModule(true, function(m) if m.Suspend then m:Suspend() end end)
-    -- The Spells editor is a settings page rather than an AceAddon module, so it
-    -- is not in the loop above -- but its five subscriptions (two bus messages,
-    -- three game events) are registrations
-    -- like any other and slash-commands-§7 does not carve the settings layer out of "actually
-    -- UNREGISTERED". The PAGE survives (it still opens, still draws, still
-    -- writes); what goes is its reaction to game events. settings/Spells.lua
-    -- argues the line in full.
-    local sp = NS.Settings and NS.Settings.SpellsPanel
-    if sp and sp.StandDown then sp.StandDown() end
-    -- The Cooldown Manager cache's invalidator (core/SpellInput.lua) is the same
-    -- kind of registration, owned by the resolver both add surfaces share.
-    if NS.SpellInput and NS.SpellInput.StandDown then NS.SpellInput.StandDown() end
-    -- The first-run skin picker is a window this addon shows; it goes down unmarked (its pending
-    -- preview put back, a held combat start dropped), so it comes back on the next login the
-    -- addon stands up for (core/SkinSetup.lua).
-    if NS.HideSkinPicker then NS.HideSkinPicker() end
+    standDownOutsideModules()
 end
 
 --- Stand the addon back up, FROM CURRENT STATE rather than from a snapshot

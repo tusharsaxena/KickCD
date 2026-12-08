@@ -176,7 +176,8 @@ local function setEnabled(inst, on, keepTimers)
     if not keepTimers then inst.mocks.__flushTimers() end
 end
 
---- A fresh, fully enabled instance with its baseline surveys taken.
+--- A fresh, fully enabled instance with its baseline surveys taken: the registration set as a bag
+--- and its size, and T_on, the armed-timer count (slash-commands-§7 step 1 captures both).
 ---
 --- PLAYER_LOGIN is fired first because in the client OnEnable IS PLAYER_LOGIN, so by the time a
 --- player can type `/kcd disable` the one-shot login listener in core/State.lua has seeded the flag
@@ -188,7 +189,8 @@ local function baseline()
     inst.mocks.__fireEvent("PLAYER_LOGIN")
     inst.mocks.__flushTimers()
     local bag, n = registrations(inst)
-    return inst, bag, n
+    local tOn = #inst.mocks.__timers()
+    return inst, bag, n, tOn
 end
 
 -- ---------------------------------------------------------------------------
@@ -198,9 +200,10 @@ end
 test("baseline: an ENABLED addon registers something worth standing down", function()
     -- Step 1. Without this every later assertion is trivially true: an addon that registers nothing
     -- when it is on passes "registers nothing when it is off" without being tested at all.
-    local inst, _, n = baseline()
+    local inst, _, n, tOn = baseline()
     assertTrue(n > 20,
         "an enabled KickCD must hold a real registration set; got " .. n)
+    assertEqual(type(tOn), "number", "step 1 records T_on, the armed-timer set's size")
     assertTrue(#shownFrames(inst) > 0, "and must be drawing something")
 end)
 
@@ -247,6 +250,40 @@ test("DISABLED: nothing is left armed to wake up", function()
     assertEqual(#inst.mocks.__timers(), 0, "a disabled addon armed a timer after the fact")
 end)
 
+test("DISABLED: the skin notice's combat retry is canceled with the addon", function()
+    -- Step 4 for the one-shot the notice used to arm with C_Timer.After, which hands back no handle
+    -- and so cannot be canceled: in combat the notice asks again every 5 seconds, and a stand-down
+    -- inside that window must leave nothing to wake up (KCD-3).
+    --
+    -- red under: arm the retry with C_Timer.After again, or drop NS.CancelSkinNotice from standDown
+    local inst = baseline()
+    local NS, mocks = inst.NS, inst.mocks
+    NS.db.global.skinNotice = nil
+    mocks.LibStub("LibKa0s-Options-1.0").__noticeClaimed = nil
+    mocks.InCombatLockdown = function() return true end
+    local _, why = NS.MaybeShowSkinNotice()
+    assertEqual(why, "combat", "sanity: the notice waits out combat")
+    assertTrue(#mocks.__timers() > 0, "sanity: the retry is armed")
+    setEnabled(inst, false, true)
+    assertEqual(#mocks.__timers(), 0, "a disabled addon must leave the notice retry canceled")
+end)
+
+test("DISABLED: a debounced set-log line is settled, its timer canceled, with the addon", function()
+    -- The per-path [Set] debounce (settings/SchemaSetup.lua's logSet) is armed only while the debug
+    -- log is on. It used to be a C_Timer.After, so a stand-down inside its window left it armed
+    -- (KCD-3). The line is logged at once instead, and the timer goes.
+    --
+    -- red under: arm logSet's debounce with C_Timer.After again
+    local inst = baseline()
+    local NS, mocks = inst.NS, inst.mocks
+    NS.State.debug = true
+    NS.Settings.Helpers.SetAndRefresh("locked", false)
+    assertTrue(#mocks.__timers() > 0, "sanity: the set-log debounce is armed")
+    setEnabled(inst, false, true)
+    assertEqual(#mocks.__timers(), 0, "a disabled addon must leave no set-log debounce armed")
+    assertTrue(NS.DebugLog:FindLine("[Set] locked = false"), "the pending line was logged, not lost")
+end)
+
 test("DISABLED: every frame that was on screen is off it", function()
     -- Step 5, and it is enforced at the SOURCE rather than by hiding: the show ladders' first rung
     -- asks the latch (NS.IsDown), so a combat transition, a target swap or a settings change cannot
@@ -275,10 +312,17 @@ end)
 --- Frames go through the host mock's own `_fire` rather than the kit's `__fireUnconditional`,
 --- because this addon's frames keep their scripts as a LIST (HookScript stacks them) and the kit's
 --- helper expects the single-function shape.
+---
+--- Answers how many handlers it reached, 1 or 0 (testing-§12): a 0 means the harness had nothing to
+--- fire at, not that the addon is quiet, so step 6 asserts the count per recorded registration.
 local function fireAt(inst, target, event, ...)
-    if type(target) ~= "table" then return end
-    if target._fire then return target:_fire(event, ...) end
-    return inst.mocks.__fireUnconditional(target, event, ...)
+    if type(target) ~= "table" then return 0 end
+    if target._fire then
+        if not target._onevent then return 0 end
+        target:_fire(event, ...)
+        return 1
+    end
+    return inst.mocks.__fireUnconditional(target, event, ...) or 0
 end
 
 test("DISABLED: firing every event it USED to watch changes nothing", function()
@@ -295,16 +339,25 @@ test("DISABLED: firing every event it USED to watch changes nothing", function()
     -- publish then reaches the modules and the debug line reaches chat
     local inst = baseline()
     local recorded = {}
+    local bus = inst.mocks.__msgRegistry or {}
     for _, reg in ipairs(inst.mocks.__registrationSet()) do
-        recorded[#recorded + 1] = { target = reg.target, event = reg.event, unit = reg.unit }
+        -- A bus message's handler is the callable CallbackHandler stored, which unregister drops:
+        -- taken NOW, while it is live, so the stood-down addon's handler can still be reached below.
+        local fn = reg.kind == "message" and bus[reg.event] and bus[reg.event][reg.target] or nil
+        recorded[#recorded + 1] = { target = reg.target, event = reg.event, unit = reg.unit, fn = fn }
     end
     setEnabled(inst, false)
 
     local before = svSnapshot(inst)
     local shownBefore = #shownFrames(inst)
+    local unreached = {}
     local lines = say(inst, function()
         for _, reg in ipairs(recorded) do
-            fireAt(inst, reg.target, reg.event, reg.unit or "target")
+            -- red under: a fireAt that dispatches nothing (the count is 0 for every registration)
+            local n
+            if reg.fn then reg.fn(reg.event); n = 1
+            else n = fireAt(inst, reg.target, reg.event, reg.unit or "target") end
+            if n < 1 then unreached[#unreached + 1] = tostring(reg.event) end
         end
         -- Named explicitly, in both directions, whether or not the survey happened to carry them.
         for _, ev in ipairs({ "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "PLAYER_ENTERING_WORLD" }) do
@@ -314,6 +367,10 @@ test("DISABLED: firing every event it USED to watch changes nothing", function()
         inst.mocks.__flushTimers()
     end)
 
+    -- slash-commands-§7 step 6's falsification half: every recorded registration's handler was
+    -- REACHED, so the silence below is the addon's and not the harness's.
+    assertTrue(#recorded > 0, "sanity: the enabled addon recorded registrations to fire at")
+    assertEqual(#unreached, 0, "fired at a handler the harness could not reach: " .. table.concat(unreached, ", "))
     local writes = svDiff(before, svSnapshot(inst))
     assertEqual(#writes, 0, "a disabled addon wrote to SavedVariables: " .. table.concat(writes, ", "))
     assertEqual(#lines, 0, "a disabled addon spoke to the player: " .. table.concat(lines, " / "))
@@ -350,18 +407,18 @@ end)
 -- because a player must be able to read and repair settings, and reach the panel, while the addon is
 -- off -- which is precisely when they are most likely to need to.
 
---- The live set: the library's thirteen reserved verbs plus this addon's `spells` and `profile`,
+--- The live set: the library's thirteen reserved verbs plus this addon's `spells`, `profile` and `probe`,
 --- TYPED here rather than read off the addon, so that the two lists have to be changed together. A
 --- verb added to the addon's live set and not to this one goes red; a new FEATURE verb is refused by
 --- default and passes without a word.
 local LIVE = {
     "help", "config", "version", "enable", "disable", "debug", "diagnostics", "perf",
-    "get", "set", "list", "reset", "resetall", "spells", "profile",
+    "get", "set", "list", "reset", "resetall", "spells", "profile", "probe",
 }
 
 test("DISABLED: every reserved verb still answers, and the bare /kcd opens the panel", function()
     -- red under: passing a NARROWED `liveVerbs` in settings/Slash.lua, which is what v2.56.0 asked
-    -- for and v2.57.0 reversed; or dropping `spells` or `profile` from NS.EXTRA_LIVE_VERBS
+    -- for and v2.57.0 reversed; or dropping `spells`, `profile` or `probe` from NS.EXTRA_LIVE_VERBS
     local inst = baseline()
 
     for _, verb in ipairs(LIVE) do
@@ -419,6 +476,37 @@ test("DISABLED: a feature verb refuses on ONE line and reaches no write seam", f
         end
     end
     assertTrue(refused > 0, "sanity: this addon HAS feature verbs, so the SHOULD is testable here")
+end)
+
+test("PERF HOLD: a feature verb answers the perf line on ONE line, never the disabled line", function()
+    -- slash-commands-§7, *Which refusal, by hold* (step 7's second half): enabled, the `perf` hold
+    -- alone taken, a feature verb answers `Not available during a performance capture.` and writes
+    -- nothing; with `disabled` taken too, the disabled line wins. Through Slash minor 24's
+    -- descriptor `isPerfHeld` (LibKa0s v1.129.0), asked at dispatch time.
+    -- red under: no `isPerfHeld` in settings/Slash.lua's descriptor (the verb then acts)
+    local inst = baseline()
+    setEnabled(inst, true)
+    local lc = inst.NS.Lifecycle
+    lc:Set(inst.NS.HOLD_PERF, true)
+    lc:Reevaluate()
+    assertTrue(lc:IsHeld(inst.NS.HOLD_PERF) and not lc:IsHeld("disabled"), "sanity: the perf hold alone")
+    local Sl = inst.mocks.LibStub("LibKa0s-Slash-1.0", true)
+    local before = svSnapshot(inst)
+    local lines = say(inst, function() inst.NS:OnSlashCommand("unlock") end)
+    assertEqual(#lines, 1, "`/kcd unlock` under the perf hold must answer on exactly one line")
+    T.assertLibraryConstant(lines[1], "LibKa0s-Slash-1.0", "PERF_HELD_LINE")
+    assertEqual(lines[1], "Not available during a performance capture.", "the collection's wording")
+    assertNil(lines[1]:find("is disabled", 1, true), "never the disabled line under the perf hold alone")
+    local writes = svDiff(before, svSnapshot(inst))
+    assertEqual(#writes, 0, "`/kcd unlock` under the perf hold wrote: " .. table.concat(writes, ", "))
+    -- Both holds: the disabled line wins.
+    setEnabled(inst, false)
+    assertTrue(lc:IsHeld(inst.NS.HOLD_PERF) and lc:IsHeld("disabled"), "sanity: both holds")
+    lines = say(inst, function() inst.NS:OnSlashCommand("unlock") end)
+    assertEqual(#lines, 1)
+    assertEqual(lines[1], Sl.DISABLED_LINE_FORMAT:format("Ka0s KickCD", "/kcd enable"), "the disabled line wins")
+    lc:Set(inst.NS.HOLD_PERF, false)
+    lc:Reevaluate()
 end)
 
 test("DISABLED: both diagnostics forms write the report and stand nothing up", function()
@@ -493,12 +581,19 @@ test("DISABLED: the RIGHT click's menu keeps Enabled live and grays Locked", fun
     assertEqual(texts[2], "Locked (enable the addon first)")
     assertFalse(m:Find("Enabled").enabled == false, "Enabled must stay clickable")
     assertEqual(m:Find("Locked").enabled, false, "Locked must be grayed")
+    -- Sim mode drives a feature too (Launcher minor 7, core/LauncherSetup.lua's isSimMode /
+    -- toggleSim), so the library grays it the same way.
+    -- red under: a host toggleSim that ignores the library's gray
+    assertEqual(m:Find("Sim mode").enabled, false, "Sim mode must be grayed")
 
     local before = svSnapshot(inst)
     say(inst, function() m:Click("Locked") end)
     say(inst, function() m:ForceClick("Locked") end)
+    say(inst, function() m:Click("Sim mode") end)
+    say(inst, function() m:ForceClick("Sim mode") end)
     local writes = svDiff(before, svSnapshot(inst))
-    assertEqual(#writes, 0, "a grayed Locked wrote: " .. table.concat(writes, ", "))
+    assertEqual(#writes, 0, "a grayed Locked or Sim mode wrote: " .. table.concat(writes, ", "))
+    assertFalse(inst.NS.IsSimMode(), "a grayed Sim mode opened nothing")
 
     say(inst, function() m:Click("Enabled") end)
     assertTrue(inst.NS.db.profile.enabled, "the menu's Enabled turns the addon back on")
@@ -508,10 +603,61 @@ end)
 -- Step 9: back up, from CURRENT state
 -- ---------------------------------------------------------------------------
 
+test("DISABLED: a running Forever probe stops with the addon: no registration, no timer, no write", function()
+    -- slash-commands-§7 (What MUST stand down) has no carve-out for a debug recorder: the probe's
+    -- twelve events, its post-cast read and its db.global.probe writes all go with the addon (KCD-2,
+    -- KCD-6). The post-cast read is ARMED first, so "no timer" can fail.
+    --
+    -- red under: drop the NS.Probe.Stop call from core/LifecycleSetup.lua's standDown
+    local inst = baseline()
+    local P = inst.NS.Probe
+    assertTrue(P.Start(), "sanity: the probe starts on an enabled addon")
+    P.OnEvent("UNIT_SPELLCAST_SUCCEEDED", "player", "cast", 1766)
+    assertTrue(#inst.mocks.__timers() > 0, "sanity: the post-cast read is armed")
+
+    setEnabled(inst, false, true)
+    assertFalse(P.IsRunning(), "the stand-down stops the probe")
+    local _, n = registrations(inst)
+    assertEqual(n, 0, "a disabled addon's probe must be registered for nothing; still live: " .. survivors(inst))
+    assertEqual(#inst.mocks.__timers(), 0, "the probe's post-cast read must be canceled")
+
+    local before = svSnapshot(inst)
+    inst.mocks.__fireEvent("PLAYER_REGEN_DISABLED")
+    P.OnEvent("PLAYER_REGEN_DISABLED")
+    -- Defense in depth: even a running flag left set records nothing while the addon stands down.
+    P._state.running = true
+    assertNil(P.Record("combat", {}), "a stood-down addon records nothing")
+    P._state.running = false
+    local writes = svDiff(before, svSnapshot(inst))
+    assertEqual(#writes, 0, "a stood-down probe wrote: " .. table.concat(writes, ", "))
+end)
+
+test("DISABLED: `debug probe start` refuses on the disabled line and writes nothing", function()
+    -- red under: drop the IsDown refusal from modules/Probe.lua's P.Start
+    local inst = baseline()
+    setEnabled(inst, false)
+    local Sl = inst.mocks.LibStub("LibKa0s-Slash-1.0", true)
+    local expected = Sl.DISABLED_LINE_FORMAT:format("Ka0s KickCD", "/kcd enable")
+    local before = svSnapshot(inst)
+    for _, line in ipairs({ "debug probe start", "probe start" }) do
+        -- `probe` is a live verb (KCD-7), so the refusal is P.Start's own, on the same line.
+        local lines = say(inst, function() inst.NS:OnSlashCommand(line) end)
+        assertEqual(#lines, 1, "`/kcd " .. line .. "`: one line: " .. table.concat(lines, " / "))
+        assertEqual(lines[1], expected, "the collection's disabled line, byte for byte")
+        assertFalse(inst.NS.Probe.IsRunning(), "the probe did not start")
+    end
+    local _, n = registrations(inst)
+    assertEqual(n, 0, "and registered nothing: " .. survivors(inst))
+    local writes = svDiff(before, svSnapshot(inst))
+    assertEqual(#writes, 0, "a refused start wrote: " .. table.concat(writes, ", "))
+end)
+
 test("RE-ENABLED: the registration set comes back, exactly", function()
-    local inst, before = baseline()
+    local inst, before, _, tOn = baseline()
     setEnabled(inst, false)
     setEnabled(inst, true)
+    -- red under: a stand-up that re-arms a ticker the baseline did not hold, or loses one it did
+    assertEqual(#inst.mocks.__timers(), tOn, "the armed-timer set comes back to T_on")
     local after = registrations(inst)
     for name, n in pairs(before) do
         assertEqual(after[name], n, "a registration did not come back: " .. name)
@@ -543,6 +689,44 @@ test("the Cooldown Manager cache's invalidator is in the set, and stands down wi
     assertEqual(spellInputEvents(inst), "PLAYER_SPECIALIZATION_CHANGED,TRAIT_CONFIG_UPDATED",
         "and the stand-up puts it back")
 end, T.RETAIL_ONLY)
+
+test("DISABLED at a combat /reload: the parked options build registers no Spells-page events", function()
+    -- Under InCombatLockdown the library parks CreateOptionsPanel (OptionsRegistry minor 24) and
+    -- replays it at PLAYER_REGEN_ENABLED, AFTER OnEnable took the disabled hold. The replay builds
+    -- the Spells page, whose ensurePanel calls Spells.RegisterPanelEvents (KCD-11).
+    --
+    -- red under: drop the NS.IsDown early return from settings/Spells.lua's RegisterPanelEvents
+    local inCombat = true
+    local inst = T.load(true, true, function(m)
+        m.KickCDDB = { global = { schemaVersion = 10 }, profiles = { Default = { enabled = false } } }
+        m.InCombatLockdown = function() return inCombat end
+    end)
+    local NS, mocks = inst.NS, inst.mocks
+    assertTrue(NS.IsDown(), "sanity: the stored switch took the disabled hold at login")
+    local O = mocks.LibStub("LibKa0s-Options-1.0")
+    assertTrue(#O.__parkedPanels > 0, "sanity: the options registration is parked for combat's end")
+    inCombat = false
+    O.__OnParkEvent("PLAYER_REGEN_ENABLED")
+    mocks.__flushTimers()
+    assertEqual(#O.__parkedPanels, 0, "sanity: the parked registration replayed")
+    local live = {}
+    for _, reg in ipairs(mocks.__registrationSet()) do
+        if NS.Settings.SpellsPanel.__ev ~= nil and reg.target == NS.Settings.SpellsPanel.__ev then
+            live[#live + 1] = tostring(reg.event)
+        end
+    end
+    assertEqual(#live, 0, "a stood-down addon's Spells page registered: " .. table.concat(live, ", "))
+    local _, n = registrations(inst)
+    assertEqual(n, 0, "and the whole set stays empty: " .. survivors(inst))
+
+    -- The up edge puts the page's subscriptions back (Spells.StandUp).
+    setEnabled(inst, true)
+    local back = 0
+    for _, reg in ipairs(mocks.__registrationSet()) do
+        if reg.target == NS.Settings.SpellsPanel.__ev then back = back + 1 end
+    end
+    assertEqual(back, 5, "the enable re-registers the page's three events and two messages")
+end)
 
 test("RE-ENABLED: it rebuilds from CURRENT state, not from a snapshot", function()
     -- performance-§6, applied to the latch in full. A setting changed while the addon was down has to

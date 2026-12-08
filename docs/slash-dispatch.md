@@ -87,10 +87,23 @@ setting changed while the addon was off has to come back as it is now):
   the login path and the stand-up path cannot drift.
 - **Every timer** — Cooldowns' coalescing throttle (which is why `Util.Throttle` hands back a
   canceller), IconGrid's 0.1s cooldown ticker, and the cast bar's `OnUpdate`, this addon's one
-  true 60 Hz handler.
+  true 60 Hz handler. Two one-shots outside the modules go too, both on cancelable handles
+  because `C_Timer.After` returns none to cancel (KCD-3): the skin notice's 5 s combat retry, armed
+  by the library's `O.SkinNoticeArm` (LibKa0s v1.129.0) and put out by its `Cancel`
+  (`NS.CancelSkinNotice`, `core/SkinSetup.lua`), and the debug log's debounced `[Set]` lines
+  (`NS.Settings.FlushPendingSets`, `settings/SchemaSetup.lua`), which are logged at once rather than
+  left armed.
 - **`settings/Spells.lua`'s five subscriptions** (two bus messages, three game events) — the
   editor's refreshers — and **`core/SpellInput.lua`'s two**, the Cooldown Manager cache
-  invalidator. The **page** survives; its reaction to game events does not.
+  invalidator. The **page** survives; its reaction to game events does not. A page built while the
+  addon is already down registers none of the five: after a combat `/reload` the library parks the
+  options build past the disabled hold and replays it at combat's end, so
+  `Spells.RegisterPanelEvents` asks `NS.IsDown` first and the up edge's `Spells.StandUp` registers
+  them (KCD-11).
+- **The WoW Forever probe** (`modules/Probe.lua`) — a running `/kcd probe` stops: its twelve
+  events (on its own AceEvent target), its pending post-cast reads and its `db.global.probe` writes go,
+  and the record stays. While down, `/kcd probe start` (and its alias `/kcd debug probe start`) refuses on the disabled line (the perf
+  line during a capture) and an entry is dropped (KCD-2).
 - **Visibility is enforced at the source.** The show ladders' first rung is `NS.IsDown()`, so nothing
   — a combat transition, a target swap, a settings change — can re-show a grid behind the latch's
   back. Frames are not hidden imperatively, because a hidden frame comes back.
@@ -151,6 +164,14 @@ the `COMMANDS` lookup. That ordering is a behavior the host-side wrapper this re
 right: a **typo** is not a refusal — nothing was refused, the addon genuinely did not understand —
 so a misspelling still gets `unknown command '<verb>'` and the index.
 
+**Which refusal, by hold** (slash-commands-§7; Slash minor 24, LibKa0s v1.129.0). The descriptor also
+passes `isPerfHeld`, which asks the latch for the perf harness's hold (`NS.HOLD_PERF`,
+`core/LifecycleSetup.lua`). While that hold alone is taken a feature verb answers exactly one line,
+`Not available during a performance capture.` (the library's `PERF_HELD_LINE`), never the disabled
+line, which names a `/kcd enable` that would change nothing; with `disabled` taken too, the disabled
+line wins. The reserved verbs, `perf` above all, keep answering. `tests/test_disabled.lua` (*PERF
+HOLD*) pins both cases; smoke SLASH-25.
+
 The **refusal line is the collection's, not this addon's**: one sentence, built by the library from
 `lib.DISABLED_LINE_FORMAT`, the brand name and the slash. There is no locale key for it here and a
 descriptor `L` override deliberately does not reach it. The launcher prints no refusal of its own
@@ -173,7 +194,12 @@ The **live set** is a union, built in `settings/Slash.lua` and never a typed cop
   `LibKa0s-Slash-1.0` (minor 17) leaves it off `lib.LIVE_VERBS` and each host decides. Switching to
   a profile whose settings are right is a repair, and a player who turned the addon off because the
   settings were wrong is the one who needs it. The switch re-reads the master switch from the new
-  profile (`Database:OnProfileChanged`), so it can bring a disabled addon back up.
+  profile (`Database:OnProfileChanged`), so it can bring a disabled addon back up;
+* **plus `probe`** (KCD-7). It is reserved (`slash-commands-§2`, Reserved sub-verbs) but not on the
+  library's thirteen, so the host decides. `status`, `stop` and `clear` read or repair a record, and
+  `start` refuses **itself** while the addon is down (`P.Start`, KCD-2) on the collection's disabled
+  line, so a library refusal on top would only make `/kcd probe` answer differently from its alias
+  `/kcd debug probe`, which rides the live `debug` verb.
 
 What is left refuses: **`lock`, `unlock`, `toggle`** — the preview switch, since `launcher-§2` puts
 unlocking *is* this addon's preview (the launcher menu's *Locked* entry), and with the addon off there is no
@@ -306,6 +332,7 @@ Pinned on a real library-less load (`T.load(..., { libFiles = {} })`) by `tests/
 | `diagnostics` | Write the diagnostic report into the debug console. | **Reserved** (`slash-commands-§2`) and live while disabled (`LibKa0s-Slash-1.0` minor 16). Calls `NS.DebugLog:RunDiagnostics()`; the library writes the markers, the identity header and the cap, and `modules/Diagnostics.lua` supplies the sections (`debug-logging-§14`). A run turns debug logging on for the session first when it is off. `/kcd debug diagnostics` is the same report, tested before every other `debug` word. No other name runs it. |
 | `perf [args]` | Guided A/B performance capture. | `LibKa0s-Perf-1.0`'s (`core/PerfSetup.lua`), driven from a clickable step panel; records persist in the `KickCDPerfDB` saved variable. `perf` is a **reserved verb across the collection** (slash-commands-§2) and must be registered by the addon, never the library: `NS.Perf.OnCommand(rest)` returns lines and `core/KickCD.lua` prints them through the tagged printer. |
 | `sim [args]` | Run a simulation of interrupts and cooldowns. | The simulator's **one** row (`LibKa0s-Sim-1.0`'s host contract H7, KickCD#38): `NS.Sim:RunVerb(rest)`, read at call time, and the library's verbs parse the rest. A **feature verb**: refused while the addon is disabled (see above), and on `NS.FEATURE_VERBS` so the degraded stub refuses it too. No key binding (the major's own ruling). The launcher's *Sim mode* entry (Launcher minor 7) and the General page's Master controls *Sim mode* box (compose minor 19, R6-SIM) are its two other doors: both take the one pair `NS.IsSimMode` / `NS.ToggleSim` (`core/SimSetup.lua`), which read *on* while the sim step panel is shown or a sim runs (R7-SIM): from off the toggle is the bare verb, which opens the panel, and from on it runs `stop` if a sim runs and hides the panel. `modules/Sim.lua` builds the live `NS.Sim`, and its host refuses a start for the reasons in [`/kcd sim` refusals](#kcd-sim-refusals); with `LibKa0s-Sim-1.0` absent, `NS.Sim` stays `core/SimSetup.lua`'s reference stub, which prints `The simulator needs LibKa0s-Sim-1.0.` Pinned by `tests/test_sim_seam.lua` and `tests/test_slash_degraded.lua`. |
+| `probe [start\|stop\|status\|clear]` | Record client facts for the WoW Forever port. | **Reserved** (`slash-commands-§2`, Reserved sub-verbs, KCD-7) and live while disabled (see above): `NS.Probe.OnVerb(rest)` (`modules/Probe.lua`, MKF-KC-16). `/kcd debug probe` is its alias, the same handler and the same line; the [debug subtable](#kcd-debug-subcmd) has what each word does. Pinned by `tests/test_probe.lua` and `tests/test_disabled.lua`. |
 
 `list`, `get`, and `set` gain new entries automatically as schema rows are added — see [settings-panel.md](settings-panel.md). Adding a regular command is a one-row append; help text is generated from the same rows that drive dispatch.
 
@@ -340,5 +367,5 @@ Every mutating subcommand fires `Ka0s_KickCD_ConfigChanged { section = "spells" 
 | `spells` | Dump the watched cooldown list (`Cooldowns:DebugDump`), written to the debug console as a report with one chat pointer (`debug-logging-§15`; the report's `cooldowns` section runs the same dump). Prints `ready / active / cdObj / chargeCdObj / charges` per spell. Charges are `safeStr`-ed because they're secret-tainted in combat for charged spells; remaining time is deliberately not printed (`:GetRemainingDuration()` is secret in combat). |
 | `castbar` | Write (to the debug console, as a report with one chat pointer) one unit's current cast state plus configured/live per-state colors and `notInterruptible`'s type/secret flag (`Castbar:DebugDump(unit)`). `/kcd debug castbar [target|focus]`: the unit defaults to `target`, and any other word is refused (`unknown unit '<word>', expected target or focus`) in chat with no dump and nothing in the console. With no such unit the verb answers `no target` (or `no focus`) in chat and writes no report: the dump would only be its one-line bail. Uses `type()` and `issecretvalue()` rather than `tostring` so a secret-tainted record doesn't error the dump. |
 | `interrupt` | `/kcd debug interrupt [target|focus]`, unit parsed, and a missing unit answered in chat, as for `castbar`. Dump (to the debug console, as a report with one chat pointer) `UnitCastingInfo` / `UnitChannelInfo` positions with their `type` and `issecretvalue()` flag, plus what `NS.State.IsHostileUnitCasting` and the addon-wide visibility/glow logic decided. The reference for diagnosing 12.0 secret-value handling drift (added during the visibility-mode rework). |
-| `probe` | `/kcd debug probe start`, `stop`, `status` (also the bare word) or `clear`: the WoW Forever port's probe (`modules/Probe.lua`, MKF-KC-16). While started it records client facts into `db.global.probe`, capped at 500 entries, session-only, and never during a simulation; each verb answers one chat line, and any other word prints the usage line. What it records is in [forever-probes.md](forever-probes.md). |
+| `probe` | The alias of the top-level `/kcd probe` (KCD-7), the same handler. `start`, `stop`, `status` (also the bare word) or `clear`: the WoW Forever port's probe (`modules/Probe.lua`, MKF-KC-16). While started it records client facts into `db.global.probe`, capped at 500 entries, session-only, never during a simulation and never while the addon stands down (the start refuses on the disabled line, or the perf line during a capture, and the stand-down stops a running probe); each verb answers one chat line, and any other word prints the usage line. What it records is in [forever-probes.md](forever-probes.md). |
 | `events` | List every event name this client refused to register this session, one `rejected event: <NAME>` line each, to the debug console as a report with one chat pointer; an empty list is the one chat line `no rejected events`. The list is `NS.State.rejectedEvents` (session-only), filled by `NS.RegisterEventList` (`core/CoreSetup.lua`) through LibKa0s-Core's `SafeRegisterEvent`, so one retired name costs only its own row of a registration block (events-frames-taint-§1). A non-empty list also adds `, N rejected event(s)` to the debug console's `[Init]` line. |

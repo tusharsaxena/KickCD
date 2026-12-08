@@ -128,13 +128,19 @@ end
 -- The library runs the refusal inside NS.SimSeam:Live, so every read below answers the real client,
 -- and it has already refused an unknown scenario and a second session.
 local PERF_LINE = L["A performance capture is running: finish it first (/kcd perf finish)."]
+-- The stood-down line when settings/Slash.lua never built NS.Slash.cli (a load failure).
+local DISABLED_FALLBACK = L["The addon is disabled: /kcd enable turns it back on."]
+local function disabledLine()
+    local cli = NS.Slash and NS.Slash.cli
+    return cli and cli.DisabledLine and cli:DisabledLine() or DISABLED_FALLBACK
+end
 local CHECKS = {
     function()
         -- The perf harness holds the same stand-down latch as `disable`, so a capture reads as
         -- stood down; it answers its own line rather than the disabled one, which would be false.
         if not (NS.IsDown and NS.IsDown()) then return nil end
         if NS.Perf and NS.Perf.on then return PERF_LINE, "perf capture" end
-        return NS.Slash.cli:DisabledLine(), "stood down"
+        return disabledLine(), "stood down"
     end,
     function()
         if NS.Perf and NS.Perf.on then return PERF_LINE, "perf capture" end
@@ -406,24 +412,14 @@ end
 --- Repaint an open settings page whenever the step panel shows or hides (R7-SIM, Ka0sAddonsCommonTasks
 --- docs/2026-11-04-SMOKE_ROUND7, call 2). The Sim mode box reads NS.IsSimMode, which is "the panel
 --- is shown or a sim runs", and the panel opens and closes outside the settings page: `/kcd sim`,
---- `/kcd sim panel`, the launcher, its own close mark and Escape. The library offers no show or
---- hide callback, so this hooks the frame by its documented name, `<name>SimPanel`, once. It runs
---- from the descriptor's `anchorTo` below, which the library asks on every ShowPanel after it built
---- the frame and before it shows it, so even the first show is heard. Helpers is resolved at call
---- time: settings/ loads after this file, and RefreshScalars is absent until a panel exists.
+--- `/kcd sim panel`, the launcher, its own close mark and Escape. The library tells the host each
+--- change of the window's shown flag through the descriptor's `panel.onShown` (Sim minor 7, SimPanel
+--- minor 12, LibKa0s v1.129.0, LIB-ABT-13), the close mark and Escape included, so nothing here hooks
+--- the frame. Helpers is resolved at call time: settings/ loads after this file, and RefreshScalars is
+--- absent until a panel exists.
 local function refreshScalars()
     local H = NS.Settings and NS.Settings.Helpers
     if H and H.RefreshScalars then H.RefreshScalars() end
-end
-
-function Host.WatchPanel()
-    local frame = _G[addonName .. "SimPanel"]
-    if type(frame) ~= "table" or type(frame.HookScript) ~= "function" then return false end
-    if Host.watchedPanel == frame then return true end
-    frame:HookScript("OnShow", refreshScalars)
-    frame:HookScript("OnHide", refreshScalars)
-    Host.watchedPanel = frame
-    return true
 end
 
 local PANEL = {
@@ -439,10 +435,8 @@ local PANEL = {
         { L["Ends"], L["the simulation"] },
         { L["Restores"], L["your real target, focus and cooldowns"] },
     },
-    anchorTo = function()
-        Host.WatchPanel()
-        return Host.PanelAnchor()
-    end,
+    anchorTo = function() return Host.PanelAnchor() end,
+    onShown = function() refreshScalars() end,
     check = NS.Icon and NS.Icon("confirm") or nil,
 }
 Host.PANEL = PANEL

@@ -7,7 +7,8 @@ local P = NS.Probe
 -- of 2026-11-22: probe verbs, safe defaults, a contradiction becomes a follow-up). LootHistory's
 -- modules/Probe.lua is the shape this follows.
 --
--- `/kcd debug probe start|stop|status|clear` (core/KickCD.lua's DEBUG_COMMANDS). While started, this
+-- `/kcd probe start|stop|status|clear` (core/KickCD.lua's COMMANDS; `/kcd debug probe` is its alias,
+-- DEBUG_COMMANDS). While started, this
 -- file records the client facts the port's safe defaults rest on into ONE capped table under
 -- `db.global.probe` inside KickCDDB (never a new SavedVariables global), stamped with the client
 -- key, its version and build, and the addon's version. The owner plays, logs out, and the lead reads
@@ -26,10 +27,12 @@ local P = NS.Probe
 -- game mode (U23).
 --
 -- WHAT IT IS NOT. Session-only: a reload or relog stops it (the record stays; start it again), like
--- the debug flag. It is not a capture path: it registers on a private frame, never through
--- NS.RegisterEventList, so no simulated event reaches it and it changes nothing the addon draws. It
--- records nothing while a simulation runs (the start refuses; an entry during one is dropped), so
--- every fact is the live client's. Every value passes `plain` first: a secret, a function or a table
+-- the debug flag. It is not a capture path: it registers on a private AceEvent target
+-- (NS.NewBusTarget, events-frames-taint-§1), never through NS.RegisterEventList, so no simulated
+-- event reaches it and it changes nothing the addon draws. It records nothing while a simulation
+-- runs (the start refuses; an entry during one is dropped), so every fact is the live client's. It
+-- stands down with the addon (slash-commands-§7): the stand-down stops it, the start refuses on the
+-- disabled line (or the perf line) while the addon is down, and an entry while down is dropped. Every value passes `plain` first: a secret, a function or a table
 -- never reaches the SavedVariables, and a long string is cut at TEXT_MAX. The reads below are client
 -- reads no handler of the addon makes, read here and nowhere else (the LootHistory precedent).
 
@@ -55,7 +58,8 @@ P.EVENTS = {
 local CAST_UNITS = { target = true, focus = true }
 
 local Compat = NS.Compat
-local state = { running = false, frame = nil, timers = {}, rejected = {}, lastBook = nil }
+local L = NS.L
+local state = { running = false, target = nil, timers = {}, rejected = {}, lastBook = nil }
 P._state = state
 
 -- ── values ────────────────────────────────────────────────────────────────────────────────
@@ -145,10 +149,12 @@ local function simActive()
     return sim ~= nil and type(sim.IsActive) == "function" and sim:IsActive() == true
 end
 
---- Append one entry; drop the oldest non-start entry past CAP. Nothing while stopped or while a
---- simulation runs. Answers the entry, or nil.
+local function isDown() return NS.IsDown ~= nil and NS.IsDown() == true end
+
+--- Append one entry; drop the oldest non-start entry past CAP. Nothing while stopped, while a
+--- simulation runs or while the addon stands down. Answers the entry, or nil.
 function P.Record(kind, entry)
-    if not state.running or simActive() then return nil end
+    if not state.running or simActive() or isDown() then return nil end
     local store = P.Store(true)
     if not store then return nil end
     entry = entry or {}
@@ -344,12 +350,18 @@ local function playerCast(_, unit, _, spellID)
     P.Record("player", { spellID = plain(spellID) })
     local timer = _G.C_Timer
     if not (timer and timer.NewTimer) then return end
-    state.timers[#state.timers + 1] = timer.NewTimer(P.AFTER_CAST, function()
+    local handle
+    handle = timer.NewTimer(P.AFTER_CAST, function()
+        -- A fired read drops its own handle: only pending reads stay for cancelTimers.
+        for i = #state.timers, 1, -1 do
+            if state.timers[i] == handle then table.remove(state.timers, i) end
+        end
         if not state.running then return end
         local kick = liveKick()
         P.Record("gcd", { after = plain(spellID), kick = kick, cooldown = cooldownOf(kick),
             usable = kick and one(member("C_Spell", "IsSpellUsable"), kick) or nil })
     end)
+    state.timers[#state.timers + 1] = handle
 end
 
 --- A spellbook change, recorded only when its answers moved: the pet's Spell Lock (U17), the
@@ -358,7 +370,11 @@ local function spellbookEvent(event)
     local pet = {}
     for _, id in ipairs(P.SPELL_LOCK) do pet[id] = bookAnswer(id, BANK_PET) end
     local level, feral = one(_G.UnitLevel, "player"), bookAnswer(P.FERAL_CHARGE, BANK_PLAYER)
-    local sig = table.concat({ tostring(pet[19244]), tostring(pet[19647]), tostring(level), tostring(feral) }, ",")
+    local parts = {}
+    for i, id in ipairs(P.SPELL_LOCK) do parts[i] = tostring(pet[id]) end
+    parts[#parts + 1] = tostring(level)
+    parts[#parts + 1] = tostring(feral)
+    local sig = table.concat(parts, ",")
     if sig == state.lastBook then return end
     state.lastBook = sig
     P.Record("spellbook", { event = event, pet = pet, level = level, feralInBook = feral })
@@ -385,7 +401,7 @@ local HANDLERS = {
 }
 P._handlers = HANDLERS
 
---- A client event reaching the probe frame. A raise is recorded as an entry, never thrown.
+--- A client event reaching the probe's target. A raise is recorded as an entry, never thrown.
 function P.OnEvent(event, ...)
     local fn = HANDLERS[event]
     if not (fn and state.running) then return end
@@ -395,27 +411,39 @@ end
 
 -- ── the verbs ─────────────────────────────────────────────────────────────────────────────
 
-local function frame()
-    if not state.frame and type(_G.CreateFrame) == "function" then
-        state.frame = _G.CreateFrame("Frame")
-        state.frame:SetScript("OnEvent", function(_, event, ...) P.OnEvent(event, ...) end)
-    end
-    return state.frame
+-- The private AceEvent target (events-frames-taint-§1: ordinary event traffic rides AceEvent),
+-- made on first need. Nil without AceEvent, and the start then answers "unavailable".
+local function target()
+    if not state.target then state.target = NS.NewBusTarget and NS.NewBusTarget() or nil end
+    return state.target
 end
+
+local function onEvent(event, ...) P.OnEvent(event, ...) end
 
 function P.IsRunning() return state.running end
 
---- Start recording. Answers false and a reason when it cannot.
+--- The refusal while the addon stands down: the reason word and the line the verb prints, the perf
+--- line during a capture (it holds the same latch) and the collection's disabled line otherwise.
+local function downRefusal()
+    if NS.Perf and NS.Perf.on then
+        return "perf capture", L["A performance capture is running: finish it first (/kcd perf finish)."]
+    end
+    local cli = NS.Slash and NS.Slash.cli
+    return "stood down", cli and cli.DisabledLine and cli:DisabledLine() or nil
+end
+
+--- Start recording. Answers false, a reason and, for a stand-down, the line to print when it cannot.
 function P.Start()
     if state.running then return false, "already running" end
+    if isDown() then return false, downRefusal() end
     if simActive() then return false, "simulation" end
     local store = P.Store(true)
-    local f = frame()
-    if not (store and f) then return false, "unavailable" end
+    local t = target()
+    if not (store and t) then return false, "unavailable" end
     stamp(store)
     store.started, store.stopped = _G.time and _G.time() or 0, nil
     state.running, state.lastBook = true, nil
-    for _, event in ipairs(P.EVENTS) do NS.SafeRegisterEvent(f, event, nil, state.rejected) end
+    for _, event in ipairs(P.EVENTS) do NS.SafeRegisterEvent(t, event, onEvent, state.rejected) end
     local rejected = {}
     for i, name in ipairs(state.rejected) do rejected[i] = plain(name) end
     store.rejected = rejected
@@ -428,8 +456,8 @@ function P.Stop()
     if not state.running then return false, "not running" end
     P.Record("stop", {})
     state.running = false
-    local f = state.frame
-    if f and f.UnregisterAllEvents then f:UnregisterAllEvents() end
+    local t = state.target
+    if t and t.UnregisterAllEvents then t:UnregisterAllEvents() end
     cancelTimers()
     local store = P.Store(false)
     if store then store.stopped = _G.time and _G.time() or 0 end
@@ -440,6 +468,7 @@ end
 function P.Clear()
     local g = NS.db and NS.db.global
     if g then g.probe = nil end
+    state.lastBook = nil   -- the fresh record takes the next spellbook answers as its baseline
     if state.running then
         local store = P.Store(true)
         if store then stamp(store); store.started = _G.time and _G.time() or 0 end
@@ -447,13 +476,19 @@ function P.Clear()
     return true
 end
 
+-- The status line's sentence, one key per state and count form (KCD-15).
+local STATUS = {
+    [true] = { one = L["probe: running, %d entry (cap %d)"], many = L["probe: running, %d entries (cap %d)"] },
+    [false] = { one = L["probe: stopped, %d entry (cap %d)"], many = L["probe: stopped, %d entries (cap %d)"] },
+}
+
 --- The one status line.
 function P.StatusLine()
     local store = P.Store(false)
     local n = store and #store.entries or 0
-    local line = ("probe: %s, %d %s (cap %d)"):format(state.running and "running" or "stopped", n,
-        n == 1 and "entry" or "entries", P.CAP)
-    if store and store.dropped and store.dropped > 0 then line = line .. (", %d dropped"):format(store.dropped) end
+    local forms = STATUS[state.running == true]
+    local line = (n == 1 and forms.one or forms.many):format(n, P.CAP)
+    if store and store.dropped and store.dropped > 0 then line = line .. L[", %d dropped"]:format(store.dropped) end
     if store and store.client then
         line = line .. (", %s %s %s"):format(tostring(store.client), tostring(store.version or "?"),
             tostring(store.build or "?"))
@@ -465,23 +500,23 @@ local function say(line) NS.Util.print(line) end
 
 local VERBS = {
     start = function()
-        local ok, why = P.Start()
-        if ok then return say("probe started; /kcd debug probe stop ends it. The record is saved at logout.") end
-        say(("probe not started: %s"):format(why))
+        local ok, why, line = P.Start()
+        if ok then return say(L["probe started; /kcd probe stop ends it. The record is saved at logout."]) end
+        say(line or L["probe not started: %s"]:format(why))
     end,
     stop = function()
         local ok, why = P.Stop()
         if ok then return say(P.StatusLine()) end
-        say(("probe not stopped: %s"):format(why))
+        say(L["probe not stopped: %s"]:format(why))
     end,
     status = function() say(P.StatusLine()) end,
     clear = function() P.Clear(); say(P.StatusLine()) end,
 }
 
---- `/kcd debug probe <word>`; a bare probe is `status`.
+--- `/kcd probe <word>` (and its alias `/kcd debug probe <word>`); a bare probe is `status`.
 function P.OnVerb(word)
     word = word and tostring(word):lower():match("^%s*(%S*)") or ""
     local fn = VERBS[word ~= "" and word or "status"]
     if fn then return fn() end
-    say("usage: /kcd debug probe start, stop, status or clear")
+    say(L["usage: /kcd probe start, stop, status or clear"])
 end

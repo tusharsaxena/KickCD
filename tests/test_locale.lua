@@ -606,3 +606,39 @@ test("the three reworded cast-bar descs are keyed as the panel renders them", fu
             "locales/enUS.lua still defines the superseded " .. string.format("%q", gone))
     end
 end)
+
+-- KCD-15: the slash help rows are routed (localization-§1's routing SHOULD, state 1 of
+-- localization-§3). Every COMMANDS, DEBUG_COMMANDS and SPELLS_COMMANDS row in core/KickCD.lua
+-- reads its description through NS.L, so a row added with a bare English literal is red here.
+test("every slash help row in core/KickCD.lua reads its description through NS.L", function()
+    local bare, rows, n = {}, 0, 0
+    for line in readSource("core/KickCD.lua"):gmatch("[^\n]+") do
+        n = n + 1
+        local verb, rest = line:match('^%s*{"([%w]+)",%s*(.*)$')
+        if verb then
+            rows = rows + 1
+            if not rest:match("^NS%.L%[") then bare[#bare + 1] = n .. ": " .. verb end
+        end
+    end
+    assertTrue(rows >= 40, "the scan found " .. rows .. " command rows")
+    assertTrue(#bare == 0, "help row with a bare description: " .. table.concat(bare, "; "))
+end)
+
+test("every slash-row and probe key locales/enUS.lua defines is read (no dead keys)", function()
+    -- localization-§3: enUS.lua MUST NOT accumulate keys nothing reads. Scoped to the block KCD-15
+    -- added (the probe row through the `/kcd spells` rows, ending at "-- Simulator"), because a
+    -- schema label is read through a variable this literal scan cannot follow.
+    local src = readSource("locales/enUS.lua")
+    local from = src:find("-- The `/kcd probe` COMMANDS row", 1, true)
+    local to = src:find("\n%-%- Simulator", from)
+    assertTrue(from ~= nil and to ~= nil, "the KCD-15 block's bounds moved")
+    local dead, n = {}, 0
+    for _, lit in ipairs(scanLiterals(src:sub(from, to))) do
+        if lit.wrapped then
+            n = n + 1
+            if not usedKeys[lit.text] then dead[#dead + 1] = string.format("%q", lit.text) end
+        end
+    end
+    assertTrue(n >= 40, "the block defines " .. n .. " keys")
+    assertTrue(#dead == 0, "locales/enUS.lua defines keys nothing reads: " .. table.concat(dead, "; "))
+end)

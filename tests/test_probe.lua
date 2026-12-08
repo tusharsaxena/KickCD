@@ -31,13 +31,14 @@ local function slash(inst, line) inst.NS:OnSlashCommand(line) end
 local function store(inst) return inst.NS.db.global.probe end
 local function last(inst) local s = store(inst); return s.entries[#s.entries] end
 
-local function frame(inst) return inst.NS.Probe._state.frame end
+local function target(inst) return inst.NS.Probe._state.target end
 
---- Fire `event` on the probe's private frame, as the client would.
+--- Fire `event` at the probe's private AceEvent target, as AceEvent would: the handler it holds.
 local function fire(inst, event, ...)
-    local f = frame(inst)
-    assertTrue(f ~= nil and f.__events[event] ~= nil, event .. " is not registered on the probe frame")
-    f:_fire(event, ...)
+    local f = target(inst)
+    local handler = f and f.__events[event]
+    assertTrue(type(handler) == "function", event .. " is not registered on the probe's target")
+    handler(event, ...)
 end
 
 -- ── the verbs ───────────────────────────────────────────────────────────────
@@ -89,7 +90,7 @@ end)
 test("Probe: stop unregisters every event and stamps the record; start again resumes it", function()
     local inst = forever()
     slash(inst, "debug probe start")
-    local f = frame(inst)
+    local f = target(inst)
     assertTrue(next(f.__events) ~= nil, "the probe registers while running")
     slash(inst, "debug probe stop")
     assertNil(next(f.__events), "nothing stays registered")
@@ -115,7 +116,41 @@ end)
 test("Probe: an unknown word prints the usage line", function()
     local inst = forever()
     slash(inst, "debug probe nope")
-    assertEqual(inst.lines[1], "usage: /kcd debug probe start, stop, status or clear")
+    assertEqual(inst.lines[1], "usage: /kcd probe start, stop, status or clear")
+end)
+
+test("Probe: its chat lines are read through NS.L (KCD-15)", function()
+    -- red under: a probe line printed as an English literal (enUS's L returns the key, so only an
+    -- override tells the two apart)
+    local usage, status = "usage: /kcd probe start, stop, status or clear", "probe: stopped, %d entries (cap %d)"
+    local inst = T.load(true, true, function(m) m.__setForeverClass("ROGUE") end, { world = "forever",
+        afterFile = { ["locales/enUS.lua"] = function(NS)
+            NS.L[usage] = "<usage>"
+            NS.L[status] = "<stopped %d/%d>"
+        end } })
+    local lines = {}
+    inst.NS.Util.print = function(line) lines[#lines + 1] = tostring(line) end
+    inst.NS:OnSlashCommand("probe nope")
+    inst.NS:OnSlashCommand("probe status")
+    assertEqual(lines[1], "<usage>")
+    assertEqual(lines[2], "<stopped 0/500>")
+end)
+
+test("Probe: `/kcd probe` is a top-level verb and `debug probe` its alias, the same line each", function()
+    -- slash-commands-§2 (Reserved sub-verbs, `probe`), KCD-7: the verb sits in NS.COMMANDS, and
+    -- `/kcd debug probe` stays as the alias it has been since MKF-KC-16.
+    -- red under: drop the `probe` row from core/KickCD.lua's COMMANDS
+    local inst = forever()
+    slash(inst, "probe status")
+    slash(inst, "debug probe status")
+    assertEqual(#inst.lines, 2, table.concat(inst.lines, " / "))
+    assertEqual(inst.lines[1], "probe: stopped, 0 entries (cap 500)")
+    assertEqual(inst.lines[2], inst.lines[1], "the alias answers the same line")
+    slash(inst, "probe start")
+    assertTrue(inst.NS.Probe.IsRunning(), "`/kcd probe start` starts the probe")
+    local found = false
+    for _, row in ipairs(inst.NS.COMMANDS) do if row[1] == "probe" then found = true end end
+    assertTrue(found, "`probe` is a row of NS.COMMANDS, so `/kcd help` lists it")
 end)
 
 test("Probe: the `/kcd debug` list names the probe", function()
@@ -188,6 +223,40 @@ test("Probe: a spellbook change is recorded only when its answers changed (U17)"
     fire(inst, "SPELLS_CHANGED")
     assertEqual(#store(inst).entries, n + 1)
     assertEqual(last(inst).pet[19244], true, "Spell Lock on the pet's bank")
+end)
+
+test("Probe: clear forgets the last spellbook answers, so the next change records a baseline", function()
+    local inst = forever("WARLOCK", {})
+    slash(inst, "debug probe start")
+    fire(inst, "SPELLS_CHANGED")
+    slash(inst, "debug probe clear")
+    fire(inst, "SPELLS_CHANGED")
+    local entries = store(inst).entries
+    assertEqual(#entries, 1, "one spellbook baseline in the fresh record")
+    assertEqual(entries[1].kind, "spellbook")
+end)
+
+test("Probe: the spellbook signature walks every Spell Lock rank in P.SPELL_LOCK", function()
+    local inst = forever("WARLOCK", {})
+    local P = inst.NS.Probe
+    P.SPELL_LOCK[#P.SPELL_LOCK + 1] = 424242
+    slash(inst, "debug probe start")
+    fire(inst, "SPELLS_CHANGED")
+    local n = #store(inst).entries
+    inst.mocks.__learn({ 424242 }, 1)
+    fire(inst, "SPELLS_CHANGED")
+    assertEqual(#store(inst).entries, n + 1, "a rank added to the list moves the signature")
+end)
+
+test("Probe: a fired after-cast read drops its handle, so the list stays bounded", function()
+    local inst = forever("ROGUE", { 1766 })
+    slash(inst, "debug probe start")
+    for _ = 1, 50 do
+        fire(inst, "UNIT_SPELLCAST_SUCCEEDED", "player", "cast", 1766)
+        inst.mocks.__fireTimers()
+    end
+    assertTrue(#inst.NS.Probe._state.timers <= 1, "timers: " .. #inst.NS.Probe._state.timers)
+    assertEqual(last(inst).kind, "gcd", "the read still runs")
 end)
 
 test("Probe: combat start records the tracked kick's cooldown secrecy (U20)", function()

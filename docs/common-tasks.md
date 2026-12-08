@@ -90,8 +90,12 @@ code (`localization-§1`).
 A key used anywhere the TOC loads and left undefined here is red — that is how three cast-bar `desc`
 sentences got reworded at the call site and never added (KICKCD-R-03). A bare prose literal added to a
 file under `settings/` is red too, until it is either wrapped or given a class in that file's residue
-register. Chat text outside `settings/` — the `/kcd` verbs in `core/KickCD.lua`, the debug dumps — is
-still bare English and is **not** gated; the rule above still applies to it, nothing enforces it yet.
+register. Every `/kcd`, `/kcd debug` and `/kcd spells` help row in `core/KickCD.lua` reads its
+description through `NS.L`, and so do the probe's chat lines (`modules/Probe.lua`, KCD-15); a row added
+with a bare literal is red, and so is a key in that block of `locales/enUS.lua` that nothing reads. The
+rest of the chat text outside `settings/` (the verbs' answers and refusals in `core/KickCD.lua`, the
+debug dumps) is still bare English and is **not** gated; the rule above still applies to it, nothing
+enforces it yet.
 
 ### Add a message
 
