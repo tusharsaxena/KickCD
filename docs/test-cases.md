@@ -1882,11 +1882,15 @@ Total.
 - Skin picker eye: a /kcd skin refused in combat does not unhook a later reset's drop
 - Skin picker eye: an unlock the simulation refuses leaves nothing to undo
 
-### test_skin_notice.lua (3)
+### test_skin_notice.lua (7)
 
 - stood down at login: the notice shows no picker and answers standdown
 - stood down at login: a notice another addon claimed is recorded, silently
 - stood down in combat: the notice arms no retry timer
+- in combat: the notice waits, and asking twice arms ONE retry
+- the retry asks again once combat ends, and the notice is claimed
+- a stood-down retry does nothing: the cancel puts it out, and NS.CancelSkinNotice is idempotent
+- the host carries no hand-rolled notice retry: O.SkinNoticeArm owns it
 
 ### test_grid.lua (12)
 
@@ -2433,7 +2437,7 @@ Total.
 | test_skin_flip.lua | 33 |
 | test_class_color_follow.lua | 10 |
 | test_skin_picker.lua | 29 |
-| test_skin_notice.lua | 3 |
+| test_skin_notice.lua | 7 |
 | test_grid.lua | 12 |
 | test_settings_layout_guard.lua | 1 |
 | test_settings_refreshers.lua | 5 |
@@ -2467,4 +2471,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1973** |
+| **Total** | **1977** |

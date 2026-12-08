@@ -57,3 +57,69 @@ test("stood down in combat: the notice arms no retry timer", function()
     assertEqual(why, "standdown")
     assertEqual(#mocks.__timers(), 0, "a stood-down addon must leave nothing armed")
 end)
+
+-- ── the combat retry (LIB-PCS-25: LibKa0s O.SkinNoticeArm, OptionsSkinPickerQueue minor 2) ─────
+-- Enabled, in combat: the notice waits, ONE retry is armed however often it is asked, and once
+-- combat ends the retry asks again and the notice is claimed. Written against the host's own
+-- NOTICE_RETRY block before the library's SkinNoticeArm replaced it, so the behavior is pinned
+-- across the swap.
+
+--- An enabled instance, logged in out of combat with the notice already seen, then cleared.
+local function enabledInstance()
+    local inst = T.load(true, false)
+    local NS, mocks = inst.NS, inst.mocks
+    NS:__enableAll()
+    NS.db.global.skinNotice = nil
+    mocks.LibStub("LibKa0s-Options-1.0").__noticeClaimed = nil
+    return inst
+end
+
+test("in combat: the notice waits, and asking twice arms ONE retry", function()
+    -- red under: arming a fresh timer on every combat answer (no pending check)
+    local inst = enabledInstance()
+    local NS, mocks = inst.NS, inst.mocks
+    mocks.InCombatLockdown = function() return true end
+    local before = #mocks.__timers()
+    local frame, why = NS.MaybeShowSkinNotice()
+    assertNil(frame, "nothing shows in combat")
+    assertEqual(why, "combat")
+    NS.MaybeShowSkinNotice()
+    assertEqual(#mocks.__timers() - before, 1, "one retry, however often the notice is asked")
+    assertNil(NS.db.global.skinNotice, "nothing is recorded in combat")
+end)
+
+test("the retry asks again once combat ends, and the notice is claimed", function()
+    -- red under: a retry callback that does not ask the notice again
+    local inst = enabledInstance()
+    local NS, mocks = inst.NS, inst.mocks
+    mocks.InCombatLockdown = function() return true end
+    assertEqual(select(2, NS.MaybeShowSkinNotice()), "combat", "sanity: the notice waits")
+    mocks.InCombatLockdown = function() return false end
+    mocks.__flushTimers()
+    assertTrue(NS.db.global.skinNotice ~= nil, "the retry claimed the notice and recorded it")
+    assertEqual(#mocks.__timers(), 0, "nothing stays armed once the notice is claimed")
+end)
+
+test("a stood-down retry does nothing: the cancel puts it out, and NS.CancelSkinNotice is idempotent", function()
+    -- red under: NS.CancelSkinNotice leaving the armed retry in place
+    local inst = enabledInstance()
+    local NS, mocks = inst.NS, inst.mocks
+    mocks.InCombatLockdown = function() return true end
+    NS.MaybeShowSkinNotice()
+    NS.CancelSkinNotice()
+    NS.CancelSkinNotice()
+    assertEqual(#mocks.__timers(), 0, "the canceled retry is gone")
+    mocks.InCombatLockdown = function() return false end
+    mocks.__flushTimers()
+    assertNil(NS.db.global.skinNotice, "a canceled retry asks nothing and records nothing")
+end)
+
+test("the host carries no hand-rolled notice retry: O.SkinNoticeArm owns it", function()
+    -- red under: a NOTICE_RETRY constant or a notice timer back in core/SkinSetup.lua
+    local fh = assert(io.open(T.root .. "/core/SkinSetup.lua", "r"))
+    local src = fh:read("*a")
+    fh:close()
+    assertNil(src:find("NOTICE_RETRY", 1, true), "the retry interval is the library's")
+    assertNil(src:find("noticeTimer", 1, true), "the retry handle is the library's")
+    assertTrue(src:find("O.SkinNoticeArm(", 1, true) ~= nil, "the notice asks through O.SkinNoticeArm")
+end)

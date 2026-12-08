@@ -492,16 +492,16 @@ end
 -- A release that wants every account to learn skins exist raises lib.SKIN_NOTICE_VERSION. The first
 -- addon to ask in a session claims the notice and shows the picker; every other addon records the
 -- version and stays quiet. The record is `db.global.skinNotice`, a number: account-wide, so a profile
--- switch never shows it twice. In combat nothing is claimed; it asks again every NOTICE_RETRY seconds until combat ends,
--- on a C_Timer.NewTimer handle the stand-down cancels (NS.CancelSkinNotice; slash-commands-§7, KCD-3).
-local NOTICE_RETRY = 5   -- seconds between asks while the player is in combat
-local noticeTimer = nil
+-- switch never shows it twice. In combat nothing is claimed, and the library's O.SkinNoticeArm
+-- (OptionsSkinPickerQueue minor 2, LibKa0s v1.129.0, LIB-PCS-25) owns the retry: ONE cancelable
+-- timer that asks again until combat ends. While NS.IsDown answers true an ask only records a notice
+-- another addon claimed (SG-L3) and answers "standdown"; a retry that fires stood down does nothing.
+-- The stand-down puts the retry out (NS.CancelSkinNotice; slash-commands-§7, KCD-3).
+local notice = nil
 
 --- Cancel a pending combat retry of the notice. The stand-down calls it; a later login asks again.
 function NS.CancelSkinNotice()
-    local h = noticeTimer
-    noticeTimer = nil
-    if h and h.Cancel then h:Cancel() end
+    if notice then notice.Cancel() end
 end
 
 local function noticeGlobal()
@@ -516,21 +516,11 @@ local noticeStore = {
 
 function NS.MaybeShowSkinNotice()
     local O = options()
-    if not (O and type(O.SkinNotice) == "function" and noticeGlobal()) then return nil, "unavailable" end
-    if NS.IsDown and NS.IsDown() then
-        -- A stood-down addon shows nothing, but a seen record still silences the rest (SG-L3).
-        O.SkinNotice(nil, noticeStore, true)
-        return nil, "standdown"
-    end
-    local spec = NS.SkinPickerSpec()
-    local frame, why = O.SkinNotice(spec, noticeStore)
-    if why == "combat" and not noticeTimer and type(_G.C_Timer) == "table" and _G.C_Timer.NewTimer then
-        noticeTimer = _G.C_Timer.NewTimer(NOTICE_RETRY, function()
-            noticeTimer = nil
-            NS.MaybeShowSkinNotice()
-        end)
-    end
-    return frame, why
+    if not (O and type(O.SkinNoticeArm) == "function" and noticeGlobal()) then return nil, "unavailable" end
+    notice = notice or O.SkinNoticeArm(NS.SkinPickerSpec, noticeStore, {
+        isStoodDown = function() return NS.IsDown ~= nil and NS.IsDown() end,
+    })
+    return notice.Ask()
 end
 
 local pickerFirstRun = NS.MaybeShowSkinPicker

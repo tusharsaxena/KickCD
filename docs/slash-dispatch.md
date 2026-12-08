@@ -87,9 +87,10 @@ setting changed while the addon was off has to come back as it is now):
   the login path and the stand-up path cannot drift.
 - **Every timer** — Cooldowns' coalescing throttle (which is why `Util.Throttle` hands back a
   canceller), IconGrid's 0.1s cooldown ticker, and the cast bar's `OnUpdate`, this addon's one
-  true 60 Hz handler. Two one-shots outside the modules go too, both on `C_Timer.NewTimer` handles
-  because `C_Timer.After` returns none to cancel (KCD-3): the skin notice's 5 s combat retry
-  (`NS.CancelSkinNotice`, `core/SkinSetup.lua`) and the debug log's debounced `[Set]` lines
+  true 60 Hz handler. Two one-shots outside the modules go too, both on cancelable handles
+  because `C_Timer.After` returns none to cancel (KCD-3): the skin notice's 5 s combat retry, armed
+  by the library's `O.SkinNoticeArm` (LibKa0s v1.129.0) and put out by its `Cancel`
+  (`NS.CancelSkinNotice`, `core/SkinSetup.lua`), and the debug log's debounced `[Set]` lines
   (`NS.Settings.FlushPendingSets`, `settings/SchemaSetup.lua`), which are logged at once rather than
   left armed.
 - **`settings/Spells.lua`'s five subscriptions** (two bus messages, three game events) — the
