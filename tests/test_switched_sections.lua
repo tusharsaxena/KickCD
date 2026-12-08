@@ -4,7 +4,7 @@
 -- the two style dropdowns, and the anchor rows on Cast bar -> Size and position, picked by Anchor
 -- mode. Each case drives the real dropdown through a real render on a page with a renderer, and
 -- reads what the scroll draws: the group goes, heading included, and comes back on the next frame.
--- A column inside a shown group keeps `disabledIf` (§22, "Hidden is not disabled").
+-- A column inside a shown group keeps `disabledIf` (options-ui-§22, "Hidden is not disabled").
 local T = _G.KICKCD_TEST
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 
