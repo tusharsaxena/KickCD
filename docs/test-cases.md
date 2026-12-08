@@ -777,7 +777,7 @@ Total.
 - Cast routes (Forever): the empowered cast is absent by declaration, the rest kept
 - Util.AddClientRoutes: adds the routes only on a client the declaration names
 
-### test_probe.lua (19)
+### test_probe.lua (22)
 
 - Probe: a bare probe and `status` answer one line, stopped and empty before a start
 - Probe: start stamps the client, its build and the addon, and writes a start entry
@@ -792,6 +792,9 @@ Total.
 - Probe: a cast on a unit the addon does not track is not recorded
 - Probe: a form change records the form and Feral Charge's override (U16)
 - Probe: a spellbook change is recorded only when its answers changed (U17)
+- Probe: clear forgets the last spellbook answers, so the next change records a baseline
+- Probe: the spellbook signature walks every Spell Lock rank in P.SPELL_LOCK
+- Probe: a fired after-cast read drops its handle, so the list stays bounded
 - Probe: combat start records the tracked kick's cooldown secrecy (U20)
 - Probe: past the cap the oldest entry that is not a start goes, and is counted
 - Probe: a long string is cut, and a table or function is stored as its type
@@ -2374,7 +2377,7 @@ Total.
 | test_sim_drivers.lua | 28 |
 | test_sim_e2e.lua | 13 |
 | test_sim_clients.lua | 20 |
-| test_probe.lua | 19 |
+| test_probe.lua | 22 |
 | test_client_shape.lua | 9 |
 | test_sim_marker.lua | 22 |
 | test_sim_checkbox.lua | 12 |
@@ -2459,4 +2462,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1965** |
+| **Total** | **1968** |

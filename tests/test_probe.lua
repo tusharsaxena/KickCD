@@ -208,6 +208,40 @@ test("Probe: a spellbook change is recorded only when its answers changed (U17)"
     assertEqual(last(inst).pet[19244], true, "Spell Lock on the pet's bank")
 end)
 
+test("Probe: clear forgets the last spellbook answers, so the next change records a baseline", function()
+    local inst = forever("WARLOCK", {})
+    slash(inst, "debug probe start")
+    fire(inst, "SPELLS_CHANGED")
+    slash(inst, "debug probe clear")
+    fire(inst, "SPELLS_CHANGED")
+    local entries = store(inst).entries
+    assertEqual(#entries, 1, "one spellbook baseline in the fresh record")
+    assertEqual(entries[1].kind, "spellbook")
+end)
+
+test("Probe: the spellbook signature walks every Spell Lock rank in P.SPELL_LOCK", function()
+    local inst = forever("WARLOCK", {})
+    local P = inst.NS.Probe
+    P.SPELL_LOCK[#P.SPELL_LOCK + 1] = 424242
+    slash(inst, "debug probe start")
+    fire(inst, "SPELLS_CHANGED")
+    local n = #store(inst).entries
+    inst.mocks.__learn({ 424242 }, 1)
+    fire(inst, "SPELLS_CHANGED")
+    assertEqual(#store(inst).entries, n + 1, "a rank added to the list moves the signature")
+end)
+
+test("Probe: a fired after-cast read drops its handle, so the list stays bounded", function()
+    local inst = forever("ROGUE", { 1766 })
+    slash(inst, "debug probe start")
+    for _ = 1, 50 do
+        fire(inst, "UNIT_SPELLCAST_SUCCEEDED", "player", "cast", 1766)
+        inst.mocks.__fireTimers()
+    end
+    assertTrue(#inst.NS.Probe._state.timers <= 1, "timers: " .. #inst.NS.Probe._state.timers)
+    assertEqual(last(inst).kind, "gcd", "the read still runs")
+end)
+
 test("Probe: combat start records the tracked kick's cooldown secrecy (U20)", function()
     local inst = forever("ROGUE", { 1766 })
     slash(inst, "debug probe start")

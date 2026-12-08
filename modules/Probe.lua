@@ -349,12 +349,18 @@ local function playerCast(_, unit, _, spellID)
     P.Record("player", { spellID = plain(spellID) })
     local timer = _G.C_Timer
     if not (timer and timer.NewTimer) then return end
-    state.timers[#state.timers + 1] = timer.NewTimer(P.AFTER_CAST, function()
+    local handle
+    handle = timer.NewTimer(P.AFTER_CAST, function()
+        -- A fired read drops its own handle: only pending reads stay for cancelTimers.
+        for i = #state.timers, 1, -1 do
+            if state.timers[i] == handle then table.remove(state.timers, i) end
+        end
         if not state.running then return end
         local kick = liveKick()
         P.Record("gcd", { after = plain(spellID), kick = kick, cooldown = cooldownOf(kick),
             usable = kick and one(member("C_Spell", "IsSpellUsable"), kick) or nil })
     end)
+    state.timers[#state.timers + 1] = handle
 end
 
 --- A spellbook change, recorded only when its answers moved: the pet's Spell Lock (U17), the
@@ -363,7 +369,11 @@ local function spellbookEvent(event)
     local pet = {}
     for _, id in ipairs(P.SPELL_LOCK) do pet[id] = bookAnswer(id, BANK_PET) end
     local level, feral = one(_G.UnitLevel, "player"), bookAnswer(P.FERAL_CHARGE, BANK_PLAYER)
-    local sig = table.concat({ tostring(pet[19244]), tostring(pet[19647]), tostring(level), tostring(feral) }, ",")
+    local parts = {}
+    for i, id in ipairs(P.SPELL_LOCK) do parts[i] = tostring(pet[id]) end
+    parts[#parts + 1] = tostring(level)
+    parts[#parts + 1] = tostring(feral)
+    local sig = table.concat(parts, ",")
     if sig == state.lastBook then return end
     state.lastBook = sig
     P.Record("spellbook", { event = event, pet = pet, level = level, feralInBook = feral })
@@ -457,6 +467,7 @@ end
 function P.Clear()
     local g = NS.db and NS.db.global
     if g then g.probe = nil end
+    state.lastBook = nil   -- the fresh record takes the next spellbook answers as its baseline
     if state.running then
         local store = P.Store(true)
         if store then stamp(store); store.started = _G.time and _G.time() or 0 end
