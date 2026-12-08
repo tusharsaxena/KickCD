@@ -478,6 +478,37 @@ test("DISABLED: a feature verb refuses on ONE line and reaches no write seam", f
     assertTrue(refused > 0, "sanity: this addon HAS feature verbs, so the SHOULD is testable here")
 end)
 
+test("PERF HOLD: a feature verb answers the perf line on ONE line, never the disabled line", function()
+    -- slash-commands-§7, *Which refusal, by hold* (step 7's second half): enabled, the `perf` hold
+    -- alone taken, a feature verb answers `Not available during a performance capture.` and writes
+    -- nothing; with `disabled` taken too, the disabled line wins. Through Slash minor 24's
+    -- descriptor `isPerfHeld` (LibKa0s v1.129.0), asked at dispatch time.
+    -- red under: no `isPerfHeld` in settings/Slash.lua's descriptor (the verb then acts)
+    local inst = baseline()
+    setEnabled(inst, true)
+    local lc = inst.NS.Lifecycle
+    lc:Set(inst.NS.HOLD_PERF, true)
+    lc:Reevaluate()
+    assertTrue(lc:IsHeld(inst.NS.HOLD_PERF) and not lc:IsHeld("disabled"), "sanity: the perf hold alone")
+    local Sl = inst.mocks.LibStub("LibKa0s-Slash-1.0", true)
+    local before = svSnapshot(inst)
+    local lines = say(inst, function() inst.NS:OnSlashCommand("unlock") end)
+    assertEqual(#lines, 1, "`/kcd unlock` under the perf hold must answer on exactly one line")
+    T.assertLibraryConstant(lines[1], "LibKa0s-Slash-1.0", "PERF_HELD_LINE")
+    assertEqual(lines[1], "Not available during a performance capture.", "the collection's wording")
+    assertNil(lines[1]:find("is disabled", 1, true), "never the disabled line under the perf hold alone")
+    local writes = svDiff(before, svSnapshot(inst))
+    assertEqual(#writes, 0, "`/kcd unlock` under the perf hold wrote: " .. table.concat(writes, ", "))
+    -- Both holds: the disabled line wins.
+    setEnabled(inst, false)
+    assertTrue(lc:IsHeld(inst.NS.HOLD_PERF) and lc:IsHeld("disabled"), "sanity: both holds")
+    lines = say(inst, function() inst.NS:OnSlashCommand("unlock") end)
+    assertEqual(#lines, 1)
+    assertEqual(lines[1], Sl.DISABLED_LINE_FORMAT:format("Ka0s KickCD", "/kcd enable"), "the disabled line wins")
+    lc:Set(inst.NS.HOLD_PERF, false)
+    lc:Reevaluate()
+end)
+
 test("DISABLED: both diagnostics forms write the report and stand nothing up", function()
     -- debug-logging-§14: the report is how a player shows what a disabled addon is doing, so it
     -- runs while disabled through BOTH `/kcd diagnostics` and `/kcd debug diagnostics`, and reads

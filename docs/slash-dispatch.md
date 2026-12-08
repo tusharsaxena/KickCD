@@ -164,6 +164,14 @@ the `COMMANDS` lookup. That ordering is a behavior the host-side wrapper this re
 right: a **typo** is not a refusal — nothing was refused, the addon genuinely did not understand —
 so a misspelling still gets `unknown command '<verb>'` and the index.
 
+**Which refusal, by hold** (slash-commands-§7; Slash minor 24, LibKa0s v1.129.0). The descriptor also
+passes `isPerfHeld`, which asks the latch for the perf harness's hold (`NS.HOLD_PERF`,
+`core/LifecycleSetup.lua`). While that hold alone is taken a feature verb answers exactly one line,
+`Not available during a performance capture.` (the library's `PERF_HELD_LINE`), never the disabled
+line, which names a `/kcd enable` that would change nothing; with `disabled` taken too, the disabled
+line wins. The reserved verbs, `perf` above all, keep answering. `tests/test_disabled.lua` (*PERF
+HOLD*) pins both cases; smoke SLASH-25.
+
 The **refusal line is the collection's, not this addon's**: one sentence, built by the library from
 `lib.DISABLED_LINE_FORMAT`, the brand name and the slash. There is no locale key for it here and a
 descriptor `L` override deliberately does not reach it. The launcher prints no refusal of its own

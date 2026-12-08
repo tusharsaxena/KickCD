@@ -2093,7 +2093,7 @@ Total.
 - with LibKa0s absent `/kcd profile` prints the library-absent line and switches nothing
 - with LibKa0s absent and the addon disabled, `/kcd profile` is not refused
 
-### test_disabled.lua (25)
+### test_disabled.lua (26)
 
 - baseline: an ENABLED addon registers something worth standing down
 - DISABLED: the registration set is EMPTY, by count and by name
@@ -2105,6 +2105,7 @@ Total.
 - DISABLED: a settings change does not bring it back
 - DISABLED: every reserved verb still answers, and the bare /kcd opens the panel
 - DISABLED: a feature verb refuses on ONE line and reaches no write seam
+- PERF HOLD: a feature verb answers the perf line on ONE line, never the disabled line
 - DISABLED: both diagnostics forms write the report and stand nothing up
 - DISABLED: the launcher's LEFT click opens the settings panel and writes nothing
 - DISABLED: the RIGHT click's menu keeps Enabled live and grays Locked
@@ -2452,7 +2453,7 @@ Total.
 | test_slash.lua | 53 |
 | test_slash_degraded.lua | 22 |
 | test_slash_profile.lua | 15 |
-| test_disabled.lua | 25 |
+| test_disabled.lua | 26 |
 | test_opensettings.lua | 8 |
 | test_perfsetup.lua | 25 |
 | test_perfsetup_latch.lua | 7 |
@@ -2472,4 +2473,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1978** |
+| **Total** | **1979** |

@@ -487,6 +487,15 @@ NS.Slash.cli = SlashLib:New({
     -- the gate and the stand-down can never disagree about whether the addon is
     -- on.
     isEnabled = function() return NS.MasterEnabled() end,
+    -- The perf-hold refusal (Slash minor 24, LibKa0s v1.129.0; slash-commands-§7, *Which refusal,
+    -- by hold*): while the perf harness alone holds the latch a feature verb answers the
+    -- collection's `Not available during a performance capture.`, never the disabled line, which
+    -- the library keeps for the `disabled` hold (both held: the disabled line wins). Asked at
+    -- dispatch time, of the latch rather than of NS.Perf, so it reads what the stand-down reads.
+    isPerfHeld = function()
+        local lc = NS.Lifecycle
+        return lc ~= nil and lc:IsHeld(NS.HOLD_PERF) == true
+    end,
     -- THE BRAND NAME IN PLAIN TEXT, the same string core/LauncherSetup.lua gives
     -- the LDB object as its `label` (launcher-§1 forbids escape sequences there,
     -- which is what makes it safe to drop into a colored line). Never the TOC

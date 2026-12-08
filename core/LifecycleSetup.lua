@@ -55,6 +55,9 @@ local Lifecycle = LibStub and LibStub("LibKa0s-Lifecycle-1.0", true)
 -- literal is the degraded install's only spelling of it, and it is here — once —
 -- rather than at the two call sites below.
 local HOLD_DISABLED = (Lifecycle and Lifecycle.HOLD_DISABLED) or "disabled"
+-- The perf harness's hold key, the same way: LibKa0s-Perf-1.0 takes it, and settings/Slash.lua's
+-- `isPerfHeld` asks it (slash-commands-§7, *Which refusal, by hold*).
+NS.HOLD_PERF = (Lifecycle and Lifecycle.HOLD_PERF) or "perf"
 
 --- True when the master enable flag is set — THE one reader of the stored path.
 --- Every module reader routes here: Cooldowns' and IconGrid's isEnabled (the

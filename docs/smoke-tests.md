@@ -22,7 +22,7 @@ check in the WoW Forever theme names its client (`Client: Retail.`, `Client: WoW
 | ID range | Theme | Client | What it covers |
 |---|---|---|---|
 | INSTALL-1 – 14 | Install, load and the launcher | both | First login, the store on disk, `/reload`, the schema validator, the two shape migrations, the minimap button and broker plugin |
-| SLASH-1 – 14 | Slash commands | both | Bare `/kcd`, help, `list` / `get` / `set` / `reset` / `resetall`, value gates and clamps, verbs while disabled, the `debug` and `spells` sub-help rows (15 – 24 retired into SIM) |
+| SLASH-1 – 14, 25 | Slash commands | both | Bare `/kcd`, help, `list` / `get` / `set` / `reset` / `resetall`, value gates and clamps, verbs while disabled, the `debug` and `spells` sub-help rows (15 – 24 retired into SIM), feature verbs during a performance capture |
 | PANEL-1 – 39 | Settings panel | both | The tree, the Units page's band, rail and tabs, panel and slash sync, Defaults and Reset all, media dropdowns, the minimap checkbox, raw locale keys, the descriptor's folder name, item 020's layout on every page (31 – 36) |
 | PROFILE-1 – 14 | Profiles | both | The Profiles page, switches, copies and resets, their debug lines, the `/kcd profile` verb |
 | STATE-1 – 15 | Enable, lock and visibility | both | The master switch and stand-down, lock and drag, `resetposition`, the four visibility modes |
@@ -237,6 +237,15 @@ Which checks to run for a partial change:
 - **SLASH-15 – 24. Retired 2026-10-23: now in [SIM](#sim).** The `sim` verb's row and refusal is SIM-3,
   the combat stop SIM-6, unlock and resetall SIM-7, `disable` SIM-8, absorbed input and diagnostics SIM-9,
   the scenarios SIM-10 – 12 and the strip SIM-12.
+- **SLASH-25. A feature verb during a performance capture (LibKa0s v1.129.0, Slash minor 24's
+  `isPerfHeld`; slash-commands-§7, *Which refusal, by hold*).** With the addon enabled, `/kcd perf start`,
+  then `/kcd unlock` → exactly one `[KCD]` line, `Not available during a performance capture.`, the
+  grids stay locked, and nothing names `/kcd enable`. `/kcd lock`, `/kcd toggle`, `/kcd resetposition`,
+  `/kcd sim` and `/kcd skin` answer the same one line. `/kcd perf finish`, `/kcd help`, `/kcd list` and
+  `/kcd debug` still answer normally during the capture. Then `/kcd disable` during a fresh
+  `/kcd perf start` and `/kcd unlock` → the disabled line (`Ka0s KickCD is disabled — enable it with
+  /kcd enable`), which wins while both holds are taken; `/kcd perf cancel` and `/kcd enable` after.
+  Result:
 
 ## PANEL
 
@@ -1152,6 +1161,9 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
     `Enable the Target or the Focus grid first: the simulation plays on them.` (re-tick both);
   - during `/kcd perf start` →
     `A performance capture is running: finish it first (/kcd perf finish).` (`/kcd perf finish`);
+    amended 2026-12-08 (RV-KickCD, LibKa0s v1.129.0): typed as `/kcd sim start pull`, the dispatcher
+    now answers first with `Not available during a performance capture.` (SLASH-25); the line above is
+    what the Sim mode box and the launcher's Sim mode entry print during a capture;
   - with a simulation already running → `A simulation is already running.`
 
   Result: pass (owner, 2026-10-23)
