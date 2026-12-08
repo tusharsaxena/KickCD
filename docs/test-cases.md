@@ -756,7 +756,7 @@ Total.
 - SimScenario: the panel's idle preview lists exactly the first scenario's step labels
 - Sim e2e pull: combat, both bars, your kick, the party's kicks, the CC's GCD, a death
 - Sim e2e boss: your kick's charges go 2 -> 1 -> 0, and the expire step brings both back
-- Sim e2e miss: the shield refuses a kick, breaks, the kick lands, the next cast completes
+- Sim e2e miss: the shield refuses a kick, breaks, the kick lands, the shield comes up, the cast completes
 - Sim e2e leave: the roster update reaches no handler; the target swap snaps onto the cast
 - Sim e2e auto-run: `start pull` plays every step at the step delay, then FINISHED
 - Sim pace: at a step delay of 4 s no kick lands on a cast that has already run out

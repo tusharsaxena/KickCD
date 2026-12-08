@@ -147,8 +147,8 @@ SC.ENEMIES = ENEMIES_BY_CLIENT[SC.CLIENT]
 -- The story's timing (seconds) at one step a second: every cast, the `leave` cast, every channel.
 -- The drivers scale each by the step delay when its step plays (SimDrivers D.Pace, R3-FIX), so a
 -- slow pace keeps the story. The `leave` cast is 5, so the kick four steps after it meets it live,
--- and the `miss` shielded cast 5, so the kick three steps after it meets it live; each ran out with
--- the kick's own step at 4 and 3.
+-- and the `miss` shielded casts 5, so the kick three steps after each meets it live; each ran out
+-- with the kick's own step at 4 and 3.
 SC.CAST, SC.LEAVE_CAST, SC.CHANNEL, SC.SHIELD_CAST = 3, 5, 5, 5
 
 --- One step: `kind` plus `fields` (copied, so a timeline never shares a table between calls).
@@ -250,7 +250,9 @@ function TIMELINES.boss()
     return steps
 end
 
---- Your kick on cooldown, and an uninterruptible cast.
+--- Your kick on cooldown, and an uninterruptible cast. The second cast meets your kick on cooldown,
+--- then its shield comes UP and the next kick meets the shield (TS-4, test and sim re-look
+--- 2026-12-09); it runs SC.SHIELD_CAST so it is still live for that kick and the completion.
 function TIMELINES.miss()
     local a = "casterA"
     local n = enemyName(a)
@@ -261,7 +263,9 @@ function TIMELINES.miss()
         kick(a),
         step("Interruptible", { enemy = a, label = L["%s's shield breaks"]:format(n) }),
         kick(a),
-        cast(a, L["%s casts again"]:format(n)),
+        cast(a, L["%s casts again"]:format(n), { duration = SC.SHIELD_CAST }),
+        kick(a),
+        step("Interruptible", { enemy = a, interruptible = false, label = L["%s's shield goes up"]:format(n) }),
         kick(a),
         step("Complete", { enemy = a, label = L["%s's cast completes"]:format(n) }),
         step("Expire", { spell = "kick", label = L["Your kick comes back"] }),

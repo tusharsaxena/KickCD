@@ -391,6 +391,8 @@ L["%s's shield breaks"] =
     "%s's shield breaks"
 L["%s casts again"] =
     "%s casts again"
+L["%s's shield goes up"] =
+    "%s's shield goes up"
 L["%s's cast completes"] =
     "%s's cast completes"
 L["Your kick comes back"] =

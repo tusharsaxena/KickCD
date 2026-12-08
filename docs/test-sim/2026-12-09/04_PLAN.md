@@ -62,7 +62,7 @@ The eight open decisions of 03_FIX_LIST.md, answered:
 |---|---|---|---|
 | TS-1 | Spell-list resets refuse during a session (H5) | done: the interference case was red before the fix (`spells reset` reset the list), SIM-24 added | this commit |
 | TS-3 | `Delay` step: pushback in `boss` | done: four cases red before the fix (no driver, no step), and the new-end case red under a one-shot end timer; SIM-25 added | this commit |
-| TS-4 | Shield-up step in `miss` | pending | |
+| TS-4 | Shield-up step in `miss` | done: the miss e2e case and the pace case were red before the step; SIM-11 amended, its new half owing a sign-off | this commit |
 | TS-2 | Uninterruptible look: the `/kcd sim start miss` hint | pending | |
 | TS-8 | Nameless cast case | pending | |
 | TS-10 | Stale simulator comments | pending | |

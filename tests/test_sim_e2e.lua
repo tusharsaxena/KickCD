@@ -377,7 +377,7 @@ end)
 
 -- ── miss: kick on cooldown, uninterruptible cast ────────────────────────────
 
-test("Sim e2e miss: the shield refuses a kick, breaks, the kick lands, the next cast completes", function()
+test("Sim e2e miss: the shield refuses a kick, breaks, the kick lands, the shield comes up, the cast completes", function()
     local ctx = fresh()
     local NS = ctx.NS
     local Castbar = NS:GetModule("Castbar")
@@ -404,6 +404,20 @@ test("Sim e2e miss: the shield refuses a kick, breaks, the kick lands, the next 
         c[nth(steps, "Kick", 3)] = function(_, played, from)
             assertEqual(#ctx.events, from - 1, "a kick on cooldown fired an event")
             assertEqual(played.detail, NS.L["on cooldown"])
+        end
+        -- TS-4 (test and sim re-look 2026-12-09): the shield comes UP mid-cast, the bar takes the
+        -- uninterruptible look, and the next kick meets the shield.
+        -- red under: the miss timeline without the shield-up step and its kick.
+        c[nth(steps, "Interruptible", 2)] = function()
+            assertEqual(#flips, 2, "Castbar:OnInterruptibilityChanged did not run for the shield going up")
+            assertEqual(flips[2][1], "UNIT_SPELLCAST_NOT_INTERRUPTIBLE")
+            local cur = ctx.bar("target").current
+            assertTrue(cur ~= nil and cur.notInterruptible == true, "the bar did not take the uninterruptible look")
+        end
+        c[nth(steps, "Kick", 4)] = function(_, played, from)
+            assertEqual(#ctx.events, from - 1, "a kick into the shield fired an event")
+            assertEqual(played.detail, NS.L["uninterruptible"])
+            assertTrue(ctx.bar("target").current ~= nil, "the shielded cast ended")
         end
         c[nth(steps, "Complete")] = function(_, _, from)
             assertTrue(ctx.delivered("UNIT_SPELLCAST_SUCCEEDED", "target", from) ~= nil, "the cast did not complete")
@@ -525,6 +539,7 @@ test("Sim pace: at 4 s the story holds: the pull's kick lands and is still cooli
     assertEqual(miss[1].branch, "immune")
     assertEqual(miss[2].branch, "land")
     assertEqual(miss[3].branch, "cooldown", "the kick is still on cooldown at a slow pace")
+    assertEqual(miss[4].branch, "immune", "the shield that came up is still up, on a cast still live")
     local _, leave = runAtPace("leave", 1)
     assertEqual(leave[1].branch, "land", "the leave scenario's kick meets its cast at the default pace")
 end)
