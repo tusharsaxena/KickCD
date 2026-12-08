@@ -326,7 +326,10 @@ KickCD (AceAddon)
                         (RegisterGridSection, RenderGridPage).
                         The band's widgets are the library's, from the
                         spec RenderUnitPanel hands H.PageBanner
-    ├── General.lua   — 3 tabs, 20 rows. Master controls (8): the CANONICAL block
+    ├── General.lua   — 3 tabs, 20 rows, in strip order Master controls |
+                        Simulator | Skin (Skin last, skinning-§3: the sim.stepDelay
+                        row is declared ahead of the eight skin rows). Master
+                        controls (8): the CANONICAL block
                         (options-ui-§15), COMPOSED by H.MasterControls —
                         enable / visibility / scale / alpha / lock / the
                         session-only Sim mode (state.sim, R6-SIM) / the
@@ -367,7 +370,7 @@ KickCD (AceAddon)
                         whose color governs the CAST TIME text),
                         Interruptible (18) and
                         Non-interruptible (18) — each of the last two
-                        subgrouped Bar / Background / Spell name / Border and
+                        subgrouped Fill / Spell name / Background / Border and
                         composed by H.BarGroup + two H.ColorPairs +
                         H.BorderGroup. Every color here is UNIT-scoped: the
                         bar describes the tracked unit. Rendered per-unit via

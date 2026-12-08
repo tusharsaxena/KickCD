@@ -273,15 +273,15 @@ you had before the update is still yours.
 - **PANEL-6. Rail tooltips.** Hover each rail entry → a tooltip saying what the entry holds. Result: pass (owner-marked 2026-10-10)
 - **PANEL-7. Each entry remembers its tab.** Cast bar → Font, then Icons, then Cast bar → opens on Font.
   Text Label → Placement, Icons, Text Label → opens on Placement. Result: pass (owner-marked 2026-10-10)
-- **PANEL-8. The tab strips.** General → `Master controls | Units`; Grid → Icons → `Sizing | Layout |
-  Visual states | Border | Annotations | Ready glow`; Grid → Cast bar → `General | Size and position |
-  Icon | Font | Spell name | Cast time | Interruptible | Non-interruptible`; Grid → Text Label →
-  `General | Placement | Font`; Spells → one tab, `Spell list`, with the spec picker and Add spell
-  above it; Profiles → no strip. No tab name appears twice on a page. The table in
-  [settings-panel.md](settings-panel.md) is the reference. Result: pass (owner-marked 2026-10-10)
-- **PANEL-9. Headings.** Icons → Annotations shows `Icon`, `Font`, `Charges`; Cast bar → Size and
-  position shows `Size`, `Position`; Interruptible and Non-interruptible each show `Bar`,
-  `Background`, `Text`, `Border`. No page draws a heading that repeats its tab's name. Result: pass (owner-marked 2026-10-10)
+- **PANEL-8. The tab strips.** *Superseded, not a live step.* It described the pre-item-020 strips
+  (`General → Master controls | Units`, the Grid page's Icons and Cast bar tabs). The strips are now
+  checked by PANEL-31 (General), PANEL-33 (Icons), PANEL-34 (Cast bar), PANEL-35 (Text label) and
+  PANEL-36 (Spells), with [settings-panel.md](settings-panel.md) as the reference. Marked superseded
+  by the settings rework 2026-12-09 (S2); its 2026-10-10 pass covered the retired layout.
+- **PANEL-9. Headings.** *Superseded, not a live step.* It described the pre-item-020 headings
+  (`Icon`, `Font`, `Charges` under Annotations; `Bar`, `Background`, `Text`, `Border` on the state
+  tabs). The headings are now checked by PANEL-33 and PANEL-34. Marked superseded by the settings
+  rework 2026-12-09 (S2); its 2026-10-10 pass covered the retired layout.
 - **PANEL-10. Class color beside every swatch.** Every color swatch has a `Use class color` checkbox
   right of it on the same line. Tick one → the surface takes a class color and the swatch stays
   enabled (its opacity still applies). Against an NPC boss the cast bar and label keep the stored color,
@@ -367,15 +367,16 @@ you had before the update is still yours.
   icon prune); this only proves nothing broke. `tests/test_options_panel.lua` pins the field and
   that `info` is declared exactly when an `O.IdList` is drawn. `/kcd debug off`. Result: pass (owner-marked 2026-10-10)
 
-- **PANEL-31. General after item 020.** Open General → two tabs, `Master controls` and `Skin`
-  (SKIN-4), and no `Units` tab. Hover Defaults → it says it restores the Master controls tab and also resets both units'
+- **PANEL-31. General after item 020.** Open General → three tabs, in this order: `Master controls`,
+  `Simulator` (SIM-15) and `Skin` (SKIN-4), Skin last, and no `Units` tab. Hover Defaults → it says it restores the Master controls and Simulator tabs and also resets both units'
   *Enable this unit* and Focus's *Link to Target*, which sit in the Units page's band. Hover General
   visibility → *"When KickCD's displays (icon grids, cast bars and labels) are shown. Enable KickCD
   still wins: off hides everything."*; its list reads `Always`, `In combat`, `When the tracked unit is
   casting`, `When the tracked unit is casting an interruptible spell`. Hover Lock frame → the
   library's unlocked-is-the-preview sentence (*"... this is the addon's test mode."*). Set General
   visibility to a non-default value, `/reload` → still set (`/kcd get visibility`). (Amended by
-  KC-05, 2026-10-29: the Skin tab.) Result: pass (owner-marked 2026-10-30)
+  KC-05, 2026-10-29: the Skin tab.) Rewritten by the settings rework 2026-12-09 (D1, Simulator ahead
+  of Skin): the 2026-10-30 pass covered the two-tab strip. Result:
 - **PANEL-32. The Units page's band.** The tree reads **General · Units · Spells · Profiles** (no
   *Grid*). Open Units with Target in the band → one row: `[Unit] [Enable this unit]`, the enable at the
   same height as the picker's control. Pick Focus → `[Unit] [Enable this unit] [Link to Target] [Copy
@@ -411,22 +412,28 @@ you had before the update is still yours.
   overridden slider), `Position` (the X / Y offset tooltips end `(positive = right)` / `(positive =
   up)`), `Spell icon` (`Icon position` | `Icon size (px)`; Icon position's tooltip ends *"Off hides the
   icon; so does Icon size 0."*). Text → `Spell name`, `Cast time`, `Font (both texts)` with `Cast time
-  color` and `Use the skin's font`. Interruptible and Non-interruptible → `Bar` (with `Use the skin's
-  texture`), `Background`, `Spell name`, `Border` (with `Use the skin's border`). Hover the
+  color` and `Use the skin's font`; hover `Show spell name` → its tooltip says the color is set under
+  Spell name on the Interruptible and Non-interruptible tabs. Interruptible and Non-interruptible →
+  `Fill` (with `Use the skin's texture`), `Spell name`, `Background`, `Border` (with `Use the skin's
+  border`), in that order. Hover the
   rail entry → *"The cast bar: size and position, text, and the colors for casts you can and cannot
   interrupt."* Change one row on each tab, `/reload` → each value kept. (Amended by KC-05, 2026-10-29:
   the five `Use the skin's ...` boxes, SKIN-7. Amended by FS-KC-FLIP: the Font block gains `Use the
   skin's color` and `Use the skin's shadow`, and each state's Background, Spell name and Border a `Use
-  the skin's color`, SKIN-38.) Result: Passed (owner, 2026-11-02)
+  the skin's color`, SKIN-38.) Rewritten by the settings rework 2026-12-09 (D3, D4: the state tabs'
+  first block is `Fill` and `Spell name` precedes `Background`; the Show spell name pointer): the
+  2026-11-02 pass covered the old order. Result:
 - **PANEL-35. Units > Text label after item 020.** The rail entry reads `Text label`; its Font tab
-  ends in `Use the skin's font` (SKIN-7). Placement →
+  ends in `Use the skin's font` (SKIN-7), and its color row reads `Font color` | `Use class color`,
+  with the companion `Use the skin's color` naming *Font color* in its tooltip. Placement →
   `Position` (`Attach to` alone, `Attached widget anchor point` | `Label anchor point`, `X offset (px)`
   | `Y offset (px)`) then `Alignment` (`Horizontal alignment` | `Vertical alignment`, `Rotation
   (degrees)`). Hover `Attached widget anchor point` → it says *"the widget chosen in Attach to"*. With
   Focus linked and picked → Text label > General shows `Label text` above the note; rename Focus's
   label → the Focus tag on screen changes, Target's does not, Focus stays linked. Swap the two anchor
   points' values, `/reload` → kept, and the label sits where they say. (Amended by KC-05, 2026-10-29:
-  the `Use the skin's font` box.) Result: pass (owner-marked 2026-10-30)
+  the `Use the skin's font` box.) Amended by the settings rework 2026-12-09 (Q2: the color row reads
+  `Font color`, not `Label color`): the 2026-10-30 pass covered the old label. Result:
 - **PANEL-36. Spells after item 020.** The picker above the list is captioned `Class and
   specialization`; picking an entry still switches the list. `/kcd reset icons`, `/kcd reset castbar`
   and `/kcd reset label` → each redirect names `Units > Icons'`, `Units > Cast bar's` and `Units > Text
@@ -975,7 +982,7 @@ you had before the update is still yours.
   control is labeled `Rotation (degrees)` and `/kcd get units.target.label.style.rotation` echoes
   `45 deg`; neither shows an empty box where a degree sign used to be. Result: pass (owner-marked 2026-10-10)
 - **LABEL-7. Font.** Change Font, Font size and Font flags → the label redraws each time. Result: pass (owner-marked 2026-10-10)
-- **LABEL-8. Label color.** Untick `Use the skin's color`, pick a bright color → the text changes; switch
+- **LABEL-8. Label color.** Untick `Use the skin's color`, pick a bright `Font color` → the text changes; switch
   Attach to → the color stays. Amended by FS-KC-FLIP: the swatch is not read while the box is ticked. Result: Passed (owner, 2026-11-02)
 - **LABEL-9. An unlinked Focus label.** Unlink Focus, set its text to "Kick this" and change its rotation
   (or its color, with `Use the skin's color` unticked) → Target's label is unaffected; both show their own text and style; positions are
@@ -1218,7 +1225,7 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   Amended 2026-11-18 (AD-87-KC, LibKa0s#87): the focus's kick is now Sampleblade's (SIM-20).
   Result: pending
 - **SIM-15. The Simulation step delay slider paces the run (R3-SIM-KC).** `/kcd config` → General →
-  the **Simulator** tab (after Skin) holds one slider, **Simulation step delay (seconds)**, at 1, from
+  the **Simulator** tab (before Skin) holds one slider, **Simulation step delay (seconds)**, at 1, from
   0.5 to 10 in steps of 0.5, with a tooltip naming `/kcd sim` and the next step. Set it to 4, then
   `/kcd sim start pull` → each step plays about 4 s after the one before. While it plays, drag the
   slider to 1 → the step already waiting keeps its 4 s, and every step after it comes about 1 s apart.
@@ -1683,7 +1690,7 @@ after each check. Every check also fails on a Lua error or a taint warning.
   → every **Use the skin's ...** box on Units > Icons, Cast bar and Text label is ticked for both
   units, and the HUD looks as SKIN-1 describes. Untick one, then Profiles → Reset Profile → ticked
   again. Delete `SkinNew`. Result: pass (owner-marked 2026-10-30)
-- **SKIN-4. The Skin tab (KC-01).** General → the strip reads `Master controls | Skin`, Skin last
+- **SKIN-4. The Skin tab (KC-01).** General → the strip reads `Master controls | Simulator | Skin`, Skin last
   (there is no Keybindings tab). Skin shows a **Skin source** heading over *Ka0s skins* (on) and
   *EllesmereUI* (disabled with a line saying why, unless EllesmereUI is loaded and can skin this
   addon), a **Look** heading over the nine skins three to a line, each with its color swatches, a

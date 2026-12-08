@@ -189,9 +189,10 @@ local function addUnitRows(unit)
     -- The canonical font block (options-ui-§16), COMPOSED. `keys` keeps every
     -- shipped path -- this addon has always stored the label's typography flat
     -- under `label.style` (font/size/flags/color), and the composer must not
-    -- change what is stored:
+    -- change what is stored. No `labels` override: the color row keeps the composer's canonical
+    -- "Font color" (options-ui-§16; settings rework 2026-12-09, Q2):
     --     [Font]         | [Font size]
-    --     [Label color]  | [Use class color]
+    --     [Font color]   | [Use class color]
     --     [Font flags]   | [Font shadow]
     --
     -- Font shadow is new here and is honored by modules/UnitLabel.lua's
@@ -210,12 +211,11 @@ local function addUnitRows(unit)
             fontFlags         = "flags",
             fontShadow        = "shadow",
         },
-        labels   = { fontColor = L["Label color"] },
         -- "Use the skin's font" (`label.style.fontFromSkin`, default true, X3): the face only.
         fromSkin = true,
         -- The color (hud.label) and the shadow have a companion each (FS-KC-FLIP).
         extra = {
-            SkinRow("units." .. unit .. ".label.style.colorFromSkin", L["Use the skin's color"], L["Label color"]),
+            SkinRow("units." .. unit .. ".label.style.colorFromSkin", L["Use the skin's color"], L["Font color"]),
             SkinRow("units." .. unit .. ".label.style.shadowFromSkin", L["Use the skin's shadow"], L["Font shadow"]),
         },
         -- "From skin" leads Font flags and is its default (flagsFromSkin, LibKa0s v1.82.0, D-07): the

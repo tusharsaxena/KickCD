@@ -274,9 +274,10 @@ end)
 -- tab key, "Appearance": the eight skin.* rows (skin.outline joined at LibKa0s v1.82.0), every one skipRender and drawn by O.AppearanceTab.
 -- KC-03 (the 2026-10-29 skinning rollout) adds one "Use the skin's ..." companion after each HUD
 -- media block: Icons > Appearance and Annotations one each, Cast bar > Text one, each state two
--- (the bar texture's and the border's), Text label > Font one.
+-- (the bar texture's and the border's), Text label > Font one. Simulator precedes Appearance, so Skin
+-- is the strip's last tab (skinning-§3; settings rework 2026-12-09, D1).
 local STRIP = {
-    general = { { "Master controls", 8 }, { "Units", 3 }, { "Appearance", 8 }, { "Simulator", 1 } },
+    general = { { "Master controls", 8 }, { "Units", 3 }, { "Simulator", 1 }, { "Appearance", 8 } },
     icons   = {
         { "Size and layout", 10 }, { "Appearance", 12 }, { "Annotations", 14 },
         { "Ready glow", 36 },
@@ -293,7 +294,11 @@ local STRIP = {
 local STRIP_FILTER = { general = nil, icons = "target", castbar = "target", label = "target" }
 
 -- The subsection headings each tab draws, in order: item 020's layout (KIC-L08, L12, L14
--- onward). A tab missing here draws no heading, or is not pinned yet.
+-- onward). A tab missing here draws no heading, or is not pinned yet. The two cast-state tabs read
+-- in the house block order, Fill, Spell name, Background, Border (options-ui-§16; settings rework
+-- 2026-12-09, D4).
+-- red under: a state tab's Spell name block declared after its Background block again, or its first
+-- block headed Bar instead of Fill.
 local SUBSECTIONS = {
     icons = {
         ["Size and layout"] = { "Size", "Secondary block" },
@@ -303,13 +308,26 @@ local SUBSECTIONS = {
     castbar = {
         ["Size and position"] = { "Size", "Position", "Spell icon" },
         ["Text"]              = { "Spell name", "Cast time", "Font (both texts)" },
-        ["Interruptible"]     = { "Bar", "Background", "Spell name", "Border" },
-        ["Non-interruptible"] = { "Bar", "Background", "Spell name", "Border" },
+        ["Interruptible"]     = { "Fill", "Spell name", "Background", "Border" },
+        ["Non-interruptible"] = { "Fill", "Spell name", "Background", "Border" },
     },
     label = {
         ["Placement"] = { "Position", "Alignment" },
     },
 }
+
+test("Show spell name's tooltip points to where the spell name's color is set", function()
+    -- Settings rework 2026-12-09, D3: the color stays per cast state, on the state tabs, so the
+    -- Text tab's Spell name toggle says where to look, by the tabs' and subsection's on-screen labels.
+    -- red under: the pointer sentence dropped from castbar.showName's desc, or a state tab or the
+    -- Spell name subsection renamed without the sentence following it.
+    local row = T.NS.Settings.Store.FindRow("units.target.castbar.showName")
+    assertTrue(row ~= nil, "Show spell name is a schema row")
+    local body = tostring(row.desc)
+    for _, label in ipairs({ "Spell name", "Interruptible", "Non-interruptible" }) do
+        assertTrue(body:find(label, 1, true) ~= nil, "the tooltip names '" .. label .. "': " .. body)
+    end
+end)
 
 test("Text label > Placement pairs the attached widget's point first, then the label's", function()
     -- KIC-L24 (XC-32): a two-point anchor names both elements, target first.

@@ -696,6 +696,30 @@ test("General's Reset all settings tooltip says it is the same act as Profiles -
     assertEqual(lines[1], RESET_ALL_TIP)
 end)
 
+-- ── the General page's strip order (settings rework 2026-12-09, D1) ─────────
+--
+-- The strip follows each group's first declared row, and the library's host tab (O.AppearanceTab,
+-- keyed "Appearance", labeled "Skin") takes its rows' group's slot rather than appending itself.
+-- So the order is decided by declaration order in settings/General.lua alone, and Skin is last
+-- only while the Simulator row is declared ahead of the skin rows (skinning-§3). Read off the drawn
+-- buttons' labels, which is what the player sees.
+--
+-- red under: the sim.stepDelay row declared after the skin rows in settings/General.lua again,
+-- which draws Master controls | Skin | Simulator.
+test("the General page's strip reads Master controls, Simulator, Skin, with Skin last", function()
+    local inst = T.load(true, true)
+    local iH = inst.NS.Settings.Helpers
+    local ctx = iH.__panelFor("general")
+    assertTrue(ctx ~= nil, "the General page must be registered")
+    ctx.panel:Show()
+    iH.RefreshPanel(ctx, true)
+    local got = {}
+    for i, b in ipairs((ctx.__tabLayout or {}).buttons or {}) do
+        got[i] = tostring(b.__ka0sTabTipLabel)
+    end
+    assertEqual(table.concat(got, " | "), "Master controls | Simulator | Skin")
+end)
+
 -- ── the reader, and the stored FALSE it must not fold away ──────────────────
 
 test("the panel's schema reader hands back a stored FALSE as false, not nil", function()

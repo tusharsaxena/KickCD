@@ -501,8 +501,8 @@ L["Suppress GCD swipe and text"] = "Suppress GCD swipe and text"
 -- "1.6s remaining or less", never the ≤ sign: U+2264 is not ASCII and a glyph
 -- the settings-panel font does not carry draws as an empty box in game, which
 -- no test can see.
-L["Hide the cooldown swipe and countdown text during the global cooldown period (1.6s remaining or less). The icon body still pops back to ready alpha/tint regardless of this setting."] =
-    "Hide the cooldown swipe and countdown text during the global cooldown period (1.6s remaining or less). The icon body still pops back to ready alpha/tint regardless of this setting."
+L["Hide the cooldown swipe and countdown text during the global cooldown period (1.6 seconds remaining or less). The icon body still returns to its ready opacity and tint regardless of this setting."] =
+    "Hide the cooldown swipe and countdown text during the global cooldown period (1.6 seconds remaining or less). The icon body still returns to its ready opacity and tint regardless of this setting."
 L["Charges X offset (px)"]       = "Charges X offset (px)"
 L["Horizontal pixel shift of the charges badge from the icon's bottom-right corner (positive = right)."] =
     "Horizontal pixel shift of the charges badge from the icon's bottom-right corner (positive = right)."
@@ -793,8 +793,8 @@ L["Render the leading-edge spark on the bar."] =
     "Render the leading-edge spark on the bar."
 L["Spell name"]                  = "Spell name"
 L["Show spell name"]             = "Show spell name"
-L["Display the cast spell's name on the bar."] =
-    "Display the cast spell's name on the bar."
+L["Display the cast spell's name on the bar. Its color is set for each cast state, under Spell name on the Interruptible and Non-interruptible tabs."] =
+    "Display the cast spell's name on the bar. Its color is set for each cast state, under Spell name on the Interruptible and Non-interruptible tabs."
 L["Where to anchor the spell name relative to the bar."] =
     "Where to anchor the spell name relative to the bar."
 L["Cast time"]                   = "Cast time"
@@ -924,7 +924,6 @@ L["Bottom"]                      = "Bottom"
 L["LSM font for the label."]     = "LSM font for the label."
 L["Label font size in pixels."]  = "Label font size in pixels."
 L["Outline / monochrome flags."] = "Outline / monochrome flags."
-L["Label color"]                 = "Label color"
 L["Color of the label text."]    = "Color of the label text."
 
 -- Spells editor extras
@@ -943,7 +942,7 @@ L["Size and position"]           = "Size and position"
 L["Spell icon"]                  = "Spell icon"
 L["States"]                      = "States"
 L["Size"]                        = "Size"
-L["Bar"]                         = "Bar"
+L["Fill"]                        = "Fill"
 L["Background"]                  = "Background"
 L["Text"]                        = "Text"
 L["Charges"]                     = "Charges"
