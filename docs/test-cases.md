@@ -1179,7 +1179,7 @@ Total.
 - Anchor mode draws the anchor rows only while the bar is anchored
 - a switched row stays reachable while hidden
 
-### test_icongrid_handle.lua (33)
+### test_icongrid_handle.lua (35)
 
 - the grid carries a drag strip once its frame exists
 - the strip's label names the addon and which grid it moves
@@ -1210,6 +1210,8 @@ Total.
 - PS-KC: the default anchored cast bar, under the primary, bounds the block's bottom
 - PS-KC: a cast bar anchored above the primary bounds the block's top, beyond it its label
 - PS-KC: a label under the grid bounds the block's bottom
+- PS-KC: a cast bar under the primary with its label under it: the label bounds the bottom
+- PS-KC: the grid's own label wins its edge over a cast bar on that edge
 - PS-KC: the block spans the grid's width from its top region to its bottom region
 - PS-KC: a drop, a layout, a scale pass, a lock pass and a cast bar edit each place the strip
 - PS-KC: a locked grid's passes place nothing
@@ -2393,7 +2395,7 @@ Total.
 | test_icongrid_glowgate.lua | 10 |
 | test_icongrid_glow_knobs.lua | 13 |
 | test_switched_sections.lua | 4 |
-| test_icongrid_handle.lua | 33 |
+| test_icongrid_handle.lua | 35 |
 | test_lifecycle.lua | 7 |
 | test_unitlabel.lua | 4 |
 | test_unitlabel_apply.lua | 26 |
@@ -2455,4 +2457,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1961** |
+| **Total** | **1963** |

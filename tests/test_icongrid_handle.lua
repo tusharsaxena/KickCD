@@ -569,6 +569,32 @@ test("PS-KC: a label under the grid bounds the block's bottom", function()
     assertTrue(rawequal(inst.handleBlock.__top, inst.grid))
 end)
 
+-- Characterization of the two choices fitBlock had left unpinned (KCD-4, the CCN split): each
+-- edge takes its own label first, and a bar's label only for the bar on that edge.
+
+test("PS-KC: a cast bar under the primary with its label under it: the label bounds the bottom", function()
+    local NS, IconGrid, inst = fresh()
+    setLocked(NS, IconGrid, inst, false)
+    castbarCfg(NS, { anchorMode = "PRIMARY", castbarPoint = "TOP_MIDDLE", anchorPoint = "BOTTOM_MIDDLE" })
+    labelStyle(NS, "target", true, { attach = "castbar", relPoint = "BOTTOM" })
+    IconGrid:PlaceHandle(inst)
+    local below = NS:GetModule("UnitLabel"):FrameBelow("target", "castbar")
+    assertTrue(below ~= nil, "sanity: the label reports itself under the bar")
+    assertTrue(rawequal(inst.handleBlock.__bottom, below), "the label under that bar is the outermost")
+    assertTrue(rawequal(inst.handleBlock.__top, inst.grid), "and nothing above the grid")
+end)
+
+test("PS-KC: the grid's own label wins its edge over a cast bar on that edge", function()
+    local NS, IconGrid, inst = fresh()
+    setLocked(NS, IconGrid, inst, false)
+    castbarCfg(NS, { anchorMode = "PRIMARY", castbarPoint = "BOTTOM_LEFT", anchorPoint = "TOP_LEFT" })
+    labelStyle(NS, "target", true, { attach = "icons", relPoint = "TOP" })
+    IconGrid:PlaceHandle(inst)
+    local above = NS:GetModule("UnitLabel"):FrameAbove("target", "icons")
+    assertTrue(above ~= nil, "sanity: the label reports itself above the grid")
+    assertTrue(rawequal(inst.handleBlock.__top, above), "the label above the grid, not the bar")
+end)
+
 test("PS-KC: the block spans the grid's width from its top region to its bottom region", function()
     local NS, IconGrid, inst = fresh()
     setLocked(NS, IconGrid, inst, false)
