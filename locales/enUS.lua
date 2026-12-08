@@ -58,6 +58,11 @@ L["Write the full diagnostic report (same as /kcd diagnostics)"] =
 L["List profiles, or switch to one: profile <name>"] =
     "List profiles, or switch to one: profile <name>"
 
+-- The `/kcd probe` COMMANDS row (KCD-7, modules/Probe.lua). The probe's own chat lines are the
+-- port's lead-facing answers and stay unlocalized, like the debug console's.
+L["Record client facts for the WoW Forever port: probe start, stop, status or clear"] =
+    "Record client facts for the WoW Forever port: probe start, stop, status or clear"
+
 -- Simulator
 -- Every key from here to the settings block below is the simulator's (core/SimSetup.lua,
 -- modules/Sim*.lua, KickCD#38).

@@ -54,7 +54,7 @@ profile (clients-§6).
 | The spec count reads `C_SpecializationInfo.GetNumSpecializationsForClassID`, never the bare global, and a spec id of 0 is no spec (MKF-KC-04) | `both` | `core/Compat.lua`, `core/Util.lua` |
 | A plain nil `notInterruptible` reads false (`Compat.InterruptFlag`, MKF-KC-05); both cast dumps test a secret before its type and name the unit whole (MKF-KC-06) | `both` | `core/Compat.lua`, `modules/Castbar_Debug.lua` |
 | The default skin is the running client's (`Skin:DefaultSkin()`: Ka0s Default on Retail, the WoW Forever skin there; skinning-§2) | `both` | `core/SkinSetup.lua` |
-| The probe verbs: `/kcd debug probe start`, `stop`, `status`, `clear` record client facts into `db.global.probe` (MKF-KC-16; the 2026-11-22 rulings R3 and R4) | `both` | `modules/Probe.lua`, `core/KickCD.lua` |
+| The probe verbs: `/kcd probe start`, `stop`, `status`, `clear` (alias `/kcd debug probe`) record client facts into `db.global.probe` (MKF-KC-16; the 2026-11-22 rulings R3 and R4) | `both` | `modules/Probe.lua`, `core/KickCD.lua` |
 
 ## Module map
 
@@ -229,10 +229,11 @@ Receivers each register on their **own** AceEvent target: AceAddon modules use t
 | `debug` | Debug subcommands (try `/kcd debug` for the list) |
 | `diagnostics` | Write the diagnostic report into the debug console (`debug-logging-§14`); reserved, and live while disabled |
 | `sim` | Run a simulation of interrupts and cooldowns (`LibKa0s-Sim-1.0`, KickCD#38): `NS.Sim:RunVerb(rest)`. A feature verb, refused while disabled; no key binding. The launcher's *Sim mode* entry and the General page's Master controls *Sim mode* box (compose minor 19, R6-SIM) take the one pair `NS.IsSimMode` / `NS.ToggleSim` (`core/SimSetup.lua`), which read *on* while the sim step panel is shown or a sim runs (R7-SIM): from off the toggle is the bare verb, which opens the panel; from on it runs `stop` if a sim runs and hides the panel. With the major absent it prints `The simulator needs LibKa0s-Sim-1.0.` |
+| `probe` | Record client facts for the WoW Forever port: `start`, `stop`, `status` or `clear` (`modules/Probe.lua`, MKF-KC-16; [forever-probes.md](forever-probes.md)). Reserved (`slash-commands-§2`) and live while disabled, since its `start` refuses by itself while the addon stands down; `/kcd debug probe` is its alias (KCD-7) |
 
 With LibKa0s absent, `/kcd` still answers through the degradation stub in `settings/Slash.lua` (`slash-commands-§1`, WS-02): minimal dispatch with the same disabled gate, the library's `DISABLED_LINE_FORMAT` carried verbatim and pinned by `Kit.assertLibraryConstant`, and no formatter or parser copy. `enable`, `disable`, `lock`, `unlock` and `toggle` keep working because `enabled` and `locked` are on `NS.Settings.WRITE_THROUGH` (route (a)); every other schema verb, and `profile`, prints `/kcd <verb> is unavailable: the LibKa0s library did not load.` `/kcd debug` and `/kcd spells` still list their sub-verbs, as plain `cmd  desc` rows from the stub's `NS.Slash.CommandRows`. Detail in [slash-dispatch.md](slash-dispatch.md#degraded-verbs-a-load-without-libka0s).
 
-`/kcd debug` sub-verbs (`DEBUG_COMMANDS`): `diagnostics`, `spells`, `castbar`, `interrupt`, `window`, `on`, `off`, `toggle`, `events`. `runDebug` tests `diagnostics` before the table and before the bare toggle (`debug-logging-§14`). Bare `/kcd debug` toggles the console window and prints the sub-verb list; an unknown sub-verb is refused and prints the same list without the toggle. `castbar` and `interrupt` take an optional `target` / `focus` unit word (default `target`) and refuse any other word with no dump.
+`/kcd debug` sub-verbs (`DEBUG_COMMANDS`): `diagnostics`, `spells`, `castbar`, `interrupt`, `probe` (the alias of `/kcd probe`), `window`, `on`, `off`, `toggle`, `events`. `runDebug` tests `diagnostics` before the table and before the bare toggle (`debug-logging-§14`). Bare `/kcd debug` toggles the console window and prints the sub-verb list; an unknown sub-verb is refused and prints the same list without the toggle. `castbar` and `interrupt` take an optional `target` / `focus` unit word (default `target`) and refuse any other word with no dump.
 
 ## Settings schema
 
@@ -297,7 +298,7 @@ state](slash-dispatch.md#the-disabled-state)), so a disabled KickCD is registere
 **One cast-filter frame per module per unit, re-armed and never rebuilt.** `Util.NewUnitCastFilter(module, unit, routes)` builds a single private frame per (module, unit) the first time that unit enables, from a file-scope route map (`ICON_CAST_ROUTES` / `CASTBAR_CAST_ROUTES`) that is the frame's fixed event set; it refuses any route that is not `UNIT_SPELLCAST_*`, so it is not a general frame factory (events-frames-taint-§1). `Arm()` registers exactly that set through `NS.SafeRegisterUnitEvent` (one name the client refuses costs only its own route and lands once in `NS.State.rejectedEvents`) and is idempotent; `Disarm()` is `UnregisterAllEvents()`. `DisableUnit`, `Suspend` and every disable/enable, per-unit toggle, profile switch or perf suspend/resume disarm and re-arm the same frame, so a cycle creates no frames (`tests/test_disabled.lua` counts them).
 - **`UnitLabel`** — `PLAYER_ENTERING_WORLD` plus its three inbound `Ka0s_KickCD_*` messages (`CONFIG_CHANGED` / `PROFILE_CHANGED` / `GRID_LAYOUT`). No cast-event or combat registration — the label has no state of its own beyond what those messages already trigger a re-`Apply` for.
 - **The simulator's watch** (`modules/Sim.lua`, `NS.SimHost.watch`, its own AceEvent target, KickCD#38) — `PLAYER_REGEN_DISABLED`, `PLAYER_ENTERING_WORLD` and `GROUP_ROSTER_UPDATE`, registered through `NS.SafeRegisterEvent` directly (so never a simulated-delivery route) only while a simulation runs, and released on its stop. Idle, and so on a stand-down, which stops a session first, it holds nothing. The sim strips (`modules/SimStrip.lua`, AD-88-KC) likewise subscribe to `GRID_LAYOUT` and `CONFIG_CHANGED` through their own bus target only while a session runs, and release both at its stop.
-- **The WoW Forever probe** (`modules/Probe.lua`, its own AceEvent target, MKF-KC-16) — `NS.Probe.EVENTS`, twelve events, registered through `NS.SafeRegisterEvent` only while `/kcd debug probe` runs. The stand-down stops a running probe, and the start refuses while the addon stands down (KCD-2, KCD-6).
+- **The WoW Forever probe** (`modules/Probe.lua`, its own AceEvent target, MKF-KC-16) — `NS.Probe.EVENTS`, twelve events, registered through `NS.SafeRegisterEvent` only while `/kcd probe` runs. The stand-down stops a running probe, and the start refuses while the addon stands down (KCD-2, KCD-6).
 
 ## The stand-down: disabled is total
 
@@ -539,7 +540,7 @@ when in doubt, which fetches the living standard and writes a fresh one.
 
 | Doc | Status | Trigger |
 |---|---|---|
-| `slash-dispatch.md` | Present | 21 verbs in `NS.COMMANDS`, with `debug` and `spells` subcommand trees and the `sim` verb's grammar |
+| `slash-dispatch.md` | Present | 22 verbs in `NS.COMMANDS`, with `debug` and `spells` subcommand trees and the `sim` verb's grammar |
 | `midnight-quirks.md` | Present | Always: carries the vendored client-quirks catalog (client-quirks-§1), then the addon's own 12.0 secret-value rules and cast-info shims |
 | `forever-quirks.md` | Present | Clients is `Retail · Forever`: carries the vendored Forever catalog (forever-quirks-§1), then the addon's own WoW Forever quirks |
 | `compat-layer.md` | Present | `core/Compat.lua` publishes 21 shims beyond LibKa0s by the `documentation-§3` count (`grep -cE '^\s*function\s+[A-Za-z_][A-Za-z0-9_]*\.' core/Compat.lua`), over the trigger of three |
@@ -566,7 +567,7 @@ when in doubt, which fetches the living standard and writes a fresh one.
 | `castbar.md` | The cast bar: skin, layout, and its debug dump |
 | `icon-grid.md` | The icon grid: layout, render, and the C-side alpha curves |
 | `validate-seeds.md` | The seed-validation contract `/dev-copilot:validate-seeds KickCD retail` (and `forever`) runs: the tool, its files, the ruling precedent, each flavor's steps and the gate |
-| `forever-probes.md` | The WoW Forever port's in-game probes: the `/kcd debug probe` verbs, what each recorded kind holds, and the probe sheet with each safe default and an empty `Result:` line |
+| `forever-probes.md` | The WoW Forever port's in-game probes: the `/kcd probe` verbs, what each recorded kind holds, and the probe sheet with each safe default and an empty `Result:` line |
 | `seed-research/` | Frozen per-build bundles written by `tools/seeds/seeds.py` (`SOURCES.md`, `candidates.json`, `RULINGS.md`, a hand-written `ANALYSIS.md`, gzipped `raw/` tables); the dated bundles are not enumerated |
 
 ## Documented deviations

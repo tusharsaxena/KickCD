@@ -7,7 +7,8 @@ local P = NS.Probe
 -- of 2026-11-22: probe verbs, safe defaults, a contradiction becomes a follow-up). LootHistory's
 -- modules/Probe.lua is the shape this follows.
 --
--- `/kcd debug probe start|stop|status|clear` (core/KickCD.lua's DEBUG_COMMANDS). While started, this
+-- `/kcd probe start|stop|status|clear` (core/KickCD.lua's COMMANDS; `/kcd debug probe` is its alias,
+-- DEBUG_COMMANDS). While started, this
 -- file records the client facts the port's safe defaults rest on into ONE capped table under
 -- `db.global.probe` inside KickCDDB (never a new SavedVariables global), stamped with the client
 -- key, its version and build, and the addon's version. The owner plays, logs out, and the lead reads
@@ -482,7 +483,7 @@ local function say(line) NS.Util.print(line) end
 local VERBS = {
     start = function()
         local ok, why, line = P.Start()
-        if ok then return say("probe started; /kcd debug probe stop ends it. The record is saved at logout.") end
+        if ok then return say("probe started; /kcd probe stop ends it. The record is saved at logout.") end
         say(line or ("probe not started: %s"):format(why))
     end,
     stop = function()
@@ -494,10 +495,10 @@ local VERBS = {
     clear = function() P.Clear(); say(P.StatusLine()) end,
 }
 
---- `/kcd debug probe <word>`; a bare probe is `status`.
+--- `/kcd probe <word>` (and its alias `/kcd debug probe <word>`); a bare probe is `status`.
 function P.OnVerb(word)
     word = word and tostring(word):lower():match("^%s*(%S*)") or ""
     local fn = VERBS[word ~= "" and word or "status"]
     if fn then return fn() end
-    say("usage: /kcd debug probe start, stop, status or clear")
+    say("usage: /kcd probe start, stop, status or clear")
 end

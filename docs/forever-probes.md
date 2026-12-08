@@ -12,15 +12,15 @@ the date and the client build.
 
 ## The probe verbs
 
-`/kcd debug probe` records most of these facts by itself, so one play session answers most of the
-sheet:
+`/kcd probe` records most of these facts by itself, so one play session answers most of the
+sheet. `/kcd debug probe` is its alias and answers the same lines:
 
 | Verb | What it does |
 |---|---|
-| `/kcd debug probe start` | Starts recording, stamps the record with the client key, its version and build, and the addon version, and writes a `start` entry. While the addon is disabled it refuses on the disabled line (the perf line during a capture), and disabling the addon stops a running probe; the record stays. |
-| `/kcd debug probe stop` | Stops recording: every probe event unregistered, every pending read canceled. |
-| `/kcd debug probe status` (or bare `/kcd debug probe`) | One chat line: running or stopped, entries against the cap, dropped count, client and build. |
-| `/kcd debug probe clear` | Drops the record. While running, recording goes on in a fresh record. |
+| `/kcd probe start` | Starts recording, stamps the record with the client key, its version and build, and the addon version, and writes a `start` entry. While the addon is disabled it refuses on the disabled line (the perf line during a capture), and disabling the addon stops a running probe; the record stays. |
+| `/kcd probe stop` | Stops recording: every probe event unregistered, every pending read canceled. |
+| `/kcd probe status` (or bare `/kcd probe`) | One chat line: running or stopped, entries against the cap, dropped count, client and build. |
+| `/kcd probe clear` | Drops the record. While running, recording goes on in a fresh record. |
 
 The record is `db.global.probe` inside `KickCDDB`. There is no new SavedVariables global. It holds
 at most 500 entries (`NS.Probe.CAP`) and drops the oldest first, counting them in `dropped`; a
@@ -33,10 +33,10 @@ live client. Every value is cut to 400 characters, and a secret value is stored 
 `_forever_/WTF/Account/<account>/SavedVariables/KickCD.lua` (`_retail_` for the Retail answers) and
 find `["probe"]` under `["global"]`. Each entry has a `kind` and a `t` (`time()`).
 
-**A session that answers the sheet.** On WoW Forever, on each class you play: `/kcd debug probe
+**A session that answers the sheet.** On WoW Forever, on each class you play: `/kcd probe
 start`; target a casting mob, a mob whose cast cannot be interrupted, and focus another caster;
 press an instant and then your kick at once; enter combat; as a Druid change between caster, bear
-and cat forms; as a Warlock summon and dismiss a Felhunter; zone into a dungeon; `/kcd debug probe
+and cat forms; as a Warlock summon and dismiss a Felhunter; zone into a dungeon; `/kcd probe
 stop`; log out. Then start and stop it once on Retail.
 
 | `kind` | When | What it holds | Probes |

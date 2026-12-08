@@ -321,7 +321,7 @@ interface files (build 71037, Gethe/wow-ui-source `forever` 734f065) and from it
 (wago.tools, product `wowf`, frozen in `docs/seed-research/2026-11-23-forever/`), during the WoW
 Forever port's research (Ka0sAddonsCommonTasks
 `docs/2026-11-23-MULTIMETERS_KICKCD_FOREVER_PORT/inputs/research/`). None has been measured in game
-yet. `/kcd debug probe` records the facts that would settle each one, and
+yet. `/kcd probe` records the facts that would settle each one, and
 [forever-probes.md](forever-probes.md) names the probe (P1 to P12) and the safe default the addon
 ships until it reports. None is assumed to hold on Retail, and none has met a second repo yet, so
 each stays here (forever-quirks-§1). Each client read lives in `core/Compat.lua`,

@@ -116,7 +116,24 @@ end)
 test("Probe: an unknown word prints the usage line", function()
     local inst = forever()
     slash(inst, "debug probe nope")
-    assertEqual(inst.lines[1], "usage: /kcd debug probe start, stop, status or clear")
+    assertEqual(inst.lines[1], "usage: /kcd probe start, stop, status or clear")
+end)
+
+test("Probe: `/kcd probe` is a top-level verb and `debug probe` its alias, the same line each", function()
+    -- slash-commands-§2 (Reserved sub-verbs, `probe`), KCD-7: the verb sits in NS.COMMANDS, and
+    -- `/kcd debug probe` stays as the alias it has been since MKF-KC-16.
+    -- red under: drop the `probe` row from core/KickCD.lua's COMMANDS
+    local inst = forever()
+    slash(inst, "probe status")
+    slash(inst, "debug probe status")
+    assertEqual(#inst.lines, 2, table.concat(inst.lines, " / "))
+    assertEqual(inst.lines[1], "probe: stopped, 0 entries (cap 500)")
+    assertEqual(inst.lines[2], inst.lines[1], "the alias answers the same line")
+    slash(inst, "probe start")
+    assertTrue(inst.NS.Probe.IsRunning(), "`/kcd probe start` starts the probe")
+    local found = false
+    for _, row in ipairs(inst.NS.COMMANDS) do if row[1] == "probe" then found = true end end
+    assertTrue(found, "`probe` is a row of NS.COMMANDS, so `/kcd help` lists it")
 end)
 
 test("Probe: the `/kcd debug` list names the probe", function()

@@ -777,7 +777,7 @@ Total.
 - Cast routes (Forever): the empowered cast is absent by declaration, the rest kept
 - Util.AddClientRoutes: adds the routes only on a client the declaration names
 
-### test_probe.lua (18)
+### test_probe.lua (19)
 
 - Probe: a bare probe and `status` answer one line, stopped and empty before a start
 - Probe: start stamps the client, its build and the addon, and writes a start entry
@@ -786,6 +786,7 @@ Total.
 - Probe: stop unregisters every event and stamps the record; start again resumes it
 - Probe: clear drops the record; while running a fresh, stamped one goes on
 - Probe: an unknown word prints the usage line
+- Probe: `/kcd probe` is a top-level verb and `debug probe` its alias, the same line each
 - Probe: the `/kcd debug` list names the probe
 - Probe: a target's cast records whether its flag is nil, plain or secret
 - Probe: a cast on a unit the addon does not track is not recorded
@@ -2372,7 +2373,7 @@ Total.
 | test_sim_drivers.lua | 28 |
 | test_sim_e2e.lua | 13 |
 | test_sim_clients.lua | 20 |
-| test_probe.lua | 18 |
+| test_probe.lua | 19 |
 | test_client_shape.lua | 9 |
 | test_sim_marker.lua | 22 |
 | test_sim_checkbox.lua | 12 |
@@ -2457,4 +2458,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1963** |
+| **Total** | **1964** |

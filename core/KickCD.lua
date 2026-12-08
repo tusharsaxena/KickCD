@@ -362,6 +362,12 @@ local COMMANDS = {
     -- needs the library. A feature verb: refused while the addon is disabled (below).
     {"sim",           NS.L["Run a simulation of interrupts and cooldowns — try `/kcd sim`"],
         function(rest) NS.Sim:RunVerb(rest or "") end},
+    -- `probe` is RESERVED (slash-commands-§2, Reserved sub-verbs): the WoW Forever port's probe
+    -- (MKF-KC-16, modules/Probe.lua) records client facts into db.global.probe until stopped.
+    -- `/kcd debug probe` stays as its alias (DEBUG_COMMANDS below), the same handler. Live while
+    -- disabled (NS.EXTRA_LIVE_VERBS below): P.Start refuses on the disabled line by itself (KCD-2).
+    {"probe",         NS.L["Record client facts for the WoW Forever port: probe start, stop, status or clear"],
+        function(rest) NS.Probe.OnVerb(rest) end},
 }
 
 -- ---------------------------------------------------------------------------
@@ -413,6 +419,13 @@ local COMMANDS = {
 -- master switch from the new profile (Database:OnProfileChanged), so it can
 -- bring a disabled addon back up.
 --
+-- `probe` IS THE SIXTEENTH (KCD-7). It is reserved but not on the library's
+-- thirteen, so the host decides. `status`, `stop` and `clear` read or repair a
+-- record, and `start` refuses ITSELF while the addon is down (modules/Probe.lua's
+-- P.Start, KCD-2), on the collection's disabled line. A library refusal on top
+-- would only make `/kcd probe` answer differently from its alias `/kcd debug
+-- probe`, which rides the live `debug` verb.
+--
 -- WHAT IS LEFT REFUSED IS SIX, and each really does drive the display. `lock`,
 -- `unlock` and `toggle` flip the addon's PREVIEW SWITCH -- unlocking IS this
 -- addon's preview, the launcher menu's Locked entry (launcher-§2) -- and
@@ -424,7 +437,7 @@ local COMMANDS = {
 -- cooldowns through the live grids and cast bars, which a disabled addon has stood
 -- down (the Sim major's host contract H7 makes it a refused feature verb). `skin` opens the
 -- skin picker, a window a disabled addon does not bring up (ruling D-16).
-NS.EXTRA_LIVE_VERBS = { "spells", "profile" }
+NS.EXTRA_LIVE_VERBS = { "spells", "profile", "probe" }
 
 -- THE SAME SIX, NAMED, for the one load where there is no library to union
 -- with: settings/Slash.lua's degradation stub refuses exactly these while the
@@ -500,8 +513,8 @@ local DEBUG_COMMANDS = {
                     "Compat.DebugInterrupt unavailable")
             end
         end},
-    -- The WoW Forever port's probe (MKF-KC-16, modules/Probe.lua): records client facts into
-    -- db.global.probe until stopped. Its own one-line answers stay in chat.
+    -- The WoW Forever port's probe (MKF-KC-16, modules/Probe.lua): the alias of the top-level
+    -- `/kcd probe` (KCD-7), the same handler. Its own one-line answers stay in chat.
     {"probe", "Record client facts for the WoW Forever port: probe start, stop, status or clear",
         function(_, rest) NS.Probe.OnVerb(rest) end},
     {"window", "Toggle the debug console window",

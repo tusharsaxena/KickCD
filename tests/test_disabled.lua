@@ -384,18 +384,18 @@ end)
 -- because a player must be able to read and repair settings, and reach the panel, while the addon is
 -- off -- which is precisely when they are most likely to need to.
 
---- The live set: the library's thirteen reserved verbs plus this addon's `spells` and `profile`,
+--- The live set: the library's thirteen reserved verbs plus this addon's `spells`, `profile` and `probe`,
 --- TYPED here rather than read off the addon, so that the two lists have to be changed together. A
 --- verb added to the addon's live set and not to this one goes red; a new FEATURE verb is refused by
 --- default and passes without a word.
 local LIVE = {
     "help", "config", "version", "enable", "disable", "debug", "diagnostics", "perf",
-    "get", "set", "list", "reset", "resetall", "spells", "profile",
+    "get", "set", "list", "reset", "resetall", "spells", "profile", "probe",
 }
 
 test("DISABLED: every reserved verb still answers, and the bare /kcd opens the panel", function()
     -- red under: passing a NARROWED `liveVerbs` in settings/Slash.lua, which is what v2.56.0 asked
-    -- for and v2.57.0 reversed; or dropping `spells` or `profile` from NS.EXTRA_LIVE_VERBS
+    -- for and v2.57.0 reversed; or dropping `spells`, `profile` or `probe` from NS.EXTRA_LIVE_VERBS
     local inst = baseline()
 
     for _, verb in ipairs(LIVE) do
@@ -578,10 +578,13 @@ test("DISABLED: `debug probe start` refuses on the disabled line and writes noth
     local Sl = inst.mocks.LibStub("LibKa0s-Slash-1.0", true)
     local expected = Sl.DISABLED_LINE_FORMAT:format("Ka0s KickCD", "/kcd enable")
     local before = svSnapshot(inst)
-    local lines = say(inst, function() inst.NS:OnSlashCommand("debug probe start") end)
-    assertEqual(#lines, 1, "one line: " .. table.concat(lines, " / "))
-    assertEqual(lines[1], expected, "the collection's disabled line, byte for byte")
-    assertFalse(inst.NS.Probe.IsRunning(), "the probe did not start")
+    for _, line in ipairs({ "debug probe start", "probe start" }) do
+        -- `probe` is a live verb (KCD-7), so the refusal is P.Start's own, on the same line.
+        local lines = say(inst, function() inst.NS:OnSlashCommand(line) end)
+        assertEqual(#lines, 1, "`/kcd " .. line .. "`: one line: " .. table.concat(lines, " / "))
+        assertEqual(lines[1], expected, "the collection's disabled line, byte for byte")
+        assertFalse(inst.NS.Probe.IsRunning(), "the probe did not start")
+    end
     local _, n = registrations(inst)
     assertEqual(n, 0, "and registered nothing: " .. survivors(inst))
     local writes = svDiff(before, svSnapshot(inst))
