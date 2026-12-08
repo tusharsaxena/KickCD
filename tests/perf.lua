@@ -58,7 +58,24 @@ end
 -- refuses to register, NS.Perf becomes the degradation stub, and the zero-overhead scenario
 -- quietly measures a stub with no probe in it.
 
+-- THE CLIENT. Under `KA0S_KIT_CLIENT=forever` this runner loads the WoW Forever world exactly as
+-- tests/run.lua's `{ world = "forever" }` does (the kit's forever profile stamped, then
+-- tests/wow_mock_forever.lua), with a Rogue who knows every rank, so the Forever seed and the rank
+-- resolver (core/SpellRanks.lua) are what is measured. Without the world, the Retail Hunter's spec
+-- ids match no Forever seed and the grid has nothing to draw (KCD-5). The world needs only the kit's
+-- secret simulator, loaded on its own: framework.lua would re-run this script under its guard.
+local CLIENT = os.getenv("KA0S_KIT_CLIENT") == "forever" and "forever" or "retail"
+
 local mocks = mockmod.build()
+if CLIENT == "forever" then
+    local Kit = {}
+    dofile(root .. "/tests/_kit/secrets.lua")(Kit)
+    local foreverWorld = assert(loadfile(root .. "/tests/wow_mock_forever.lua"))()
+    Loader.makeEnv(mocks)
+    Loader.MockClient.apply(mocks, "forever")
+    foreverWorld.apply(mocks, Kit)
+    mocks.__setForeverClass("ROGUE")
+end
 mocks._G = Loader.makeEnv(mocks)
 
 local NS = {}
@@ -71,6 +88,11 @@ end
 
 assert(NS.Perf and NS.Perf.Note, "NS.Perf did not resolve — the library load list is wrong")
 assert(NS.Perf.SCHEMA, "NS.Perf is the degradation stub, not the library instance")
+
+if CLIENT == "forever" then
+    assert(NS.SpellRanksForever, "the Forever rank families did not load")
+    for _, ranks in pairs(NS.SpellRanksForever) do mocks.__learn(ranks) end
+end
 
 pcall(NS.OnInitialize, NS)
 NS:__enableAll()
@@ -106,6 +128,14 @@ for name, fn in pairs(mocks.C_Spell) do
         mocks.C_Spell[name] = function(...) apiCalls = apiCalls + 1; return fn(...) end
     end
 end
+-- The spellbook reads, counted apart: on WoW Forever the rank resolver's availability questions land
+-- here (core/Compat.lua's IsSpellAvailable), and the spellPollRanks scenario asserts their count.
+local bookCalls = 0
+for name, fn in pairs(mocks.C_SpellBook or {}) do
+    if type(fn) == "function" then
+        mocks.C_SpellBook[name] = function(...) bookCalls = bookCalls + 1; return fn(...) end
+    end
+end
 
 -- ── measurement helpers ─────────────────────────────────────────────────────────────────────
 
@@ -125,7 +155,7 @@ end
 local function measure(name, iterations, fn)
     collectgarbage("collect")
     collectgarbage("collect")
-    apiCalls = 0
+    apiCalls, bookCalls = 0, 0
     local kbBefore = collectgarbage("count")
     local t0 = os.clock()
     for i = 1, iterations do fn(i) end
@@ -139,6 +169,7 @@ local function measure(name, iterations, fn)
         msPerIter    = (elapsed * 1000) / iterations,
         apiCalls     = apiCalls,
         apiPerIter   = apiCalls / iterations,
+        bookPerIter  = bookCalls / iterations,
         bytesPerIter = ((kbAfter - kbBefore) * 1024) / iterations,
     }
     results[#results + 1] = r
@@ -171,6 +202,31 @@ assert_(spellPoll.apiPerIter > 0, "spellPoll made no API calls — the counting 
 assert_(spellPoll.apiPerIter == watchedCount * 3,
     ("spellPoll makes %.1f API calls/pass over %d watched spells, expected %d (3 per spell)")
         :format(spellPoll.apiPerIter, watchedCount, watchedCount * 3))
+
+-- 1b. spellPollRanks — WoW Forever only (KCD-5): the same pass through the rank resolver
+--     (core/SpellRanks.lua), which every row's cooldown, icon and availability go through. The
+--     known set is cached per family, so a warm pass asks the spellbook only the live availability
+--     of each row's base rank: ONE C_SpellBook read per watched spell, never a walk over its ranks.
+--     The cold arm (the cache dropped before each pass, as SPELLS_CHANGED does) is printed beside
+--     it, so the record shows what the cache saves; it is asserted only to be dearer.
+if CLIENT == "forever" then
+    local warm = measure("spellPollRanks", ITERS, function()
+        Cooldowns:Refresh()
+    end)
+    local cold = measure("spellPollRanksCold", ITERS, function()
+        NS.SpellRanks.Invalidate()
+        Cooldowns:Refresh()
+    end)
+    assert_(warm.bookPerIter == watchedCount,
+        ("a warm Forever pass made %.1f spellbook reads over %d watched spells, expected %d (one "
+         .. "live availability read per row; the ranks come from the cache)")
+            :format(warm.bookPerIter, watchedCount, watchedCount))
+    assert_(warm.apiPerIter == watchedCount * 3,
+        ("a warm Forever pass made %.1f C_Spell calls over %d watched spells, expected %d (3 per spell)")
+            :format(warm.apiPerIter, watchedCount, watchedCount * 3))
+    assert_(cold.bookPerIter > warm.bookPerIter,
+        "a cold pass read the spellbook no more than a warm one -- the scenario is not reaching the resolver")
+end
 
 -- 2. spellState — the fan-out. One cooldown-state change reaches every enabled unit's active pool.
 local statePayload = onCooldownState()
@@ -327,7 +383,9 @@ assert_(castStart.bytesPerIter <= CAST_START_BYTES_CEILING,
 --    read and the handle fetch). A tick that grew a third read — a charge count, a usability
 --    check — would be paid ten times a second per icon.
 local heldHandle = mocks.__makeDurationObject(12, 15)
-mocks.spellCooldowns[SPELL_ID] = { isEnabled = true, startTime = 0, duration = 0, isActive = true }
+-- The tick reads the RESOLVED id (core/SpellRanks.lua): the spell itself on Retail, its highest
+-- known rank on WoW Forever, so that is the row the cooldown is parked on.
+mocks.spellCooldowns[NS.SpellRanks.Resolve(SPELL_ID)] = { isEnabled = true, startTime = 0, duration = 0, isActive = true }
 mocks.C_Spell.GetSpellCooldownDuration = function()
     apiCalls = apiCalls + 1
     return heldHandle
@@ -342,14 +400,15 @@ assert_(cdTick.apiPerIter == 2,
 
 -- ── report ──────────────────────────────────────────────────────────────────────────────────
 
-print(("Ka0s KickCD \226\128\148 offline perf  (v%s, label '%s')"):format(NS.VERSION, opts.label))
+print(("Ka0s KickCD \226\128\148 offline perf  (v%s, label '%s', client %s)"):format(NS.VERSION, opts.label, CLIENT))
 print(("%d spells watched, %d units enabled, spell %d measured")
     :format(watchedCount, #NS.Units.LIST, SPELL_ID))
 print()
-print(("%-18s %10s %12s %12s %12s"):format("scenario", "iters", "ms/iter", "api/iter", "bytes/iter"))
+print(("%-18s %10s %12s %12s %12s %12s"):format("scenario", "iters", "ms/iter", "api/iter", "book/iter",
+    "bytes/iter"))
 for _, r in ipairs(results) do
-    print(("%-18s %10d %12.5f %12.1f %12.1f")
-        :format(r.name, r.iterations, r.msPerIter, r.apiPerIter, r.bytesPerIter))
+    print(("%-18s %10d %12.5f %12.1f %12.1f %12.1f")
+        :format(r.name, r.iterations, r.msPerIter, r.apiPerIter, r.bookPerIter, r.bytesPerIter))
 end
 print()
 print("timings are for orientation only \226\128\148 compare scenarios within a run, never across machines")
@@ -376,6 +435,7 @@ if opts.out then
             totalMs      = r.totalMs,
             maxMs        = r.msPerIter,
             apiPerIter   = r.apiPerIter,
+            bookPerIter  = r.bookPerIter,
             bytesPerIter = r.bytesPerIter,
         }
     end
