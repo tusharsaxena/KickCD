@@ -58,6 +58,7 @@ P.EVENTS = {
 local CAST_UNITS = { target = true, focus = true }
 
 local Compat = NS.Compat
+local L = NS.L
 local state = { running = false, target = nil, timers = {}, rejected = {}, lastBook = nil }
 P._state = state
 
@@ -425,7 +426,7 @@ function P.IsRunning() return state.running end
 --- line during a capture (it holds the same latch) and the collection's disabled line otherwise.
 local function downRefusal()
     if NS.Perf and NS.Perf.on then
-        return "perf capture", NS.L and NS.L["A performance capture is running: finish it first (/kcd perf finish)."]
+        return "perf capture", L["A performance capture is running: finish it first (/kcd perf finish)."]
     end
     local cli = NS.Slash and NS.Slash.cli
     return "stood down", cli and cli.DisabledLine and cli:DisabledLine() or nil
@@ -475,13 +476,19 @@ function P.Clear()
     return true
 end
 
+-- The status line's sentence, one key per state and count form (KCD-15).
+local STATUS = {
+    [true] = { one = L["probe: running, %d entry (cap %d)"], many = L["probe: running, %d entries (cap %d)"] },
+    [false] = { one = L["probe: stopped, %d entry (cap %d)"], many = L["probe: stopped, %d entries (cap %d)"] },
+}
+
 --- The one status line.
 function P.StatusLine()
     local store = P.Store(false)
     local n = store and #store.entries or 0
-    local line = ("probe: %s, %d %s (cap %d)"):format(state.running and "running" or "stopped", n,
-        n == 1 and "entry" or "entries", P.CAP)
-    if store and store.dropped and store.dropped > 0 then line = line .. (", %d dropped"):format(store.dropped) end
+    local forms = STATUS[state.running == true]
+    local line = (n == 1 and forms.one or forms.many):format(n, P.CAP)
+    if store and store.dropped and store.dropped > 0 then line = line .. L[", %d dropped"]:format(store.dropped) end
     if store and store.client then
         line = line .. (", %s %s %s"):format(tostring(store.client), tostring(store.version or "?"),
             tostring(store.build or "?"))
@@ -494,13 +501,13 @@ local function say(line) NS.Util.print(line) end
 local VERBS = {
     start = function()
         local ok, why, line = P.Start()
-        if ok then return say("probe started; /kcd probe stop ends it. The record is saved at logout.") end
-        say(line or ("probe not started: %s"):format(why))
+        if ok then return say(L["probe started; /kcd probe stop ends it. The record is saved at logout."]) end
+        say(line or L["probe not started: %s"]:format(why))
     end,
     stop = function()
         local ok, why = P.Stop()
         if ok then return say(P.StatusLine()) end
-        say(("probe not stopped: %s"):format(why))
+        say(L["probe not stopped: %s"]:format(why))
     end,
     status = function() say(P.StatusLine()) end,
     clear = function() P.Clear(); say(P.StatusLine()) end,
@@ -511,5 +518,5 @@ function P.OnVerb(word)
     word = word and tostring(word):lower():match("^%s*(%S*)") or ""
     local fn = VERBS[word ~= "" and word or "status"]
     if fn then return fn() end
-    say("usage: /kcd probe start, stop, status or clear")
+    say(L["usage: /kcd probe start, stop, status or clear"])
 end

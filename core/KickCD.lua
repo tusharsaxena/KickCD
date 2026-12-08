@@ -275,11 +275,11 @@ end
 -- would read the REST of the line as its self and the argument as nil, which is
 -- silently wrong rather than an error — hence the case in tests/test_slash.lua.
 local COMMANDS = {
-    {"help",          "List available commands",
+    {"help",          NS.L["List available commands"],
         function() printHelp(NS) end},
-    {"version",       "Print the addon version",
+    {"version",       NS.L["Print the addon version"],
         function() p(NS, "v" .. NS.Version()) end},
-    {"config",        "Open the settings panel",
+    {"config",        NS.L["Open the settings panel"],
         function() NS:OpenSettings() end},
     -- `skin` is RESERVED (slash-commands-§2, LibKa0s v1.82.0's O.SkinVerb, ruling D-16): the picker
     -- a new profile shows, on demand (core/SkinSetup.lua's NS.RunSkinVerb). A feature verb: refused
@@ -305,25 +305,25 @@ local COMMANDS = {
     -- this table or the dispatcher when `enabled` goes false -- the modules stand
     -- their DRAWING down and nothing else. Setup, not a feature
     -- (slash-commands-§2), and tests/test_slash_degraded.lua pins it.
-    {"enable",        "Enable KickCD",
+    {"enable",        NS.L["Enable KickCD"],
         function() NS.SetMasterEnabled(true) end},
-    {"disable",       "Disable KickCD — `/kcd enable` turns it back on",
+    {"disable",       NS.L["Disable KickCD — `/kcd enable` turns it back on"],
         function() NS.SetMasterEnabled(false) end},
-    {"lock",          "Lock the icon grid in place",
+    {"lock",          NS.L["Lock the icon grid in place"],
         function() NS.SetLocked(true) end},
-    {"unlock",        "Unlock the icon grid for dragging",
+    {"unlock",        NS.L["Unlock the icon grid for dragging"],
         function() NS.SetLocked(false) end},
-    {"toggle",        "Toggle the icon grid lock state",
+    {"toggle",        NS.L["Toggle the icon grid lock state"],
         function() NS.ToggleLock() end},
-    {"list",          "List every setting and its current value",
+    {"list",          NS.L["List every setting and its current value"],
         function() listSettings(NS) end},
-    {"get",           "Print a setting's current value — `/kcd get <path>`",
+    {"get",           NS.L["Print a setting's current value — `/kcd get <path>`"],
         function(rest) getSetting(NS, rest) end},
-    {"set",           "Set a setting — `/kcd set <path> <value>` (try /kcd list)",
+    {"set",           NS.L["Set a setting — `/kcd set <path> <value>` (try /kcd list)"],
         function(rest) setSetting(NS, rest) end},
-    {"reset",         "Reset one setting to its default — `/kcd reset <path>`",
+    {"reset",         NS.L["Reset one setting to its default — `/kcd reset <path>`"],
         function(rest) runReset(NS, rest) end},
-    {"resetall",      "Reset every schema-driven panel AND every spec's spell list to defaults",
+    {"resetall",      NS.L["Reset every schema-driven panel AND every spec's spell list to defaults"],
         function() runResetAll(NS) end},
     -- `profile` is a HOST verb (not on slash-commands-§2's reserved list); what it
     -- does is LibKa0s-Slash-1.0's (minor 17): bare lists the stored profiles with the
@@ -334,11 +334,11 @@ local COMMANDS = {
     -- the one switch line in the debug log is Database:OnProfileChanged's.
     {"profile",       NS.L["List profiles, or switch to one: profile <name>"],
         function(rest) runProfile(NS, rest) end},
-    {"resetposition", "Restore the icon grids to their default screen positions",
+    {"resetposition", NS.L["Restore the icon grids to their default screen positions"],
         function() runResetPosition(NS) end},
-    {"spells",        "Spell-list editor — try `/kcd spells` for the list",
+    {"spells",        NS.L["Spell-list editor — try `/kcd spells` for the list"],
         function(rest) runSpells(NS, rest) end},
-    {"debug",         "Debug subcommands — try `/kcd debug` for the list",
+    {"debug",         NS.L["Debug subcommands — try `/kcd debug` for the list"],
         function(rest) runDebug(NS, rest) end},
     -- `diagnostics` is RESERVED (slash-commands-§2) and live while disabled
     -- (LibKa0s-Slash-1.0 minor 16 puts it on LIVE_VERBS): the report is how a
@@ -351,7 +351,7 @@ local COMMANDS = {
     -- `perf` is a RESERVED verb across the collection (slash-commands-§2) and
     -- must be registered by the addon, never by the library: the lib returns
     -- lines and we print them through the tagged printer.
-    {"perf",          "Measure performance — try `/kcd perf` for the workflow",
+    {"perf",          NS.L["Measure performance — try `/kcd perf` for the workflow"],
         function(rest)
             for _, line in ipairs(NS.Perf.OnCommand(rest or "")) do p(NS, line) end
         end},
@@ -484,13 +484,13 @@ local DEBUG_COMMANDS = {
     -- The four topic dumps are reports: their lines go to the console (report above), and only a
     -- refusal (module missing, an unknown unit word) or a short answer (`no target` from the unit
     -- dumps, `no rejected events`) is said in chat.
-    {"spells", "Write the watched spell list with cooldown state to the debug console",
+    {"spells", NS.L["Write the watched spell list with cooldown state to the debug console"],
         function(self)
             local m = self:GetModule("Cooldowns", true)
             if m and m.DebugDump then report(self, "Debug", "debug spells", function(out) m:DebugDump(out) end)
             else refuse(self, "Debug", "debug", "spells", "Cooldowns module not loaded", "Cooldowns module not loaded") end
         end},
-    {"castbar", "Write a unit's cast bar state to the debug console (target by default, or focus)",
+    {"castbar", NS.L["Write a unit's cast bar state to the debug console (target by default, or focus)"],
         function(self, rest)
             local unit = debugUnit(self, "castbar", rest)
             if not unit then return end
@@ -500,7 +500,7 @@ local DEBUG_COMMANDS = {
                 report(self, "Debug", "debug castbar", function(out) m:DebugDump(unit, out) end)
             else refuse(self, "Debug", "debug", "castbar", "Castbar module not loaded", "Castbar module not loaded") end
         end},
-    {"interrupt", "Write the UnitCastingInfo / UnitChannelInfo positions of [target|focus] (target by default) with each type + secret-tainted flag, plus what the visibility logic decides — use to diagnose 12.0 secret-value handling (to the debug console)",
+    {"interrupt", NS.L["Write the UnitCastingInfo / UnitChannelInfo positions of [target|focus] (target by default) with each type + secret-tainted flag, plus what the visibility logic decides — use to diagnose 12.0 secret-value handling (to the debug console)"],
         function(self, rest)
             local unit = debugUnit(self, "interrupt", rest)
             if not unit then return end
@@ -515,24 +515,24 @@ local DEBUG_COMMANDS = {
         end},
     -- The WoW Forever port's probe (MKF-KC-16, modules/Probe.lua): the alias of the top-level
     -- `/kcd probe` (KCD-7), the same handler. Its own one-line answers stay in chat.
-    {"probe", "Record client facts for the WoW Forever port: probe start, stop, status or clear",
+    {"probe", NS.L["Record client facts for the WoW Forever port: probe start, stop, status or clear"],
         function(_, rest) NS.Probe.OnVerb(rest) end},
-    {"window", "Toggle the debug console window",
+    {"window", NS.L["Toggle the debug console window"],
         function(self)
             if self.DebugLog then self.DebugLog:Toggle()
             else p(self, "DebugLog module not loaded") end
         end},
-    {"on",     "Enable debug logging (session only)",
+    {"on",     NS.L["Enable debug logging (session only)"],
         function(self)
             if self.DebugLog then self.DebugLog:SetEnabled(true)
             else p(self, "DebugLog module not loaded") end
         end},
-    {"off",    "Disable debug logging",
+    {"off",    NS.L["Disable debug logging"],
         function(self)
             if self.DebugLog then self.DebugLog:SetEnabled(false)
             else p(self, "DebugLog module not loaded") end
         end},
-    {"toggle", "Toggle debug logging (session only)",
+    {"toggle", NS.L["Toggle debug logging (session only)"],
         function(self)
             if self.DebugLog then
                 self.DebugLog:SetEnabled(not (self.State and self.State.debug))
@@ -541,7 +541,7 @@ local DEBUG_COMMANDS = {
     -- events-frames-taint-§1: the names NS.RegisterEventList recorded because
     -- this client raised on them. Session-only, like the list it reads.
     -- An empty list is a one-line answer and stays in chat; a list is a report.
-    {"events", "List event names this client refused to register (to the debug console)",
+    {"events", NS.L["List event names this client refused to register (to the debug console)"],
         function(self)
             local rejected = self.State and self.State.rejectedEvents or {}
             if #rejected == 0 then return p(self, "no rejected events") end
@@ -961,25 +961,25 @@ local function spellsReset(self, rest)
 end
 
 local SPELLS_COMMANDS = {
-    {"list",     "List spells to the debug console — `... list [CLASS SPEC]`",
+    {"list",     NS.L["List spells to the debug console — `... list [CLASS SPEC]`"],
         function(self, rest) spellsList(self, rest) end},
-    {"add",      "Add a spell — `... add <id|name> [CLASS SPEC]`",
+    {"add",      NS.L["Add a spell — `... add <id|name> [CLASS SPEC]`"],
         function(self, rest) spellsAdd(self, rest) end},
-    {"remove",   "Remove a spell — `... remove <id> [CLASS SPEC]`",
+    {"remove",   NS.L["Remove a spell — `... remove <id> [CLASS SPEC]`"],
         function(self, rest) spellsRemove(self, rest) end},
-    {"enable",   "Enable a spell — `... enable <id> [CLASS SPEC]`",
+    {"enable",   NS.L["Enable a spell — `... enable <id> [CLASS SPEC]`"],
         function(self, rest) spellsSetEnabled(self, rest, true) end},
-    {"disable",  "Disable a spell — `... disable <id> [CLASS SPEC]`",
+    {"disable",  NS.L["Disable a spell — `... disable <id> [CLASS SPEC]`"],
         function(self, rest) spellsSetEnabled(self, rest, false) end},
-    {"category", "Set category — `... category <id> <cat> [CLASS SPEC]`",
+    {"category", NS.L["Set category — `... category <id> <cat> [CLASS SPEC]`"],
         function(self, rest) spellsSetCategory(self, rest) end},
-    {"reset",    "Reset one spec to defaults — `... reset [CLASS SPEC]`",
+    {"reset",    NS.L["Reset one spec to defaults — `... reset [CLASS SPEC]`"],
         function(self, rest) spellsReset(self, rest) end},
     -- The new home of `/kcd reset spells`. That verb was the odd one out in the
     -- old page-shaped reset: it never reset a settings page, it rebuilt EVERY
     -- spec's spell list. `reset` now takes a schema path, so the capability
     -- moved here, beside the single-spec `reset` above where it belongs.
-    {"resetall", "Rebuild EVERY spec's list from the defaults — `... resetall`",
+    {"resetall", NS.L["Rebuild EVERY spec's list from the defaults — `... resetall`"],
         function(self)
             if not (self.Database and self.Database.ResetAllSpells) then
                 return spellsRefuse(self, "resetall", "db not ready", "Database not ready")

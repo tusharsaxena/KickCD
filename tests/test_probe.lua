@@ -119,6 +119,23 @@ test("Probe: an unknown word prints the usage line", function()
     assertEqual(inst.lines[1], "usage: /kcd probe start, stop, status or clear")
 end)
 
+test("Probe: its chat lines are read through NS.L (KCD-15)", function()
+    -- red under: a probe line printed as an English literal (enUS's L returns the key, so only an
+    -- override tells the two apart)
+    local usage, status = "usage: /kcd probe start, stop, status or clear", "probe: stopped, %d entries (cap %d)"
+    local inst = T.load(true, true, function(m) m.__setForeverClass("ROGUE") end, { world = "forever",
+        afterFile = { ["locales/enUS.lua"] = function(NS)
+            NS.L[usage] = "<usage>"
+            NS.L[status] = "<stopped %d/%d>"
+        end } })
+    local lines = {}
+    inst.NS.Util.print = function(line) lines[#lines + 1] = tostring(line) end
+    inst.NS:OnSlashCommand("probe nope")
+    inst.NS:OnSlashCommand("probe status")
+    assertEqual(lines[1], "<usage>")
+    assertEqual(lines[2], "<stopped 0/500>")
+end)
+
 test("Probe: `/kcd probe` is a top-level verb and `debug probe` its alias, the same line each", function()
     -- slash-commands-§2 (Reserved sub-verbs, `probe`), KCD-7: the verb sits in NS.COMMANDS, and
     -- `/kcd debug probe` stays as the alias it has been since MKF-KC-16.
