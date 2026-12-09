@@ -1971,7 +1971,7 @@ Total.
 
 - glyphs: display strings use only characters every shipped skin face draws
 
-### test_prose.lua (15)
+### test_prose.lua (16)
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
@@ -1987,6 +1987,7 @@ Total.
 - prose self-test: the scan and the refusals read the added exclusions through one reader
 - prose self-test: a narrowing is refused by what it suppresses, not by how it is written
 - prose self-test: the disclosure names what each entry suppressed, and says when it is bounded
+- prose self-test: the seed-research, test-sim and settings-rework bundles are skipped, docs/testing.md is not
 - prose self-test: a malformed waived is a failure, not a silence
 
 ### test_slash_style.lua (10)
@@ -2456,7 +2457,7 @@ Total.
 | test_version.lua | 3 |
 | test_source_style.lua | 3 |
 | test_glyphs.lua | 1 |
-| test_prose.lua | 15 |
+| test_prose.lua | 16 |
 | test_slash_style.lua | 10 |
 | test_slash.lua | 53 |
 | test_slash_degraded.lua | 22 |
@@ -2481,4 +2482,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1987** |
+| **Total** | **1988** |
