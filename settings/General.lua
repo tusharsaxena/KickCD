@@ -1,7 +1,9 @@
 -- settings/General.lua
 --
--- General canvas panel. TWO tabs: Master controls, then Skin (skinning-§3, the library's
--- O.AppearanceTab, keyed "Appearance" and labeled "Skin"; last, as the page has no Keybindings tab).
+-- General canvas panel. THREE tabs, in strip order: Master controls, Simulator (the one
+-- sim.stepDelay slider, R3-SIM-KC), then Skin (skinning-§3, the library's O.AppearanceTab, keyed
+-- "Appearance" and labeled "Skin"; last, as the page has no Keybindings tab). The strip follows
+-- each group's first declared row, so the Simulator row is declared ahead of the skin rows.
 -- The per-unit rows filed under the `Units` group below are skipRender and drawn
 -- by the Units page's band instead (KIC-L01/L02, item 020), so that group is no
 -- tab here (RenderTabbedSchema's untabbedSkipRender).
@@ -107,6 +109,8 @@ local masterRows, masterTail = H.MasterControls{
     isSimMode        = NS.IsSimMode,
     toggleSim        = NS.ToggleSim,
     onResetPosition  = function() H.ResetIconPosition() end,
+    -- The press is refused in combat by the library (its button pair, `[Cfg] button Reset all
+    -- settings refused`); the popup's Yes asks again, below, since the popup outlives the press.
     onResetAll       = function() StaticPopup_Show("KICKCD_RESET_ALL") end,
 }
 H.AddComposed(masterRows, { panel = "general", section = "general" })
@@ -275,6 +279,23 @@ add{
     end,
 }
 
+-- The simulator's pace (R3-SIM-KC): the General page's Simulator tab, with the one slider. Declared
+-- BEFORE the skin rows below, because collectTabs orders the strip by each group's first row: so
+-- Simulator sits second, ahead of Skin, and Skin stays last (skinning-§3).
+-- The same path, range, default and validator as AbsorbTracker's and DpsRace's. The validator and
+-- the range are modules/Sim.lua's, which loads before this file; Host.DelayAfter reads the stored
+-- value at each step, so a change lands from the next step and the row needs no onChange. Its own
+-- section, `sim`, which no module listens for: a pace change re-applies nothing.
+add{
+    panel    = "general", section = "sim", group = L["Simulator"],
+    path     = "sim.stepDelay", type = "number",
+    label    = L["Simulation step delay (seconds)"],
+    desc     = L["Paces /kcd sim: how many seconds the simulator waits between steps as it plays. A change takes effect from the next step."],
+    default  = NS.DEFAULT_PROFILE.sim.stepDelay,
+    min = NS.SimHost.STEP_DELAY_MIN, max = NS.SimHost.STEP_DELAY_MAX, step = NS.SimHost.STEP_DELAY_STEP,
+    validate = function(v) return NS.SimHost.ValidStepDelay(v) end,
+}
+
 -- ── The Skin tab (skinning-§3) ─────────────────────────────────────────────
 --
 -- The library's own entry (O.AppearanceTab): the skin source, the nine skins, Font and texture,
@@ -342,21 +363,6 @@ skinRow{ path = "skin.pickerSeen", type = "bool", default = SK.pickerSeen,
          label = L["Skin picker seen"],
          desc = L["Whether the first-run skin picker was closed on this profile."] }
 
--- The simulator's pace (R3-SIM-KC): the General page's last tab, Simulator, with the one slider.
--- The same path, range, default and validator as AbsorbTracker's and DpsRace's. The validator and
--- the range are modules/Sim.lua's, which loads before this file; Host.DelayAfter reads the stored
--- value at each step, so a change lands from the next step and the row needs no onChange. Its own
--- section, `sim`, which no module listens for: a pace change re-applies nothing.
-add{
-    panel    = "general", section = "sim", group = L["Simulator"],
-    path     = "sim.stepDelay", type = "number",
-    label    = L["Simulation step delay (seconds)"],
-    desc     = L["Paces /kcd sim: how many seconds the simulator waits between steps as it plays. A change takes effect from the next step."],
-    default  = NS.DEFAULT_PROFILE.sim.stepDelay,
-    min = NS.SimHost.STEP_DELAY_MIN, max = NS.SimHost.STEP_DELAY_MAX, step = NS.SimHost.STEP_DELAY_STEP,
-    validate = function(v) return NS.SimHost.ValidStepDelay(v) end,
-}
-
 -- ---------------------------------------------------------------------
 -- Builder
 -- ---------------------------------------------------------------------
@@ -376,7 +382,12 @@ StaticPopupDialogs["KICKCD_RESET_ALL"] = {
     timeout      = 0,
     whileDead    = true,
     hideOnEscape = true,
-    OnAccept     = function() H.ResetAll() end,
+    -- Asked again at Yes: a popup opened out of combat sits at DIALOG above the page's combat
+    -- cover and can be accepted mid-pull (options-ui-§2, O.RefuseInCombat).
+    OnAccept     = function()
+        if H.RefuseInCombat("reset", "all") then return end
+        H.ResetAll()
+    end,
 }
 
 local function Build(mainCategory)

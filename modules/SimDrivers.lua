@@ -33,6 +33,7 @@ D.KICK_CD = 15     -- your kick's cooldown
 D.CC_CD = 30       -- your CC's cooldown
 D.GCD = 1.5        -- the global cooldown a CC triggers
 D.RECHARGE = 15    -- one charge's recharge
+D.PUSHBACK = 1     -- how much later a pushed-back cast ends (the Delay step, TS-3)
 D.STORY_PACE = 1   -- the step delay the times above are told at
 
 local W = NS.SimWorld
@@ -222,16 +223,20 @@ function DRIVERS.Focus(step) return setUnit("focus", step.enemy) end
 
 --- A cast that runs its full time ends as the client ends one: SUCCEEDED and STOP for a cast,
 --- CHANNEL_STOP for a channel, on every unit showing it, unless a kick, a death or a completion
---- ended it first (R3-FIX: the cast bar sat full with no STOP).
+--- ended it first (R3-FIX: the cast bar sat full with no STOP). A cast pushed back since (the Delay
+--- step) is not over yet when the timer fires, so the timer re-arms for the time left (TS-3).
 local function endOnTime(key, cast)
     local sim = NS.Sim
     if not (sim and sim.After and cast.duration > 0) then return end
-    sim:After(cast.duration, function()
+    local function due()
         if heldCast(key) ~= cast then return end
+        local left = cast.start + cast.duration - now()
+        if left > 0 then return sim:After(left, due) end
         W.EndCast(key)
         if not cast.isChannel then fireCast("UNIT_SPELLCAST_SUCCEEDED", key, cast) end
         fireCast(stopEvent(cast), key, cast)
-    end)
+    end
+    sim:After(cast.duration, due)
 end
 
 --- Start step's cast (a channel when `isChannel`) on step.enemy, its duration at the pace, and fire
@@ -268,6 +273,19 @@ function DRIVERS.Interruptible(step)
     local event = on and "UNIT_SPELLCAST_INTERRUPTIBLE" or "UNIT_SPELLCAST_NOT_INTERRUPTIBLE"
     for _, unit in ipairs(unitsShowing(key)) do fire(event, unit) end
     return on and L["interruptible"] or L["not interruptible"]
+end
+
+EVENTS.Delay = { "UNIT_SPELLCAST_DELAYED", "UNIT_SPELLCAST_CHANNEL_UPDATE" }
+--- The cast is pushed back (test and sim re-look 2026-12-09, TS-3): it ends D.PUSHBACK story
+--- seconds later, at the pace, and every unit showing it gets UNIT_SPELLCAST_DELAYED, or
+--- UNIT_SPELLCAST_CHANNEL_UPDATE for a channel, with (unit, castGUID, spellID).
+function DRIVERS.Delay(step)
+    local key = step.enemy
+    local cast = castOf(key)
+    if not cast then return L["no cast"] end
+    W.DelayCast(key, D.PUSHBACK * D.Pace())
+    fireCast(cast.isChannel and "UNIT_SPELLCAST_CHANNEL_UPDATE" or "UNIT_SPELLCAST_DELAYED", key, cast)
+    return L["pushed back"]
 end
 
 -- ── the player's kick ─────────────────────────────────────────────────────────────────────────

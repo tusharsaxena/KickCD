@@ -192,7 +192,7 @@ end)
 --
 -- red under: dropping `untabbedSkipRender` from General's RenderTabbedSchema, or
 -- a row of the group losing its skipRender.
-test("the General page draws Master controls, the Skin and Simulator tabs, with no empty Units tab", function()
+test("the General page draws Master controls, the Simulator and Skin tabs, with no empty Units tab", function()
     local inst = T.load(true, true)
     local iH = inst.NS.Settings.Helpers
     local ctx = iH.__panelFor("general")
@@ -201,7 +201,7 @@ test("the General page draws Master controls, the Skin and Simulator tabs, with 
     iH.RefreshPanel(ctx, true)
     local buttons = (ctx.__tabLayout or {}).buttons or {}
     -- The Skin tab (skinning-§3) is the stub's AppearanceTab entry here: inert, but on the strip,
-    -- after Master controls; the Simulator tab (R3-SIM-KC) is last.
+    -- after Master controls and the Simulator tab (R3-SIM-KC), and last (settings rework 2026-12-09).
     assertEqual(#buttons, 3, "three tabs on the General page")
     assertEqual(ctx.activeTab, iH.MASTER_GROUP, "and the first is Master controls")
 end)

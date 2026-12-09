@@ -6,7 +6,7 @@ Four pages sit under **Ka0s KickCD** in the game's own settings. This is the pag
 
 | Page | Covers |
 |---|---|
-| **General** | The master on/off switch, when the UI shows, the drag lock, and overall size and transparency. The "Reset position" and "Reset all settings" buttons live here too, plus a "Debug console" checkbox that shows or hides the on-screen debug window for this session. A second tab, **Skin**, picks the skin the addon wears: where the look comes from (Ka0s skins or EllesmereUI), the nine skins, a font and a bar texture over the skin's own, the Scope (keep the settings panel in the game's look, keep every font) and a copy to every Ka0s addon. |
+| **General** | The master on/off switch, when the UI shows, the drag lock, and overall size and transparency. The "Reset position" and "Reset all settings" buttons live here too, plus a "Debug console" checkbox that shows or hides the on-screen debug window for this session. A second tab, **Simulator**, sets how fast `/kcd sim` plays. The last tab, **Skin**, picks the skin the addon wears: where the look comes from (Ka0s skins or EllesmereUI), the nine skins, a font and a bar texture over the skin's own, the Scope (keep the settings panel in the game's look, keep every font) and a copy to every Ka0s addon. |
 | **Units** (page key `grid`; labeled *Grid* before item 020) | A band across the top: the **Unit** picker (Target / Focus), **Enable this unit**, and while Focus is picked **Link to Target** and **Copy from Target**. Under it, three entries on a nav rail: **Icons** (icon size and grid layout, ready and cooldown looks, borders, cooldown text and charges, tooltips, the ready glow and each glow style's own knobs), **Cast bar** (turn it on, place and size it, its spell icon, its direction, its two texts and their font, and separate colors for casts you can and can't interrupt) and **Text label** (a custom identity label on a unit's icon grid or cast bar: its text, where it attaches, its offset, alignment, rotation and font). |
 | **Spells** | Choose which spells to track for each class and spec, and drag a row by its handle to change its priority order. Only spells you can actually cast right now show up. |
 | **Profiles** | Save separate settings per character, class, realm, or faction. |
@@ -23,7 +23,7 @@ A page with exactly **one** section draws a **one-tab** strip. That is the libra
 
 | Page | Tabs, in strip order (rows per tab) | Rows |
 |---|---|---|
-| **General** | Master controls (8) \| Skin (8: the group is the library tab's key, `Appearance`, and every row is `skipRender`, drawn by `O.AppearanceTab`) \| Simulator (1: `sim.stepDelay`, the simulator's step delay, R3-SIM-KC). The `Units` group's 3 rows (two enables and the Focus `link` row) are `skipRender` and drawn by the Units page's band, so they make no tab here (`untabbedSkipRender`) | 20 |
+| **General** | Master controls (8) \| Simulator (1: `sim.stepDelay`, the simulator's step delay, R3-SIM-KC) \| Skin (8: the group is the library tab's key, `Appearance`, and every row is `skipRender`, drawn by `O.AppearanceTab`). Skin is last (`skinning-§3`) because the `sim.stepDelay` row is declared ahead of the skin rows: the host tab takes its group's slot, and the strip follows each group's first row (settings rework 2026-12-09, D1). The `Units` group's 3 rows (two enables and the Focus `link` row) are `skipRender` and drawn by the Units page's band, so they make no tab here (`untabbedSkipRender`) | 20 |
 | **Units > Icons** | Size and layout (10) \| Appearance (12) \| Annotations (14) \| Ready glow (36) | 72 per unit |
 | **Units > Cast bar** | General (4) \| Size and position (10) \| Text (18) \| Interruptible (18) \| Non-interruptible (18) | 68 per unit |
 | **Units > Text label** | General (2) \| Placement (8) \| Font (9) | 19 per unit |
@@ -54,7 +54,7 @@ Renaming a group **detaches any `afterGroup` hook on it**, because the group nam
 | Icons > Ready glow | Effect · Button (rotating rays) · Proc (flipbook) · Pixel border · Auto cast sparkles · Offset |
 | Cast bar > Size and position | Size · Position · Spell icon |
 | Cast bar > Text | Spell name · Cast time · Font (both texts) |
-| Cast bar > Interruptible / Non-interruptible | Bar · Background · Spell name · Border |
+| Cast bar > Interruptible / Non-interruptible | Fill · Spell name · Background · Border |
 | Text label > Placement | Position · Alignment |
 
 `tests/test_schema.lua`'s `SUBSECTIONS` table pins each of these headings in order.
@@ -97,7 +97,7 @@ Two things about this tab are this addon's rather than the composer's:
 
 ## The Skin tab (`skinning-§3`)
 
-General's second tab (the page has no Keybindings tab; the Simulator tab follows it) is the library's own entry, `H.AppearanceTab({ owner, get, set })` (`settings/General.lua`), passed in `RenderTabbedSchema`'s `opts.tabs`. Its key is `Appearance` and its label **Skin**; the eight `skin.*` rows ([schema.md](schema.md#skin--the-skin-this-addon-wears)) take that key as their `group`, so the host tab takes the group's place in the strip instead of adding a second one. The library draws the whole tab from `LibKa0s-Skin-1.0` for the owner `core/SkinSetup.lua` registered: a **Skin source** heading (*Ka0s skins*, *EllesmereUI* with the reason when it cannot skin this addon), a **Look** heading over the nine skins with their swatches, **Font and texture** (*Skin's default* first; each row is the library's media preview picker, `Ka0sMedia_Font` and `Ka0sMedia_Statusbar`, LibKa0s v1.83.0, or the stock `Dropdown` without it), the **Font outline**, the Scope (**Ignore settings panel**, on by default, and **Ignore fonts**), **Copy to every Ka0s addon…** and the note. `get` and `set` are the seam's read and write (`NS.SkinChoice`, `NS.WriteSkinChoice`), so a pick lands through `Store.Set` like every other setting; the tab moves the applied skin first and each row's `onChange` then finds its half already applied.
+General's last tab (the page has no Keybindings tab; the Simulator tab precedes it) is the library's own entry, `H.AppearanceTab({ owner, get, set })` (`settings/General.lua`), passed in `RenderTabbedSchema`'s `opts.tabs`. Its key is `Appearance` and its label **Skin**; the eight `skin.*` rows ([schema.md](schema.md#skin--the-skin-this-addon-wears)) take that key as their `group`, so the host tab takes the group's place in the strip instead of adding a second one. The library draws the whole tab from `LibKa0s-Skin-1.0` for the owner `core/SkinSetup.lua` registered: a **Skin source** heading (*Ka0s skins*, *EllesmereUI* with the reason when it cannot skin this addon), a **Look** heading over the nine skins with their swatches, **Font and texture** (*Skin's default* first; each row is the library's media preview picker, `Ka0sMedia_Font` and `Ka0sMedia_Statusbar`, LibKa0s v1.83.0, or the stock `Dropdown` without it), the **Font outline**, the Scope (**Ignore settings panel**, on by default, and **Ignore fonts**), **Copy to every Ka0s addon…** and the note. `get` and `set` are the seam's read and write (`NS.SkinChoice`, `NS.WriteSkinChoice`), so a pick lands through `Store.Set` like every other setting; the tab moves the applied skin first and each row's `onChange` then finds its half already applied.
 
 With **Ignore settings panel** off, the panel's own chrome and every AceGUI widget the addon acquires follow the skin: the library paints what it builds, the Units band with it (`O.PageBanner` draws the picker and the acts), the Spells page acquires through `Spells.Acquire` (`AceGUI:Create`, then `NS.SkinPaintAce`), and the Profiles page paints the tree AceConfigDialog drew (`NS.SkinPaintAceTree`). A released widget goes back to AceGUI's shared pool stock, so another addon never inherits KickCD's skin.
 
@@ -109,7 +109,7 @@ Font, border and bar blocks are **emitted by the library**, never typed out — 
 |---|---|---|
 | `H.FontGroup` | Font · Font size · Font color · Use class color · Font flags · Font shadow · *(Use the skin's font)* | Icons > Annotations > Cooldown text, Cast bar > Text > Font (both texts), Text label > Font |
 | `H.BorderGroup` | *(Show border)* · Border style · Border thickness (px) · Border color · Use class color · *(Use the skin's border)* | Icons > Appearance > Border, Cast bar > Interruptible / Non-interruptible |
-| `H.BarGroup` | Bar texture · Bar opacity · Bar color · Use class color · *(Use the skin's texture)* | Cast bar > Interruptible / Non-interruptible |
+| `H.BarGroup` | Bar texture · Bar opacity · Bar color · Use class color · *(Use the skin's texture)* | Cast bar > Interruptible / Non-interruptible (the Non-interruptible *Bar color* tooltip overridden to name `/kcd sim start miss`, TS-2) |
 | `H.ColorPair` | a swatch and its companion, and nothing else | the cooldown tint, the two glow colors, both background swatches, both spell-name swatches |
 | `H.MasterControls` | the **seven** canonical rows above, plus the button-pair hook that draws the two resets | General > Master controls |
 
@@ -133,7 +133,7 @@ Rows a composer does not emit but this addon legitimately has go in `spec.extra`
 | `units.<unit>.label.style.shadow` | `modules/UnitLabel.lua` → `applyLabelFont` |
 | **fifteen** `useClassColor*` companions per unit | see below |
 
-The cast bar's new color governs the **cast time** text, and is labeled *Cast time color* for that reason. The spell name keeps its two per-state `nameTextColor` swatches: the choice between them is a curve evaluation on a possibly-secret flag, so a third writer over the same `FontString` would simply lose to them.
+The cast bar's new color governs the **cast time** text, and is labeled *Cast time color* for that reason. The spell name keeps its two per-state `nameTextColor` swatches: the choice between them is a curve evaluation on a possibly-secret flag, so a third writer over the same `FontString` would simply lose to them. Those swatches sit under each state tab's **Spell name** subsection, which follows **Fill** and comes before Background and Border (the house block order, `options-ui-§16`; settings rework 2026-12-09, D4), and *Show spell name* on Text > Spell name says in its tooltip that the color is set there (D3).
 
 ## The class-color companion (`options-ui-§17`)
 
@@ -334,11 +334,11 @@ Spells and Profiles share the unified header but render custom bodies:
 
 * **Spells** — no schema rows, but it is drawn the way every other page is drawn now:
 
-  1. the spec picker and the **Add spell** button in a page-wide **chrome block** (`H.PageHeader`, `options-ui-§14`). Both apply to every tab — choosing what the page edits, and creating a new one — so neither may sit in the scroll, where a tab click would clear it away;
+  1. the spec picker and the **Add spell** button in a page-wide **chrome block** (`H.PageHeader`, `options-ui-§14`). Both apply to every tab — choosing what the page edits, and creating a new one — so neither may sit in the scroll, where a tab click would clear it away. The block asks `layout = "List"` (LibKa0s v1.130.0, OptionsHeader minor 2) and draws into the AceGUI group the library parents to the band, shows, re-flows and releases one render late: the picker, a 6 px spacer, then the add box `H.IdInput` builds;
   2. a **one-tab strip** under it (`H.TabStrip`, `options-ui-§13`), labeled *Spell list*. Drawn directly rather than through `RenderTabbedSchema`, because there are no rows to partition;
   3. the rows in the library's own scroll (`H.EnsureScroll`), which anchors itself under whatever band the two above reserved. They are drawn through `H.RenderGrid(ctx, items, scroll, { gap = false })` (KickCD#10, LibKa0s v1.66.0's `parent` and `opts.gap`): one wide item per entry, built *into* the full-width group the grid hands it, so a row that cannot be built is released by the grid's per-item guard instead of leaving a blank slot. An empty list is the grid's one item too, the *No spells tracked* label. RenderGrid does not lay out; `renderRows` calls `container:DoLayout()` after it returns.
 
-  The chrome block is drawn **before** the strip: the strip's own band reservation reads `ctx.__bannerHeight`, and the other way round it would not know about it. The header `Defaults` button opens the existing `KICKCD_RESET_SPELLS` StaticPopup, which resets only the currently selected class+spec.
+  The chrome block is drawn **before** the strip: the strip's own band reservation reads `ctx.__bannerHeight`, and the other way round it would not know about it. The header `Defaults` button opens the existing `KICKCD_RESET_SPELLS` StaticPopup, which resets only the currently selected class+spec; the library refuses the press in combat, and the popup's Yes asks `H.RefuseInCombat` again.
 
   **The rows drag** (`LibKa0s-Widgets-1.0`'s `ReorderList`, `options-ui-§18`) — see below.
 * **Profiles** — AceDBOptions options table rendered into an AceGUI `SimpleGroup` parented to `ctx.body`. `AceConfigDialog:Open("KickCD-Profiles", container)` is called on first show, then `NS.SkinPaintAceTree(container)`: AceConfigDialog acquires its widgets past the Options proxy, so the tree is painted for the skin right after it is drawn (nothing while Ignore settings panel is on). **No Defaults button** — profile management has its own destructive controls inside the AceDBOptions UI.
@@ -431,6 +431,8 @@ Every settings write lands on **`NS.Settings.Store`**, the `LibKa0s-Schema-1.0` 
 ## Reset helpers
 
 The Master controls tab's "Reset all settings" button — drawn by `H.MasterControls`' returned `afterGroup`, not by this page — funnels through `Helpers.ResetAll`, and **`ResetAll` is now one call**: `Helpers.RestoreAllDefaults`, the library's. That is because the global reset **is a profile reset** (`options-ui-§12`). The descriptor supplies `resetProfile` (`settings/OptionsSetup.lua`), which does `NS.db:ResetProfile()` — AceDB empties the ACTIVE profile only, `aceDBDefaults()` merges `NS.DEFAULT_PROFILE` back over it, and `Database:OnProfileChanged` folds legacy units, migrates spec keys, **re-seeds every spec's spell list** through `BuildSpells` and refreshes, exactly as it does for a profile switch. The library's own row walk narrows to the `sessionOnly` rows before calling it, because everything else is about to be discarded whole.
+
+The library refuses the button's press in combat (the Master controls button pair logs `[Cfg] button Reset all settings refused (in combat)`), and the `KICKCD_RESET_ALL` popup's **Yes** asks `H.RefuseInCombat("reset", "all")` again before `ResetAll` (LibKa0s v1.130.0, Options minor 41, options-ui-§2): a popup opened out of combat sits at DIALOG above the page's combat cover and could otherwise be accepted mid-pull. A refused Yes writes nothing and prints the library's one gray notice per combat. The Spells page's `KICKCD_RESET_SPELLS` Yes asks the same refusal ([Custom-body tabs](#custom-body-tabs-spells--profiles)). Pinned by `tests/test_refuse_in_combat.lua`; smoke COMBAT-12.
 
 Three things follow, and each was a separate call in this helper until this pass:
 

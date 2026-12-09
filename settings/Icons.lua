@@ -230,7 +230,7 @@ add{
     subgroup = L["States"],
     path  = "units."..unit..".icons.suppressGCDSwipe", type = "bool",
     label = L["Suppress GCD swipe and text"],
-    desc = L["Hide the cooldown swipe and countdown text during the global cooldown period (1.6s remaining or less). The icon body still pops back to ready alpha/tint regardless of this setting."],
+    desc = L["Hide the cooldown swipe and countdown text during the global cooldown period (1.6 seconds remaining or less). The icon body still returns to its ready opacity and tint regardless of this setting."],
     default = true,
 }
 

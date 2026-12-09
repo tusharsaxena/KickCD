@@ -356,10 +356,13 @@ local COMMANDS = {
             for _, line in ipairs(NS.Perf.OnCommand(rest or "")) do p(NS, line) end
         end},
     -- `sim` is the simulator's ONE row (LibKa0s-Sim-1.0's host contract H7, KickCD#38): the
-    -- library's verbs (`start`, `step`, `run`, `stop`, `panel`, ...) parse the rest. Slash-only, by
-    -- the major's own ruling (OWNER_SCOPE C.11): no launcher entry and no key binding. NS.Sim is
-    -- read at call time -- the live instance, or core/SimSetup.lua's stub, which says the simulator
-    -- needs the library. A feature verb: refused while the addon is disabled (below).
+    -- library's verbs (`start`, `step`, `run`, `stop`, `panel`, ...) parse the rest. No key binding.
+    -- It is not the only route: preview-mode's three surfaces add the launcher's *Sim mode* entry
+    -- (core/LauncherSetup.lua) and the Master controls *Sim mode* box, all onto NS.ToggleSim
+    -- (core/SimSetup.lua). The major's own text still says slash-only (H7, OWNER_SCOPE C.11), which
+    -- the standard overrides. NS.Sim is read at call time -- the live instance, or
+    -- core/SimSetup.lua's stub, which says the simulator needs the library. A feature verb: refused
+    -- while the addon is disabled (below).
     {"sim",           NS.L["Run a simulation of interrupts and cooldowns — try `/kcd sim`"],
         function(rest) NS.Sim:RunVerb(rest or "") end},
     -- `probe` is RESERVED (slash-commands-§2, Reserved sub-verbs): the WoW Forever port's probe
@@ -817,6 +820,12 @@ local function spellsRefuse(self, sub, guard, msg, detail)
     return refuse(self, "Spells", "spells", sub, guard, msg, detail)
 end
 
+-- The spell-list resets are destructive while a simulation runs (the Sim major's host contract H5,
+-- test and sim re-look 2026-12-09 TS-1), as `/kcd resetall` is: they refuse, writing nothing. The
+-- check is here, in the routes, never in Database's writers, which *Reset all settings* also reaches
+-- after it has stopped the session (options-ui-§15).
+local function simRunning() return NS.Sim and NS.Sim:IsActive() end
+
 local function spellsList(self, rest)
     local args = tokenize(rest)
     local class, spec, bad = resolveClassSpec(args, 1)
@@ -953,6 +962,9 @@ local function spellsReset(self, rest)
         return spellsRefuse(self, "reset", "class/spec unresolved", NS.Util.SpellsWords("Could not determine class+spec"))
     end
     if not self.Database then return spellsRefuse(self, "reset", "db not ready", "db not ready") end
+    if simRunning() then
+        return spellsRefuse(self, "reset", "simulation running", NS.L["End the simulation first (/kcd sim stop)."])
+    end
     if not self.Database:ResetSpellList(class, spec) then
         return p(self, "db not ready")
     end
@@ -983,6 +995,9 @@ local SPELLS_COMMANDS = {
         function(self)
             if not (self.Database and self.Database.ResetAllSpells) then
                 return spellsRefuse(self, "resetall", "db not ready", "Database not ready")
+            end
+            if simRunning() then
+                return spellsRefuse(self, "resetall", "simulation running", NS.L["End the simulation first (/kcd sim stop)."])
             end
             self.Database:ResetAllSpells()
             p(self, "spells reset to defaults")

@@ -242,6 +242,15 @@ the first that holds. The guard is the word its `Sim` debug line names.
 The library's own backstop, the stand-down, runs after these. Pinned by `tests/test_sim_session.lua`,
 each condition alone and all nine peeled off in order.
 
+Row 3 is the refusal preview-mode (*The in-game simulator*, the test-mode refusal, standard v2.129.0)
+lets an unlock-is-preview host keep. The standard lets a session start and run while the display is
+unlocked, but only where the unlocked view gives way to the engine's data. KickCD's does not:
+`Castbar:Stop` puts the placeholder bar back whenever the grids are unlocked (`modules/Castbar.lua`),
+so between two simulated casts the placeholder would return mid-session. KickCD therefore refuses
+while unlocked, and the `unlocked` stop below is the other half of that choice. Unlocking during a
+session either refuses (the CLI) or stops it (the *Lock frame* checkbox), so the placeholder and a
+session never draw together.
+
 ## While a simulation runs: what stops it, what refuses
 
 A session stops by itself when the real world interferes (KickCD#38, KC-06), printing the stop line
@@ -265,8 +274,15 @@ every read its handlers make from the simulated world, so it is absorbed.
 
 The destructive CLI verbs refuse instead, with `End the simulation first (/kcd sim stop).` and a
 `[Set]` debug line naming the guard `simulation running`: `unlock`, `toggle` and the launcher's
-*Locked* entry (all through `setLocked`, when the write would unlock) and `resetall`. `lock` still
-runs. Pinned by `tests/test_sim_interference.lua`.
+*Locked* entry (all through `setLocked`, when the write would unlock) and `resetall`. The three
+spell-list resets refuse with the same line, under a `[Spells]` debug line: `/kcd spells reset`,
+`/kcd spells resetall` and the Spells page's **Defaults** popup, checked at its **Yes** (test and sim
+re-look 2026-12-09, TS-1). `lock` still runs. Pinned by `tests/test_sim_interference.lua`.
+
+The settings panel's **Reset all settings** is the one destructive route that does not refuse: it
+stops the session and then resets, as options-ui-§15 asks of the *Sim mode* row
+(`tests/test_sim_checkbox.lua`, SIM-17). `/kcd resetall` refuses, which is the host contract H5
+reading for a typed verb.
 
 ## Degraded verbs: a load without LibKa0s
 
@@ -349,7 +365,7 @@ At the command line SPEC is still typed as a name: `Util.ResolveSpecID` accepts 
 | `remove <id> [CLASS SPEC]` | Drop a spell from the list. |
 | `enable <id> [CLASS SPEC]` / `disable <id> [CLASS SPEC]` | Flip the entry's `enabled` flag. This reuse of the reserved pair is allowed; see [below](#spells-enable-and-disable-are-not-the-reserved-verbs). |
 | `category <id> <cat> [CLASS SPEC]` | Re-categorize an entry. Allowed: `interrupt`, `stun`, `knockback`, `incapacitate`, `silence`, `root`, `fear`, `displace`, `racial`, `other`. |
-| `reset [CLASS SPEC]` | Rebuild one `(CLASS, SPEC)` list from `NS.DefaultSpells`, plus the player's racial cast-stopper when it is their own class, through `Database:ResetSpellList`, the same verb the Spells panel's Defaults popup calls. Intentionally narrower than `/kcd spells resetall` (which wipes every spec via `Database:ResetAllSpells`). |
+| `reset [CLASS SPEC]` | Rebuild one `(CLASS, SPEC)` list from `NS.DefaultSpells`, plus the player's racial cast-stopper when it is their own class, through `Database:ResetSpellList`, the same verb the Spells panel's Defaults popup calls. Intentionally narrower than `/kcd spells resetall` (which wipes every spec via `Database:ResetAllSpells`). Both refuse while a simulation runs ([While a simulation runs](#while-a-simulation-runs-what-stops-it-what-refuses)). |
 
 Every mutating subcommand fires `Ka0s_KickCD_ConfigChanged { section = "spells" }`. The Spells panel subscribes to that message in `ensurePanel` and re-renders rows when it arrives, so the open editor stays in sync after a CLI write — no direct cross-module call from the slash dispatch into the panel module.
 

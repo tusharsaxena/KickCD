@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261209-191814`](20261209-191814/) | `dbb8b62` | clean | 1.5.0 | 0/0 | 184 | 1996/1/1997 | pass | 41101 | 5698 | 6.7 | 2.1 | 15 | 0 | **green** |
 | [`20261104-042110`](20261104-042110/) | `d88fbe5` | clean | 1.5.0 | 0/0 | 158 | 1669/1/1670 | pass | 34997 | 4821 | 6.8 | 2.1 | 15 | 0 | **green** |
 | [`20261103-024220`](20261103-024220/) | `691a52f` | clean | 1.5.0 | 0/0 | 157 | 1643/1/1644 | pass | 34451 | 4739 | 6.8 | 2.1 | 15 | 0 | **green** |
 | [`20261102-023505`](20261102-023505/) | `ae802c1` | clean | 1.5.0 | 0/0 | 156 | 1638/1/1639 | pass | 34270 | 4715 | 6.8 | 2.1 | 15 | 0 | **green** |
@@ -60,18 +61,18 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**1670 cases** — 1669 passed, 0 failed, 1 skipped. The generated inventory
-[`20261104-042110/test-cases.md`](20261104-042110/test-cases.md) is the authority on which cases existed at this run;
+**1997 cases** — 1996 passed, 0 failed, 1 skipped. The generated inventory
+[`20261209-191814/test-cases.md`](20261209-191814/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **1644 → 1670** since the previous run.
+Moved **1670 → 1997** since the previous run.
 
 **1 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
 
 ## Lint
 
-**0 warnings / 0 errors over 158 files** (`luacheck .`).
+**0 warnings / 0 errors over 184 files** (`luacheck .`).
 
 Read that figure with its scope attached: `.luacheckrc` excludes 5 path(s) from it — `libs/`, `docs/audits/`, `_dev/`, `tests/_kit/`, `docs/reviews/` —
 so nothing under them is in the count above. A `0/0` that never moves is partly a statement about
@@ -80,26 +81,19 @@ to whoever thinks to open `.luacheckrc`.
 
 ## Perf
 
-**7 scenarios** from `tests/perf.lua`; the measurements are in
-[`20261104-042110/perf.json`](20261104-042110/perf.json).
+**0 scenarios** from `tests/perf.lua`; the measurements are in
+[`20261209-191814/perf.json`](20261209-191814/perf.json).
 
-| `scenario` | `iters` | `ms/iter` | `api/iter` | `bytes/iter` |
-|---|---|---|---|---|
-| `spellPoll` | 2000 | 0.02263 | 18.0 | 1576.4 |
-| `spellState` | 2000 | 0.00093 | 0.0 | 1.5 |
-| `iconApply` | 2000 | 0.00045 | 0.0 | 0.0 |
-| `probeOverheadOff` | 2000 | 0.00026 | 0.0 | 0.0 |
-| `probeOverheadOn` | 2000 | 0.00060 | 0.0 | 0.1 |
-| `castStart` | 2000 | 0.01311 | 0.0 | 208.0 |
-| `cdText` | 2000 | 0.00339 | 2.0 | 800.0 |
+This run's `tests/perf.lua` printed no scenario table this generator could read, so the
+names are in [`20261209-191814/perf.txt`](20261209-191814/perf.txt) rather than here.
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261104-042110`](20261104-042110/) — **this run's measurement, not its diff.** Max CCN **15** across 4821
-functions, **0** of them warned on; 2 file(s) in the 1000–1500 band and 0 over the 1500 cap
+Current as of [`20261209-191814`](20261209-191814/) — **this run's measurement, not its diff.** Max CCN **15** across 5698
+functions, **0** of them warned on; 7 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
 Every row below is generated from this run's own `lizard` output. **The `Disposition` column is
@@ -118,8 +112,13 @@ None.
 
 | Band | File | LOC | Disposition |
 |---|---|---|---|
-| 1000–1500 (on notice) | `modules/IconGrid.lua` | 1023 | Accepted — 475 NLOC in 60 functions; the rest is comments and blanks, one cohesive per-unit grid manager already peeled twice |
-| 1000–1500 (on notice) | `tests/test_schema.lua` | 1057 | Accepted — case count, not tangle: 648 NLOC of individual schema cases |
+| 1000–1500 (on notice) | `core/KickCD.lua` | 1107 | Accepted, newly crossed: 994 → 1107 since `d88fbe5`; 488 NLOC in 93 functions (max CCN 15), the rest comments and blanks. Watch: peel a seam before the next sizable addition, not after |
+| 1000–1500 (on notice) | `locales/enUS.lua` | 1012 | Accepted, newly crossed: 886 → 1012; a flat locale table (556 `L[...]` keys, no control flow), growth is string count, not tangle |
+| 1000–1500 (on notice) | `modules/IconGrid.lua` | 1055 | Accepted — 475 NLOC in 60 functions; the rest is comments and blanks, one cohesive per-unit grid manager already peeled twice |
+| 1000–1500 (on notice) | `modules/IconGrid_Render.lua` | 1090 | Accepted, newly crossed: 980 → 1090; 446 NLOC in 42 functions (max CCN 14), already the render half peeled off `modules/IconGrid.lua` |
+| 1000–1500 (on notice) | `settings/Spells.lua` | 1002 | Accepted, newly crossed: 969 → 1002; 386 NLOC in 55 functions (max CCN 12), one settings page's composer |
+| 1000–1500 (on notice) | `tests/test_castbar_frame.lua` | 1001 | Accepted, newly crossed: 704 → 1001; case count, not tangle: 796 NLOC in 104 functions, max CCN 4 |
+| 1000–1500 (on notice) | `tests/test_schema.lua` | 1093 | Accepted — case count, not tangle: 648 NLOC of individual schema cases |
 
 `lizard` counts every `and`/`or` short-circuit as a decision, so in Lua a run of
 `t.k = rec.k or D.k` defaulting lines scores high with no visible branching at all: a large CCN

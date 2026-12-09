@@ -11,8 +11,8 @@
 -- RefreshRows against a shown panel — rather than reaching for file-locals.
 
 local T = _G.KICKCD_TEST
-local test, assertEqual, assertTrue, assertNil =
-    T.test, T.assertEqual, T.assertTrue, T.assertNil
+local test, assertEqual, assertTrue, assertNil, assertFalse =
+    T.test, T.assertEqual, T.assertTrue, T.assertNil, T.assertFalse
 
 local SHAMAN_CLASS_ID = 7
 local ELEMENTAL, ENHANCEMENT = 262, 263
@@ -86,17 +86,15 @@ end
 --- Rebuild the panel and hand back the ROW groups created by that rebuild.
 ---
 --- NOT EVERY SimpleGroup A REBUILD MAKES IS A ROW, since the add control moved into the chrome
---- band: `RefreshRows` builds the band first (the case below pins that order), and the band holds
---- a SimpleGroup of its own to give O.IdInput an AceGUI container to AddChild into. Taking every
---- group would count it as a row, which shifts every index by one and makes an empty list look
---- like a list of one.
+--- band: `RefreshRows` builds the band first (the case below pins that order), and the band makes
+--- three groups of its own. The library's band group (OptionsHeader minor 2, `layout = "List"`)
+--- holds the picker, a spacer and the row O.IdInput builds (`startRow`, then `group:AddChild`).
+--- Taking every group would count them as rows, which shifts every index and makes an empty list
+--- look like a list of one or more.
 ---
 --- Told apart by what a ROW carries: a row's first child is the reorder handle or the spell icon,
---- never an EditBox. The add host's is the library's box.
---- TWO groups, not one: this page parents a SimpleGroup into the band to give O.IdInput an AceGUI
---- container, and O.IdInput then builds its OWN row group inside it (`startRow`, then
---- `parent:AddChild(group)`). So the EditBox sits one level below the host, and a check that only
---- looked at direct children would catch the inner group and count the outer one as a row.
+--- never an EditBox, and a row is never empty. The band group holds the box one level down (inside
+--- the IdInput row), the IdInput row holds it directly, and the spacer holds nothing.
 local function holdsEditBox(w, depth)
     for _, kid in ipairs(w.children or {}) do
         if kid.type == "EditBox" then return true end
@@ -105,8 +103,8 @@ local function holdsEditBox(w, depth)
     return false
 end
 
-local function isAddHost(w)
-    return holdsEditBox(w, 1)
+local function isBandPart(w)
+    return holdsEditBox(w, 1) or #(w.children or {}) == 0
 end
 
 --- The empty list's guidance is RenderGrid's one wide item (KickCD#10), so it too sits in a
@@ -123,7 +121,7 @@ local function rebuildRows(inst, p)
     local rows = {}
     for i = mark + 1, #g.__created do
         local w = g.__created[i]
-        if w.type == "SimpleGroup" and not isAddHost(w) and not isGuidance(w) then
+        if w.type == "SimpleGroup" and not isBandPart(w) and not isGuidance(w) then
             rows[#rows + 1] = w
         end
     end
@@ -218,30 +216,68 @@ end
 -- It lives with the gate's other cases because it needs the same stub: without C_CooldownViewer
 -- the tag answers nil for everything, and a case that did not stub it would pass for the wrong
 -- reason on every assertion.
--- Both alignments the owner reported from the live panel (2026-09-22). Neither is visible to the
--- suite as a PIXEL -- the fake draws nothing -- so each is pinned at the number that decides it.
-test("the band stacks the picker over the add box, each on its own row", function()
+-- Both alignments the owner reported from the live panel (2026-09-22): the picker and the add box
+-- stacked, each on its own row, never side by side. Neither is visible to the suite as a PIXEL --
+-- the fake draws nothing -- so the band is pinned at the bytes that decide each offset.
+--
+-- THE BAND'S GROUP IS THE LIBRARY'S (LibKa0s v1.130.0, OptionsHeader minor 2, LG-06, G-36): the page
+-- asks `layout = "List"` and draws into the SimpleGroup the library parents to the band, shows,
+-- sizes, re-flows and releases one render late. Until then the page hand-built that bridge, and
+-- released the spec picker inside the picker's own OnValueChanged (which re-renders the page).
+-- List, not Flow: List stacks with no gap of its own, so the explicit HEADER_ROW_GAP spacer keeps
+-- every term of the band's height sum (40 + 6 + 44 + 3 + 12, below) where it was.
+local function bandGroup(inst, p)
+    local H = inst.NS.Settings.Helpers
+    local asked, group
+    local real = H.PageHeader
+    H.PageHeader = function(ctx, spec)
+        asked = spec and spec.layout
+        local frame, g = real(ctx, spec)
+        group = g
+        return frame, g
+    end
+    local ok, err = pcall(p.RefreshRows, p)
+    H.PageHeader = real
+    if not ok then error(err, 0) end
+    return asked, group
+end
+
+test("the band stacks the picker, a 6px gap and the add box in the library's List group", function()
     local inst, p = editorInstance()
-    p:RefreshRows()
-    -- EVERY host across every render, not the first one found: a case runs more than one render
-    -- and a `host or w` took the earliest, which belongs to a render this case is not about.
-    local anchors = {}
-    for _, w in ipairs(inst.mocks.__aceGUI.__created) do
-        if w.type == "SimpleGroup" and w.__stackedUnder then
-            anchors[#anchors + 1] = tostring(w.__stackedUnder)
-        end
-    end
-    -- red under the marker being dropped, which is how a rewrite would silently stop saying where
-    -- the box hangs at all.
-    assertTrue(#anchors > 0, "the add control records which edge it hangs off")
+    local asked, group = bandGroup(inst, p)
+    -- red under: the page passing no `layout`, which hands the builder no group and leaves the
+    -- bridge to the host again
+    assertEqual(asked, "List", "the band asks the library for a List group")
+    assertTrue(group ~= nil, "the library handed the builder its group")
+    local kids = group.children or {}
+    assertEqual(#kids, 3, "picker, gap, add row")
     -- SIDE BY SIDE COULD NOT BE ALIGNED, which is why they are stacked: each block is a caption
-    -- over a control and the two controls are different heights, so aligning the captions left the
-    -- controls off and aligning the controls left the captions off. Stacked, neither has anything
-    -- to line up with. red under TOPRIGHT, which is both shapes that failed.
-    for _, rel in ipairs(anchors) do
-        assertTrue(rel:find("BOTTOM", 1, true) ~= nil,
-            "the add box hangs BELOW the picker, not beside it: " .. rel)
-    end
+    -- over a control and the two controls are different heights. In a List group every child is a
+    -- row of its own; red under the picker and the box sharing one Flow row again.
+    assertEqual(kids[1].type, "Dropdown", "the spec picker leads")
+    assertTrue(kids[1].fullWidth == true, "the picker owns its whole row")
+    assertEqual(kids[2].type, "SimpleGroup", "then a spacer")
+    assertTrue(kids[2].layout == nil and kids[2].fullWidth == true, "a layout-less full-width spacer")
+    assertEqual(kids[2].height, 6, "HEADER_ROW_GAP between the two rows")
+    assertEqual(kids[3].type, "SimpleGroup", "then the add row the library's IdInput built")
+    local edit
+    for _, w in ipairs(kids[3].children or {}) do if w.type == "EditBox" then edit = w end end
+    assertTrue(edit ~= nil, "the add row carries the box")
+end)
+
+test("a re-render from the picker's own callback does not release the picker under it", function()
+    -- red under: the page releasing its band widgets itself on every render (the old headerWidgets
+    -- list), which pooled the picker while its OnValueChanged was still on the stack
+    local inst, p = editorInstance()
+    local _, group = bandGroup(inst, p)
+    local picker = group.children[1]
+    local released = false
+    local realRelease = picker.Release
+    picker.Release = function(self, ...) released = true; return realRelease(self, ...) end
+    local cb = picker.callbacks and picker.callbacks.OnValueChanged
+    assertTrue(cb ~= nil, "the picker has a change callback")
+    cb(picker, "OnValueChanged", "SHAMAN/263")
+    assertFalse(released, "the picker was released inside its own callback")
 end)
 
 --- The whole of `libs/AceGUI-3.0/<rel>`, so a case can assert against the vendored source rather
@@ -692,22 +728,21 @@ test("RefreshRows builds the chrome block, then the rows, in that order", functi
     p:RefreshRows()
     local types = {}
     for i = mark + 1, #g.__created do types[#types + 1] = g.__created[i].type end
-    assertEqual(types[1], "Dropdown", "the spec dropdown leads the chrome block")
-    -- The add control is the library's IdInput now, not a Button: a SimpleGroup holding the box,
-    -- its Add button and its status line. Its HOST group comes first, then the row the library
-    -- builds inside it.
-    assertEqual(types[2], "SimpleGroup", "then the add control's host group")
-    assertEqual(types[3], "SimpleGroup", "and the row O.IdInput builds inside it")
-    assertEqual(types[4], "EditBox", "whose first child is the box itself")
-    -- Counted from the third SimpleGroup on: the first two are the add control's host and the row
-    -- the library builds inside it, neither of which is a list row. `rebuildRows` tells them apart
-    -- properly (by the EditBox they carry); this case is about ORDER, so it counts positionally
-    -- and says why the offset is two.
+    -- The library's band group comes first (H.PageHeader acquires it before calling the builder),
+    -- then what the builder puts in it: the picker, the spacer, and the row O.IdInput builds.
+    assertEqual(types[1], "SimpleGroup", "the library's band group leads the chrome block")
+    assertEqual(types[2], "Dropdown", "then the spec dropdown")
+    assertEqual(types[3], "SimpleGroup", "then the gap under it")
+    assertEqual(types[4], "SimpleGroup", "then the row O.IdInput builds")
+    assertEqual(types[5], "EditBox", "whose first child is the box itself")
+    -- Counted from the fourth SimpleGroup on: the first three are the band group, the spacer and
+    -- the IdInput row, none of which is a list row. `rebuildRows` tells them apart properly; this
+    -- case is about ORDER, so it counts positionally and says why the offset is three.
     local groups = 0
     for _, ty in ipairs(types) do
         if ty == "SimpleGroup" then groups = groups + 1 end
     end
-    assertEqual(groups - 2, #list, "one row group per list entry, after the add control's two")
+    assertEqual(groups - 3, #list, "one row group per list entry, after the band's three")
 end)
 
 test("the page draws its strip, and the rows land in the LIBRARY's scroll", function()

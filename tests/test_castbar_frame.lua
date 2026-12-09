@@ -183,6 +183,25 @@ test("Start blanks the name entirely when showName is off", function()
     assertEqual(inst.frame.nameText:GetText(), "")
 end)
 
+-- A spell the client has not cached (or an unknown id) reaches Start with no name (test and sim
+-- re-look 2026-12-09, TS-8): the bar draws an empty name, never the last cast's, and raises nothing,
+-- with truncation on as with it off.
+-- red under: a truncateName that measures a nil name (utf8Prefix on nil), or a Start that leaves
+-- the previous cast's name in place.
+test("Start renders a record with no name without error and draws an empty name", function()
+    local NS, _, Castbar = enabled()
+    makeVisible(NS)
+    local inst = Castbar:GetInstance("target")
+    Castbar:Start(inst, castRecord())
+    assertEqual(inst.frame.nameText:GetText(), "Chaos Bolt")
+    for _, cap in ipairs({ 0, 5 }) do
+        NS.Units.Castbar("target").nameTruncate = cap
+        Castbar:Start(inst, castRecord({ name = NIL }))
+        assertEqual(inst.frame.nameText:GetText(), "", "nameTruncate " .. cap)
+        assertTrue(inst.current ~= nil, "the nameless cast did not start (nameTruncate " .. cap .. ")")
+    end
+end)
+
 test("Start pushes the cast's icon texture onto the icon widget", function()
     local NS, _, Castbar = enabled()
     makeVisible(NS)

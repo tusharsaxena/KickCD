@@ -409,7 +409,7 @@ add{
     subgroup = L["Spell name"],
     path  = "units."..unit..".castbar.showName", type = "bool",
     label = L["Show spell name"],
-    desc = L["Display the cast spell's name on the bar."],
+    desc = L["Display the cast spell's name on the bar. Its color is set for each cast state, under Spell name on the Interruptible and Non-interruptible tabs."],
     default = true,
 }
 add{
@@ -528,11 +528,13 @@ H.AddComposed(H.FontGroup{
 -- relevant half.
 --
 -- FOUR KINDS OF CONTROL ON ONE TAB, so each block carries a subsection heading
--- (options-ui-§7) and each is COMPOSED (options-ui-§16, options-ui-§17):
---     Bar         [Bar texture]        | [Bar opacity]
+-- (options-ui-§7) and each is COMPOSED (options-ui-§16, options-ui-§17). The blocks run in the
+-- house order, Fill, then the text (Spell name), then Background, then Border (options-ui-§16,
+-- "Block order"), and the first is headed Fill, not Bar (settings rework 2026-12-09, D4):
+--     Fill        [Bar texture]        | [Bar opacity]
 --                 [Bar color]          | [Use class color]
---     Background  [Background color]   | [Use class color]
 --     Spell name  [Spell name color]   | [Use class color]
+--     Background  [Background color]   | [Use class color]
 --     Border      [Show border]
 --                 [Border style]       | [Border thickness (px)]
 --                 [Border color]       | [Use class color]
@@ -554,7 +556,7 @@ H.AddComposed(H.FontGroup{
 -- Interruptible appearance --------------------------------------------
 H.AddComposed(H.BarGroup{
     prefix   = PREFIX .. "interruptible.", page = "castbar", group = L["Interruptible"],
-    subgroup = L["Bar"],
+    subgroup = L["Fill"],
     keys     = { barTexture = "statusBarTexture" },
     fromSkin = true,   -- "Use the skin's texture": statusBarTextureFromSkin, default true (X3)
     -- The fill COLOR is a cast state, a meaning color no skin moves (skinning-§9; owner "Meaning
@@ -566,19 +568,19 @@ H.AddComposed(H.BarGroup{
 }, STAMP)
 H.AddComposed(H.ColorPair{
     prefix   = PREFIX .. "interruptible.", page = "castbar", group = L["Interruptible"],
-    subgroup = L["Background"],
-    key      = "bgColor", label = L["Background color"],
-    defaults = { bgColor = { r = 0, g = 0, b = 0, a = 0.5 } },
-    classColor = { source = "unit", unit = unit },
-    extra    = { SkinRow(PREFIX .. "interruptible.bgColorFromSkin", L["Use the skin's color"], L["Background color"]) },
-}, STAMP)
-H.AddComposed(H.ColorPair{
-    prefix   = PREFIX .. "interruptible.", page = "castbar", group = L["Interruptible"],
     subgroup = L["Spell name"],
     key      = "nameTextColor", label = L["Spell name color"],
     defaults = { nameTextColor = { r = 1, g = 1, b = 1, a = 1 } },
     classColor = { source = "unit", unit = unit },
     extra    = { SkinRow(PREFIX .. "interruptible.nameTextColorFromSkin", L["Use the skin's color"], L["Spell name color"]) },
+}, STAMP)
+H.AddComposed(H.ColorPair{
+    prefix   = PREFIX .. "interruptible.", page = "castbar", group = L["Interruptible"],
+    subgroup = L["Background"],
+    key      = "bgColor", label = L["Background color"],
+    defaults = { bgColor = { r = 0, g = 0, b = 0, a = 0.5 } },
+    classColor = { source = "unit", unit = unit },
+    extra    = { SkinRow(PREFIX .. "interruptible.bgColorFromSkin", L["Use the skin's color"], L["Background color"]) },
 }, STAMP)
 H.AddComposed(H.BorderGroup{
     prefix   = PREFIX .. "interruptible.", page = "castbar", group = L["Interruptible"],
@@ -600,21 +602,18 @@ H.AddComposed(H.BorderGroup{
 -- Uninterruptible appearance ------------------------------------------
 H.AddComposed(H.BarGroup{
     prefix   = PREFIX .. "uninterruptible.", page = "castbar", group = L["Non-interruptible"],
-    subgroup = L["Bar"],
+    subgroup = L["Fill"],
     keys     = { barTexture = "statusBarTexture" },
     fromSkin = true,   -- "Use the skin's texture": statusBarTextureFromSkin, default true (X3)
     colorFromSkin = false,   -- a cast state (MC), as the interruptible block says
+    -- The unlocked placeholder draws the interruptible look only, and the preview-mode exception gives
+    -- KickCD no held state word, so the state tab's first color row says how to see this look: the
+    -- `miss` scenario (test and sim re-look 2026-12-09, TS-2). The composer's own sentence is kept,
+    -- and it appends the class-color note itself (compose minor 10, options-ui-§16).
+    tooltips = { barColor = L["The color the bar's fill is drawn in. Unlocking previews the interruptible look only: to see this one on your bar, lock the frames and run /kcd sim start miss."] },
     defaults = { barAlpha = 1, barTextureFromSkin = true,
                  barColor = { r = 0.85, g = 0.10, b = 0.10, a = 1 } },
     classColor = { source = "unit", unit = unit },
-}, STAMP)
-H.AddComposed(H.ColorPair{
-    prefix   = PREFIX .. "uninterruptible.", page = "castbar", group = L["Non-interruptible"],
-    subgroup = L["Background"],
-    key      = "bgColor", label = L["Background color"],
-    defaults = { bgColor = { r = 0, g = 0, b = 0, a = 0.5 } },
-    classColor = { source = "unit", unit = unit },
-    extra    = { SkinRow(PREFIX .. "uninterruptible.bgColorFromSkin", L["Use the skin's color"], L["Background color"]) },
 }, STAMP)
 H.AddComposed(H.ColorPair{
     prefix   = PREFIX .. "uninterruptible.", page = "castbar", group = L["Non-interruptible"],
@@ -623,6 +622,14 @@ H.AddComposed(H.ColorPair{
     defaults = { nameTextColor = { r = 1, g = 1, b = 1, a = 1 } },
     classColor = { source = "unit", unit = unit },
     extra    = { SkinRow(PREFIX .. "uninterruptible.nameTextColorFromSkin", L["Use the skin's color"], L["Spell name color"]) },
+}, STAMP)
+H.AddComposed(H.ColorPair{
+    prefix   = PREFIX .. "uninterruptible.", page = "castbar", group = L["Non-interruptible"],
+    subgroup = L["Background"],
+    key      = "bgColor", label = L["Background color"],
+    defaults = { bgColor = { r = 0, g = 0, b = 0, a = 0.5 } },
+    classColor = { source = "unit", unit = unit },
+    extra    = { SkinRow(PREFIX .. "uninterruptible.bgColorFromSkin", L["Use the skin's color"], L["Background color"]) },
 }, STAMP)
 H.AddComposed(H.BorderGroup{
     prefix   = PREFIX .. "uninterruptible.", page = "castbar", group = L["Non-interruptible"],

@@ -23,16 +23,16 @@ check in the WoW Forever theme names its client (`Client: Retail.`, `Client: WoW
 |---|---|---|---|
 | INSTALL-1 – 14 | Install, load and the launcher | both | First login, the store on disk, `/reload`, the schema validator, the two shape migrations, the minimap button and broker plugin |
 | SLASH-1 – 14, 25 | Slash commands | both | Bare `/kcd`, help, `list` / `get` / `set` / `reset` / `resetall`, value gates and clamps, verbs while disabled, the `debug` and `spells` sub-help rows (15 – 24 retired into SIM), feature verbs during a performance capture |
-| PANEL-1 – 39 | Settings panel | both | The tree, the Units page's band, rail and tabs, panel and slash sync, Defaults and Reset all, media dropdowns, the minimap checkbox, raw locale keys, the descriptor's folder name, item 020's layout on every page (31 – 36) |
+| PANEL-1 – 40 | Settings panel | both | The tree, the Units page's band, rail and tabs, panel and slash sync, Defaults and Reset all, media dropdowns, the minimap checkbox, raw locale keys, the descriptor's folder name, item 020's layout on every page (31 – 36), the Spells band in the library's List group (40) |
 | PROFILE-1 – 14 | Profiles | both | The Profiles page, switches, copies and resets, their debug lines, the `/kcd profile` verb |
 | STATE-1 – 15 | Enable, lock and visibility | both | The master switch and stand-down, lock and drag, `resetposition`, the four visibility modes |
-| COMBAT-1 – 11 | Combat | both | Settings refusals and the combat cover, debug dumps and diagnostics in combat, the protected-interrupt taint pass |
+| COMBAT-1 – 12 | Combat | both | Settings refusals and the combat cover, debug dumps and diagnostics in combat, the protected-interrupt taint pass, a confirmation popup's Yes refused in combat |
 | GRID-1 – 28 | Icon grid | both | Layout, cooldown swipe and text, GCD suppression, ready glow, render gating, the charges badge, the ticker owning time, the strip's tooltip above it, the icon tooltip beside the display, the any-cast glow on a friendly caster, the per-style glow knobs and their clamp, the glow through LibKa0s-Glow-1.0, the icon tooltip following its growth through the library, the grid strip placed by the library's place spec |
 | CAST-1 – 24 | Cast bar | both | A cast on the bar, auto-size, per-state colors, anchor modes, the drag strip, two bars at once, empowered casts, the strip's tooltip above it, flipping below at the screen's top, the primary anchor on an empty grid (17 – 18 retired into SIM), the class colors in the preview and after a swap, the bar strip placed by the library's place spec |
 | FOCUS-1 – 19 | Focus tracking | both | The second instance, independent gating, link, unlink, copy styling, per-unit alpha and tint |
 | LABEL-1 – 17 | Text label | both | Every label control, visibility follow, the drag strip clearing the label, rapid changes, the class color in the preview and after a target or focus swap |
 | SPELLS-1 – 24 | Spell lists | both | Spec, talent and pet rebuilds, the Spells page and `/kcd spells`, resets, racials, the two ids the 2026-11-15 seed check corrected, WoW Forever's default lists, its ranks as one row, Feral Charge's forms an existing Forever profile's seed, the Forever add gate and the Forever Spells page and words |
-| SIM-1 – 23 | Simulator | both | `/kcd sim`: the duration probe, the party of sample characters, refusals, the four scenarios, the docked sim strip on the grids and a free cast bar, auto-stops, destructive refusals, stand-down, diagnostics, the step panel pinned up for the session, target and focus casting together, the step delay slider, a slow pace keeping the story, the Master controls Sim mode box, the box ticked while the step panel is open or a sim runs, every start path showing the step panel, the party read from the library alone, the sim strip docked on the hidden drag strip |
+| SIM-1 – 25 | Simulator | both | `/kcd sim`: the duration probe, the party of sample characters, refusals, the four scenarios, the docked sim strip on the grids and a free cast bar, auto-stops, destructive refusals, stand-down, diagnostics, the step panel pinned up for the session, target and focus casting together, the step delay slider, a slow pace keeping the story, the Master controls Sim mode box, the box ticked while the step panel is open or a sim runs, every start path showing the step panel, the party read from the library alone, the sim strip docked on the hidden drag strip, the spell-list resets refusing during a session, a pushed-back cast |
 | DIAG-1 – 49 | Debug and diagnostics | both | `/kcd debug` subcommands, the report verbs in the console with one chat pointer, the traces, the console and its chrome, the perf panel, `/kcd diagnostics`, resizing the console, copy window and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own Slash and Lifecycle lines, state lines at enable, Clear re-arming the gates, the interrupt dump's secret sentinel, no line under any window title, the library windows' header band, their settings marks opening KickCD's panel |
 | DEGRADED-1 – 17 | Library-absent install | both | `libs/LibKa0s` renamed aside: fallbacks, refusals, the shared cause clause, restore, plain sub-help rows, the interrupt dump's sentinel, the HUD on its stored picks, the reports in chat |
 | SKIN-1 – 50 | Skins | both | The skinning rollout: Ka0s Default's one HUD change (O2), the one-time reset per profile, the Skin tab, each skin live on the HUD, the "Use the skin's ..." boxes, the settings pages and tool surfaces on the skin, the font and texture overrides, Ignore fonts (the HUD included), EllesmereUI on and off, the copy, profiles, combat, the first-run skin picker and its preview, Apply, gear, stand-down, combat and cross-addon queue, then LibKa0s v1.82.0: the Font outline, From skin flags and their one-time step, `/kcd skin`, HUD and window width parity, picked HUD fonts kept off the skin, a stored pick of the deleted Friz, the skin list closing on an outside press, the Spells page's icons cropped and edged, the round 6 picker copy and its unlock eye, the Font shadow row following its skin box, the charges badge's shadow |
@@ -273,15 +273,15 @@ you had before the update is still yours.
 - **PANEL-6. Rail tooltips.** Hover each rail entry → a tooltip saying what the entry holds. Result: pass (owner-marked 2026-10-10)
 - **PANEL-7. Each entry remembers its tab.** Cast bar → Font, then Icons, then Cast bar → opens on Font.
   Text Label → Placement, Icons, Text Label → opens on Placement. Result: pass (owner-marked 2026-10-10)
-- **PANEL-8. The tab strips.** General → `Master controls | Units`; Grid → Icons → `Sizing | Layout |
-  Visual states | Border | Annotations | Ready glow`; Grid → Cast bar → `General | Size and position |
-  Icon | Font | Spell name | Cast time | Interruptible | Non-interruptible`; Grid → Text Label →
-  `General | Placement | Font`; Spells → one tab, `Spell list`, with the spec picker and Add spell
-  above it; Profiles → no strip. No tab name appears twice on a page. The table in
-  [settings-panel.md](settings-panel.md) is the reference. Result: pass (owner-marked 2026-10-10)
-- **PANEL-9. Headings.** Icons → Annotations shows `Icon`, `Font`, `Charges`; Cast bar → Size and
-  position shows `Size`, `Position`; Interruptible and Non-interruptible each show `Bar`,
-  `Background`, `Text`, `Border`. No page draws a heading that repeats its tab's name. Result: pass (owner-marked 2026-10-10)
+- **PANEL-8. The tab strips.** *Superseded, not a live step.* It described the pre-item-020 strips
+  (`General → Master controls | Units`, the Grid page's Icons and Cast bar tabs). The strips are now
+  checked by PANEL-31 (General), PANEL-33 (Icons), PANEL-34 (Cast bar), PANEL-35 (Text label) and
+  PANEL-36 (Spells), with [settings-panel.md](settings-panel.md) as the reference. Marked superseded
+  by the settings rework 2026-12-09 (S2); its 2026-10-10 pass covered the retired layout.
+- **PANEL-9. Headings.** *Superseded, not a live step.* It described the pre-item-020 headings
+  (`Icon`, `Font`, `Charges` under Annotations; `Bar`, `Background`, `Text`, `Border` on the state
+  tabs). The headings are now checked by PANEL-33 and PANEL-34. Marked superseded by the settings
+  rework 2026-12-09 (S2); its 2026-10-10 pass covered the retired layout.
 - **PANEL-10. Class color beside every swatch.** Every color swatch has a `Use class color` checkbox
   right of it on the same line. Tick one → the surface takes a class color and the swatch stays
   enabled (its opacity still applies). Against an NPC boss the cast bar and label keep the stored color,
@@ -367,15 +367,16 @@ you had before the update is still yours.
   icon prune); this only proves nothing broke. `tests/test_options_panel.lua` pins the field and
   that `info` is declared exactly when an `O.IdList` is drawn. `/kcd debug off`. Result: pass (owner-marked 2026-10-10)
 
-- **PANEL-31. General after item 020.** Open General → two tabs, `Master controls` and `Skin`
-  (SKIN-4), and no `Units` tab. Hover Defaults → it says it restores the Master controls tab and also resets both units'
+- **PANEL-31. General after item 020.** Open General → three tabs, in this order: `Master controls`,
+  `Simulator` (SIM-15) and `Skin` (SKIN-4), Skin last, and no `Units` tab. Hover Defaults → it says it restores the Master controls and Simulator tabs and also resets both units'
   *Enable this unit* and Focus's *Link to Target*, which sit in the Units page's band. Hover General
   visibility → *"When KickCD's displays (icon grids, cast bars and labels) are shown. Enable KickCD
   still wins: off hides everything."*; its list reads `Always`, `In combat`, `When the tracked unit is
   casting`, `When the tracked unit is casting an interruptible spell`. Hover Lock frame → the
   library's unlocked-is-the-preview sentence (*"... this is the addon's test mode."*). Set General
   visibility to a non-default value, `/reload` → still set (`/kcd get visibility`). (Amended by
-  KC-05, 2026-10-29: the Skin tab.) Result: pass (owner-marked 2026-10-30)
+  KC-05, 2026-10-29: the Skin tab.) Rewritten by the settings rework 2026-12-09 (D1, Simulator ahead
+  of Skin): the 2026-10-30 pass covered the two-tab strip. Result:
 - **PANEL-32. The Units page's band.** The tree reads **General · Units · Spells · Profiles** (no
   *Grid*). Open Units with Target in the band → one row: `[Unit] [Enable this unit]`, the enable at the
   same height as the picker's control. Pick Focus → `[Unit] [Enable this unit] [Link to Target] [Copy
@@ -411,22 +412,28 @@ you had before the update is still yours.
   overridden slider), `Position` (the X / Y offset tooltips end `(positive = right)` / `(positive =
   up)`), `Spell icon` (`Icon position` | `Icon size (px)`; Icon position's tooltip ends *"Off hides the
   icon; so does Icon size 0."*). Text → `Spell name`, `Cast time`, `Font (both texts)` with `Cast time
-  color` and `Use the skin's font`. Interruptible and Non-interruptible → `Bar` (with `Use the skin's
-  texture`), `Background`, `Spell name`, `Border` (with `Use the skin's border`). Hover the
+  color` and `Use the skin's font`; hover `Show spell name` → its tooltip says the color is set under
+  Spell name on the Interruptible and Non-interruptible tabs. Interruptible and Non-interruptible →
+  `Fill` (with `Use the skin's texture`), `Spell name`, `Background`, `Border` (with `Use the skin's
+  border`), in that order. Hover the
   rail entry → *"The cast bar: size and position, text, and the colors for casts you can and cannot
   interrupt."* Change one row on each tab, `/reload` → each value kept. (Amended by KC-05, 2026-10-29:
   the five `Use the skin's ...` boxes, SKIN-7. Amended by FS-KC-FLIP: the Font block gains `Use the
   skin's color` and `Use the skin's shadow`, and each state's Background, Spell name and Border a `Use
-  the skin's color`, SKIN-38.) Result: Passed (owner, 2026-11-02)
+  the skin's color`, SKIN-38.) Rewritten by the settings rework 2026-12-09 (D3, D4: the state tabs'
+  first block is `Fill` and `Spell name` precedes `Background`; the Show spell name pointer): the
+  2026-11-02 pass covered the old order. Result:
 - **PANEL-35. Units > Text label after item 020.** The rail entry reads `Text label`; its Font tab
-  ends in `Use the skin's font` (SKIN-7). Placement →
+  ends in `Use the skin's font` (SKIN-7), and its color row reads `Font color` | `Use class color`,
+  with the companion `Use the skin's color` naming *Font color* in its tooltip. Placement →
   `Position` (`Attach to` alone, `Attached widget anchor point` | `Label anchor point`, `X offset (px)`
   | `Y offset (px)`) then `Alignment` (`Horizontal alignment` | `Vertical alignment`, `Rotation
   (degrees)`). Hover `Attached widget anchor point` → it says *"the widget chosen in Attach to"*. With
   Focus linked and picked → Text label > General shows `Label text` above the note; rename Focus's
   label → the Focus tag on screen changes, Target's does not, Focus stays linked. Swap the two anchor
   points' values, `/reload` → kept, and the label sits where they say. (Amended by KC-05, 2026-10-29:
-  the `Use the skin's font` box.) Result: pass (owner-marked 2026-10-30)
+  the `Use the skin's font` box.) Amended by the settings rework 2026-12-09 (Q2: the color row reads
+  `Font color`, not `Label color`): the 2026-10-30 pass covered the old label. Result:
 - **PANEL-36. Spells after item 020.** The picker above the list is captioned `Class and
   specialization`; picking an entry still switches the list. `/kcd reset icons`, `/kcd reset castbar`
   and `/kcd reset label` → each redirect names `Units > Icons'`, `Units > Cast bar's` and `Units > Text
@@ -446,6 +453,15 @@ you had before the update is still yours.
   pick a style. Both pull-outs are the skinned `Ka0sMedia_*` lists: each row shows its own face or
   swatch, the closed row keeps it, and the HUD redraws. `/reload` → both picks stick, with no Lua
   error. Result:
+- **PANEL-40. The Spells band in the library's List group (LibKa0s v1.130.0 re-vendor, `2de9f1e`,
+  OptionsHeader minor 2).** Open Spells → the **Class and specialization** picker sits over the **Add a
+  spell** box with the same gap as before, the band is no taller, and the *Spell list* tab strip and
+  the rows start under it. Type `abc` in the box and press Enter → the status line answers under the
+  box, readable and not under the tab strip. Pick another spec from the picker, then pick yours back →
+  each pick re-renders the page once: one picker, one add box, the rows of the picked spec, no doubled
+  or orphaned control. Open General, then Spells again → the band draws the same. Fail: a picker or
+  add box missing, doubled or left behind after a spec change, a status line clipped or hidden, or a
+  Lua error. Result:
 
 ## PROFILE
 
@@ -590,6 +606,18 @@ you had before the update is still yours.
   a hostile caster targeted mid-cast and a second on focus, then again in a Mythic+ key or raid
   encounter → no Lua error; the cast record reads as types; `notInterruptible` in the `interrupt` lines
   reads `<secret>` where the client hides it; charges may read `<secret>`. Result: pass (owner-marked 2026-10-10)
+- **COMBAT-12. A confirmation opened before the pull refuses its Yes in combat (LibKa0s v1.130.0
+  re-vendor, `08c934d`, Options minor 41's `O.RefuseInCombat`).** Out of combat, `/kcd debug on` and
+  `/kcd set units.target.castbar.enabled false`. General → Master controls → **Reset all settings** →
+  leave the popup open, pull a dummy, then click **Yes** → nothing resets (`/kcd get
+  units.target.castbar.enabled` still answers false), chat prints one gray `settings are locked during
+  combat — changes are refused until it ends` line, and the console shows `[Cfg] reset all refused (in
+  combat)`. Leave combat. On the Spells page untick one spell, then **Defaults** → leave the popup
+  open, pull again, **Yes** → the spell stays unticked, one gray line again, and the console shows
+  `[Cfg] defaults spells refused (in combat)`. Leave combat and accept each popup again → each resets
+  as before (PANEL-18; `/kcd reset units.target.castbar.enabled` if Reset all was not run). Fail: a
+  reset that runs in combat, no gray line, a gray line per click within one combat, or a Yes refused
+  out of combat. Result:
 
 ## GRID
 
@@ -975,7 +1003,7 @@ you had before the update is still yours.
   control is labeled `Rotation (degrees)` and `/kcd get units.target.label.style.rotation` echoes
   `45 deg`; neither shows an empty box where a degree sign used to be. Result: pass (owner-marked 2026-10-10)
 - **LABEL-7. Font.** Change Font, Font size and Font flags → the label redraws each time. Result: pass (owner-marked 2026-10-10)
-- **LABEL-8. Label color.** Untick `Use the skin's color`, pick a bright color → the text changes; switch
+- **LABEL-8. Label color.** Untick `Use the skin's color`, pick a bright `Font color` → the text changes; switch
   Attach to → the color stays. Amended by FS-KC-FLIP: the swatch is not read while the box is ticked. Result: Passed (owner, 2026-11-02)
 - **LABEL-9. An unlinked Focus label.** Unlink Focus, set its text to "Kick this" and change its rotation
   (or its color, with `Use the skin's color` unticked) → Target's label is unaffected; both show their own text and style; positions are
@@ -1191,6 +1219,14 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   badge on your kick, counting 2 -> 1 -> 0 with the recharge swipe, and back to 2 on the expire step.
   `/kcd sim stop`, then `/kcd sim start miss` → the cast bar shows the uninterruptible cast colors, then
   the interruptible ones after the shield breaks. Result: pass (owner, 2026-10-23)
+  Amended 2026-12-09 (test and sim re-look, TS-4): `miss` has two more steps. After "Shadowcaster casts
+  again" your kick is refused on cooldown as before; then "Shadowcaster's shield goes up" → the cast bar
+  takes the uninterruptible colors mid-cast, and the next kick prints *Shadowcaster's cast is
+  uninterruptible.* and leaves the cast running until "Shadowcaster's cast completes". Fail: the bar
+  keeping the interruptible colors after the shield goes up, a kick that lands through it, or the cast
+  ending before the completion step. Then `/kcd config` → Units → Cast bar → **Non-interruptible** →
+  hover **Bar color** → its tooltip names `/kcd sim start miss` as the way to see this look (TS-2), and
+  the **Interruptible** tab's Bar color tooltip does not. Result:
 - **SIM-12. The `leave` scenario, and the docked strip on the grids (KC-08; AD-88-KC, LibKa0s#88,
   reversing D-13).** `/kcd sim start leave` → after Mockshield (Valeera before AD-87-KC) leaves, the focus bar clears and the
   target bar picks up Bonecaller's cast mid-way, and your kick interrupts it. While it runs, a cyan
@@ -1210,6 +1246,13 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   idle with the close mark, and the mark closes it. Fail: a close mark, Escape taking it down, or the
   panel closing on its own mid-session; or, after the stop, no close mark or Escape leaving the idle
   panel up. Result: Owner reported pass, 2026-10-31
+  Amended 2026-12-09 (LibKa0s v1.130.0 re-vendor, `44743a8`, Sim minor 8's `d.panel.close =
+  "session"`): the pin is the library's now, and the host's own (`Host.PinPanel`) is gone. While the
+  session runs the step panel's **settings mark** sits in the top-right corner the close mark leaves;
+  after the stop the close mark takes that corner back and the settings mark returns to its usual place.
+  The 2026-10-31 pass was made against the host's pin, which this change deleted, so it does not carry
+  over. Fail, besides the above: no settings mark while pinned, a settings mark off that corner, or the
+  two marks overlapping after the stop. Result:
 - **SIM-14. The `pull` scenario casts on the target and the focus together (SF-KC-1).**
   `/kcd sim start pull` and step through → after Shadowcaster's cast, the step "Bonecaller starts a cast
   beside it" puts a cast on the focus bar while the target bar still runs; your kick ends the target's
@@ -1218,7 +1261,7 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   Amended 2026-11-18 (AD-87-KC, LibKa0s#87): the focus's kick is now Sampleblade's (SIM-20).
   Result: pending
 - **SIM-15. The Simulation step delay slider paces the run (R3-SIM-KC).** `/kcd config` → General →
-  the **Simulator** tab (after Skin) holds one slider, **Simulation step delay (seconds)**, at 1, from
+  the **Simulator** tab (before Skin) holds one slider, **Simulation step delay (seconds)**, at 1, from
   0.5 to 10 in steps of 0.5, with a tooltip naming `/kcd sim` and the next step. Set it to 4, then
   `/kcd sim start pull` → each step plays about 4 s after the one before. While it plays, drag the
   slider to 1 → the step already waiting keeps its 4 s, and every step after it comes about 1 s apart.
@@ -1302,6 +1345,21 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   the cast bar. Change the Target spell list mid-session (add a spell) → the strip follows the grid's
   new width. `/kcd sim stop` → every strip goes. Fail: a cyan strip over the label, the icons or the
   cast bar, one off the screen's top, one left behind after the stop, or a Lua error. Result:
+- **SIM-24. The spell-list resets refuse while a session runs (test and sim re-look 2026-12-09, TS-1; H5).**
+  `/kcd lock`, `/kcd sim start pull`, and while it plays: `/kcd spells reset` → *End the simulation first
+  (/kcd sim stop).* prints and the list is unchanged; `/kcd spells resetall` → the same line, nothing
+  reset; `/kcd config` → Spells → **Defaults** → **Yes** → the same line in chat, and the page's rows are
+  unchanged. The session keeps playing through all three. `/kcd sim stop`, then each of the three again
+  → each resets as before. Fail: a reset that runs during the session, a refusal that stops the session,
+  or a reset refused once the session has stopped. Result:
+- **SIM-25. A cast pushed back in the `boss` scenario (test and sim re-look 2026-12-09, TS-3).**
+  `/kcd lock`, open the step panel with `/kcd sim`, pick `boss` and play it step by step from the
+  panel. At "Hollow King: cast 4" the target bar starts filling; at the next
+  step, "Hollow King's cast is pushed back", the bar's fill steps back (the cast now ends a second
+  later) and its time text grows by a second. Your kick at the next step still ends the cast. Let a
+  second run play on its own at a **Simulation step delay** of 4 → the pushed-back cast is still on the
+  bar when the kick lands. Fail: a bar that does not move at the pushback, a cast that ends at its old
+  end, or a Lua error. Result:
 
 ## DIAG
 
@@ -1683,7 +1741,7 @@ after each check. Every check also fails on a Lua error or a taint warning.
   → every **Use the skin's ...** box on Units > Icons, Cast bar and Text label is ticked for both
   units, and the HUD looks as SKIN-1 describes. Untick one, then Profiles → Reset Profile → ticked
   again. Delete `SkinNew`. Result: pass (owner-marked 2026-10-30)
-- **SKIN-4. The Skin tab (KC-01).** General → the strip reads `Master controls | Skin`, Skin last
+- **SKIN-4. The Skin tab (KC-01).** General → the strip reads `Master controls | Simulator | Skin`, Skin last
   (there is no Keybindings tab). Skin shows a **Skin source** heading over *Ka0s skins* (on) and
   *EllesmereUI* (disabled with a line saying why, unless EllesmereUI is loaded and can skin this
   addon), a **Look** heading over the nine skins three to a line, each with its color swatches, a
@@ -2196,6 +2254,16 @@ On 2026-11-24 the owner reported that these checks passed on their smoke sheet (
 The LibKa0s v1.124.0 re-vendor run (RV124A-KC of Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`) moves the icon tooltip's placement, growth re-placement and owner-checked hide onto LibKa0s-Tooltip-1.0 minor 2 (`PlaceOr`, `FollowGrowth`, `HideFor`), retiring the module's own size hook. It adds GRID-27. Owed: GRID-24, GRID-27.
 
 The same run's PS-KC (LibKa0s#120, WidgetsDragHandle 18, Widgets 31) hands both drag strips' placement and width to the library's place spec, on a block spanning the display and the label and anchored cast bar beside it, and docks the sim strip `dock = "anchor"` on the drag strip: it adds GRID-28, CAST-24 and SIM-23, and SIM-12's expected strip (along the grid's top edge, above its label, as wide as the grid) still holds by default. Owed: GRID-28, CAST-24, SIM-23.
+
+The test and sim mode re-look of 2026-12-09 (`docs/test-sim/2026-12-09/`) refuses the three spell-list resets during a session (TS-1) and pushes back the `boss` scenario's fourth cast (TS-3), and raises a shield mid-cast in `miss` (TS-4), with the Non-interruptible *Bar color* tooltip pointing there (TS-2): it adds SIM-24 and SIM-25 and amends SIM-11. Owed: SIM-11, SIM-24, SIM-25.
+
+The LibKa0s v1.130.0 re-vendor run (LG of Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`,
+`docs/revendor/2026-12-09-v1.130.0/`) refuses the Yes of the *Reset all settings* and Spells
+*Defaults* popups in combat when the popup was opened before the pull (`08c934d`,
+`O.RefuseInCombat`), hands the step panel's session pin to the library (`44743a8`, `d.panel.close =
+"session"`: while pinned the settings mark takes the close mark's corner) and draws the Spells band
+into the library's List group (`2de9f1e`): it adds COMBAT-12 and PANEL-40 and amends SIM-13, whose
+owner pass is withdrawn. Owed: SIM-13, COMBAT-12, PANEL-40.
 
 ## Help glyph (2026-11-27)
 

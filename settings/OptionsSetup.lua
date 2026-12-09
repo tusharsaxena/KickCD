@@ -461,6 +461,10 @@ if not lib then
             Pending = function() return false end,
         }
     end
+    -- The published combat refusal (LibKa0s v1.130.0, Options minor 41, options-ui-§2). No library,
+    -- no settings page and no combat lock to refuse by: false, so a caller goes on as it would
+    -- out of combat, and nothing is printed.
+    Helpers.RefuseInCombat = function() return false end
     -- A label's font (LibKa0s v1.85.0, OptionsWidgets minor 43), owed by every Options stub. No
     -- library, no widget to set it on.
     Helpers.LabelFont      = function() end

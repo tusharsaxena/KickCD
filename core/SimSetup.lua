@@ -1,6 +1,7 @@
 local addonName, NS = ...
 -- core/SimSetup.lua — the simulator's answer seam, on LibKa0s-Sim-1.0 (library-stack-§7; KickCD#38,
--- LibKa0s#54; the host contract H1-H10 is in the vendored LibKa0s's docs/api/Sim/, version 2.3.5).
+-- LibKa0s#54; the host contract H1-H10 is in the vendored LibKa0s's docs/api/Sim/, in the document
+-- whose minors match libs/LibKa0s/Sim*.lua).
 -- Modeled line for line on BankLedger's core/SimSetup.lua.
 --
 -- THE SEAM. At load, straight after core/Compat.lua and before any other file can read a member

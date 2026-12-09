@@ -340,7 +340,7 @@ Total.
 - the link row repaints structurally only when the link actually changes
 - CopyStyling onto an already-unlinked Focus still refreshes the panels once
 
-### test_schema.lua (42)
+### test_schema.lua (44)
 
 - Settings.Schema is assembled from the settings/* files
 - Validate reports 0 errors on the shipped schema
@@ -355,6 +355,8 @@ Total.
 - every label-panel row's default is a member of its static values list
 - PartitionUnitRows splits alwaysPerUnit rows from styled rows
 - debug console stays session-only: it is a row, and it never reaches the db
+- Show spell name's tooltip points to where the spell name's color is set
+- Non-interruptible > Fill's Bar color tooltip names /kcd sim start miss as the way to see the look
 - Text label > Placement pairs the attached widget's point first, then the label's
 - every pinned tab draws its subsection headings in the designed order
 - every page partitions into the designed tab strip, in strip order
@@ -695,7 +697,7 @@ Total.
 - Host.DelayAfter reads the sim.stepDelay setting, else a step's wait, else 1 s (R3-SIM-KC)
 - Sim run: waits the sim.stepDelay setting between steps, and a change lands from the next step (R3-SIM-KC)
 
-### test_sim_interference.lua (12)
+### test_sim_interference.lua (13)
 
 - Sim interference: a REAL PLAYER_REGEN_DISABLED stops with `combat`, and real combat stays
 - Sim interference: a REAL PLAYER_ENTERING_WORLD stops with `world`
@@ -705,12 +707,13 @@ Total.
 - Sim interference: unticking Lock frame (Store.Set locked false) stops with `unlocked`
 - Sim interference: /kcd unlock, /kcd toggle and NS.ToggleLock refuse while a session runs
 - Sim interference: /kcd resetall refuses while a session runs, and KickCDDB is unchanged
+- Sim interference: the spells resets and the Spells Defaults popup refuse while a session runs
 - Sim interference: /kcd disable stops the session FIRST, before any module suspends
 - Sim interference: a REAL target change and a REAL cast start are absorbed
 - Sim interference: the watch target registers only while a session runs
 - Sim diagnostics: the sim section says idle, then names the running session
 
-### test_sim_drivers.lua (28)
+### test_sim_drivers.lua (31)
 
 - SimDrivers: the module publishes DRIVERS and EVENTS, one EVENTS row per driver
 - TOC: modules/SimDrivers.lua loads between modules/SimWorld.lua and modules/Sim.lua
@@ -722,6 +725,9 @@ Total.
 - SimDrivers CastStart: an uninterruptible cast, shown on no unit, fires nothing
 - SimDrivers ChannelStart: fires UNIT_SPELLCAST_CHANNEL_START with (unit, castGUID, spellID)
 - SimDrivers Interruptible: flips the flag and fires UNIT_SPELLCAST_INTERRUPTIBLE
+- SimDrivers Delay: lengthens the held cast and fires UNIT_SPELLCAST_DELAYED per unit showing it
+- SimDrivers Delay: a channel fires UNIT_SPELLCAST_CHANNEL_UPDATE; no cast fires nothing
+- SimDrivers Delay: a pushed-back cast runs to its new end, not the old one
 - SimDrivers Kick (a): no cast narrates, fires nothing, and answers `no cast`
 - SimDrivers Kick (b): an uninterruptible cast narrates and fires nothing
 - SimDrivers Kick (d): lands: cooldown, then SUCCEEDED, SPELL_UPDATE_COOLDOWN and INTERRUPTED per unit
@@ -751,7 +757,7 @@ Total.
 - SimScenario: the panel's idle preview lists exactly the first scenario's step labels
 - Sim e2e pull: combat, both bars, your kick, the party's kicks, the CC's GCD, a death
 - Sim e2e boss: your kick's charges go 2 -> 1 -> 0, and the expire step brings both back
-- Sim e2e miss: the shield refuses a kick, breaks, the kick lands, the next cast completes
+- Sim e2e miss: the shield refuses a kick, breaks, the kick lands, the shield comes up, the cast completes
 - Sim e2e leave: the roster update reaches no handler; the target swap snaps onto the cast
 - Sim e2e auto-run: `start pull` plays every step at the step delay, then FINISHED
 - Sim pace: at a step delay of 4 s no kick lands on a cast that has already run out
@@ -818,7 +824,7 @@ Total.
 - Client shape: each per-client feature's answer is the running client's
 - Client shape: docs/smoke-tests.md names each theme's client and carries the WoW Forever theme
 
-### test_sim_marker.lua (22)
+### test_sim_marker.lua (23)
 
 - sim marker: modules/SimStrip.lua loads straight after modules/SimScenario.lua, before Diagnostics
 - sim marker: the strip's line is in the locale
@@ -841,6 +847,7 @@ Total.
 - sim marker: the panel stays up across the session's steps
 - sim marker: a stop gives the idle panel its close mark back
 - sim marker: a stop puts the panel back on UISpecialFrames, once
+- sim marker: the pin is the library's, d.panel.close = "session" (Sim minor 8)
 - sim marker: PS-KC: a layout pass mid-session places the drag strip's stack, though it is hidden
 
 ### test_sim_checkbox.lua (13)
@@ -1319,7 +1326,7 @@ Total.
 - AutoSizeLong matches on-screen extents for frames at different scales
 - AutoSizeLong accounts for scale INHERITED from a parent frame
 
-### test_castbar_frame.lua (60)
+### test_castbar_frame.lua (61)
 
 - EnsureFrame builds the full widget stack once and reuses it
 - EnsureFrame creates BOTH state bars and both backgrounds
@@ -1331,6 +1338,7 @@ Total.
 - Start renders the cast name into the bar's FontString
 - Start applies the user's name truncation
 - Start blanks the name entirely when showName is off
+- Start renders a record with no name without error and draws an empty name
 - Start pushes the cast's icon texture onto the icon widget
 - a CAST fills the bar 0 -> total
 - a CHANNEL drains the bar total -> 0
@@ -1561,13 +1569,14 @@ Total.
 - Spells editor spec change also tracks a class it can render
 - Spells editor exposes specs in Blizzard's order, not numeric order
 
-### test_settings_spells_editor.lua (40)
+### test_settings_spells_editor.lua (41)
 
 - the Add-spell popup appends a validated spell to the selected list
 - input the spell DB does not resolve is refused and nothing is added
 - re-adding a spell already in the list re-enables it in place
 - adding to a spec the user has never customized lazy-creates its list
-- the band stacks the picker over the add box, each on its own row
+- the band stacks the picker, a 6px gap and the add box in the library's List group
+- a re-render from the picker's own callback does not release the picker under it
 - the chrome band reserves room for the status line it writes refusals on
 - an Icon in a row lines its ART up with the checkbox, not its frame
 - a spell the Cooldown Manager does not track is tagged before the click
@@ -1645,6 +1654,15 @@ Total.
 - SpellInput.Admissible has no opinion off the live pair or without the viewer API
 - Database:AddSpell refuses a class token no client or default knows
 
+### test_refuse_in_combat.lua (6)
+
+- out of combat, Reset all settings' Yes resets the profile
+- out of combat, the Spells page's Yes rebuilds the selected spec
+- in combat, Reset all settings' Yes writes nothing
+- in combat, the Spells page's Yes leaves the list as it was
+- in combat, the library refuses the Reset all settings press: no popup, one line
+- the host reaches the published refusal, never the library's internal name
+
 ### test_settings_widgets.lua (20)
 
 - the settings helpers are published for testing
@@ -1668,7 +1686,7 @@ Total.
 - TitleCaseToken returns an empty string for nil rather than erroring
 - every shipped class token produces a non-empty display name
 
-### test_options_panel.lua (32)
+### test_options_panel.lua (33)
 
 - the canvas frame carries OnCommit, OnDefault and OnRefresh from the library
 - OnDefault reaches a defaultsOnClick parked AFTER the panel is built
@@ -1700,6 +1718,7 @@ Total.
 - libs/LibKa0s/Options.lua takes no locale override, so none can be mis-passed
 - OptionsSetup: the Options descriptor is told the FOLDER name, and `info` is declared iff an IdList draws it
 - General's Reset all settings tooltip says it is the same act as Profiles -> Reset Profile
+- the General page's strip reads Master controls, Simulator, Skin, with Skin last
 - the panel's schema reader hands back a stored FALSE as false, not nil
 - the landing page is drawn by the library's BuildLandingPage, logo and commands
 
@@ -1710,7 +1729,7 @@ Total.
 - the degraded stub keeps the global reset real
 - the degraded stub opens no panel and says so once
 - the linked-Focus note is plain text naming the band's Link to Target
-- the General page draws Master controls, the Skin and Simulator tabs, with no empty Units tab
+- the General page draws Master controls, the Simulator and Skin tabs, with no empty Units tab
 - a linked Focus page draws the full strip and only the link note, plus its alwaysPerUnit rows
 - the Units band is one row: picker and enable, plus link and copy for Focus
 - the band's acts carry each row's label and body, and the copy act its own
@@ -1963,7 +1982,7 @@ Total.
 
 - glyphs: display strings use only characters every shipped skin face draws
 
-### test_prose.lua (15)
+### test_prose.lua (16)
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
@@ -1979,6 +1998,7 @@ Total.
 - prose self-test: the scan and the refusals read the added exclusions through one reader
 - prose self-test: a narrowing is refused by what it suppresses, not by how it is written
 - prose self-test: the disclosure names what each entry suppressed, and says when it is bounded
+- prose self-test: the seed-research, test-sim and settings-rework bundles are skipped, docs/testing.md is not
 - prose self-test: a malformed waived is a failure, not a silence
 
 ### test_slash_style.lua (10)
@@ -2368,7 +2388,7 @@ Total.
 | test_event_routes.lua | 13 |
 | test_locale.lua | 17 |
 | test_units.lua | 26 |
-| test_schema.lua | 42 |
+| test_schema.lua | 44 |
 | test_schema_store.lua | 10 |
 | test_database.lua | 27 |
 | test_color_shape.lua | 28 |
@@ -2384,13 +2404,13 @@ Total.
 | test_sim_seam.lua | 9 |
 | test_sim_world.lua | 17 |
 | test_sim_session.lua | 22 |
-| test_sim_interference.lua | 12 |
-| test_sim_drivers.lua | 28 |
+| test_sim_interference.lua | 13 |
+| test_sim_drivers.lua | 31 |
 | test_sim_e2e.lua | 13 |
 | test_sim_clients.lua | 20 |
 | test_probe.lua | 23 |
 | test_client_shape.lua | 9 |
-| test_sim_marker.lua | 22 |
+| test_sim_marker.lua | 23 |
 | test_sim_checkbox.lua | 13 |
 | test_sim_start_panel.lua | 9 |
 | test_sample_names.lua | 3 |
@@ -2417,7 +2437,7 @@ Total.
 | test_unitlabel_apply.lua | 26 |
 | test_castbar.lua | 8 |
 | test_castbar_helpers.lua | 33 |
-| test_castbar_frame.lua | 60 |
+| test_castbar_frame.lua | 61 |
 | test_castbar_skin.lua | 49 |
 | test_castbar_debug.lua | 19 |
 | test_debug_secrets.lua | 8 |
@@ -2426,11 +2446,12 @@ Total.
 | test_cooldowns_refresh.lua | 10 |
 | test_settings_log.lua | 20 |
 | test_settings_spells.lua | 4 |
-| test_settings_spells_editor.lua | 40 |
+| test_settings_spells_editor.lua | 41 |
 | test_settings_spells_grid.lua | 5 |
 | test_spell_registry.lua | 30 |
+| test_refuse_in_combat.lua | 6 |
 | test_settings_widgets.lua | 20 |
-| test_options_panel.lua | 32 |
+| test_options_panel.lua | 33 |
 | test_options_panel_degraded.lua | 11 |
 | test_skinsetup.lua | 14 |
 | test_skin_settings.lua | 15 |
@@ -2448,7 +2469,7 @@ Total.
 | test_version.lua | 3 |
 | test_source_style.lua | 3 |
 | test_glyphs.lua | 1 |
-| test_prose.lua | 15 |
+| test_prose.lua | 16 |
 | test_slash_style.lua | 10 |
 | test_slash.lua | 53 |
 | test_slash_degraded.lua | 22 |
@@ -2473,4 +2494,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1979** |
+| **Total** | **1996** |

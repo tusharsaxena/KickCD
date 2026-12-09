@@ -292,6 +292,7 @@ local SUITES = {
     "test_settings_spells_editor",
     "test_settings_spells_grid",
     "test_spell_registry",
+    "test_refuse_in_combat",
     "test_settings_widgets",
     "test_options_panel",
     "test_options_panel_degraded",

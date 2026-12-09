@@ -412,8 +412,7 @@ end
 --- (debug-logging-§10). Refused in combat, as the library's page reset is, and
 --- named in the library's one `[Cfg] defaults grid/<entry> refused (in combat)` line.
 function Helpers.RestoreGridSection(ctx)
-    if Helpers.__combatRefused
-        and Helpers.__combatRefused("defaults", "grid", ctx and ctx.activeSection or "?") then return end
+    if Helpers.RefuseInCombat("defaults", "grid", ctx and ctx.activeSection or "?") then return end
     local entry = gridEntries[ctx and ctx.activeSection]
     if not entry then return end
     local Store = NS.Settings.Store
@@ -434,7 +433,7 @@ end
 --- `[Cfg] section <key> refused (in combat)` line.
 --- @return boolean  whether the entry was selected
 function Helpers.SelectSection(key, tabKey)
-    if Helpers.__combatRefused and Helpers.__combatRefused("section", key) then return false end
+    if Helpers.RefuseInCombat("section", key) then return false end
     local ctx = gridCtx
     if not (ctx and gridEntries[key]) then return false end
     stashTab(ctx)
