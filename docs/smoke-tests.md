@@ -23,10 +23,10 @@ check in the WoW Forever theme names its client (`Client: Retail.`, `Client: WoW
 |---|---|---|---|
 | INSTALL-1 – 14 | Install, load and the launcher | both | First login, the store on disk, `/reload`, the schema validator, the two shape migrations, the minimap button and broker plugin |
 | SLASH-1 – 14, 25 | Slash commands | both | Bare `/kcd`, help, `list` / `get` / `set` / `reset` / `resetall`, value gates and clamps, verbs while disabled, the `debug` and `spells` sub-help rows (15 – 24 retired into SIM), feature verbs during a performance capture |
-| PANEL-1 – 39 | Settings panel | both | The tree, the Units page's band, rail and tabs, panel and slash sync, Defaults and Reset all, media dropdowns, the minimap checkbox, raw locale keys, the descriptor's folder name, item 020's layout on every page (31 – 36) |
+| PANEL-1 – 40 | Settings panel | both | The tree, the Units page's band, rail and tabs, panel and slash sync, Defaults and Reset all, media dropdowns, the minimap checkbox, raw locale keys, the descriptor's folder name, item 020's layout on every page (31 – 36), the Spells band in the library's List group (40) |
 | PROFILE-1 – 14 | Profiles | both | The Profiles page, switches, copies and resets, their debug lines, the `/kcd profile` verb |
 | STATE-1 – 15 | Enable, lock and visibility | both | The master switch and stand-down, lock and drag, `resetposition`, the four visibility modes |
-| COMBAT-1 – 11 | Combat | both | Settings refusals and the combat cover, debug dumps and diagnostics in combat, the protected-interrupt taint pass |
+| COMBAT-1 – 12 | Combat | both | Settings refusals and the combat cover, debug dumps and diagnostics in combat, the protected-interrupt taint pass, a confirmation popup's Yes refused in combat |
 | GRID-1 – 28 | Icon grid | both | Layout, cooldown swipe and text, GCD suppression, ready glow, render gating, the charges badge, the ticker owning time, the strip's tooltip above it, the icon tooltip beside the display, the any-cast glow on a friendly caster, the per-style glow knobs and their clamp, the glow through LibKa0s-Glow-1.0, the icon tooltip following its growth through the library, the grid strip placed by the library's place spec |
 | CAST-1 – 24 | Cast bar | both | A cast on the bar, auto-size, per-state colors, anchor modes, the drag strip, two bars at once, empowered casts, the strip's tooltip above it, flipping below at the screen's top, the primary anchor on an empty grid (17 – 18 retired into SIM), the class colors in the preview and after a swap, the bar strip placed by the library's place spec |
 | FOCUS-1 – 19 | Focus tracking | both | The second instance, independent gating, link, unlink, copy styling, per-unit alpha and tint |
@@ -453,6 +453,15 @@ you had before the update is still yours.
   pick a style. Both pull-outs are the skinned `Ka0sMedia_*` lists: each row shows its own face or
   swatch, the closed row keeps it, and the HUD redraws. `/reload` → both picks stick, with no Lua
   error. Result:
+- **PANEL-40. The Spells band in the library's List group (LibKa0s v1.130.0 re-vendor, `2de9f1e`,
+  OptionsHeader minor 2).** Open Spells → the **Class and specialization** picker sits over the **Add a
+  spell** box with the same gap as before, the band is no taller, and the *Spell list* tab strip and
+  the rows start under it. Type `abc` in the box and press Enter → the status line answers under the
+  box, readable and not under the tab strip. Pick another spec from the picker, then pick yours back →
+  each pick re-renders the page once: one picker, one add box, the rows of the picked spec, no doubled
+  or orphaned control. Open General, then Spells again → the band draws the same. Fail: a picker or
+  add box missing, doubled or left behind after a spec change, a status line clipped or hidden, or a
+  Lua error. Result:
 
 ## PROFILE
 
@@ -597,6 +606,18 @@ you had before the update is still yours.
   a hostile caster targeted mid-cast and a second on focus, then again in a Mythic+ key or raid
   encounter → no Lua error; the cast record reads as types; `notInterruptible` in the `interrupt` lines
   reads `<secret>` where the client hides it; charges may read `<secret>`. Result: pass (owner-marked 2026-10-10)
+- **COMBAT-12. A confirmation opened before the pull refuses its Yes in combat (LibKa0s v1.130.0
+  re-vendor, `08c934d`, Options minor 41's `O.RefuseInCombat`).** Out of combat, `/kcd debug on` and
+  `/kcd set units.target.castbar.enabled false`. General → Master controls → **Reset all settings** →
+  leave the popup open, pull a dummy, then click **Yes** → nothing resets (`/kcd get
+  units.target.castbar.enabled` still answers false), chat prints one gray `settings are locked during
+  combat — changes are refused until it ends` line, and the console shows `[Cfg] reset all refused (in
+  combat)`. Leave combat. On the Spells page untick one spell, then **Defaults** → leave the popup
+  open, pull again, **Yes** → the spell stays unticked, one gray line again, and the console shows
+  `[Cfg] defaults spells refused (in combat)`. Leave combat and accept each popup again → each resets
+  as before (PANEL-18; `/kcd reset units.target.castbar.enabled` if Reset all was not run). Fail: a
+  reset that runs in combat, no gray line, a gray line per click within one combat, or a Yes refused
+  out of combat. Result:
 
 ## GRID
 
@@ -1225,6 +1246,13 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   idle with the close mark, and the mark closes it. Fail: a close mark, Escape taking it down, or the
   panel closing on its own mid-session; or, after the stop, no close mark or Escape leaving the idle
   panel up. Result: Owner reported pass, 2026-10-31
+  Amended 2026-12-09 (LibKa0s v1.130.0 re-vendor, `44743a8`, Sim minor 8's `d.panel.close =
+  "session"`): the pin is the library's now, and the host's own (`Host.PinPanel`) is gone. While the
+  session runs the step panel's **settings mark** sits in the top-right corner the close mark leaves;
+  after the stop the close mark takes that corner back and the settings mark returns to its usual place.
+  The 2026-10-31 pass was made against the host's pin, which this change deleted, so it does not carry
+  over. Fail, besides the above: no settings mark while pinned, a settings mark off that corner, or the
+  two marks overlapping after the stop. Result:
 - **SIM-14. The `pull` scenario casts on the target and the focus together (SF-KC-1).**
   `/kcd sim start pull` and step through → after Shadowcaster's cast, the step "Bonecaller starts a cast
   beside it" puts a cast on the focus bar while the target bar still runs; your kick ends the target's
@@ -2228,6 +2256,14 @@ The LibKa0s v1.124.0 re-vendor run (RV124A-KC of Ka0sAddonsCommonTasks `docs/202
 The same run's PS-KC (LibKa0s#120, WidgetsDragHandle 18, Widgets 31) hands both drag strips' placement and width to the library's place spec, on a block spanning the display and the label and anchored cast bar beside it, and docks the sim strip `dock = "anchor"` on the drag strip: it adds GRID-28, CAST-24 and SIM-23, and SIM-12's expected strip (along the grid's top edge, above its label, as wide as the grid) still holds by default. Owed: GRID-28, CAST-24, SIM-23.
 
 The test and sim mode re-look of 2026-12-09 (`docs/test-sim/2026-12-09/`) refuses the three spell-list resets during a session (TS-1) and pushes back the `boss` scenario's fourth cast (TS-3), and raises a shield mid-cast in `miss` (TS-4), with the Non-interruptible *Bar color* tooltip pointing there (TS-2): it adds SIM-24 and SIM-25 and amends SIM-11. Owed: SIM-11, SIM-24, SIM-25.
+
+The LibKa0s v1.130.0 re-vendor run (LG of Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`,
+`docs/revendor/2026-12-09-v1.130.0/`) refuses the Yes of the *Reset all settings* and Spells
+*Defaults* popups in combat when the popup was opened before the pull (`08c934d`,
+`O.RefuseInCombat`), hands the step panel's session pin to the library (`44743a8`, `d.panel.close =
+"session"`: while pinned the settings mark takes the close mark's corner) and draws the Spells band
+into the library's List group (`2de9f1e`): it adds COMBAT-12 and PANEL-40 and amends SIM-13, whose
+owner pass is withdrawn. Owed: SIM-13, COMBAT-12, PANEL-40.
 
 ## Help glyph (2026-11-27)
 
