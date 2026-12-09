@@ -242,6 +242,15 @@ the first that holds. The guard is the word its `Sim` debug line names.
 The library's own backstop, the stand-down, runs after these. Pinned by `tests/test_sim_session.lua`,
 each condition alone and all nine peeled off in order.
 
+Row 3 is the refusal preview-mode (*The in-game simulator*, the test-mode refusal, standard v2.129.0)
+lets an unlock-is-preview host keep. The standard lets a session start and run while the display is
+unlocked, but only where the unlocked view gives way to the engine's data. KickCD's does not:
+`Castbar:Stop` puts the placeholder bar back whenever the grids are unlocked (`modules/Castbar.lua`),
+so between two simulated casts the placeholder would return mid-session. KickCD therefore refuses
+while unlocked, and the `unlocked` stop below is the other half of that choice. Unlocking during a
+session either refuses (the CLI) or stops it (the *Lock frame* checkbox), so the placeholder and a
+session never draw together.
+
 ## While a simulation runs: what stops it, what refuses
 
 A session stops by itself when the real world interferes (KickCD#38, KC-06), printing the stop line

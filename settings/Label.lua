@@ -79,7 +79,10 @@ local ATTACH_VALUES_ORDER = {
 }
 
 -- Three tabs, partitioned from `group` in declaration order (options-ui-§13):
--- General, Placement, Font. The Font tab is COMPOSED
+-- General, Placement, Font. The label is itself a text, so its styling tab is
+-- Font, not Text (options-ui-§16, the text-only surface, standard v2.129.0):
+-- "Text label > Text" would promise the label's words, which stay on General.
+-- The Font tab is COMPOSED
 -- (libs/LibKa0s/OptionsCompose.lua), which is what brings the class-color
 -- companion beside the label color and the font shadow this page did not have.
 --
