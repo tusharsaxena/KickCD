@@ -109,6 +109,8 @@ local masterRows, masterTail = H.MasterControls{
     isSimMode        = NS.IsSimMode,
     toggleSim        = NS.ToggleSim,
     onResetPosition  = function() H.ResetIconPosition() end,
+    -- The press is refused in combat by the library (its button pair, `[Cfg] button Reset all
+    -- settings refused`); the popup's Yes asks again, below, since the popup outlives the press.
     onResetAll       = function() StaticPopup_Show("KICKCD_RESET_ALL") end,
 }
 H.AddComposed(masterRows, { panel = "general", section = "general" })
@@ -380,7 +382,12 @@ StaticPopupDialogs["KICKCD_RESET_ALL"] = {
     timeout      = 0,
     whileDead    = true,
     hideOnEscape = true,
-    OnAccept     = function() H.ResetAll() end,
+    -- Asked again at Yes: a popup opened out of combat sits at DIALOG above the page's combat
+    -- cover and can be accepted mid-pull (options-ui-§2, O.RefuseInCombat).
+    OnAccept     = function()
+        if H.RefuseInCombat("reset", "all") then return end
+        H.ResetAll()
+    end,
 }
 
 local function Build(mainCategory)

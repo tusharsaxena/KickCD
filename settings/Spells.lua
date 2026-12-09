@@ -457,7 +457,11 @@ StaticPopupDialogs["KICKCD_RESET_SPELLS"] = {
     -- [Spells] trace is the writer's (core/Database.lua), not this handler's.
     -- Refused while a simulation runs, as `/kcd spells reset` is (the Sim major's host contract H5,
     -- TS-1). Checked at Yes, not at show: a session can start while the popup is open.
+    -- Refused in combat at Yes too (options-ui-§2, O.RefuseInCombat, LibKa0s Options minor 41): the
+    -- library refuses the Defaults press, but a popup opened before the pull can be accepted in it.
     OnAccept = function()
+        local H = NS.Settings and NS.Settings.Helpers
+        if H and H.RefuseInCombat("defaults", "spells") then return end
         if NS.Sim and NS.Sim:IsActive() then
             return notify(L["End the simulation first (/kcd sim stop)."])
         end

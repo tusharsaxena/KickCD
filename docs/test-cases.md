@@ -1652,6 +1652,15 @@ Total.
 - SpellInput.Admissible has no opinion off the live pair or without the viewer API
 - Database:AddSpell refuses a class token no client or default knows
 
+### test_refuse_in_combat.lua (6)
+
+- out of combat, Reset all settings' Yes resets the profile
+- out of combat, the Spells page's Yes rebuilds the selected spec
+- in combat, Reset all settings' Yes writes nothing
+- in combat, the Spells page's Yes leaves the list as it was
+- in combat, the library refuses the Reset all settings press: no popup, one line
+- the host reaches the published refusal, never the library's internal name
+
 ### test_settings_widgets.lua (20)
 
 - the settings helpers are published for testing
@@ -2438,6 +2447,7 @@ Total.
 | test_settings_spells_editor.lua | 40 |
 | test_settings_spells_grid.lua | 5 |
 | test_spell_registry.lua | 30 |
+| test_refuse_in_combat.lua | 6 |
 | test_settings_widgets.lua | 20 |
 | test_options_panel.lua | 33 |
 | test_options_panel_degraded.lua | 11 |
@@ -2482,4 +2492,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1988** |
+| **Total** | **1994** |
