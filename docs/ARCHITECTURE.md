@@ -364,7 +364,7 @@ Under 12.0, `C_Spell.GetSpellCooldown` timing returns and `UnitCastingInfo` / `U
 ## Documentation map
 
 Every `.md` under `docs/` appears in exactly one table below (`documentation-§3`). Frozen and
-generated directories are named once each and never enumerated per run: `docs/audits/`, `docs/reviews/`, `docs/automated-tests/`, `docs/superpowers/`, `docs/perf-analysis/`, `docs/revendor/`, `docs/seed-research/`, `docs/test-sim/` (the test and sim mode re-looks, `/dev-copilot:wow-test-sim-mode-data`).
+generated directories are named once each and never enumerated per run: `docs/audits/`, `docs/reviews/`, `docs/automated-tests/`, `docs/superpowers/`, `docs/perf-analysis/`, `docs/revendor/`, `docs/seed-research/`, `docs/test-sim/` (the test and sim mode re-looks, `/dev-copilot:wow-test-sim-mode-data`), `docs/settings-rework/` (the settings reworks, `/dev-copilot:wow-settings-rework`). The kit's prose gate skips the last three as frozen stores (kit revision 73, LibKa0s v1.130.0).
 
 Those frozen bundles are history, not requirements. The older ones predate standard v2.17.0 and
 still name `docs/agent-context.md` or describe an earlier doc set; that file does not exist here and
