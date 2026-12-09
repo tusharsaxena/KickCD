@@ -10,7 +10,7 @@ local addonName, NS = ...
 -- strip on the strip's side, as wide as it, in the strip's slot while the strip is hidden (always,
 -- here: see below), and flipped with it when the stack would leave the screen, one chrome level band
 -- over the display. Nothing here anchors it. The step panel stays up as well (modules/Sim.lua's
--- Host.PinPanel): the strip does not replace it.
+-- `PANEL.close = "session"`, LibKa0s Sim minor 8): the strip does not replace it.
 --
 -- THIS REVERSES RULING D-13 (KC-02 of the 2026-10-30 skin fonts run, image-46), which removed
 -- KC-09's floating strip: it was parented to UIParent, so while the grid hid between casts

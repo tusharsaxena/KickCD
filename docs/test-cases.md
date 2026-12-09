@@ -824,7 +824,7 @@ Total.
 - Client shape: each per-client feature's answer is the running client's
 - Client shape: docs/smoke-tests.md names each theme's client and carries the WoW Forever theme
 
-### test_sim_marker.lua (22)
+### test_sim_marker.lua (23)
 
 - sim marker: modules/SimStrip.lua loads straight after modules/SimScenario.lua, before Diagnostics
 - sim marker: the strip's line is in the locale
@@ -847,6 +847,7 @@ Total.
 - sim marker: the panel stays up across the session's steps
 - sim marker: a stop gives the idle panel its close mark back
 - sim marker: a stop puts the panel back on UISpecialFrames, once
+- sim marker: the pin is the library's, d.panel.close = "session" (Sim minor 8)
 - sim marker: PS-KC: a layout pass mid-session places the drag strip's stack, though it is hidden
 
 ### test_sim_checkbox.lua (13)
@@ -2408,7 +2409,7 @@ Total.
 | test_sim_clients.lua | 20 |
 | test_probe.lua | 23 |
 | test_client_shape.lua | 9 |
-| test_sim_marker.lua | 22 |
+| test_sim_marker.lua | 23 |
 | test_sim_checkbox.lua | 13 |
 | test_sim_start_panel.lua | 9 |
 | test_sample_names.lua | 3 |
@@ -2492,4 +2493,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1994** |
+| **Total** | **1995** |

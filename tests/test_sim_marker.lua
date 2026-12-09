@@ -336,7 +336,7 @@ end)
 -- ── after the stop, the panel is an ordinary window again ───────────────────
 
 test("sim marker: a stop gives the idle panel its close mark back", function()
-    -- red under: Host.PinPanel never reversed, so the idle picker the library leaves open after a
+    -- red under: the session pin never reversed, so the idle picker the library leaves open after a
     -- stop has no close mark for the rest of the UI session
     local ctx = ready()
     start(ctx)
@@ -360,6 +360,17 @@ test("sim marker: a stop puts the panel back on UISpecialFrames, once", function
         if name == PANEL_NAME then n = n + 1 end
     end
     assertTrue(n == 1, "the panel is on UISpecialFrames " .. n .. " times")
+end)
+
+test("sim marker: the pin is the library's, d.panel.close = \"session\" (Sim minor 8)", function()
+    -- red under: the descriptor without close = "session", or the host's own Host.PinPanel /
+    -- Host.UnpinPanel back, reaching the unpublished KickCDSimPanel frame and its private
+    -- closeButton (LibKa0s v1.130.0, LG-02, G-21). The cases above pin what the player sees; this
+    -- pins who owns it, so the two can never both edit UISpecialFrames.
+    local ctx = ready()
+    assertEqual(ctx.NS.SimHost.PANEL.close, "session", "the descriptor asks for the session pin")
+    assertNil(ctx.NS.SimHost.PinPanel, "no host pin")
+    assertNil(ctx.NS.SimHost.UnpinPanel, "no host unpin")
 end)
 
 -- ── the anchor dock (PS-KC) ─────────────────────────────────────────────────

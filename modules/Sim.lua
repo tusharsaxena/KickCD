@@ -361,55 +361,6 @@ function Host.PanelAnchor()
     return nil
 end
 
---- Keep the step panel up while a session runs (ruling D-13 of Ka0sAddonsCommonTasks
---- docs/2026-10-30-SKIN_FONTS_AND_FEEDBACK, image-46, which AD-88-KC kept when it brought the docked
---- strips back: preview-mode's simulator stays on screen beside them). The panel is the session's
---- sign while no display shows (a docked strip hides with its grid between casts), so it must not
---- be closed by accident: its close mark is hidden, and its frame comes off UISpecialFrames, so
---- Escape leaves it. Its Stop row and `/kcd sim stop` end the session; `/kcd sim panel` still
---- toggles it on purpose. Host.UnpinPanel reverses it at the stop.
----
---- COMPOSED, NOT A DESCRIPTOR FIELD. LibKa0s-Sim-1.0 forwards a host's `panel.close = false` since
---- v1.129.0, but reads it once, when the panel is built, so the pin is fixed for the instance: it
---- cannot pin the panel only while a session runs and give the idle panel its close mark and Escape
---- back (SIM-13). So this reaches the frame by its name, `<name>SimPanel`, after the first ShowPanel
---- built it (an upstream gap, recorded for LibKa0s v1.130.0). Idempotent; a frame or close mark
---- that is not there is left alone.
-function Host.PinPanel()
-    local name = addonName .. "SimPanel"
-    local frame = _G[name]
-    if type(frame) ~= "table" then return false end
-    local close = frame.closeButton
-    if type(close) == "table" and close.Hide then close:Hide() end
-    local special = _G.UISpecialFrames
-    if type(special) == "table" then
-        for i = #special, 1, -1 do
-            if special[i] == name then table.remove(special, i) end
-        end
-    end
-    return true
-end
-
---- Undo Host.PinPanel when the session ends (KC-01's review). The library keeps the panel open
---- after a stop (Sim.lua's leaveCleanup refreshes it back to the idle picker) and puts the frame on
---- UISpecialFrames only once, when it builds it, so without this the idle panel would keep no close
---- mark and ignore Escape for the rest of the UI session. Idempotent: the name goes back once.
-function Host.UnpinPanel()
-    local name = addonName .. "SimPanel"
-    local frame = _G[name]
-    if type(frame) ~= "table" then return false end
-    local close = frame.closeButton
-    if type(close) == "table" and close.Show then close:Show() end
-    local special = _G.UISpecialFrames
-    if type(special) == "table" then
-        for i = 1, #special do
-            if special[i] == name then return true end
-        end
-        special[#special + 1] = name
-    end
-    return true
-end
-
 --- Repaint an open settings page whenever the step panel shows or hides (R7-SIM, Ka0sAddonsCommonTasks
 --- docs/2026-11-04-SMOKE_ROUND7, call 2). The Sim mode box reads NS.IsSimMode, which is "the panel
 --- is shown or a sim runs", and the panel opens and closes outside the settings page: `/kcd sim`,
@@ -439,6 +390,14 @@ local PANEL = {
     anchorTo = function() return Host.PanelAnchor() end,
     onShown = function() refreshScalars() end,
     check = NS.Icon and NS.Icon("confirm") or nil,
+    -- The step panel is pinned while a session runs and closable while idle (ruling D-13 of
+    -- Ka0sAddonsCommonTasks docs/2026-10-30-SKIN_FONTS_AND_FEEDBACK, image-46, kept by AD-88-KC:
+    -- preview-mode's simulator stays on screen beside the docked strips, which hide with their grid
+    -- between casts). Sim minor 8 (LibKa0s v1.130.0, LG-02, G-21) owns the pin: no close mark and
+    -- off UISpecialFrames, so Escape leaves it, on every start; both back at the stop. The Stop row
+    -- and `/kcd sim stop` end the session; `/kcd sim panel` still toggles it on purpose. Until
+    -- v1.130.0 this file pinned it by hand through the unpublished `KickCDSimPanel` frame.
+    close = "session",
 }
 Host.PANEL = PANEL
 
@@ -498,9 +457,6 @@ NS.Sim:OnStop(function()
     if NS.SimStrip then NS.SimStrip:Hide() end
 end)
 
--- (a1) The step panel is an ordinary window again: its close mark and Escape come back.
-NS.Sim:OnStop(function() Host.UnpinPanel() end)
-
 -- (a2) The watch: nothing stays registered once the session ends.
 NS.Sim:OnStop(function()
     if Host.watch.UnregisterAllEvents then Host.watch:UnregisterAllEvents() end
@@ -532,15 +488,3 @@ end)
 -- already gone at the stop's notify), so an open page repaints at once. Helpers is resolved at call
 -- time: settings/ loads after this file, and RefreshScalars is absent until a panel exists.
 NS.Sim:AddListener(refreshScalars)
-
--- ── the panel pinned for the session (FB2-KC-01) ─────────────────────────────────────────────
---
--- Sim minor 5 (LibKa0s v1.113.0) shows the step panel on every successful Start, after prepare and
--- before it tells its listeners, so the host no longer opens it from Prepare (which, beside the
--- library's own show, asked twice). The start's notify is the first moment the frame is sure to
--- exist on every start path (`/kcd sim start`, the panel's Start row and picker, a Restart), so the
--- pin rides it. Idempotent; the stop's notify answers IsActive() false, and the OnStop step above
--- unpins.
-NS.Sim:AddListener(function(sim)
-    if sim and sim.IsActive and sim:IsActive() then Host.PinPanel() end
-end)
