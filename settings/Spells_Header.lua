@@ -11,8 +11,8 @@
 -- Spells.__headerDeps, which settings/Spells.lua fills at its file end, read at
 -- CALL time through the forwarders below. Its mutable state is never copied: the
 -- selection is read through Spells:GetSelection and written through
--- deps().setSelection, and the header-widget list the page releases is the one
--- deps().newHeaderWidgets() hands back. The only load order this file needs is
+-- deps().setSelection. The widgets it draws are children of the library's band
+-- group and are released by the library. The only load order this file needs is
 -- its TOC line's: after settings/Spells.lua, whose Spells table it takes as a
 -- file-scope upvalue.
 
@@ -164,11 +164,16 @@ end
 --- than a preference: choosing which thing the page edits and creating a new one
 --- both apply to every tab, so a control for either that sits under one tab
 --- reads as belonging to that tab and vanishes the moment the reader clicks a
---- different one. `parent` is the frame H.PageHeader hands over; the block owns
---- everything inside it and the library owns the band it occupies.
-local function buildSpellsHeader(AceGUI, headerCtx, parent)
+--- different one. `group` is the AceGUI SimpleGroup H.PageHeader hands over with
+--- `layout = "List"` (LibKa0s v1.130.0, OptionsHeader minor 2, LG-06): the library
+--- parents it to the band, shows it (AceGUI's pool can hand one back hidden),
+--- sizes it, re-flows it on a resize and releases it one render late, so a
+--- re-render the picker's own callback starts never pools the picker under it.
+--- Everything drawn here is the group's child, and nothing is the page's to release.
+local function buildSpellsHeader(AceGUI, headerCtx, group)
     local H = NS.Settings and NS.Settings.Helpers
-    local headerWidgets = deps().newHeaderWidgets()
+    -- No group without AceGUI, and then the page draws its AceGUI-missing line instead.
+    if not group then return end
     local selectedClass, selectedSpec = Spells:GetSelection()
 
     local entries = buildSpecEntries()
@@ -184,7 +189,8 @@ local function buildSpellsHeader(AceGUI, headerCtx, parent)
     if selectedClass and selectedSpec then
         specDD:SetValue(selectedClass .. "/" .. selectedSpec)
     end
-    -- Width comes from the anchors below, not from here: the picker owns its whole row.
+    -- The picker owns its whole row.
+    specDD:SetFullWidth(true)
     specDD:SetCallback("OnValueChanged", function(_, _, value)
         local classFile, specID = value:match("^([^/]+)/(%d+)$")
         if classFile and specID then
@@ -192,12 +198,7 @@ local function buildSpellsHeader(AceGUI, headerCtx, parent)
             Spells:RefreshRows()
         end
     end)
-    specDD.frame:SetParent(parent)
-    specDD.frame:ClearAllPoints()
-    specDD.frame:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, 0)
-    specDD.frame:SetPoint("TOPRIGHT", parent, "TOPRIGHT", 0, 0)
-    specDD.frame:Show()
-    headerWidgets[#headerWidgets + 1] = specDD
+    group:AddChild(specDD)
 
     -- THE LIBRARY'S ADD CONTROL, where a Button and a StaticPopup used to be. What the popup
     -- could not do, and this does: resolve a typed NAME through the client, take a shift-clicked
@@ -205,48 +206,19 @@ local function buildSpellsHeader(AceGUI, headerCtx, parent)
     -- lists), tell two spells of one name apart by rank, and answer a bad entry on a status line
     -- under the box instead of a chat line behind the dialog.
     --
-    -- IT NEEDS AN AceGUI CONTAINER, because O.IdInput ends in `parent:AddChild(group)` -- the
-    -- band hands over a raw frame, so a SimpleGroup bridges the two.
-    --
     -- STACKED UNDER THE PICKER, NOT BESIDE IT (owner, from the live panel, 2026-09-22). Side by
     -- side, the two blocks could not be made to line up: each is a caption over a control, and the
     -- two controls are different heights, so aligning the captions left the controls off and
     -- aligning the controls left the captions off. Stacking removes the question -- each block
     -- owns a full row and has nothing to line up with -- and it gives the box the whole width,
     -- which is what a box for typing names wants anyway. The band pays one more row for it.
-    local addHost = Spells.Acquire(AceGUI, "SimpleGroup")
-    addHost:SetLayout("Flow")
-    addHost.frame:SetParent(parent)
-    addHost.frame:ClearAllPoints()
-    -- Anchor LEFT…RIGHT against specDD.dropdown (the inner UIDropDownMenu
-    -- frame) instead of specDD.frame (the outer AceGUI frame that
-    -- includes the "Class and specialization" label above the dropdown control).
-    -- The outer frame is 40 px tall when labeled (label 18 + dropdown
-    -- 26) so a vertical-center anchor against it landed the button on
-    -- the seam between the two — visually misaligned. Anchoring against
-    -- the inner dropdown puts the button's vertical center on the
-    -- dropdown control itself, ignoring the label. The -5 X offset
-    -- restores the original ~12 px gap from the frame's right edge:
-    -- the inner dropdown extends +17 px past the outer frame's right
-    -- (decorative texture overhang), so -5 nets back to +12.
-    -- AGAINST THE OUTER FRAME, NOT THE INNER DROPDOWN. The button this replaced had no label, so
-    -- it anchored to specDD.dropdown -- the control below the "Class and specialization" caption -- to sit on
-    -- the control's own vertical center. The add box HAS a label, so anchoring it there started its
-    -- caption where the dropdown control starts and pushed its box a whole caption lower than the
-    -- dropdown beside it. Aligned frame to frame, the two captions share a line and the two
-    -- controls share a line. The +12 is the gap the old -5 was computing the long way round: the
-    -- inner dropdown overhangs the outer frame's right by 17px of decorative texture.
-    addHost.frame:SetPoint("TOPLEFT", specDD.frame, "BOTTOMLEFT", 0, -deps().HEADER_ROW_GAP)
-    addHost.frame:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", 0, 0)
-    -- Which block it hangs off, and on which edge, for a harness that cannot read frame points:
-    -- the AceGUI fake builds its widget frames itself rather than through the mocked CreateFrame,
-    -- so `__points` is empty on them however the real client would have recorded it. Same reason
-    -- the library records `__helpTint` on its help mark.
-    addHost.__stackedUnder = "BOTTOMLEFT"
-    addHost.frame:Show()
-    headerWidgets[#headerWidgets + 1] = addHost
+    --
+    -- The gap between the rows is a spacer because List adds none of its own (AceGUI-3.0.lua's
+    -- "List" layout); HEADER_ROW_GAP is the term settings/Spells.lua's band height sum names.
+    -- O.IdInput ends in `group:AddChild(row)`, so the add row lands third.
+    H.AddSpacer(group, deps().HEADER_ROW_GAP)
 
-    H.IdInput(headerCtx, addHost, {
+    H.IdInput(headerCtx, group, {
         -- THE LIBRARY'S OWN SPELL KIND, by name rather than a host table. A named kind needs no
         -- `base` because it IS the base: it comes with the spellbook as its suggestion source, the
         -- rank rows that tell two spells of one name apart, the client tooltip, and the name

@@ -94,7 +94,6 @@ local ctx              -- the H.CreatePanel context (panel + body + cursor + ...
 local panel            -- ctx.panel — the canvas Frame
 local body             -- ctx.body — frame below the unified header
 local container        -- the library's AceGUI ScrollFrame (ctx.scroll)
-local headerWidgets    -- AceGUI dropdowns/button — released on hide
 -- The drag-reorder controller for the CURRENT render. One per render, never one
 -- per list: it holds the rows of the pass that built it (libs/LibKa0s/Widgets.lua),
 -- and a repaint builds a new one.
@@ -525,21 +524,16 @@ end
 
 -- The scroll itself is the LIBRARY's now (H.EnsureScroll), and it is reused
 -- across renders exactly as every other page's is -- so this drains its children
--- through H.ClearScroll rather than releasing the ScrollFrame. The header
--- widgets are still ours: they live inside the page's chrome block, which is
--- rebuilt whole on every render.
+-- through H.ClearScroll rather than releasing the ScrollFrame. The chrome block's
+-- widgets are the children of the library's band group (H.PageHeader's `layout`,
+-- LibKa0s v1.130.0), which the library releases one render late, so none is
+-- released here.
 local function releaseAceGUITree()
     if ctx then
         local H = NS.Settings and NS.Settings.Helpers
         if H and H.ClearScroll then H.ClearScroll(ctx) end
     end
     container = nil
-    if headerWidgets then
-        for _, w in ipairs(headerWidgets) do
-            if w and w.Release then w:Release() end
-        end
-        headerWidgets = nil
-    end
 end
 
 --- Every AceGUI widget this page acquires itself, painted for this addon's skin (skinning-§3), as
@@ -721,7 +715,10 @@ local function renderRows()
     -- they go ABOVE the strip rather than into the scroll.
     H.PageHeader(ctx, {
         height = HEADER_BLOCK_H,
-        build  = function(headerCtx, frame) Spells.BuildHeader(AceGUI, headerCtx, frame) end,
+        -- The band's AceGUI container is the library's (OptionsHeader minor 2): see
+        -- settings/Spells_Header.lua's buildSpellsHeader.
+        layout = "List",
+        build  = function(headerCtx, _, group) Spells.BuildHeader(AceGUI, headerCtx, group) end,
     })
 
     -- ONE TAB, and it draws a strip anyway (options-ui-§13). "A single tab is
@@ -991,9 +988,9 @@ Spells.__rowDeps = {
 }
 
 -- The same hand-over for the chrome block's builders in settings/Spells_Header.lua
--- (#28). The selection and the header-widget list are this file's mutable
--- state, so the builder reaches them through these two closures (and
--- Spells:GetSelection) at call time rather than holding a copy that goes stale.
+-- (#28). The selection is this file's mutable state, so the builder writes it
+-- through setSelection (and reads it through Spells:GetSelection) at call time
+-- rather than holding a copy that goes stale.
 Spells.__headerDeps = {
     sortedKeys       = sortedKeys,
     specOrder        = specOrder,
@@ -1001,6 +998,5 @@ Spells.__headerDeps = {
     addFromBox       = addFromBox,
     ADD_STRINGS      = ADD_STRINGS,
     HEADER_ROW_GAP   = HEADER_ROW_GAP,
-    newHeaderWidgets = function() headerWidgets = {}; return headerWidgets end,
     setSelection     = function(classFile, specID) selectedClass, selectedSpec = classFile, specID end,
 }

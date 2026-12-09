@@ -1569,13 +1569,14 @@ Total.
 - Spells editor spec change also tracks a class it can render
 - Spells editor exposes specs in Blizzard's order, not numeric order
 
-### test_settings_spells_editor.lua (40)
+### test_settings_spells_editor.lua (41)
 
 - the Add-spell popup appends a validated spell to the selected list
 - input the spell DB does not resolve is refused and nothing is added
 - re-adding a spell already in the list re-enables it in place
 - adding to a spec the user has never customized lazy-creates its list
-- the band stacks the picker over the add box, each on its own row
+- the band stacks the picker, a 6px gap and the add box in the library's List group
+- a re-render from the picker's own callback does not release the picker under it
 - the chrome band reserves room for the status line it writes refusals on
 - an Icon in a row lines its ART up with the checkbox, not its frame
 - a spell the Cooldown Manager does not track is tagged before the click
@@ -2445,7 +2446,7 @@ Total.
 | test_cooldowns_refresh.lua | 10 |
 | test_settings_log.lua | 20 |
 | test_settings_spells.lua | 4 |
-| test_settings_spells_editor.lua | 40 |
+| test_settings_spells_editor.lua | 41 |
 | test_settings_spells_grid.lua | 5 |
 | test_spell_registry.lua | 30 |
 | test_refuse_in_combat.lua | 6 |
@@ -2493,4 +2494,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1995** |
+| **Total** | **1996** |
