@@ -376,7 +376,7 @@ you had before the update is still yours.
   library's unlocked-is-the-preview sentence (*"... this is the addon's test mode."*). Set General
   visibility to a non-default value, `/reload` → still set (`/kcd get visibility`). (Amended by
   KC-05, 2026-10-29: the Skin tab.) Rewritten by the settings rework 2026-12-09 (D1, Simulator ahead
-  of Skin): the 2026-10-30 pass covered the two-tab strip. Result:
+  of Skin): the 2026-10-30 pass covered the two-tab strip. Result: pass (owner-marked 2026-12-10)
 - **PANEL-32. The Units page's band.** The tree reads **General · Units · Spells · Profiles** (no
   *Grid*). Open Units with Target in the band → one row: `[Unit] [Enable this unit]`, the enable at the
   same height as the picker's control. Pick Focus → `[Unit] [Enable this unit] [Link to Target] [Copy
@@ -422,7 +422,7 @@ you had before the update is still yours.
   skin's color` and `Use the skin's shadow`, and each state's Background, Spell name and Border a `Use
   the skin's color`, SKIN-38.) Rewritten by the settings rework 2026-12-09 (D3, D4: the state tabs'
   first block is `Fill` and `Spell name` precedes `Background`; the Show spell name pointer): the
-  2026-11-02 pass covered the old order. Result:
+  2026-11-02 pass covered the old order. Result: pass (owner-marked 2026-12-10)
 - **PANEL-35. Units > Text label after item 020.** The rail entry reads `Text label`; its Font tab
   ends in `Use the skin's font` (SKIN-7), and its color row reads `Font color` | `Use class color`,
   with the companion `Use the skin's color` naming *Font color* in its tooltip. Placement →
@@ -433,7 +433,7 @@ you had before the update is still yours.
   label → the Focus tag on screen changes, Target's does not, Focus stays linked. Swap the two anchor
   points' values, `/reload` → kept, and the label sits where they say. (Amended by KC-05, 2026-10-29:
   the `Use the skin's font` box.) Amended by the settings rework 2026-12-09 (Q2: the color row reads
-  `Font color`, not `Label color`): the 2026-10-30 pass covered the old label. Result:
+  `Font color`, not `Label color`): the 2026-10-30 pass covered the old label. Result: pass (owner-marked 2026-12-10)
 - **PANEL-36. Spells after item 020.** The picker above the list is captioned `Class and
   specialization`; picking an entry still switches the list. `/kcd reset icons`, `/kcd reset castbar`
   and `/kcd reset label` → each redirect names `Units > Icons'`, `Units > Cast bar's` and `Units > Text
@@ -461,7 +461,7 @@ you had before the update is still yours.
   each pick re-renders the page once: one picker, one add box, the rows of the picked spec, no doubled
   or orphaned control. Open General, then Spells again → the band draws the same. Fail: a picker or
   add box missing, doubled or left behind after a spec change, a status line clipped or hidden, or a
-  Lua error. Result:
+  Lua error. Result: pass (owner-marked 2026-12-10)
 
 ## PROFILE
 
@@ -617,7 +617,7 @@ you had before the update is still yours.
   `[Cfg] defaults spells refused (in combat)`. Leave combat and accept each popup again → each resets
   as before (PANEL-18; `/kcd reset units.target.castbar.enabled` if Reset all was not run). Fail: a
   reset that runs in combat, no gray line, a gray line per click within one combat, or a Yes refused
-  out of combat. Result:
+  out of combat. Result: pass (owner-marked 2026-12-10)
 
 ## GRID
 
@@ -1218,7 +1218,7 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
 - **SIM-11. The `boss` and `miss` scenarios (KC-08, SM-KC-11).** `/kcd sim start boss` → a 2-charge
   badge on your kick, counting 2 -> 1 -> 0 with the recharge swipe, and back to 2 on the expire step.
   `/kcd sim stop`, then `/kcd sim start miss` → the cast bar shows the uninterruptible cast colors, then
-  the interruptible ones after the shield breaks. Result: pass (owner, 2026-10-23)
+  the interruptible ones after the shield breaks. Result: pass (owner-marked 2026-12-10)
   Amended 2026-12-09 (test and sim re-look, TS-4): `miss` has two more steps. After "Shadowcaster casts
   again" your kick is refused on cooldown as before; then "Shadowcaster's shield goes up" → the cast bar
   takes the uninterruptible colors mid-cast, and the next kick prints *Shadowcaster's cast is
@@ -1226,7 +1226,7 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   keeping the interruptible colors after the shield goes up, a kick that lands through it, or the cast
   ending before the completion step. Then `/kcd config` → Units → Cast bar → **Non-interruptible** →
   hover **Bar color** → its tooltip names `/kcd sim start miss` as the way to see this look (TS-2), and
-  the **Interruptible** tab's Bar color tooltip does not. Result:
+  the **Interruptible** tab's Bar color tooltip does not. Result: pass (owner-marked 2026-12-10)
 - **SIM-12. The `leave` scenario, and the docked strip on the grids (KC-08; AD-88-KC, LibKa0s#88,
   reversing D-13).** `/kcd sim start leave` → after Mockshield (Valeera before AD-87-KC) leaves, the focus bar clears and the
   target bar picks up Bonecaller's cast mid-way, and your kick interrupts it. While it runs, a cyan
@@ -1245,14 +1245,14 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   idle picker again with its **close mark back**; press **Escape** → it closes. `/kcd sim` → it opens
   idle with the close mark, and the mark closes it. Fail: a close mark, Escape taking it down, or the
   panel closing on its own mid-session; or, after the stop, no close mark or Escape leaving the idle
-  panel up. Result: Owner reported pass, 2026-10-31
+  panel up. Result: pass (owner-marked 2026-12-10)
   Amended 2026-12-09 (LibKa0s v1.130.0 re-vendor, `44743a8`, Sim minor 8's `d.panel.close =
   "session"`): the pin is the library's now, and the host's own (`Host.PinPanel`) is gone. While the
   session runs the step panel's **settings mark** sits in the top-right corner the close mark leaves;
   after the stop the close mark takes that corner back and the settings mark returns to its usual place.
   The 2026-10-31 pass was made against the host's pin, which this change deleted, so it does not carry
   over. Fail, besides the above: no settings mark while pinned, a settings mark off that corner, or the
-  two marks overlapping after the stop. Result:
+  two marks overlapping after the stop. Result: pass (owner-marked 2026-12-10)
 - **SIM-14. The `pull` scenario casts on the target and the focus together (SF-KC-1).**
   `/kcd sim start pull` and step through → after Shadowcaster's cast, the step "Bonecaller starts a cast
   beside it" puts a cast on the focus bar while the target bar still runs; your kick ends the target's
@@ -1351,7 +1351,7 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   reset; `/kcd config` → Spells → **Defaults** → **Yes** → the same line in chat, and the page's rows are
   unchanged. The session keeps playing through all three. `/kcd sim stop`, then each of the three again
   → each resets as before. Fail: a reset that runs during the session, a refusal that stops the session,
-  or a reset refused once the session has stopped. Result:
+  or a reset refused once the session has stopped. Result: pass (owner-marked 2026-12-10)
 - **SIM-25. A cast pushed back in the `boss` scenario (test and sim re-look 2026-12-09, TS-3).**
   `/kcd lock`, open the step panel with `/kcd sim`, pick `boss` and play it step by step from the
   panel. At "Hollow King: cast 4" the target bar starts filling; at the next
@@ -1359,7 +1359,7 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   later) and its time text grows by a second. Your kick at the next step still ends the cast. Let a
   second run play on its own at a **Simulation step delay** of 4 → the pushed-back cast is still on the
   bar when the kick lands. Fail: a bar that does not move at the pushback, a cast that ends at its old
-  end, or a Lua error. Result:
+  end, or a Lua error. Result: pass (owner-marked 2026-12-10)
 
 ## DIAG
 

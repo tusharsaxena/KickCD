@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261210-021712`](20261210-021712/) | `8d16829` | clean | 1.5.0 | 0/0 | 184 | 1996/1/1997 | pass | 41101 | 5698 | 6.7 | 2.1 | 15 | 0 | **green** |
 | [`20261209-191814`](20261209-191814/) | `dbb8b62` | clean | 1.5.0 | 0/0 | 184 | 1996/1/1997 | pass | 41101 | 5698 | 6.7 | 2.1 | 15 | 0 | **green** |
 | [`20261104-042110`](20261104-042110/) | `d88fbe5` | clean | 1.5.0 | 0/0 | 158 | 1669/1/1670 | pass | 34997 | 4821 | 6.8 | 2.1 | 15 | 0 | **green** |
 | [`20261103-024220`](20261103-024220/) | `691a52f` | clean | 1.5.0 | 0/0 | 157 | 1643/1/1644 | pass | 34451 | 4739 | 6.8 | 2.1 | 15 | 0 | **green** |
@@ -62,10 +63,10 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 ## Test suite
 
 **1997 cases** — 1996 passed, 0 failed, 1 skipped. The generated inventory
-[`20261209-191814/test-cases.md`](20261209-191814/test-cases.md) is the authority on which cases existed at this run;
+[`20261210-021712/test-cases.md`](20261210-021712/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **1670 → 1997** since the previous run.
+Unchanged from the previous run at 1997 cases.
 
 **1 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
@@ -81,18 +82,25 @@ to whoever thinks to open `.luacheckrc`.
 
 ## Perf
 
-**0 scenarios** from `tests/perf.lua`; the measurements are in
-[`20261209-191814/perf.json`](20261209-191814/perf.json).
+**7 scenarios** from `tests/perf.lua`; the measurements are in
+[`20261210-021712/perf.json`](20261210-021712/perf.json).
 
-This run's `tests/perf.lua` printed no scenario table this generator could read, so the
-names are in [`20261209-191814/perf.txt`](20261209-191814/perf.txt) rather than here.
+| `scenario` | `iters` | `ms/iter` | `api/iter` | `book/iter` | `bytes/iter` |
+|---|---|---|---|---|---|
+| `spellPoll` | 2000 | 0.04096 | 18.0 | 6.0 | 4992.2 |
+| `spellState` | 2000 | 0.00115 | 0.0 | 0.0 | 1.5 |
+| `iconApply` | 2000 | 0.00031 | 0.0 | 0.0 | 0.0 |
+| `probeOverheadOff` | 2000 | 0.00039 | 0.0 | 0.0 | 0.0 |
+| `probeOverheadOn` | 2000 | 0.00058 | 0.0 | 0.0 | 0.1 |
+| `castStart` | 2000 | 0.01859 | 0.0 | 0.0 | 208.3 |
+| `cdText` | 2000 | 0.00408 | 2.0 | 0.0 | 800.0 |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261209-191814`](20261209-191814/) — **this run's measurement, not its diff.** Max CCN **15** across 5698
+Current as of [`20261210-021712`](20261210-021712/) — **this run's measurement, not its diff.** Max CCN **15** across 5698
 functions, **0** of them warned on; 7 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
