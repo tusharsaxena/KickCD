@@ -317,6 +317,23 @@ test("Skin picker: the close control puts the old skin back, saves nothing, and 
     assertEqual(seen(), true, "a close by the player still counts as seen")
 end))
 
+test("Skin picker: a new profile's close with no choice leaves the client's default skin", onWindow(function(f)
+    -- The owner's first-run ruling (PF-LK-04 of Ka0sAddonsCommonTasks
+    -- docs/2026-12-10-PERF_FINDINGS_REMEDIATION; LibKa0s OptionsSkinPicker 13): a player who only
+    -- closes a new profile's picker still wears the client default, WoW Forever on Forever and Ka0s
+    -- Default on Retail (Skin:DefaultSkin()). A new profile stores no skin, so NS.SkinChoice answers
+    -- NS.DEFAULT_SKIN; red under a get that answered no skin, or a put-back to the previewed one.
+    NS.db.profile.skin.skin = nil
+    NS.db.profile.skin.source = nil
+    local default = Skin:DefaultSkin()
+    pickRow(f, default == "obsidian" and "ka0s" or "obsidian")
+    f.close:_run("OnClick")
+    assertTrue(not f:IsShown(), "the close control closes the window")
+    assertEqual(worn(), default, "the close leaves the client's default skin worn")
+    assertEqual(stored(), default, "and the profile answers it")
+    assertEqual(seen(), true, "the close marks the picker seen")
+end))
+
 test("Skin picker: the gear saves the pick and opens General on its Skin tab", onWindow(function(f)
     -- red under: a page key the library cannot open, or a tab key that is not the Skin tab's.
     local realOpen, realSelect = O.OpenOptionsPanel, O.SelectTab

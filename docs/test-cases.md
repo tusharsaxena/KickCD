@@ -1870,7 +1870,7 @@ Total.
 - class follow: a focus swap repaints the Focus label's class color
 - class follow: a target swap reruns the cast bar's colors
 
-### test_skin_picker.lua (29)
+### test_skin_picker.lua (30)
 
 - Skin picker: the spec names this owner, its seams, General's Skin tab, and the unlock eye
 - Skin picker: the login showing happened on the unseen default profile
@@ -1887,6 +1887,7 @@ Total.
 - Skin picker: the stand-down takes the picker down, unseen
 - Skin picker: a pick previews, unsaved; Apply saves it and marks the picker seen
 - Skin picker: the close control puts the old skin back, saves nothing, and marks it seen
+- Skin picker: a new profile's close with no choice leaves the client's default skin
 - Skin picker: the gear saves the pick and opens General on its Skin tab
 - Skin picker eye: opened with the frames locked, the picker unlocks them through NS.SetLocked
 - Skin picker eye: the eye locks and unlocks, and the close puts back the opening state
@@ -2459,7 +2460,7 @@ Total.
 | test_skin_fonts.lua | 26 |
 | test_skin_flip.lua | 33 |
 | test_class_color_follow.lua | 10 |
-| test_skin_picker.lua | 29 |
+| test_skin_picker.lua | 30 |
 | test_skin_notice.lua | 7 |
 | test_grid.lua | 12 |
 | test_settings_layout_guard.lua | 1 |
@@ -2494,4 +2495,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1996** |
+| **Total** | **1997** |
