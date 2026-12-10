@@ -1,6 +1,6 @@
 # Architecture
 
-Orient-yourself map for **Ka0s KickCD**. Tracks the player's interrupt and CC cooldowns and surfaces them on a movable icon grid, with a sibling cast bar — for both the player's target and focus unit — driven from the same drag lock and visibility mode. Target clients: WoW 12.1.5 (Midnight) and WoW Forever 1.60.1, from one codebase ([Per-client features](#per-client-features-clients-4)). 12.0-aware throughout — the cast bar was originally removed at commit `59fb5c0` and re-added with explicit secret-value gating; see [scope.md](scope.md#cast-bar-removal-history).
+Orient-yourself map for **Ka0s KickCD**. Tracks the player's interrupt and CC cooldowns and surfaces them on a movable icon grid, with a sibling cast bar — for both the player's target and focus unit — driven from the same drag lock and visibility mode. Target clients: WoW 12.1.7 (Midnight) and WoW Forever 1.60.1, from one codebase ([Per-client features](#per-client-features-clients-4)). 12.0-aware throughout — the cast bar was originally removed at commit `59fb5c0` and re-added with explicit secret-value gating; see [scope.md](scope.md#cast-bar-removal-history).
 
 This file is the high-level index; topic detail lives in `docs/`.
 
@@ -22,7 +22,7 @@ An on-screen debug console (`LibKa0s-DebugLog-1.0`, wired in `core/DebugLogSetup
 ### Per-client features (clients-§4)
 
 Ka0s KickCD serves Retail and WoW Forever from one codebase (the roster's `Retail · Forever`,
-`## Interface: 120105, 16001`, no load-gating line). The table names each feature that serves one
+`## Interface: 120107, 16001`, no load-gating line). The table names each feature that serves one
 client, or that both clients have in a shape of their own; every feature it does not name serves
 both. The Client column takes the standard's tokens alone: `retail`, `forever` or `both`. A feature
 both clients have in their own shape is two rows, one `retail` and one `forever`, its two tables
@@ -356,7 +356,7 @@ Under 12.0, `C_Spell.GetSpellCooldown` timing returns and `UnitCastingInfo` / `U
 ## Known limitations
 
 - English (`enUS`) only.
-- Retail and WoW Forever only — `## Interface: 120105, 16001`, no Classic support. On WoW Forever the facts the port could not settle from source ship with safe defaults until the owner's probe session reports ([forever-probes.md](forever-probes.md)).
+- Retail and WoW Forever only — `## Interface: 120107, 16001`, no Classic support. On WoW Forever the facts the port could not settle from source ship with safe defaults until the owner's probe session reports ([forever-probes.md](forever-probes.md)).
 - No automated in-client tests — headless unit tests plus manual in-game smoke tests only (see [smoke-tests.md](smoke-tests.md)).
 - Debug logging is session-only (`NS.State.debug`) and resets on every `/reload`.
 - The simulator's party only narrates. KickCD tracks the player's own cooldowns and has no party tracking, so a scenario's party kicks are `[sim]` chat lines and step labels, never icons (`/kcd sim`, KickCD#38).

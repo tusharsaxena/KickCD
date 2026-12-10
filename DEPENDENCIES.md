@@ -14,7 +14,7 @@ Neither repeats the other (documentation-§7).
 ## Runtime (in-game)
 
 **World of Warcraft: Retail or WoW Forever. Nothing else.** One unsuffixed `KickCD.toc` carries
-both numbers, `## Interface: 120105, 16001` (Retail 12.1.5 Midnight, WoW Forever 1.60.1), and no
+both numbers, `## Interface: 120107, 16001` (Retail 12.1.5 Midnight, WoW Forever 1.60.1), and no
 load-gating line (toc-file-§3, the roster's `Retail · Forever`). What one client lacks or has in a
 shape of its own (the Cooldown Manager gate, the empowered-cast routes, the default lists, the rank
 resolver, Feral Charge's form override) is gated per feature, in `docs/ARCHITECTURE.md`'s
@@ -35,7 +35,7 @@ per-client feature table (clients-§4).
   loads first when the player has it, because the vendored `LibKa0s-Skin-1.0` offers it the owner
   at file load (`core/SkinSetup.lua`) and its skin provider reads it only when the Skin tab's
   source is set to it. Without it, every other skin still works.
-- Client version: `KickCD.toc`'s first line is `## Interface: 120105, 16001` — WoW 12.1.5 (Midnight)
+- Client version: `KickCD.toc`'s first line is `## Interface: 120107, 16001` — WoW 12.1.5 (Midnight)
   and WoW Forever 1.60.1, pinned by `tests/test_client_shape.lua`.
 - The addon **MUST NOT** fetch a library at build time; vendoring is the rule (library-stack,
   packaging). Listing a library above does not license fetching it.
