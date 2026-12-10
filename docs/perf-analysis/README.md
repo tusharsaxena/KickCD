@@ -15,15 +15,20 @@ compare across addon versions. Bundles are committed as **evidence**: the raw ca
 write-up that interprets it, and an interpretation without its record is an assertion
 (`performance-§8`).
 
-**The store holds two captures.** [`20260807-131311/`](20260807-131311/) — KickCD 1.2.1, a solo world
+**The store holds three captures.** [`20260807-131311/`](20260807-131311/) — KickCD 1.2.1, a solo world
 fight in Silvermoon City — is the first committed bundle, and it is what makes the nesting decisions
 in `core/PerfSetup.lua` citable against a real record rather than the early uncommitted capture they
 were originally taken off. [`20260909-014035/`](20260909-014035/) is the second, on the same addon
 version but a different class, zone and group size, so the pair compares only on the `ms/s` and
 call-ratio figures that survive a change of combat duration — and even those carry a confound the
 second bundle's `ANALYSIS.md` names, because the debug console was on for the first run and off for
-the second. Two uncontrolled captures are still not a trend; the next one wants a training dummy, a
-fixed rotation and a known console state.
+the second. [`20261210-120710/`](20261210-120710/) is the third and the first on **WoW Forever**
+(interface 16001) and on 1.5.0: the first capture of the KickCD#9 emit contract, the first with all
+four nesting links observed, and the first in which a declared bucket (`castEvent`, `castTick`,
+`rebuildEmit`) never fired. Its comparison with the 1.2.1 Retail captures is weak by construction
+(client, version, class and group all changed), and there is still no Retail capture on current
+code. Forever arms run about 30–40 s, half the 60–80 s the frame-time floor was calibrated on, so a
+Forever delta is read against a wider, unmeasured floor.
 
 ## Bundle naming
 
@@ -170,6 +175,8 @@ The parent keys were threaded through in commit `70b17b1`, after the `20260909-0
 capture taken before it has no observed containment at all, and every nested line in its report
 reads *not observed*. A capture taken before commit `3ae30cf`
 (KC-14) observes the other three links but still reports `spellState` within `stateEmit` as *not observed*.
+`20261210-120710` is the first bundle in the store taken after both commits, and it reports all four
+links as observed.
 
 ## How a capture is taken
 
@@ -212,3 +219,4 @@ One row per bundle, newest last.
 |---|---|---|---|
 | [`20260807-131311`](20260807-131311/) | 1.2.1 | `2026-08-07 13:09` | Solo world combat, level 90 Destruction Warlock, Silvermoon City — Falconwing Square. 4 watched spells, target + focus grids both live. All eight buckets fired; accounted cost 6.30–12.99 ms/s of combat (a range, because nesting is declared but not observed). Frame-time delta −0.17 ms/frame — **unresolved and sign-backwards**; arms unequal (25.7 s vs 39.7 s) and not the same fight. |
 | [`20260909-014035`](20260909-014035/) | 1.2.1 | `2026-09-09 01:36` | Party-of-five combat at Nexus-Point Xenas, level 90 Protection Paladin. 3 watched spells, target + focus grids both live, debug console OFF. All eight buckets fired; accounted cost 3.67 ms/s of combat (top-level buckets; the three nested totals are contained in `spellPoll` if the declared tree is real, and nothing in the record verifies it). Frame-time delta +0.04 ms/frame — **unresolved**, about a seventh of the instrument's floor. One `spellPoll` pass hit 9.64 ms, 5.5× the previous capture's worst and unattributed by any child bucket. |
+| [`20261210-120710`](20261210-120710/) | 1.5.0 | `2026-12-10 12:05` | First capture on **WoW Forever** (interface 16001) and the first of the KickCD#9 emit contract. Solo level-48 hunter, Desolace, 38.7 s active arm, 2 watched spells, target + focus grids shown all arm (`visibility=always`, per post-run diagnostics). Accounted cost **2.145 ms/s** (four roots; all four nesting links observed, sum exact), 84% of it `PollSpell`; 0.0082 emits per poll pass against 1.963 in 1.2.1. **`castEvent`, `castTick` and `rebuildEmit` never fired**: the cast path is unmeasured on Forever. Delta +0.61 ms/frame, about 49 times the bucket total on ~35 s arms: **not attributable** to the addon. |
