@@ -1,0 +1,308 @@
+{
+  "schemaVersion": 1,
+  "addon": {
+    "name": "KickCD",
+    "tagline": "Is this cast worth a kick?",
+    "accent": "#1e86e0"
+  },
+  "shots": [
+    {
+      "id": "01-target",
+      "file": "01-target.png",
+      "skin": "ka0s",
+      "setup": [
+        "/kcd sim start pull",
+        "/kcd sim step four times, to \"Shadowcaster starts a cast\""
+      ],
+      "shows": "The Target grid with Shadowcaster's Shadow Bolt on its cast bar, your Bash ready"
+    },
+    {
+      "id": "02-target-focus",
+      "file": "02-target-focus.png",
+      "skin": "ka0s",
+      "setup": [
+        "/kcd sim start pull",
+        "/kcd sim step five times, to \"Bonecaller starts a cast beside it\""
+      ],
+      "shows": "Both sets casting: Focus with Bonecaller's Fear above Target with Shadowcaster's Shadow Bolt"
+    },
+    {
+      "id": "03-cooldown",
+      "file": "03-cooldown.png",
+      "skin": "ka0s",
+      "setup": [
+        "/kcd sim start pull",
+        "/kcd sim step six times, to \"Interrupt Shadowcaster with Bash\""
+      ],
+      "shows": "Your Bash on cooldown, its countdown on the Focus grid, while Bonecaller's Fear keeps casting"
+    }
+  ],
+  "slides": [
+    {
+      "id": "01-hero",
+      "layout": "title",
+      "shot": "02-target-focus",
+      "kicker": "INTERRUPT TRACKER",
+      "headline": [
+        "Is this cast",
+        "worth a kick?"
+      ],
+      "body": "Your interrupts and crowd control on a grid beside each enemy's cast bar,\nfor your target and your focus, accurate in the middle of a fight.",
+      "crop": [
+        2368,
+        240,
+        300,
+        372
+      ]
+    },
+    {
+      "id": "02-cast-bar",
+      "layout": "callouts",
+      "shot": "01-target",
+      "kicker": "CAST BAR",
+      "headline": [
+        "See the cast,",
+        "know your kick"
+      ],
+      "body": "Every cast your target starts shows under your own grid:\nthe spell, its icon and the time left, colored by whether you can stop it.",
+      "callouts": [
+        {
+          "title": "Your kick",
+          "text": "Your interrupt on the grid, lit while it's ready",
+          "target": [
+            0.657,
+            0.48
+          ]
+        },
+        {
+          "title": "The cast",
+          "text": "Spell name, colored for a cast you can interrupt",
+          "target": [
+            0.657,
+            0.755
+          ]
+        },
+        {
+          "title": "Time left",
+          "text": "Elapsed and total, counting live",
+          "target": [
+            0.603,
+            0.88
+          ]
+        }
+      ],
+      "crop": [
+        2368,
+        420,
+        300,
+        192
+      ]
+    },
+    {
+      "id": "03-target-focus",
+      "layout": "callouts",
+      "shot": "02-target-focus",
+      "kicker": "TARGET AND FOCUS",
+      "headline": [
+        "Two casters,",
+        "one glance"
+      ],
+      "body": "Your target and your focus each get a set, focus copying target's look\nuntil you unlink it. Both move, resize and lock together.",
+      "callouts": [
+        {
+          "title": "Focus",
+          "text": "On by default, linked to target's look",
+          "target": [
+            0.653,
+            0.27
+          ]
+        },
+        {
+          "title": "Target",
+          "text": "Its own grid and cast bar",
+          "target": [
+            0.653,
+            0.73
+          ]
+        },
+        {
+          "title": "Labels",
+          "text": "Rename, restyle or hide each tag",
+          "target": [
+            0.61,
+            0.586
+          ]
+        }
+      ],
+      "crop": [
+        2368,
+        240,
+        300,
+        372
+      ]
+    },
+    {
+      "id": "04-cooldown",
+      "layout": "callouts",
+      "shot": "03-cooldown",
+      "kicker": "COOLDOWNS",
+      "headline": [
+        "Every kick,",
+        "ready or not"
+      ],
+      "body": "Each icon runs its own cooldown, accurate even in Midnight combat,\nso you know what you still have for the next cast.",
+      "callouts": [
+        {
+          "title": "On cooldown",
+          "text": "The sweep and the countdown, straight from the game",
+          "target": [
+            0.653,
+            0.526
+          ]
+        },
+        {
+          "title": "Still casting",
+          "text": "The focus cast bar keeps running beside it",
+          "target": [
+            0.653,
+            0.807
+          ]
+        }
+      ],
+      "crop": [
+        2368,
+        240,
+        300,
+        192
+      ]
+    },
+    {
+      "id": "05-skins",
+      "layout": "skins",
+      "kicker": "SKINS",
+      "headline": [
+        "Nine skins,",
+        "one click"
+      ],
+      "body": "Grids, cast bars, labels, settings and windows all wear the skin,\nand each profile keeps its own."
+    }
+  ],
+  "skins": {
+    "surface": "the skin selector (/kcd skin) with the unlocked Target and Focus grids under it: select each skin in the picker, then capture",
+    "shots": {
+      "ka0s": "skin-ka0s.png",
+      "obsidian": "skin-obsidian.png",
+      "azeroth": "skin-azeroth.png",
+      "glass": "skin-glass.png",
+      "contrast": "skin-contrast.png",
+      "ember": "skin-ember.png",
+      "wow": "skin-wow.png",
+      "midnight": "skin-midnight.png",
+      "forever": "skin-forever.png"
+    },
+    "crop": {
+      "ka0s": [
+        2010,
+        248,
+        370,
+        400
+      ],
+      "obsidian": [
+        2010,
+        248,
+        369,
+        400
+      ],
+      "azeroth": [
+        2010,
+        248,
+        370,
+        400
+      ],
+      "glass": [
+        2011,
+        249,
+        368,
+        398
+      ],
+      "contrast": [
+        2010,
+        248,
+        370,
+        400
+      ],
+      "ember": [
+        2010,
+        248,
+        370,
+        400
+      ],
+      "wow": [
+        2005,
+        245,
+        380,
+        408
+      ],
+      "midnight": [
+        2010,
+        248,
+        370,
+        400
+      ],
+      "forever": [
+        2010,
+        248,
+        370,
+        400
+      ]
+    }
+  },
+  "capture": {
+    "commit": "57d6170cb0c7920a610332e8d73a185c4fb2f12f",
+    "date": "2026-12-12"
+  },
+  "published": {
+    "curseforge": {
+      "projectId": 1530802,
+      "date": "2026-12-12",
+      "images": [
+        {
+          "id": 2385091,
+          "file": "showcase.gif",
+          "title": "KickCD: Is this cast worth a kick?",
+          "url": "https://media.forgecdn.net/attachments/2385/91/kickcd-showcase-gif.gif"
+        },
+        {
+          "id": 2385092,
+          "file": "01-hero.jpg",
+          "title": "Is this cast worth a kick?",
+          "url": "https://media.forgecdn.net/attachments/2385/92/kickcd-showcase-01-jpg.jpg"
+        },
+        {
+          "id": 2385093,
+          "file": "02-cast-bar.jpg",
+          "title": "See the cast, know your kick",
+          "url": "https://media.forgecdn.net/attachments/2385/93/kickcd-showcase-02-jpg.jpg"
+        },
+        {
+          "id": 2385094,
+          "file": "03-target-focus.jpg",
+          "title": "Two casters, one glance",
+          "url": "https://media.forgecdn.net/attachments/2385/94/kickcd-showcase-03-jpg.jpg"
+        },
+        {
+          "id": 2385095,
+          "file": "04-cooldown.jpg",
+          "title": "Every kick, ready or not",
+          "url": "https://media.forgecdn.net/attachments/2385/95/kickcd-showcase-04-jpg.jpg"
+        },
+        {
+          "id": 2385096,
+          "file": "05-skins.jpg",
+          "title": "Nine skins, one click",
+          "url": "https://media.forgecdn.net/attachments/2385/96/kickcd-showcase-05-jpg.jpg"
+        }
+      ]
+    }
+  }
+}
