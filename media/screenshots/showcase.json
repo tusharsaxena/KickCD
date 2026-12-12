@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "addon": {
+    "name": "KickCD",
+    "tagline": "Is this cast worth a kick?",
+    "accent": "#1e86e0"
+  },
+  "shots": [
+    {
+      "id": "01-pull",
+      "file": "01-pull.png",
+      "skin": "ka0s",
+      "setup": [
+        "/kcd sim start pull",
+        "/kcd sim step five times, to \"Bonecaller starts a cast beside it\"",
+        "/kcd sim panel to hide the step panel"
+      ],
+      "shows": "Both sets on screen: the Target grid and cast bar with Shadowcaster casting, and the Focus grid and cast bar with Bonecaller casting, every icon ready"
+    },
+    {
+      "id": "02-kick",
+      "file": "02-kick.png",
+      "skin": "ka0s",
+      "setup": [
+        "/kcd sim start pull",
+        "/kcd sim step ten times, to \"Shadowcaster casts again while your kick cools\"",
+        "/kcd sim panel to hide the step panel"
+      ],
+      "shows": "The Target set with Shadowcaster's cast bar running while your kick icon counts down its cooldown, the other icons ready and glowing"
+    },
+    {
+      "id": "03-shield",
+      "file": "03-shield.png",
+      "skin": "ka0s",
+      "setup": [
+        "Set General visibility (General > Master controls) to \"When the tracked unit is casting\", so a cast you can't interrupt stays on screen; set it back after the shot",
+        "/kcd sim start miss",
+        "/kcd sim step three times, to \"Shadowcaster starts an uninterruptible cast\"",
+        "/kcd sim panel to hide the step panel"
+      ],
+      "shows": "The Target set with the shielded cast on its cast bar in the non-interruptible color, beside the grid"
+    }
+  ],
+  "slides": [
+    {
+      "id": "01-hero",
+      "layout": "title",
+      "shot": "01-pull",
+      "kicker": "INTERRUPT TRACKER",
+      "headline": ["Is this cast", "worth a kick?"],
+      "body": "Your interrupts and crowd control on a grid beside each enemy's cast bar,\nfor your target and your focus, accurate in the middle of a fight.",
+      "crop": "auto"
+    },
+    {
+      "id": "02-cooldowns",
+      "layout": "callouts",
+      "shot": "02-kick",
+      "kicker": "ICON GRID",
+      "headline": ["Every kick,", "ready or not"],
+      "body": "Each icon runs its own cooldown and glows when it's ready,\nso you see at a glance what you still have for this cast.",
+      "callouts": [
+        { "title": "On cooldown", "text": "The sweep and the countdown, straight from the game", "target": [0.5, 0.5] },
+        { "title": "Ready glow", "text": "Lights while the unit casts, in the style you pick", "target": [0.5, 0.5] },
+        { "title": "The cast bar", "text": "Spell, icon and time left on the enemy's cast", "target": [0.5, 0.5] }
+      ],
+      "crop": "auto"
+    },
+    {
+      "id": "03-interruptible",
+      "layout": "callouts",
+      "shot": "03-shield",
+      "kicker": "CAST BAR",
+      "headline": ["Kick it", "or save it"],
+      "body": "The bar takes one color for casts you can stop and another for casts\nyou can't, so a shielded cast never costs you your kick.",
+      "callouts": [
+        { "title": "Can't interrupt", "text": "Its own color, or hidden, as you choose", "target": [0.5, 0.5] },
+        { "title": "Your grid", "text": "Kept beside the bar it answers", "target": [0.5, 0.5] }
+      ],
+      "crop": "auto"
+    },
+    {
+      "id": "04-focus",
+      "layout": "callouts",
+      "shot": "01-pull",
+      "kicker": "TARGET AND FOCUS",
+      "headline": ["Two casters,", "one glance"],
+      "body": "Your target and your focus each get a set, focus copying target's look\nuntil you unlink it. Both move, resize and lock together.",
+      "callouts": [
+        { "title": "Target", "text": "Its own grid and cast bar", "target": [0.5, 0.5] },
+        { "title": "Focus", "text": "On by default, linked to target's look", "target": [0.5, 0.5] },
+        { "title": "Labels", "text": "Rename, restyle or hide each tag", "target": [0.5, 0.5] }
+      ],
+      "crop": "auto"
+    },
+    {
+      "id": "05-skins",
+      "layout": "skins",
+      "kicker": "SKINS",
+      "headline": ["Nine skins,", "one click"],
+      "body": "Grids, cast bars, labels, settings and windows all wear the skin,\nand each profile keeps its own."
+    }
+  ],
+  "skins": {
+    "surface": "the debug console with the unlocked Target grid and cast bar beside it: pick each skin in /kcd skin and Apply, then /kcd unlock and /kcd spells (the console opens with the spell list); place the grid beside the console, then capture",
+    "shots": {
+      "ka0s": "skin-ka0s.png",
+      "obsidian": "skin-obsidian.png",
+      "azeroth": "skin-azeroth.png",
+      "glass": "skin-glass.png",
+      "contrast": "skin-contrast.png",
+      "ember": "skin-ember.png",
+      "wow": "skin-wow.png",
+      "midnight": "skin-midnight.png",
+      "forever": "skin-forever.png"
+    }
+  }
+}
