@@ -48,7 +48,12 @@
         "worth a kick?"
       ],
       "body": "Your interrupts and crowd control on a grid beside each enemy's cast bar,\nfor your target and your focus, accurate in the middle of a fight.",
-      "crop": "auto"
+      "crop": [
+        2368,
+        240,
+        300,
+        372
+      ]
     },
     {
       "id": "02-cast-bar",
@@ -63,30 +68,35 @@
       "callouts": [
         {
           "title": "Your kick",
-          "text": "Ready, with your cast-stopping crowd control beside it",
+          "text": "Your interrupt on the grid, lit while it's ready",
           "target": [
-            0.5,
-            0.5
+            0.657,
+            0.48
           ]
         },
         {
           "title": "The cast",
           "text": "Spell name, colored for a cast you can interrupt",
           "target": [
-            0.5,
-            0.5
+            0.657,
+            0.755
           ]
         },
         {
           "title": "Time left",
           "text": "Elapsed and total, counting live",
           "target": [
-            0.5,
-            0.5
+            0.603,
+            0.88
           ]
         }
       ],
-      "crop": "auto"
+      "crop": [
+        2368,
+        420,
+        300,
+        192
+      ]
     },
     {
       "id": "03-target-focus",
@@ -103,28 +113,33 @@
           "title": "Focus",
           "text": "On by default, linked to target's look",
           "target": [
-            0.5,
-            0.5
+            0.653,
+            0.27
           ]
         },
         {
           "title": "Target",
           "text": "Its own grid and cast bar",
           "target": [
-            0.5,
-            0.5
+            0.653,
+            0.73
           ]
         },
         {
           "title": "Labels",
           "text": "Rename, restyle or hide each tag",
           "target": [
-            0.5,
-            0.5
+            0.61,
+            0.586
           ]
         }
       ],
-      "crop": "auto"
+      "crop": [
+        2368,
+        240,
+        300,
+        372
+      ]
     },
     {
       "id": "04-cooldown",
@@ -141,20 +156,25 @@
           "title": "On cooldown",
           "text": "The sweep and the countdown, straight from the game",
           "target": [
-            0.5,
-            0.5
+            0.653,
+            0.526
           ]
         },
         {
           "title": "Still casting",
           "text": "The focus cast bar keeps running beside it",
           "target": [
-            0.5,
-            0.5
+            0.653,
+            0.807
           ]
         }
       ],
-      "crop": "auto"
+      "crop": [
+        2368,
+        240,
+        300,
+        192
+      ]
     },
     {
       "id": "05-skins",
@@ -179,6 +199,66 @@
       "wow": "skin-wow.png",
       "midnight": "skin-midnight.png",
       "forever": "skin-forever.png"
+    },
+    "crop": {
+      "ka0s": [
+        1910,
+        248,
+        568,
+        590
+      ],
+      "obsidian": [
+        1910,
+        249,
+        568,
+        589
+      ],
+      "azeroth": [
+        1910,
+        249,
+        568,
+        589
+      ],
+      "glass": [
+        1910,
+        249,
+        568,
+        589
+      ],
+      "contrast": [
+        1910,
+        248,
+        568,
+        590
+      ],
+      "ember": [
+        1910,
+        249,
+        568,
+        589
+      ],
+      "wow": [
+        1910,
+        245,
+        568,
+        593
+      ],
+      "midnight": [
+        1910,
+        249,
+        568,
+        589
+      ],
+      "forever": [
+        1910,
+        249,
+        568,
+        589
+      ]
     }
+  },
+  "capture": {
+    "commit": "e7ef0572bb630e17dadd0fe67b1c86871fa35970",
+    "date": "2026-12-12"
   }
 }
