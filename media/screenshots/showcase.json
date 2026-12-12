@@ -260,5 +260,49 @@
   "capture": {
     "commit": "57d6170cb0c7920a610332e8d73a185c4fb2f12f",
     "date": "2026-12-12"
+  },
+  "published": {
+    "curseforge": {
+      "projectId": 1530802,
+      "date": "2026-12-12",
+      "images": [
+        {
+          "id": 2385091,
+          "file": "showcase.gif",
+          "title": "KickCD: Is this cast worth a kick?",
+          "url": "https://media.forgecdn.net/attachments/2385/91/kickcd-showcase-gif.gif"
+        },
+        {
+          "id": 2385092,
+          "file": "01-hero.jpg",
+          "title": "Is this cast worth a kick?",
+          "url": "https://media.forgecdn.net/attachments/2385/92/kickcd-showcase-01-jpg.jpg"
+        },
+        {
+          "id": 2385093,
+          "file": "02-cast-bar.jpg",
+          "title": "See the cast, know your kick",
+          "url": "https://media.forgecdn.net/attachments/2385/93/kickcd-showcase-02-jpg.jpg"
+        },
+        {
+          "id": 2385094,
+          "file": "03-target-focus.jpg",
+          "title": "Two casters, one glance",
+          "url": "https://media.forgecdn.net/attachments/2385/94/kickcd-showcase-03-jpg.jpg"
+        },
+        {
+          "id": 2385095,
+          "file": "04-cooldown.jpg",
+          "title": "Every kick, ready or not",
+          "url": "https://media.forgecdn.net/attachments/2385/95/kickcd-showcase-04-jpg.jpg"
+        },
+        {
+          "id": 2385096,
+          "file": "05-skins.jpg",
+          "title": "Nine skins, one click",
+          "url": "https://media.forgecdn.net/attachments/2385/96/kickcd-showcase-05-jpg.jpg"
+        }
+      ]
+    }
   }
 }

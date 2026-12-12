@@ -8,6 +8,8 @@
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
 ![Tests](https://img.shields.io/badge/Tests-1997%2F1997_passing-green)
 
+![KickCD: Is this cast worth a kick?](https://media.forgecdn.net/attachments/2385/91/kickcd-showcase-gif.gif)
+
 KickCD answers one question: is this cast worth a kick? It watches two enemy units, your target and your focus. Each one gets a grid of your own interrupts and cast-stopping crowd control, and every icon runs its cooldown timer and looks clearly ready or not ready. Each one also gets a cast bar showing what that unit is casting (the spell's icon, its name and the time left), colored by whether the cast can be interrupted at all. The grid comes already filled in for your class and spec (on WoW Forever, for your class, with each ability at the highest rank you know), so it's useful before you've opened a single settings page.
 
 Focus tracking is on out of the box and copies your target set's styling, so the second pair takes no setting up. Both sets move, resize and lock together. If you don't want focus, switch it off. If you want it to look nothing like your target set, unlink it.
@@ -16,16 +18,27 @@ Supports Retail and WoW Forever.
 
 ## Screenshots
 
-**_KickCD in Action_**
+**_Is this cast worth a kick?_**
 
-![KickCD in Action](https://i.ibb.co/8LSRBj0n/kickcd-video-07-compressed.gif)
+![Is this cast worth a kick?](https://media.forgecdn.net/attachments/2385/92/kickcd-showcase-01-jpg.jpg)
+
+**_See the cast, know your kick_**
+
+![See the cast, know your kick](https://media.forgecdn.net/attachments/2385/93/kickcd-showcase-02-jpg.jpg)
+
+**_Two casters, one glance_**
+
+![Two casters, one glance](https://media.forgecdn.net/attachments/2385/94/kickcd-showcase-03-jpg.jpg)
+
+**_Every kick, ready or not_**
+
+![Every kick, ready or not](https://media.forgecdn.net/attachments/2385/95/kickcd-showcase-04-jpg.jpg)
+
+**_Nine skins, one click_**
+
+![Nine skins, one click](https://media.forgecdn.net/attachments/2385/96/kickcd-showcase-05-jpg.jpg)
 
 _[Watch on YouTube](https://youtu.be/-rUhkVdmZfo)_
-
-
-**_Zoomed in view of the icon grid and cast bar_**
-
-![Zoomed in view of the icon grid and cast bar](https://media.forgecdn.net/attachments/1806/482/kickcd-image-01-addon-png.png)
 
 ## Usage
 
