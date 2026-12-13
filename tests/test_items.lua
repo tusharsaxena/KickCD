@@ -72,6 +72,15 @@ test("Items.ParseKey takes the key or a whole item link, anchored at both ends",
     assertNil(Items.ParseKey("|cffffffff|Hspell:1766|h[Kick]|h|r"), "a spell link is not an item")
 end)
 
+test("Items.ParseKey takes a Retail link, whose color is |cnIQ<n>: rather than hex (KC-REV)", function()
+    local Items = T.NS.Items
+    -- red under the hex-only color pattern: every shift-clicked Retail link fell through to the
+    -- spell resolver and `/kcd spells add <link>` answered "Unknown spell".
+    local retail = "|cnIQ1:|Hitem:5512::::::::80:267::::::::|h[Healthstone]|h|r"
+    assertEqual((Items.ParseKey(retail)), "item:5512")
+    assertNil(Items.ParseKey(retail .. " HUNTER"), "still anchored at the end")
+end)
+
 -- ── the readers ──────────────────────────────────────────────────────────────────────────────
 
 test("Items.Cooldown: running only with enable, a start and a duration", function()
@@ -92,6 +101,16 @@ test("Items.Cooldown: a secret number reads as not running rather than raising",
     local ok, active = pcall(inst.NS.Items.Cooldown, HEALTHSTONE)
     assertTrue(ok, "no compare on a secret")
     assertFalse(active)
+end)
+
+test("Items.Cooldown: a secret enable flag is tested for secrecy before any boolean test (KC-REV)", function()
+    -- A boolean test on a secret raises in the client and cannot be trapped in Lua 5.1 (the kit's
+    -- secrets.lua), so this pins the ORDER: a secret `enable` must read as not running. Red under a
+    -- `not enable` that runs first, which a truthy stand-in passes straight through to "running".
+    local secretEnable = {}
+    local inst = withItems({ [HEALTHSTONE] = { count = 1, cd = { 100, 60, secretEnable } } })
+    inst.NS.Compat.IsSecret = function(v) return v == secretEnable end
+    assertFalse((inst.NS.Items.Cooldown(HEALTHSTONE)))
 end)
 
 test("Items.Owned: carried or equipped", function()
@@ -209,6 +228,32 @@ test("A bag update rebuilds only when a listed item's possession moved", functio
     IconGrid:OnItemsChanged(); CD:OnItemsChanged()
     assertEqual(grids, 2, "a healthstone made rebuilds the grid")
     assertEqual(polls, 2, "and the watched set")
+end)
+
+test("A spell-only spell list in between forgets the signature, so a possession change back is seen (KC-REV)", function()
+    local inst, items = withItems({ [HEALTHSTONE] = { count = 1 } })
+    local NS = inst.NS
+    local list = hunterList(NS)
+    local row = { itemID = HEALTHSTONE, category = "stun", enabled = true }
+    list[#list + 1] = row
+    local IconGrid = NS:GetModule("IconGrid")
+    local CD = NS:GetModule("Cooldowns")
+    local grids, polls = 0, 0
+    IconGrid.OnSpellsChanged = function() grids = grids + 1 end
+    CD.Rebuild = function() polls = polls + 1 end
+    IconGrid:OnItemsChanged(); CD:OnItemsChanged()
+    assertEqual(grids, 1); assertEqual(polls, 1)
+    -- The list holds no item for a while (another spec's list), and the last healthstone goes.
+    table.remove(list)
+    items[HEALTHSTONE].count = 0
+    IconGrid:OnItemsChanged(); CD:OnItemsChanged()
+    assertEqual(grids, 1, "no item listed: nothing to rebuild")
+    -- Back on the item's list (its own rebuild drew no healthstone), and a new one is made.
+    list[#list + 1] = row
+    items[HEALTHSTONE].count = 1
+    IconGrid:OnItemsChanged(); CD:OnItemsChanged()
+    assertEqual(grids, 2, "red under a signature kept across the item-free list: it matched and hid the icon")
+    assertEqual(polls, 2)
 end)
 
 test("A list with no item pays nothing for a bag update", function()

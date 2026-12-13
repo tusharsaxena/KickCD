@@ -1038,8 +1038,11 @@ function IconGrid:OnItemsChanged()
     local classFile, specID = getActiveSpecKey()
     local list = classFile and specID and NS.Database and NS.Database:GetSpellList(classFile, specID)
     local sig = NS.Items.OwnedSignature(list)
-    if sig == nil or sig == self._itemSig then return end
+    if sig == self._itemSig then return end
+    -- Recorded even when nil (no item listed, or no spec yet): a stale signature kept across a spec
+    -- whose list has no item would match the first possession change back on this one (KC-REV).
     self._itemSig = sig
+    if sig == nil then return end
     self:OnSpellsChanged()
 end
 

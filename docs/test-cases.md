@@ -1555,12 +1555,14 @@ Total.
 - a changed record is stamped with whose doing its transition was
 - Refresh closes its spellPoll bracket once and a stateEmit bracket per emit
 
-### test_items.lua (18)
+### test_items.lua (21)
 
 - Items: an item travels as 'item:N'; a spell keeps its number
 - Items.ParseKey takes the key or a whole item link, anchored at both ends
+- Items.ParseKey takes a Retail link, whose color is |cnIQ<n>: rather than hex (KC-REV)
 - Items.Cooldown: running only with enable, a start and a duration
 - Items.Cooldown: a secret number reads as not running rather than raising
+- Items.Cooldown: a secret enable flag is tested for secrecy before any boolean test (KC-REV)
 - Items.Owned: carried or equipped
 - Compat item readers answer fixed values with no client API
 - Database:AddSpell stores an item key as an item entry, and finds it by key
@@ -1569,6 +1571,7 @@ Total.
 - Cooldowns:Rebuild watches an item row under its key, and the dump takes a mixed list
 - IconGrid draws a carried item with its own icon, and hides one the player has none of
 - A bag update rebuilds only when a listed item's possession moved
+- A spell-only spell list in between forgets the signature, so a possession change back is seen (KC-REV)
 - A list with no item pays nothing for a bag update
 - /kcd spells add item:<id> adds the item; remove item:<id> takes it out
 - /kcd spells add refuses an item id the game does not have
@@ -2484,7 +2487,7 @@ Total.
 | test_cooldowns.lua | 22 |
 | test_cooldowns_gates.lua | 23 |
 | test_cooldowns_refresh.lua | 10 |
-| test_items.lua | 18 |
+| test_items.lua | 21 |
 | test_settings_log.lua | 20 |
 | test_settings_spells.lua | 4 |
 | test_settings_spells_editor.lua | 41 |
@@ -2535,4 +2538,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2025** |
+| **Total** | **2028** |

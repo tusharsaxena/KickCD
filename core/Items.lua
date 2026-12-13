@@ -70,7 +70,7 @@ function Items.Owned(itemID)
     local Compat = NS.Compat
     if Compat.IsEquippedItem(itemID) then return true end
     local count = Compat.GetItemCount(itemID)
-    if count == nil or Compat.IsSecret(count) or type(count) ~= "number" then return false end
+    if Compat.IsSecret(count) or type(count) ~= "number" then return false end
     return count > 0
 end
 
@@ -97,9 +97,10 @@ end
 --- so a future client that restricts them shows a ready icon rather than raising.
 local function running(start, duration, enable)
     local Compat = NS.Compat
+    -- The secret test comes FIRST, before any boolean test or compare: a secret `enable` raises on
+    -- `not enable` in the client, and a secret number on `== nil` (KC-REV).
+    if Compat.IsSecret(enable) or Compat.IsSecret(start) or Compat.IsSecret(duration) then return false end
     if not enable or enable == 0 then return false end
-    if start == nil or duration == nil then return false end
-    if Compat.IsSecret(start) or Compat.IsSecret(duration) then return false end
     if type(start) ~= "number" or type(duration) ~= "number" then return false end
     return start > 0 and duration > 0
 end
@@ -158,7 +159,9 @@ function Items.ParseKey(text)
     if type(text) ~= "string" then return nil end
     local id = Items.IDOf(text)
     if not id then
-        local digits = text:match("^|c%x+|Hitem:(%d+)[^|]*|h.-|h|r$") or text:match("^|Hitem:(%d+)[^|]*|h.-|h$")
+        -- The color is `|cffRRGGBB` on WoW Forever and `|cnIQ<n>:` on Retail (11.1.5+), so anything
+        -- up to the hyperlink's own `|H` (KC-REV: a hex-only color refused every Retail link).
+        local digits = text:match("^|c[^|]+|Hitem:(%d+)[^|]*|h.-|h|r$") or text:match("^|Hitem:(%d+)[^|]*|h.-|h$")
         id = digits and tonumber(digits)
     end
     if not (id and id > 0) then return nil end
