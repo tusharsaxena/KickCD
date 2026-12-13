@@ -376,6 +376,33 @@ Downstream consumers of the emit must still be idempotent — `Icon:StartGlow` c
 
 `Icon:Apply` does its state work (branch choice, swipe arm, first paint, ticker registration, glow) only when `plainStateMoved` says a plain field moved; otherwise it refreshes the charges badge alone. Two rules keep that safe: a config-driven re-apply must pass `force=true` (it hands back the SAME state table, so the gate would otherwise skip exactly the work the config change needed), and the glow's other input — the unit's cast state — is covered independently by `IconGrid:OnUnitCastEvent`, which re-runs `UpdateGlow` across every icon on each `UNIT_SPELLCAST_*` transition. Charges are deliberately outside the gate: they can be secret, a secret cannot be compared, and `SetFormattedText` renders one fine, so the badge is simply always refreshed.
 
+### Probe results: in combat, EVERY DurationObject getter is secret
+
+Measured on a live 12.0.7 client with a one-off capability probe (since removed — it had served its purpose), Capacitor Totem on cooldown:
+
+| Method | Out of combat | In combat |
+|---|---|---|
+| `HasSecretValues()` | plain `false` | **plain `true`** |
+| `GetRemainingDuration()` | plain | secret |
+| `GetTotalDuration()` | plain | secret |
+| `GetStartTime()` / `GetEndTime()` | plain | secret |
+| `GetElapsedDuration()` / `GetRemainingPercent()` | plain | secret |
+| `HasExpired()` / `HasStarted()` / `IsActive()` / `IsZero()` | plain | **secret** |
+| `GetModRate()` | plain | secret |
+| `Copy()` / `Assign()` | ok (userdata) | ok (userdata) |
+
+Two consequences worth internalizing:
+
+**Secret BOOLEANS are unusable, not merely unprintable.** `HasExpired`, `HasStarted`, `IsActive` and `IsZero` all come back secret-tainted in combat. You cannot branch on one — `if hasExpired then` would reveal the entire value, so it errors in tainted scope exactly like `if notInterruptible then` does. Only `HasSecretValues()` stays plain, which makes it the one method you can safely gate on.
+
+**There is therefore NO Lua-side way to detect "this spell's cooldown changed" in combat.** Every candidate comparator on the object is secret. The old `prev.cdObject ~= next_.cdObject` check in `Cooldowns:StateChanged` was the *only available signal*: it over-fired (a fresh object per call means it fired on every poll) but never under-fired, and nothing on the object could replace it.
+
+KickCD#9 took the way out this table pointed to: stop needing the comparison. The 0.1s ticker re-fetches the handle and re-renders the time-varying visuals, so the emit is only needed when the *plain* state (`ready` / `isActive` / charge count / handle presence) changes. `C_Spell.GetSpellCooldown(...).isActive` stays plain in combat and is the ticker's "has it ended?" signal, and the Cooldown frame's `OnCooldownDone` is its "the swipe I armed is stale" signal.
+
+**`GetSpellCooldownDuration` returns a ZEROED object, not nil, when nothing is on cooldown.** The out-of-combat probe above sampled a spell whose cooldown had lapsed and got a live object reporting `GetTotalDuration()==0`, `IsActive()==false`, `HasExpired()==true`. Do not treat a non-nil handle as "this spell is on cooldown" — gate on the plain `isActive` from `C_Spell.GetSpellCooldown` instead, which is what `Cooldowns:PollSpell` already does.
+
+This table is a snapshot of 12.0.7 behavior, not a contract. After any patch that touches cooldown APIs, re-measure before trusting it: call each getter inside a `pcall` and classify the result with `issecretvalue` — never branch on a value before you know it is plain.
+
 ### The wider `DurationObject` surface (largely unused here)
 
 The object is far richer than this addon currently uses, and several methods are worth reaching for before hand-rolling equivalents:
@@ -410,6 +437,10 @@ The Castbar caches the cast's `notInterruptible` flag on its `current` record so
 When `UNIT_SPELLCAST_INTERRUPTIBLE` / `UNIT_SPELLCAST_NOT_INTERRUPTIBLE` fires mid-cast, `Castbar:OnInterruptibilityChanged` writes `current.notInterruptible = (evt == "UNIT_SPELLCAST_NOT_INTERRUPTIBLE")` — a plain Lua boolean derived from the event name, which replaces the (possibly secret) original. After that flip the field is plain; `ApplyState`'s `C_CurveUtil.EvaluateColorValueFromBoolean` accepts both plain and secret forms identically, so the curve still works either way.
 
 The invariant matters only as a reminder: don't optimize the curve into a Lua-side `if not nint then ... else ... end` that "happens to work because the value's plain post-flip" — the very next `Start(rec)` puts a fresh secret-tainted bool back into the field before the next event arrives.
+
+## Empowered casts (`UNIT_SPELLCAST_EMPOWER_*`)
+
+An Evoker's empowered cast (Fire Breath, Eternity Surge, …) is reported by `UnitChannelInfo`, not `UnitCastingInfo`, but it does **not** fire `UNIT_SPELLCAST_CHANNEL_START` / `_STOP`: it fires `UNIT_SPELLCAST_EMPOWER_START` / `_UPDATE` / `_STOP`. A listener registered only for the cast and channel families misses an empower begun after targeting (the bar stays blank and the `*_casting` visibility and glow lag until the next unrelated refresh) and never clears on its stop. Both cast filters therefore carry the three EMPOWER events: in `Castbar` they route to `OnChannelStart` / `OnCastDelayed` / `OnCastStop`, in `IconGrid` to `OnUnitCastEvent`. Each name goes through `NS.SafeRegisterUnitEvent`, so a client that ever retires one loses only that route. Evokers empower in PvP; whether any NPC does is unconfirmed, so the in-client check is CAST-14 in [smoke-tests.md](smoke-tests.md), a duel.
 
 ## Frame mixin pattern
 
