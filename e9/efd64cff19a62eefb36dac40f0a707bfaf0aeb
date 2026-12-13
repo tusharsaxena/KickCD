@@ -1,0 +1,10 @@
+KC-REV independent review of feat/2026-12-13-issue-batch (RV-KC, KC-35, KC-5), 2026-12-14. Verdict: APPROVE after fixes (e9efd64).
+Payload: libs/LibKa0s and tests/_kit match LibKa0s archive v1.132.0 exactly (icons pruned to the CLAUDE.md declaration; no sounds line = no sounds, correct); provenance line v1.132.0.
+Findings:
+1. CONFIRMED, FIXED: Items.ParseKey hex-only color refused every Retail |cnIQ<n>: item link, so /kcd spells add <link> failed on Retail.
+2. CONFIRMED, FIXED: Items running()/Owned() boolean-tested/compared before IsSecret; a secret enable would raise instead of reading not running.
+3. CONFIRMED, FIXED: OnItemsChanged (Cooldowns, IconGrid) kept a stale signature across an item-free list, missing a possession change on return.
+4. DISMISSED: BAG_UPDATE_COOLDOWN joins the per-frame coalescer; no extra cost beyond one coalesced Refresh.
+5. DISMISSED: Forever API gaps: C_Item/C_DurationUtil readers all present on Forever per the kit's client catalog.
+6. NOTED for smoke: Retail in-combat item cooldown secrecy (SPELLS-29); rotated label growth with KC-35 anchoring (LABEL-18).
+Gate: Retail 2028 passed/0 failed/1 skipped; Forever 2018/0/11; luacheck 0/0 in 188 files; seeds 56 OK; 1500-line cap held.
