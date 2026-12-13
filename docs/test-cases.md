@@ -878,6 +878,11 @@ Total.
 - sim start panel: the launcher's Sim mode entry (NS.ToggleSim) opens the panel
 - sim start panel: a refused start (the grids unlocked) shows no panel
 
+### test_sim_panel_header.lua (2)
+
+- sim panel header: idle before any session, the gear sits beside the close
+- sim panel header: after a session stops, the gear moves back beside the close
+
 ### test_sample_names.lua (3)
 
 - sample names: no Sample/Mock name literal in the addon's own shipped code
@@ -2414,6 +2419,7 @@ Total.
 | test_sim_marker.lua | 23 |
 | test_sim_checkbox.lua | 13 |
 | test_sim_start_panel.lua | 9 |
+| test_sim_panel_header.lua | 2 |
 | test_sample_names.lua | 3 |
 | test_debuglog.lua | 13 |
 | test_debuglogsetup.lua | 24 |
@@ -2495,4 +2501,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1997** |
+| **Total** | **1999** |

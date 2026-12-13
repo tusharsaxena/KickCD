@@ -17,7 +17,8 @@ local Util = NS.Util
 -- value reaching a chat line raised on its way out — and when that happened on a
 -- repeating ticker it killed the ticker, freezing the display until /reload.
 -- Three correct guards already existed elsewhere in this addon (core/Compat.lua,
--- modules/DebugLog.lua, modules/Cooldowns.lua); the shared printer was the one
+-- the retired modules/DebugLog.lua, since replaced by core/DebugLogSetup.lua,
+-- and modules/Cooldowns.lua); the shared printer was the one
 -- place that had none.
 --
 -- TOC POSITION. Two constraints bind, and only two:
