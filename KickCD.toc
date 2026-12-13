@@ -86,6 +86,9 @@ core\Events.lua
 core\DebugLogSetup.lua
 core\Units.lua
 core\SpellRanks.lua
+# Conventional position: the tracked-item helpers (KickCD#5); nothing here resolves at load
+# beyond NS, and every client read goes through NS.Compat at call time.
+core\Items.lua
 core\Database.lua
 # LOAD-BEARING POSITION: core/Database_Migrations.lua defines its migrators on
 # NS.Database, which core/Database.lua creates, at file load -- so directly after it.

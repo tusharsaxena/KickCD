@@ -143,10 +143,10 @@ L["List event names this client refused to register (to the debug console)"] =
 -- The `/kcd spells` rows (core/KickCD.lua's SPELLS_COMMANDS, KCD-15).
 L["List spells to the debug console — `... list [CLASS SPEC]`"] =
     "List spells to the debug console — `... list [CLASS SPEC]`"
-L["Add a spell — `... add <id|name> [CLASS SPEC]`"] =
-    "Add a spell — `... add <id|name> [CLASS SPEC]`"
-L["Remove a spell — `... remove <id> [CLASS SPEC]`"] =
-    "Remove a spell — `... remove <id> [CLASS SPEC]`"
+L["Add a spell or an item — `... add <id|name|item:id> [CLASS SPEC]`"] =
+    "Add a spell or an item — `... add <id|name|item:id> [CLASS SPEC]`"
+L["Remove a spell or an item — `... remove <id|item:id> [CLASS SPEC]`"] =
+    "Remove a spell or an item — `... remove <id|item:id> [CLASS SPEC]`"
 L["Enable a spell — `... enable <id> [CLASS SPEC]`"] =
     "Enable a spell — `... enable <id> [CLASS SPEC]`"
 L["Disable a spell — `... disable <id> [CLASS SPEC]`"] =
@@ -630,6 +630,21 @@ L["Add"] = "Add"
 L["Type a spell id, a spell link or a spell name."] = "Type a spell id, a spell link or a spell name."
 L["No spell named '{text}' in your spellbook."] = "No spell named '{text}' in your spellbook."
 L["Several spells are named '{text}' — pick one from the list, or use the id."] = "Several spells are named '{text}' — pick one from the list, or use the id."
+-- Tracked items (KickCD#5)
+L["Add type"] = "Add type"
+L["Spell"] = "Spell"
+L["Item"] = "Item"
+L["Add an item"] = "Add an item"
+L["Whether the box below adds a spell or an item (a trinket, a potion, a healthstone). Items track your own cooldown only, never a party member's."] = "Whether the box below adds a spell or an item (a trinket, a potion, a healthstone). Items track your own cooldown only, never a party member's."
+L["Type an item id or a name and pick from the list, or shift-click an item link into the box, then press Enter or Add. Items track your own cooldown only, never a party member's."] = "Type an item id or a name and pick from the list, or shift-click an item link into the box, then press Enter or Add. Items track your own cooldown only, never a party member's."
+L["Names work for items you carry (or carried this session) and ones this list knows; otherwise use the id or shift-click a link."] = "Names work for items you carry (or carried this session) and ones this list knows; otherwise use the id or shift-click a link."
+L["Type an item id, an item link or an item name."] = "Type an item id, an item link or an item name."
+L["No item named '{text}' in your bags."] = "No item named '{text}' in your bags."
+L["Several items are named '{text}' — pick one from the list, or use the id."] = "Several items are named '{text}' — pick one from the list, or use the id."
+L["Unknown item {id}"] = "Unknown item {id}"
+L["Looking up items..."] = "Looking up items..."
+L["Item carried. Items track your own cooldown only."] = "Item carried. Items track your own cooldown only."
+L["Item not carried. It shows on the grid once you have it. Items track your own cooldown only."] = "Item not carried. It shows on the grid once you have it. Items track your own cooldown only."
 L["Unknown spell {id}"] = "Unknown spell {id}"
 L["Looking up spells..."] = "Looking up spells..."
 L["Remove"]                      = "Remove"

@@ -361,8 +361,8 @@ At the command line SPEC is still typed as a name: `Util.ResolveSpecID` accepts 
 | Subcommand | Purpose |
 |---|---|
 | `list [CLASS SPEC]` | Write the watched list with index, spell ID, name, category, and disabled flag to the debug console, as a report under a `/kcd spells list` header with one chat pointer (`debug-logging-§15`). An unresolved class/spec is refused in chat, and an empty list is the one chat line `no spells tracked for <CLASS>/<SPEC>`; neither writes to the console. |
-| `add <id\|name> [CLASS SPEC]` | Append a spell. Re-enables an existing entry rather than duplicating. Accepts spell name as well as ID. |
-| `remove <id> [CLASS SPEC]` | Drop a spell from the list. |
+| `add <id\|name\|item:id> [CLASS SPEC]` | Append a spell. Re-enables an existing entry rather than duplicating. Accepts spell name as well as ID. `item:<id>` or a whole item link appends the player's own item instead (KickCD#5); an id the game does not have is refused. |
+| `remove <id\|item:id> [CLASS SPEC]` | Drop a spell, or with `item:<id>` an item, from the list. `enable`, `disable` and `category` take `item:<id>` the same way. |
 | `enable <id> [CLASS SPEC]` / `disable <id> [CLASS SPEC]` | Flip the entry's `enabled` flag. This reuse of the reserved pair is allowed; see [below](#spells-enable-and-disable-are-not-the-reserved-verbs). |
 | `category <id> <cat> [CLASS SPEC]` | Re-categorize an entry. Allowed: `interrupt`, `stun`, `knockback`, `incapacitate`, `silence`, `root`, `fear`, `displace`, `racial`, `other`. |
 | `reset [CLASS SPEC]` | Rebuild one `(CLASS, SPEC)` list from `NS.DefaultSpells`, plus the player's racial cast-stopper when it is their own class, through `Database:ResetSpellList`, the same verb the Spells panel's Defaults popup calls. Intentionally narrower than `/kcd spells resetall` (which wipes every spec via `Database:ResetAllSpells`). Both refuse while a simulation runs ([While a simulation runs](#while-a-simulation-runs-what-stops-it-what-refuses)). |

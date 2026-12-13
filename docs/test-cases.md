@@ -1264,7 +1264,7 @@ Total.
 - Castbar:GetCastbarFrame does not create an instance for an unknown unit
 - UnitLabel:Apply parents the label to the icon grid, not the cast bar (General-visibility, not cast-gated)
 
-### test_unitlabel_apply.lua (26)
+### test_unitlabel_apply.lua (28)
 
 - Apply writes the unit's own label text
 - Apply writes an empty string rather than nil for a cleared label
@@ -1292,6 +1292,8 @@ Total.
 - the label takes the TRACKED unit's class color, keeping the stored alpha
 - an unresolvable class falls through to the swatch, never to white
 - a LINKED Focus resolves on the unit being drawn, not on the table's source
+- a large label font grows UP, never down into the icon grid (KC-35)
+- the text hangs off its holder by the label's own point (KC-35)
 
 ### test_castbar.lua (8)
 
@@ -1552,6 +1554,27 @@ Total.
 - an unchanged record keeps its GCD attribution only while a GCD runs
 - a changed record is stamped with whose doing its transition was
 - Refresh closes its spellPoll bracket once and a stateEmit bracket per emit
+
+### test_items.lua (18)
+
+- Items: an item travels as 'item:N'; a spell keeps its number
+- Items.ParseKey takes the key or a whole item link, anchored at both ends
+- Items.Cooldown: running only with enable, a start and a duration
+- Items.Cooldown: a secret number reads as not running rather than raising
+- Items.Owned: carried or equipped
+- Compat item readers answer fixed values with no client API
+- Database:AddSpell stores an item key as an item entry, and finds it by key
+- Database:AddSpell refuses a string that is neither a spell id nor an item key
+- Cooldowns polls an item the player has, and drops one they do not
+- Cooldowns:Rebuild watches an item row under its key, and the dump takes a mixed list
+- IconGrid draws a carried item with its own icon, and hides one the player has none of
+- A bag update rebuilds only when a listed item's possession moved
+- A list with no item pays nothing for a bag update
+- /kcd spells add item:<id> adds the item; remove item:<id> takes it out
+- /kcd spells add refuses an item id the game does not have
+- Spells page: an item row reads known while the player has it
+- Spells page: the Type switches the add box to items, and an item id adds an item row
+- Spells page: an item id the game does not have is refused and adds nothing
 
 ### test_settings_log.lua (20)
 
@@ -2451,7 +2474,7 @@ Total.
 | test_icongrid_handle.lua | 35 |
 | test_lifecycle.lua | 7 |
 | test_unitlabel.lua | 4 |
-| test_unitlabel_apply.lua | 26 |
+| test_unitlabel_apply.lua | 28 |
 | test_castbar.lua | 8 |
 | test_castbar_helpers.lua | 33 |
 | test_castbar_frame.lua | 61 |
@@ -2461,6 +2484,7 @@ Total.
 | test_cooldowns.lua | 22 |
 | test_cooldowns_gates.lua | 23 |
 | test_cooldowns_refresh.lua | 10 |
+| test_items.lua | 18 |
 | test_settings_log.lua | 20 |
 | test_settings_spells.lua | 4 |
 | test_settings_spells_editor.lua | 41 |
@@ -2511,4 +2535,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2005** |
+| **Total** | **2025** |

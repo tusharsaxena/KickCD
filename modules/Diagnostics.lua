@@ -139,6 +139,15 @@ end
 --- another rank than the stored one (WoW Forever), `rank <id>` names it.
 local function entryText(e)
     local Compat = NS.Compat or {}
+    -- An item row (KickCD#5): its key, the item's name, `off`, and `not carried` while the player
+    -- has none.
+    local itemID = type(e.itemID) == "number" and e.itemID
+    if itemID and NS.Items then
+        local text = NS.Items.Key(itemID) .. " " .. NS.SafeToString(NS.Items.Name(itemID) or "?")
+        if e.enabled == false then text = text .. " off" end
+        if not NS.Items.Owned(itemID) then text = text .. " not carried" end
+        return text
+    end
     local id = e.spellID
     local live = NS.SpellRanks and NS.SpellRanks.Resolve(id) or id
     local text = tostring(id) .. " " .. NS.SafeToString(Compat.GetSpellInfo and Compat.GetSpellInfo(live) or "?")

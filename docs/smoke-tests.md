@@ -1156,6 +1156,38 @@ you had before the update is still yours.
   `/kcd spells reset DEATHKNIGHT` are refused and write nothing (check `/kcd diagnostics`: the stored
   list count does not grow). On Retail the picker still reads `Class and specialization` with every
   spec, and the verbs still say `[CLASS SPEC]`. Result: pass (owner, 2026-11-24)
+- **SPELLS-25. Adding an item on the Spells page (KC-5, KickCD#5).** On Retail and on WoW Forever,
+  on your own list: the band's first row shows the picker and an **Add type** dropdown beside it,
+  caption to caption and box to box. Set **Add type** to **Item** → the box below is captioned
+  **Add an item**, its tooltip says items track your own cooldown only; type a healthstone's or a
+  potion's name you carry and pick it, or shift-click a trinket you wear → a row with the item's icon
+  and name is added, and its status mark is the green check with an *Item carried* hint. An item id
+  the game does not have (`999999`) is refused in chat and adds nothing. Close and reopen the
+  settings → **Add type** is back on **Spell**. Fail: the two dropdowns misaligned, or the band
+  taller than before.
+  Result:
+- **SPELLS-26. An item's cooldown on the grid.** With a healthstone (or a potion) on the list and in
+  your bags, `/kcd unlock` or set visibility to Always: its icon is on the grid with the item's icon,
+  and hovering it (tooltips on) shows the item's tooltip. Use it → the swipe and the countdown run
+  for its cooldown and the icon dims like a spell's; when it ends the icon reads ready again. Do
+  the same with an on-use trinket you wear. Repeat in combat. Fail: no swipe, the countdown stuck
+  at `0.0`, or a Lua error. Result:
+- **SPELLS-27. An item shows only while you have it.** With a healthstone on the list: use your last
+  one → its icon leaves the grid within a moment, and its Spells row's mark turns to the red X with
+  *Item not carried*; make a new one → the icon is back without a `/reload`. Unequip a listed
+  trinket → it leaves; equip it → it returns. Loot a stack of unrelated items with `/kcd debug on`
+  → no `[Cooldowns] rebuild` line for it. Result:
+- **SPELLS-28. `/kcd spells` with items.** `/kcd spells add item:5512` adds Healthstone
+  (`added Healthstone (#item:5512) to ...`); `/kcd spells add` followed by a shift-clicked item link
+  adds that item; `/kcd spells disable item:5512`, `enable item:5512`, `category item:5512
+  stun` and `remove item:5512` each act on the item row; `/kcd spells list` lists it as
+  `#item:5512 Healthstone`; `/kcd spells add item:999999` is refused. `/kcd diagnostics` lists the
+  row as `item:5512 Healthstone` (with `not carried` when you have none). Result:
+- **SPELLS-29. Items in combat on Retail (secret values).** In a Mythic+ or raid pull with an item
+  on the list: use it mid-fight → its swipe and countdown run and no Lua error appears (BugSack
+  or `/console scriptErrors 1`). If the icon instead stays ready while the item is on cooldown in
+  combat, the client restricts item cooldowns; say so, since KickCD then reads them as not running.
+  Result:
 
 ## SIM
 
@@ -2302,6 +2334,11 @@ Owed: PANEL-41, SIM-26, DIAG-50.
 The 2026-12-13 issue batch's KC-35 (KickCD#35) hangs the label's text off its 1x1 holder by the
 label's own anchor point instead of centering it there, so a large font grows away from the attach
 frame: it adds LABEL-18. Owed: LABEL-18.
+
+The 2026-12-13 issue batch's KC-5 (KickCD#5) tracks the player's own items beside the spells: an
+**Add type** (Spell / Item) beside the Spells page's picker, `item:<id>` on the `/kcd spells` verbs,
+and an item's cooldown on the grid while it is carried or worn. It adds SPELLS-25 to SPELLS-29.
+Owed: SPELLS-25, SPELLS-26, SPELLS-27, SPELLS-28, SPELLS-29.
 
 ## Help glyph (2026-11-27)
 

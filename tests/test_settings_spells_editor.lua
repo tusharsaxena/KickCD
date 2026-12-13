@@ -103,8 +103,15 @@ local function holdsEditBox(w, depth)
     return false
 end
 
+--- The picker row (KickCD#5): the spec picker and the add box's Type, two Dropdowns side by side.
+--- A spell row never leads with a Dropdown (its first child is the handle's spacer Label).
+local function isPickRow(w)
+    local kid = w.children and w.children[1]
+    return kid ~= nil and kid.type == "Dropdown"
+end
+
 local function isBandPart(w)
-    return holdsEditBox(w, 1) or #(w.children or {}) == 0
+    return holdsEditBox(w, 1) or #(w.children or {}) == 0 or isPickRow(w)
 end
 
 --- The empty list's guidance is RenderGrid's one wide item (KickCD#10), so it too sits in a
@@ -250,12 +257,18 @@ test("the band stacks the picker, a 6px gap and the add box in the library's Lis
     assertEqual(asked, "List", "the band asks the library for a List group")
     assertTrue(group ~= nil, "the library handed the builder its group")
     local kids = group.children or {}
-    assertEqual(#kids, 3, "picker, gap, add row")
+    assertEqual(#kids, 3, "picker row, gap, add row")
     -- SIDE BY SIDE COULD NOT BE ALIGNED, which is why they are stacked: each block is a caption
     -- over a control and the two controls are different heights. In a List group every child is a
     -- row of its own; red under the picker and the box sharing one Flow row again.
-    assertEqual(kids[1].type, "Dropdown", "the spec picker leads")
-    assertTrue(kids[1].fullWidth == true, "the picker owns its whole row")
+    -- The picker's row is shared with the add box's Type (KickCD#5): two Dropdowns, one height, so
+    -- they line up; the BOX is still a row of its own below.
+    assertEqual(kids[1].type, "SimpleGroup", "the picker row leads")
+    assertTrue(kids[1].fullWidth == true, "the picker row owns its whole row")
+    local pick = kids[1].children or {}
+    assertEqual(#pick, 2, "the picker and the Type")
+    assertEqual(pick[1].type, "Dropdown", "the spec picker leads its row")
+    assertEqual(pick[2].type, "Dropdown", "the Type beside it")
     assertEqual(kids[2].type, "SimpleGroup", "then a spacer")
     assertTrue(kids[2].layout == nil and kids[2].fullWidth == true, "a layout-less full-width spacer")
     assertEqual(kids[2].height, 6, "HEADER_ROW_GAP between the two rows")
@@ -270,7 +283,7 @@ test("a re-render from the picker's own callback does not release the picker und
     -- list), which pooled the picker while its OnValueChanged was still on the stack
     local inst, p = editorInstance()
     local _, group = bandGroup(inst, p)
-    local picker = group.children[1]
+    local picker = group.children[1].children[1]
     local released = false
     local realRelease = picker.Release
     picker.Release = function(self, ...) released = true; return realRelease(self, ...) end
@@ -729,20 +742,23 @@ test("RefreshRows builds the chrome block, then the rows, in that order", functi
     local types = {}
     for i = mark + 1, #g.__created do types[#types + 1] = g.__created[i].type end
     -- The library's band group comes first (H.PageHeader acquires it before calling the builder),
-    -- then what the builder puts in it: the picker, the spacer, and the row O.IdInput builds.
+    -- then what the builder puts in it: the picker, its row (shared with the add box's Type,
+    -- KickCD#5), the Type, the spacer, and the row O.IdInput builds.
     assertEqual(types[1], "SimpleGroup", "the library's band group leads the chrome block")
     assertEqual(types[2], "Dropdown", "then the spec dropdown")
-    assertEqual(types[3], "SimpleGroup", "then the gap under it")
-    assertEqual(types[4], "SimpleGroup", "then the row O.IdInput builds")
-    assertEqual(types[5], "EditBox", "whose first child is the box itself")
-    -- Counted from the fourth SimpleGroup on: the first three are the band group, the spacer and
-    -- the IdInput row, none of which is a list row. `rebuildRows` tells them apart properly; this
-    -- case is about ORDER, so it counts positionally and says why the offset is three.
+    assertEqual(types[3], "SimpleGroup", "then the picker's row")
+    assertEqual(types[4], "Dropdown", "then the add box's Type beside it")
+    assertEqual(types[5], "SimpleGroup", "then the gap under them")
+    assertEqual(types[6], "SimpleGroup", "then the row O.IdInput builds")
+    assertEqual(types[7], "EditBox", "whose first child is the box itself")
+    -- Counted from the fifth SimpleGroup on: the first four are the band group, the picker row,
+    -- the spacer and the IdInput row, none of which is a list row. `rebuildRows` tells them apart
+    -- properly; this case is about ORDER, so it counts positionally and says why the offset is four.
     local groups = 0
     for _, ty in ipairs(types) do
         if ty == "SimpleGroup" then groups = groups + 1 end
     end
-    assertEqual(groups - 3, #list, "one row group per list entry, after the band's three")
+    assertEqual(groups - 4, #list, "one row group per list entry, after the band's four")
 end)
 
 test("the page draws its strip, and the rows land in the LIBRARY's scroll", function()

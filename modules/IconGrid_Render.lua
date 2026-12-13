@@ -416,7 +416,11 @@ local function CreateIconWidget(parent)
         if not (cfg and cfg.showTooltip and self.spellID) then return end
         if not GameTooltip then return end
         GameTooltip:SetOwner(self, "ANCHOR_NONE")
-        if GameTooltip.SetSpellByID then
+        -- An item icon shows the item's tooltip (core/Items.lua, KickCD#5).
+        local itemID = NS.Items.IDOf(self.spellID)
+        if itemID then
+            NS.Items.SetTooltip(GameTooltip, itemID)
+        elseif GameTooltip.SetSpellByID then
             GameTooltip:SetSpellByID(NS.SpellRanks.Resolve(self.spellID))
         end
         GameTooltip:Show()

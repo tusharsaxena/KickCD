@@ -289,6 +289,7 @@ local SUITES = {
     "test_cooldowns",
     "test_cooldowns_gates",
     "test_cooldowns_refresh",
+    "test_items",
     "test_settings_log",
     "test_settings_spells",
     "test_settings_spells_editor",
