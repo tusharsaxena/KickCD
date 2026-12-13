@@ -1048,6 +1048,13 @@ you had before the update is still yours.
   class; retarget a third class → it follows at once, no /reload. Target an NPC with `Use the skin's
   color` ticked → the skin's label color, not the gold swatch; unticked → the swatch. Focus a player →
   the Focus label follows the focus's class the same way. Result:
+- **LABEL-18. A large label font grows up, never into the icons (KC-35, KickCD#35).** Default
+  label (Attach to `icons`, anchor `BOTTOM` on `TOP`, Y offset 12), `/kcd unlock`: set Font size to
+  the slider's top value → the text grows upward and its bottom stays 12 px above the icons, never
+  over them; the grid strip still clears the top of the text. Set Label anchor point `TOP` and
+  Attach point `BOTTOM` → the large label hangs below the grid and grows downward, away from it.
+  Back to size 14 → the label sits where it did before. Fail: any part of the text over an icon.
+  Result:
 
 ## SPELLS
 
@@ -2291,6 +2298,10 @@ The LibKa0s v1.132.0 re-vendor (RV-KC of Ka0sAddonsCommonTasks `docs/2026-12-13-
 that test and sim mode never draw the player's name (LibKa0s#138), and adds the dependent rows' Needs
 tails on the Cast bar and Text label entries (LibKa0s#135): it adds PANEL-41, SIM-26 and DIAG-50.
 Owed: PANEL-41, SIM-26, DIAG-50.
+
+The 2026-12-13 issue batch's KC-35 (KickCD#35) hangs the label's text off its 1x1 holder by the
+label's own anchor point instead of centering it there, so a large font grows away from the attach
+frame: it adds LABEL-18. Owed: LABEL-18.
 
 ## Help glyph (2026-11-27)
 

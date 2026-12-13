@@ -156,6 +156,19 @@ local function applyLabelPlacement(f, unit, style)
     return anchorFrame
 end
 
+--- The text hangs off its 1x1 holder by the LABEL'S OWN POINT, so it grows away from the attach
+--- frame (KC-35, KickCD#35). Centered on the holder, as EnsureFrame first places it, a tall face
+--- spread half its height below a BOTTOM-anchored holder and down over the icon grid; anchored
+--- BOTTOM-to-BOTTOM its bottom edge stays exactly offsetY above the grid's top at any size. A
+--- TOP label grows down, a LEFT one grows right, and CENTER stays centered, as before. Every
+--- Apply, because the point is configurable. FrameAbove/FrameBelow hand out this FontString,
+--- and a SetPoint against a region is live, so the drag strips follow the move (604e922).
+local function anchorLabelText(fs, f, style)
+    local p = sv(style, "point")
+    fs:ClearAllPoints()
+    fs:SetPoint(p, f, p, 0, 0)
+end
+
 -- Created on UIParent as a placeholder parent; Apply() reparents it to the
 -- unit's icon grid once one exists, so its live parent (and therefore its
 -- General-visibility show/hide + alpha) tracks the grid, not whichever
@@ -193,6 +206,7 @@ function UnitLabel:Apply(inst)
     end
 
     local anchorFrame = applyLabelPlacement(f, inst.unit, style)
+    anchorLabelText(fs, f, style)
 
     -- Visibility follows the styling link (spec 2b): a linked focus mirrors
     -- target's label.show, so hiding the target label hides a linked focus too.
@@ -204,9 +218,9 @@ end
 --- The label REGION a sibling widget has to clear above `attach`, or nil.
 ---
 --- IT IS THE FONTSTRING, NOT THE FRAME, and the difference is a visible overlap. EnsureFrame
---- builds a 1x1 frame and anchors the text CENTER on it, so the frame's TOP edge sits half a
---- pixel above the text's own CENTER -- anchor anything to it and you land on the top half of
---- the label. The FontString is the only region here with the text's real extents, and a
+--- builds a 1x1 frame and Apply hangs the text off it by the label's own point (KC-35), so the
+--- frame is a single pixel at one end of the text -- anchor anything to it and you land on the
+--- label. The FontString is the only region here with the text's real extents, and a
 --- SetPoint against one is as good as against a frame. Returning `inst.frame` is what the first
 --- attempt did, and the strip still clipped the label (owner, in the client, 2026-09-21).
 ---

@@ -346,3 +346,56 @@ function()
     assertEqual(g, 0.96)
     assertEqual(b, 0.41)
 end)
+
+-- ── Growth direction (KC-35, KickCD#35) ─────────────────────────────────────
+--
+-- The holder frame is 1x1, so the TEXT's own anchor on it decides which way a
+-- larger font grows. Centered on the holder, a tall face spread half its height
+-- below the holder's BOTTOM and over the icon grid. The text now hangs off the
+-- holder by the label's own point, so it grows away from the attach frame.
+-- The mock has no layout engine, so the geometry is worked out here from the
+-- recorded points: a holder 1x1 frame whose own `point` sits offsetY above the
+-- grid's top, and a FontString `h` pixels tall anchored on it.
+
+--- Vertical position of an anchor point as a fraction of a region's height.
+local function vFrac(point)
+    if point:find("TOP", 1, true) then return 1 end
+    if point:find("BOTTOM", 1, true) then return 0 end
+    return 0.5
+end
+
+--- The text's bottom edge relative to the attach frame's top edge, for a
+--- FontString `h` pixels tall. Only the vertical axis matters here.
+local function textBottomOverGridTop(inst, h)
+    local hPoint, _, hRel, _, hy = inst.frame:GetPoint(1)
+    assertEqual(hRel, "TOP", "this geometry assumes the holder hangs off the grid's TOP")
+    local holderBottom = hy - vFrac(hPoint) * 1          -- the holder is 1x1
+    local fPoint, rel, fRelPoint, _, fy = inst.text:GetPoint(1)
+    assertTrue(rawequal(rel, inst.frame), "the text anchors on its holder")
+    local anchorY = holderBottom + vFrac(fRelPoint) * 1 + fy
+    return anchorY - vFrac(fPoint) * h
+end
+
+test("a large label font grows UP, never down into the icon grid (KC-35)", function()
+    local NS, UnitLabel = enabled()
+    local inst = applied(NS, UnitLabel, "target",
+        { attach = "icons", point = "BOTTOM", relPoint = "TOP", offsetY = 12, size = 72 })
+    for _, h in ipairs({ 14, 40, 90, 200 }) do
+        local bottom = textBottomOverGridTop(inst, h)
+        assertTrue(bottom >= 0, ("a %dpx-tall label keeps its bottom at or above the grid's top (got %s)")
+            :format(h, tostring(bottom)))
+        assertEqual(bottom, 12, "the text's bottom is the configured offset above the grid")
+    end
+end)
+
+test("the text hangs off its holder by the label's own point (KC-35)", function()
+    local NS, UnitLabel = enabled()
+    for _, p in ipairs({ "BOTTOM", "TOP", "LEFT", "RIGHT", "CENTER", "TOPLEFT", "BOTTOMRIGHT" }) do
+        local inst = applied(NS, UnitLabel, "target", { point = p })
+        local fPoint, rel, fRelPoint, x, y = inst.text:GetPoint(1)
+        assertEqual(fPoint, p); assertEqual(fRelPoint, p)
+        assertTrue(rawequal(rel, inst.frame))
+        assertEqual(x, 0); assertEqual(y, 0)
+        assertEqual(inst.text:GetNumPoints(), 1, "re-applying never stacks anchors on the text")
+    end
+end)
