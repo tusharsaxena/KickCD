@@ -257,6 +257,7 @@ local SUITES = {
     "test_sim_checkbox",
     "test_sim_start_panel",
     "test_sim_panel_header",
+    "test_sim_real_name",
     "test_sample_names",
     "test_debuglog",
     "test_debuglogsetup",

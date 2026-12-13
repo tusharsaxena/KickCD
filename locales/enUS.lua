@@ -750,6 +750,12 @@ L["Outside right"]               = "Outside right"
 -- Cast bar tab
 L["Cast bar"]                    = "Cast bar"
 L["Enable cast bar"]             = "Enable cast bar"
+-- The dependent tail (options-ui-§21, LibKa0s#135 KC RV130-1): a row under a parent switch ends its
+-- tooltip with one of these; the second names where the parent sits when it is on another tab.
+L["Needs %s."]                   = "Needs %s."
+L["Needs %s (%s)."]              = "Needs %s (%s)."
+L["Cast bar > General"]          = "Cast bar > General"
+L["Text label > General"]        = "Text label > General"
 L["Show this unit's cast bar."]  = "Show this unit's cast bar."
 L["Anchor"]                      = "Anchor"
 L["Anchor mode"]                 = "Anchor mode"

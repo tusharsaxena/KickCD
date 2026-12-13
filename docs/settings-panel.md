@@ -42,6 +42,10 @@ The **General** tab held nine rows and most of them were other subjects wearing 
 
 Renaming a group **detaches any `afterGroup` hook on it**, because the group name *is* the hook key and nothing errors when it stops matching. This entry renders through `Helpers.RenderUnitPanel` (under the Units page's rail) with no `afterGroup` at all, so there was nothing to re-key — but the rule is why the rename is called out here rather than left to the diff.
 
+### Dependent rows say what they need (`options-ui-§21`)
+
+Every Cast bar row does nothing while **Enable cast bar** is off, and every Text label row does nothing while **Show label** is off, so each one ends its tooltip with the dependent tail: *Needs Enable cast bar.* on the parent's own General tab, *Needs Enable cast bar (Cast bar > General).* on every other tab, and the same pair for *Show label* (*Text label > General*). Hand-built rows get it from `addDep` in `settings/Castbar.lua` and `settings/Label.lua`, the composed blocks pass `needs` and the composer appends it, and their skin companions go through `dep` (LibKa0s#135, KickCD RV130-1). It is wording only: no row is disabled. The words are localized (`Needs %s.`, `Needs %s (%s).` and the two locations in `locales/enUS.lua`).
+
 ### Subsection headings
 
 **A tab that mixes kinds of control breaks them up with subsection headings** (`options-ui-§7`), declared by the row's `subgroup` field and drawn through `H.Section` whenever it changes within a group. Unlike the section heading — which the tab label already carries and which is therefore suppressed — a subsection heading is **not** suppressed. A `subgroup` names the KIND of control and never repeats its tab's own name.

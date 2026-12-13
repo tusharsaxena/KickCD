@@ -329,6 +329,33 @@ test("Show spell name's tooltip points to where the spell name's color is set", 
     end
 end)
 
+-- Every row under a page's parent switch ends its tooltip with options-ui-§21's dependent tail
+-- (LibKa0s#135, KickCD RV130-1): "Needs <parent>." on the parent's own General tab, "Needs
+-- <parent> (<entry> > General)." everywhere else; hand-built rows, composed blocks and their skin
+-- companions alike. red under: addDep, NEEDS or dep dropped from settings/Castbar.lua or
+-- settings/Label.lua, or the composer's `needs` left off a block.
+for _, case in ipairs({
+    { panel = "castbar", parent = "castbar.enabled", label = "Enable cast bar", entry = "Cast bar" },
+    { panel = "label",   parent = "label.show",      label = "Show label",      entry = "Text label" },
+}) do
+    test(case.panel .. ": every row under " .. case.label .. " ends with the Needs tail", function()
+        local H = T.NS.Settings.Helpers
+        for _, unit in ipairs(T.NS.Units.LIST) do
+            local n = 0
+            for _, row in ipairs(H.SchemaForPanel(case.panel, unit)) do
+                if row.unit == unit and row.path ~= "units." .. unit .. "." .. case.parent then
+                    n = n + 1
+                    local want = row.group == L["General"] and (" Needs " .. case.label .. ".")
+                        or (" Needs " .. case.label .. " (" .. case.entry .. " > General).")
+                    local body = tostring(row.tooltip or row.desc)
+                    assertEqual(body:sub(-#want), want, row.path .. "'s tooltip: " .. body)
+                end
+            end
+            assertTrue(n > 5, case.panel .. " has dependent rows for " .. unit)
+        end
+    end)
+end
+
 test("Non-interruptible > Fill's Bar color tooltip names /kcd sim start miss as the way to see the look", function()
     -- Test and sim re-look 2026-12-09, TS-2 (a): the unlocked placeholder draws the interruptible look
     -- only (modules/Castbar.lua applyPreviewVisuals), and the preview-mode exception gives KickCD no

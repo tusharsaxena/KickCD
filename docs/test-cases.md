@@ -340,7 +340,7 @@ Total.
 - the link row repaints structurally only when the link actually changes
 - CopyStyling onto an already-unlinked Focus still refreshes the panels once
 
-### test_schema.lua (44)
+### test_schema.lua (46)
 
 - Settings.Schema is assembled from the settings/* files
 - Validate reports 0 errors on the shipped schema
@@ -356,6 +356,8 @@ Total.
 - PartitionUnitRows splits alwaysPerUnit rows from styled rows
 - debug console stays session-only: it is a row, and it never reaches the db
 - Show spell name's tooltip points to where the spell name's color is set
+- castbar: every row under Enable cast bar ends with the Needs tail
+- label: every row under Show label ends with the Needs tail
 - Non-interruptible > Fill's Bar color tooltip names /kcd sim start miss as the way to see the look
 - Text label > Placement pairs the attached widget's point first, then the label's
 - every pinned tab draws its subsection headings in the designed order
@@ -882,6 +884,13 @@ Total.
 
 - sim panel header: idle before any session, the gear sits beside the close
 - sim panel header: after a session stops, the gear moves back beside the close
+
+### test_sim_real_name.lua (4)
+
+- real name: the check is live on this host, a planted read of the player's name is caught
+- real name: the unlocked preview (KickCD's test mode) never names the player
+- real name: the four Retail scenarios never name the player
+- real name: the four WoW Forever scenarios never name the player, surname included
 
 ### test_sample_names.lua (3)
 
@@ -2394,7 +2403,7 @@ Total.
 | test_event_routes.lua | 13 |
 | test_locale.lua | 17 |
 | test_units.lua | 26 |
-| test_schema.lua | 44 |
+| test_schema.lua | 46 |
 | test_schema_store.lua | 10 |
 | test_database.lua | 27 |
 | test_color_shape.lua | 28 |
@@ -2420,6 +2429,7 @@ Total.
 | test_sim_checkbox.lua | 13 |
 | test_sim_start_panel.lua | 9 |
 | test_sim_panel_header.lua | 2 |
+| test_sim_real_name.lua | 4 |
 | test_sample_names.lua | 3 |
 | test_debuglog.lua | 13 |
 | test_debuglogsetup.lua | 24 |
@@ -2501,4 +2511,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1999** |
+| **Total** | **2005** |

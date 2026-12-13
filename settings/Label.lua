@@ -95,6 +95,20 @@ local ATTACH_VALUES_ORDER = {
 -- both answering "where does this text sit and which way does it face", is the
 -- reader crossing the same question twice to find out which half holds the
 -- control they want.
+-- EVERY ROW BELOW SHOW LABEL DOES NOTHING WHILE IT IS OFF, so each says so (options-ui-§21
+-- *Dependent rows*, LibKa0s#135 KC RV130-1): " Needs Show label." on the General tab beside it, and
+-- the location on Placement and Font. Hand-built rows go through addDep, the composed font block
+-- passes NEEDS (the composer appends the same sentence) and its skin companions go through dep.
+-- Wording only: no row is disabled.
+local NEEDS = { label = L["Show label"], where = L["Text label > General"] }
+local function dep(row)
+    local tail = row.group == L["General"] and L["Needs %s."]:format(NEEDS.label)
+        or L["Needs %s (%s)."]:format(NEEDS.label, NEEDS.where)
+    row.desc = row.desc .. " " .. tail
+    return row
+end
+local function addDep(t) add(dep(t)) end
+
 local function addUnitRows(unit)
     -- General (identity: per-unit even when linked) --------------------------
     add{ panel = "label", section = "label", unit = unit, group = L["General"],
@@ -112,7 +126,7 @@ local function addUnitRows(unit)
     -- text box -- the LSM-before-registration case), so the opt-in is explicit
     -- and this is it. The re-vendored library now warns on the bad shape, so the
     -- next one announces itself the first time its page is opened.
-    add{ panel = "label", section = "label", unit = unit, group = L["General"],
+    addDep{ panel = "label", section = "label", unit = unit, group = L["General"],
          path = "units." .. unit .. ".label.text", type = "string",
          dialogControl = "EditBox", maxLetters = 32,
          label = L["Label text"],
@@ -135,44 +149,44 @@ local function addUnitRows(unit)
     -- the reader's question is how the two compare, not what one of them is on
     -- its own. The anchor pair names both elements, target first (XC-32,
     -- KIC-L24): the attached widget's point, then the label's own.
-    add{ panel = "label", section = "label", unit = unit, group = L["Placement"],
+    addDep{ panel = "label", section = "label", unit = unit, group = L["Placement"],
          subgroup = L["Position"],
          path = "units." .. unit .. ".label.style.attach", type = "string",
          label = L["Attach to"],
          desc = L["Which widget the label anchors to."],
          default = "icons", values = ATTACH_VALUES, sorting = ATTACH_VALUES_ORDER,
          solo = true }
-    add{ panel = "label", section = "label", unit = unit, group = L["Placement"],
+    addDep{ panel = "label", section = "label", unit = unit, group = L["Placement"],
          subgroup = L["Position"],
          path = "units." .. unit .. ".label.style.relPoint", type = "string",
          label = L["Attached widget anchor point"],
          desc = L["Which point of the widget chosen in Attach to the label attaches to."],
          default = "TOP", values = POINT_VALUES, sorting = POINT_VALUES_ORDER }
-    add{ panel = "label", section = "label", unit = unit, group = L["Placement"],
+    addDep{ panel = "label", section = "label", unit = unit, group = L["Placement"],
          subgroup = L["Position"],
          path = "units." .. unit .. ".label.style.point", type = "string",
          label = L["Label anchor point"],
          desc = L["Which point of the label attaches."],
          default = "BOTTOM", values = POINT_VALUES, sorting = POINT_VALUES_ORDER }
-    add{ panel = "label", section = "label", unit = unit, group = L["Placement"],
+    addDep{ panel = "label", section = "label", unit = unit, group = L["Placement"],
          subgroup = L["Position"],
          path = "units." .. unit .. ".label.style.offsetX", type = "number",
          label = L["X offset (px)"],
          desc = L["Horizontal pixel shift (positive = right)."],
          default = 0, min = -200, max = 200, step = 1, fmt = "%d px" }
-    add{ panel = "label", section = "label", unit = unit, group = L["Placement"],
+    addDep{ panel = "label", section = "label", unit = unit, group = L["Placement"],
          subgroup = L["Position"],
          path = "units." .. unit .. ".label.style.offsetY", type = "number",
          label = L["Y offset (px)"],
          desc = L["Vertical pixel shift (positive = up)."],
          default = 12, min = -200, max = 200, step = 1, fmt = "%d px" }
-    add{ panel = "label", section = "label", unit = unit, group = L["Placement"],
+    addDep{ panel = "label", section = "label", unit = unit, group = L["Placement"],
          subgroup = L["Alignment"],
          path = "units." .. unit .. ".label.style.justifyH", type = "string",
          label = L["Horizontal alignment"],
          desc = L["Horizontal text alignment."],
          default = "CENTER", values = JUSTIFY_H_VALUES, sorting = JUSTIFY_H_VALUES_ORDER }
-    add{ panel = "label", section = "label", unit = unit, group = L["Placement"],
+    addDep{ panel = "label", section = "label", unit = unit, group = L["Placement"],
          subgroup = L["Alignment"],
          path = "units." .. unit .. ".label.style.justifyV", type = "string",
          label = L["Vertical alignment"],
@@ -181,7 +195,7 @@ local function addUnitRows(unit)
     -- "deg", never the degree SIGN. U+00B0 is not ASCII, and a glyph the
     -- settings-panel font does not carry renders as an empty box in game and
     -- nowhere else — it cannot fail in a test.
-    add{ panel = "label", section = "label", unit = unit, group = L["Placement"],
+    addDep{ panel = "label", section = "label", unit = unit, group = L["Placement"],
          subgroup = L["Alignment"],
          path = "units." .. unit .. ".label.style.rotation", type = "number",
          label = L["Rotation (degrees)"],
@@ -204,6 +218,7 @@ local function addUnitRows(unit)
     -- while the unit drawn is Focus, so modules/UnitLabel.lua resolves on the
     -- RENDERING unit, never on the source of the table.
     H.AddComposed(H.FontGroup{
+        needs  = NEEDS,
         prefix = "units." .. unit .. ".label.style.",
         page   = "label", group = L["Font"],
         keys   = {
@@ -218,8 +233,8 @@ local function addUnitRows(unit)
         fromSkin = true,
         -- The color (hud.label) and the shadow have a companion each (FS-KC-FLIP).
         extra = {
-            SkinRow("units." .. unit .. ".label.style.colorFromSkin", L["Use the skin's color"], L["Font color"]),
-            SkinRow("units." .. unit .. ".label.style.shadowFromSkin", L["Use the skin's shadow"], L["Font shadow"]),
+            dep(SkinRow("units." .. unit .. ".label.style.colorFromSkin", L["Use the skin's color"], L["Font color"])),
+            dep(SkinRow("units." .. unit .. ".label.style.shadowFromSkin", L["Use the skin's shadow"], L["Font shadow"])),
         },
         -- "From skin" leads Font flags and is its default (flagsFromSkin, LibKa0s v1.82.0, D-07): the
         -- flags then follow the Skin tab's Font outline; a flag the player picks wins.

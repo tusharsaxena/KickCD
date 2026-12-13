@@ -23,7 +23,7 @@ check in the WoW Forever theme names its client (`Client: Retail.`, `Client: WoW
 |---|---|---|---|
 | INSTALL-1 – 14 | Install, load and the launcher | both | First login, the store on disk, `/reload`, the schema validator, the two shape migrations, the minimap button and broker plugin |
 | SLASH-1 – 14, 25 | Slash commands | both | Bare `/kcd`, help, `list` / `get` / `set` / `reset` / `resetall`, value gates and clamps, verbs while disabled, the `debug` and `spells` sub-help rows (15 – 24 retired into SIM), feature verbs during a performance capture |
-| PANEL-1 – 40 | Settings panel | both | The tree, the Units page's band, rail and tabs, panel and slash sync, Defaults and Reset all, media dropdowns, the minimap checkbox, raw locale keys, the descriptor's folder name, item 020's layout on every page (31 – 36), the Spells band in the library's List group (40) |
+| PANEL-1 – 41 | Settings panel | both | The tree, the Units page's band, rail and tabs, panel and slash sync, Defaults and Reset all, media dropdowns, the minimap checkbox, raw locale keys, the descriptor's folder name, item 020's layout on every page (31 – 36), the Spells band in the library's List group (40), the dependent rows' Needs tails (41) |
 | PROFILE-1 – 14 | Profiles | both | The Profiles page, switches, copies and resets, their debug lines, the `/kcd profile` verb |
 | STATE-1 – 15 | Enable, lock and visibility | both | The master switch and stand-down, lock and drag, `resetposition`, the four visibility modes |
 | COMBAT-1 – 12 | Combat | both | Settings refusals and the combat cover, debug dumps and diagnostics in combat, the protected-interrupt taint pass, a confirmation popup's Yes refused in combat |
@@ -32,8 +32,8 @@ check in the WoW Forever theme names its client (`Client: Retail.`, `Client: WoW
 | FOCUS-1 – 19 | Focus tracking | both | The second instance, independent gating, link, unlink, copy styling, per-unit alpha and tint |
 | LABEL-1 – 17 | Text label | both | Every label control, visibility follow, the drag strip clearing the label, rapid changes, the class color in the preview and after a target or focus swap |
 | SPELLS-1 – 24 | Spell lists | both | Spec, talent and pet rebuilds, the Spells page and `/kcd spells`, resets, racials, the two ids the 2026-11-15 seed check corrected, WoW Forever's default lists, its ranks as one row, Feral Charge's forms an existing Forever profile's seed, the Forever add gate and the Forever Spells page and words |
-| SIM-1 – 25 | Simulator | both | `/kcd sim`: the duration probe, the party of sample characters, refusals, the four scenarios, the docked sim strip on the grids and a free cast bar, auto-stops, destructive refusals, stand-down, diagnostics, the step panel pinned up for the session, target and focus casting together, the step delay slider, a slow pace keeping the story, the Master controls Sim mode box, the box ticked while the step panel is open or a sim runs, every start path showing the step panel, the party read from the library alone, the sim strip docked on the hidden drag strip, the spell-list resets refusing during a session, a pushed-back cast |
-| DIAG-1 – 49 | Debug and diagnostics | both | `/kcd debug` subcommands, the report verbs in the console with one chat pointer, the traces, the console and its chrome, the perf panel, `/kcd diagnostics`, resizing the console, copy window and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own Slash and Lifecycle lines, state lines at enable, Clear re-arming the gates, the interrupt dump's secret sentinel, no line under any window title, the library windows' header band, their settings marks opening KickCD's panel |
+| SIM-1 – 26 | Simulator | both | `/kcd sim`: the duration probe, the party of sample characters, refusals, the four scenarios, the docked sim strip on the grids and a free cast bar, auto-stops, destructive refusals, stand-down, diagnostics, the step panel pinned up for the session, target and focus casting together, the step delay slider, a slow pace keeping the story, the Master controls Sim mode box, the box ticked while the step panel is open or a sim runs, every start path showing the step panel, the party read from the library alone, the sim strip docked on the hidden drag strip, the spell-list resets refusing during a session, a pushed-back cast, no real name in test or sim mode |
+| DIAG-1 – 50 | Debug and diagnostics | both | `/kcd debug` subcommands, the report verbs in the console with one chat pointer, the traces, the console and its chrome, the perf panel, `/kcd diagnostics`, resizing the console, copy window and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own Slash and Lifecycle lines, state lines at enable, Clear re-arming the gates, the interrupt dump's secret sentinel, no line under any window title, the library windows' header band, their settings marks opening KickCD's panel, the perf report's client line |
 | DEGRADED-1 – 17 | Library-absent install | both | `libs/LibKa0s` renamed aside: fallbacks, refusals, the shared cause clause, restore, plain sub-help rows, the interrupt dump's sentinel, the HUD on its stored picks, the reports in chat |
 | SKIN-1 – 50 | Skins | both | The skinning rollout: Ka0s Default's one HUD change (O2), the one-time reset per profile, the Skin tab, each skin live on the HUD, the "Use the skin's ..." boxes, the settings pages and tool surfaces on the skin, the font and texture overrides, Ignore fonts (the HUD included), EllesmereUI on and off, the copy, profiles, combat, the first-run skin picker and its preview, Apply, gear, stand-down, combat and cross-addon queue, then LibKa0s v1.82.0: the Font outline, From skin flags and their one-time step, `/kcd skin`, HUD and window width parity, picked HUD fonts kept off the skin, a stored pick of the deleted Friz, the skin list closing on an outside press, the Spells page's icons cropped and edged, the round 6 picker copy and its unlock eye, the Font shadow row following its skin box, the charges badge's shadow |
 | LAYER-1 – 9 | Frame layering | both | Icon text over the swipe, border and glow, the cast bar's spark and text over its border, the cast bar over its grid, the label over the bar it is attached to, the drag strips on top (7 retired with the sim strip), the tool windows raising on click, the icon tooltip |
@@ -462,6 +462,15 @@ you had before the update is still yours.
   or orphaned control. Open General, then Spells again → the band draws the same. Fail: a picker or
   add box missing, doubled or left behind after a spec change, a status line clipped or hidden, or a
   Lua error. Result: pass (owner-marked 2026-12-10)
+- **PANEL-41. Dependent rows name their parent switch (RV-KC, LibKa0s#135 KickCD RV130-1).** Units →
+  Cast bar, Target. Hover Orientation on General → its tooltip ends *Needs Enable cast bar.* Hover a
+  row on each other tab (Size and position > Cast bar width, Text > Font, Interruptible > Bar color and
+  its *Use the skin's color* box, Non-interruptible > Border style) → each ends *Needs Enable cast bar
+  (Cast bar > General).* Hover Enable cast bar itself → no tail. Rail → Text label: Label text on
+  General ends *Needs Show label.*; Placement > Attach to and Font > Font color end *Needs Show label
+  (Text label > General).*; Show label itself has none. Pick Focus and repeat one of each. Nothing grays
+  out that did not before. Fail: a dependent row with no tail, a doubled tail, a tail on the parent
+  itself, or a raw `Needs %s` key. Result:
 
 ## PROFILE
 
@@ -1360,6 +1369,13 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   second run play on its own at a **Simulation step delay** of 4 → the pushed-back cast is still on the
   bar when the kick lands. Fail: a bar that does not move at the pushback, a cast that ends at its old
   end, or a Lua error. Result: pass (owner-marked 2026-12-10)
+- **SIM-26. Test mode and the simulator never show your character's name (RV-KC, LibKa0s#138).**
+  `/kcd unlock` → the grids, cast bars, drag strips and labels show placeholder content and nowhere your
+  character's name or realm (the label shows its own text, *Target* / *Focus*). `/kcd lock`, then play
+  each of `pull`, `boss`, `miss` and `leave` from the step panel → the narration lines, the step panel,
+  the sim strip, the cast bars and the icon tooltips name only the sample party and enemies, never
+  you by name or realm (on WoW Forever, nor your surname). Fail: your name, surname or realm anywhere
+  on screen or in chat while unlocked or during a session. Result:
 
 ## DIAG
 
@@ -1592,6 +1608,11 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   chat and nothing in the console. Clear your target, `/kcd debug castbar` → `no target` in chat, no
   pointer, and nothing in the console (the same for `/kcd debug interrupt`). `/kcd list` still prints the settings in chat. Fail: a report's lines
   in chat, a second chat line, logging turned on, or a refusal written to the console. Result: pending
+- **DIAG-50. A perf report names its client (LibKa0s v1.132.0, Perf minor 19, LibKa0s#136).**
+  `/kcd perf start`, wait a few seconds, `/kcd perf finish`, `/kcd perf report` → the report's context
+  block leads with a `client:` line, `Retail (<interface>)` on Retail and `WoW Forever (<interface>)` on
+  WoW Forever; on WoW Forever the `who:` line names your whole character (first name and surname) with
+  the realm's ruleset, not `Name-`. Fail: no `client:` line, the wrong client, or a Lua error. Result:
 
 ## DEGRADED
 
@@ -2264,6 +2285,12 @@ The LibKa0s v1.130.0 re-vendor run (LG of Ka0sAddonsCommonTasks `docs/2026-12-09
 "session"`: while pinned the settings mark takes the close mark's corner) and draws the Spells band
 into the library's List group (`2de9f1e`): it adds COMBAT-12 and PANEL-40 and amends SIM-13, whose
 owner pass is withdrawn. Owed: SIM-13, COMBAT-12, PANEL-40.
+
+The LibKa0s v1.132.0 re-vendor (RV-KC of Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`,
+`docs/revendor/2026-12-13-v1.132.0/`) brings the perf report's `client:` line (Perf minor 19), pins
+that test and sim mode never draw the player's name (LibKa0s#138), and adds the dependent rows' Needs
+tails on the Cast bar and Text label entries (LibKa0s#135): it adds PANEL-41, SIM-26 and DIAG-50.
+Owed: PANEL-41, SIM-26, DIAG-50.
 
 ## Help glyph (2026-11-27)
 
