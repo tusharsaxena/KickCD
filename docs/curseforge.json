@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "categories": {
+    "main": "Combat",
+    "additional": [
+      "Buffs & Debuffs",
+      "Class"
+    ]
+  },
+  "flags": {
+    "allowComments": true,
+    "unlisted": false,
+    "projectPages": false,
+    "thirdPartyDistribution": true,
+    "automaticPackaging": true
+  },
+  "wiki": "",
+  "donation": null,
+  "socials": [],
+  "relations": [
+    {
+      "project": "EllesmereUI",
+      "type": "Optional Dependency"
+    }
+  ],
+  "logo": {
+    "sha256": "2260ffbea86f82f57a11a599fa8155648c403dd09bfe1434751cbbc6ad90a226",
+    "date": "2026-12-13"
+  }
+}
