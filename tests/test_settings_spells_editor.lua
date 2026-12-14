@@ -996,3 +996,23 @@ test("kit reach: a rebuild hands the previous header widgets back through AceGUI
         assertNil(next(w.callbacks), "a released widget carries no callbacks")
     end
 end)
+
+test("the Add type tooltip names `/kcd sim start item`, the scenario that shows an item (TS-7)", function()
+    -- red under: the tooltip before the test and sim re-look of 2026-12-14, which named no scenario
+    -- (preview-mode, Kept current: a row whose look only a scenario draws names that scenario)
+    local inst, p = editorInstance(2)
+    local H = inst.NS.Settings.Helpers
+    local real, tips = H.AttachTooltip, {}
+    H.AttachTooltip = function(widget, title, body, ...)
+        tips[#tips + 1] = { widget = widget, title = title, body = body }
+        return real(widget, title, body, ...)
+    end
+    p:RefreshRows()
+    H.AttachTooltip = real
+    local body
+    for _, t in ipairs(tips) do
+        if t.title == inst.NS.L["Add type"] then body = t.body end
+    end
+    assertTrue(body ~= nil, "the Add type dropdown carries no tooltip")
+    assertTrue(body:find("/kcd sim start item", 1, true) ~= nil, "the tooltip names no scenario: " .. body)
+end)

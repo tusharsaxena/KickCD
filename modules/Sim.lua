@@ -27,7 +27,8 @@ local addonName, NS = ...
 -- and no final pass), so there is no OnStopGuarded step. With the seam off (OnStop), each step
 -- isolated by the library: the world and the spells are dropped, the strip is hidden, and the
 -- engine is re-synced to the REAL client through DeliverForCleanup (the target and focus, the
--- cooldowns and charges, then a Rebuild), ending a simulated combat unless real combat ended it.
+-- cooldowns and charges, the player's items with their signatures forgotten (test and sim re-look
+-- 2026-12-14, TS-2), then a Rebuild), ending a simulated combat unless real combat ended it.
 
 NS.SimHost = NS.SimHost or {}
 local Host = NS.SimHost

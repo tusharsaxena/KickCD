@@ -1159,7 +1159,8 @@ you had before the update is still yours.
 - **SPELLS-25. Adding an item on the Spells page (KC-5, KickCD#5).** On Retail and on WoW Forever,
   on your own list: the band's first row shows the picker and an **Add type** dropdown beside it,
   caption to caption and box to box. Set **Add type** to **Item** → the box below is captioned
-  **Add an item**, its tooltip says items track your own cooldown only; type a healthstone's or a
+  **Add an item**, its tooltip says items track your own cooldown only; hover **Add type** → its
+  tooltip ends *`/kcd sim start item` shows one in a made-up fight.* (TS-7); type a healthstone's or a
   potion's name you carry and pick it, or shift-click a trinket you wear → a row with the item's icon
   and name is added, and its status mark is the green check with an *Item carried* hint. An item id
   the game does not have (`999999`) is refused in chat and adds nothing. Close and reopen the
@@ -1213,10 +1214,10 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   entry and no key binding for it (as smoked; the launcher's *Sim mode* entry and the Master controls
   *Sim mode* box came later, see SIM-17). Result: pass (owner, 2026-10-23)
 - **SIM-4. The panel, the usage and the auto-run (KC-05, SM-KC-4, SM-KC-15).** `/kcd set visibility
-  always`, then `/kcd sim` → chat prints `Simulation: idle. Scenarios: pull, boss, miss, leave.` and the
+  always`, then `/kcd sim` → chat prints `Simulation: idle. Scenarios: pull, boss, miss, leave, item.` and the
   usage lines (`start <scenario>`, `run`, `step`, `pause`, `resume`, `restart`, `stop`, `status`,
   `panel`), and the step panel opens docked beside the Target grid with the `pull` steps previewed and
-  inert. Read those lines against README's *Simulator* paragraph: they agree on the four scenarios, on
+  inert. Read those lines against README's *Simulator* paragraph: they agree on the five scenarios, on
   nothing being cast, sent or saved, and on `/kcd sim stop` ending it. Press the panel's Start →
   `Simulation started (Mythic+ pull, several kickers): nothing is cast, nothing is saved, and your
   settings are not touched.`, and the run plays a step about every second on its own, each with
@@ -1224,7 +1225,7 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   run pauses, every step up to the clicked one plays, and it waits. The panel's Resume → it plays on to
   `Simulation finished: /kcd sim stop ends it.` `/kcd sim stop`, then `/kcd sim start boss` → it too
   plays on its own. Drag the panel, `/kcd sim stop`, `/reload` and `/kcd sim` → the panel is docked
-  again (its position was session-only). `/kcd sim stop`, `/kcd reset visibility`. Result: pass (owner, 2026-10-23)
+  again (its position was session-only). `/kcd sim stop`, `/kcd reset visibility`. Result:
 - **SIM-5. Each refusal prints its one line and starts nothing (KC-05, SM-KC-5).** Run
   `/kcd sim start pull` in each state below → exactly the line shown, no `Simulation started`, no
   strip, no step played, and the grid shows your real cooldowns:
@@ -2390,8 +2391,10 @@ Owed: SPELLS-25, SPELLS-26, SPELLS-27, SPELLS-28, SPELLS-29.
 The test and sim mode re-look of 2026-12-14 (`docs/test-sim/2026-12-14/`) gives KC-5's items and
 KC-35's label growth sim and suite coverage: a new `item` scenario steps the player's own listed item
 (TS-1), takes it away and back, and the stop hands the grids back to the player's real items (TS-2);
+the Spells page's **Add type** tooltip names the scenario, amending SPELLS-25 (TS-7), and SIM-4's idle
+listing gains `item`, so its owner pass of 2026-10-23 is withdrawn;
 `item` refuses a list with no item (TS-3); and the sim strip clears a label at a large font (TS-6).
-It adds SIM-27 to SIM-29. Owed: SIM-27, SIM-28, SIM-29.
+It adds SIM-27 to SIM-29. Owed: SIM-4, SIM-27, SIM-28, SIM-29.
 
 ## Help glyph (2026-11-27)
 
