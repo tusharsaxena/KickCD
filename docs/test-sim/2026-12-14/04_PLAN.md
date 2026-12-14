@@ -45,8 +45,8 @@ D-1 to D-4, as 03_FIX_LIST.md → *Deferred carry-overs* gives them, with its re
 | TS-1 | `item` scenario, item providers, `ItemUse`, `Expire` item | done: 13 cases red before the fix (no item provider, no `ItemUse` driver, no `item` scenario); 9 steps until TS-2 adds two; SIM-27 added | d3d2e55 |
 | TS-2 | `ItemGone` / `ItemBack`, the stop's item reset | done: 5 cases red before the fix (no drivers, no steps, and a stop that kept the session's "carried" icon); `item` is 11 steps; SIM-27 amended, SIM-28 added | da79e39 |
 | TS-3 | The `item` refusal; the items-alone refusal pinned | done: the `item` refusal case red before the check (the scenario started with no item); the items-alone case is a characterization (no fix owed); SIM-28 gained the refusal steps | fd8dd71 |
-| TS-4 | Item secret cases on `Kit.secret` | done: suite-only, Retail-pinned (`T.retailClient` + `T.typedSecrets`); the identity-stub case is replaced, the boolean-order case kept; all three new cases seen red under an `Items.running` and an `Items.Owned` that compare before `IsSecret` (a scratch edit, reverted) | this commit |
-| TS-5 | `PLAYER_EQUIPMENT_CHANGED` and item tooltip cases | open | |
+| TS-4 | Item secret cases on `Kit.secret` | done: suite-only, Retail-pinned (`T.retailClient` + `T.typedSecrets`); the identity-stub case is replaced, the boolean-order case kept; all three new cases seen red under an `Items.running` and an `Items.Owned` that compare before `IsSecret` (a scratch edit, reverted) | 146625d |
+| TS-5 | `PLAYER_EQUIPMENT_CHANGED` and item tooltip cases | done: suite-only, both clients; seen red with the event dropped from IconGrid's list and with a `SetSpellByID` on the item key (scratch edits, reverted) | this commit |
 | TS-6 | Sim strip clear of a 200 px label | open | |
 | TS-7 | Docs and the *Add type* tooltip for `item` | open | |
 | TS-8 | LABEL-18 sideways growth | open | |
