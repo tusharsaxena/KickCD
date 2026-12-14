@@ -43,8 +43,8 @@ D-1 to D-4, as 03_FIX_LIST.md → *Deferred carry-overs* gives them, with its re
 | ID | Fix | Status | Commit |
 |---|---|---|---|
 | TS-1 | `item` scenario, item providers, `ItemUse`, `Expire` item | done: 13 cases red before the fix (no item provider, no `ItemUse` driver, no `item` scenario); 9 steps until TS-2 adds two; SIM-27 added | d3d2e55 |
-| TS-2 | `ItemGone` / `ItemBack`, the stop's item reset | done: 5 cases red before the fix (no drivers, no steps, and a stop that kept the session's "carried" icon); `item` is 11 steps; SIM-27 amended, SIM-28 added | this commit |
-| TS-3 | The `item` refusal; the items-alone refusal pinned | open | |
+| TS-2 | `ItemGone` / `ItemBack`, the stop's item reset | done: 5 cases red before the fix (no drivers, no steps, and a stop that kept the session's "carried" icon); `item` is 11 steps; SIM-27 amended, SIM-28 added | da79e39 |
+| TS-3 | The `item` refusal; the items-alone refusal pinned | done: the `item` refusal case red before the check (the scenario started with no item); the items-alone case is a characterization (no fix owed); SIM-28 gained the refusal steps | this commit |
 | TS-4 | Item secret cases on `Kit.secret` | open | |
 | TS-5 | `PLAYER_EQUIPMENT_CHANGED` and item tooltip cases | open | |
 | TS-6 | Sim strip clear of a 200 px label | open | |

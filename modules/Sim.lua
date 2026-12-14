@@ -232,6 +232,15 @@ local CHECKS = {
                 "no spell"
         end
     end,
+    function(opts)
+        -- The `item` scenario's own prerequisite (H5; test and sim re-look 2026-12-14, TS-3): it steps
+        -- "your item", the first enabled item row, so a list with none would play with nothing to
+        -- show. The id in the line is the Healthstone's, on both clients; it reaches no client read.
+        if opts.scenario == "item" and not Host.ResolveItem() then
+            return L["Your list tracks no item: add one with /kcd spells add item:5512 (a Healthstone), then start again."],
+                "no item"
+        end
+    end,
     function()
         if not NS.SimWorld.CanBuild() then
             return L["This client cannot build simulated cooldowns, so the simulator cannot run."], "no durations"

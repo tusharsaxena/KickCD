@@ -188,6 +188,8 @@ L["Your current spec tracks no spell you can use: add one with /kcd spells add, 
     "Your current spec tracks no spell you can use: add one with /kcd spells add, then start again."
 L["Your class tracks no spell you can use: add one with /kcd spells add, then start again."] =
     "Your class tracks no spell you can use: add one with /kcd spells add, then start again."
+L["Your list tracks no item: add one with /kcd spells add item:5512 (a Healthstone), then start again."] =
+    "Your list tracks no item: add one with /kcd spells add item:5512 (a Healthstone), then start again."
 L["This client cannot build simulated cooldowns, so the simulator cannot run."] =
     "This client cannot build simulated cooldowns, so the simulator cannot run."
 L["Simulation started (%s): nothing is cast, nothing is saved, and your settings are not touched."] =

@@ -1429,8 +1429,12 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   worn trinket instead of the Healthstone: it leaves and comes back the same way. Fail: no item icon
   in the session, an icon that never cools, stays through *no longer have* or never comes back, a step
   label that still says *your item* during the session, or a Lua error. Result:
-- **SIM-28. Your real items after the stop (test and sim re-look 2026-12-14, TS-2).** With the
-  Healthstone of SIM-27 listed and none carried: `/kcd sim start item`, then `/kcd sim stop` at any
+- **SIM-28. The `item` refusal, and your real items after the stop (test and sim re-look 2026-12-14,
+  TS-2, TS-3).** With no item on your list (`/kcd spells remove item:5512` if SIM-27 added it):
+  `/kcd sim start item` → one line, *Your list tracks no item: add one with /kcd spells add item:5512
+  (a Healthstone), then start again.*, and no session starts; `/kcd sim start pull` still starts (stop
+  it). Add the Healthstone back and disable its row on the Spells page → the same refusal; enable it.
+  With the Healthstone listed and none carried: `/kcd sim start item`, then `/kcd sim stop` at any
   step → the Healthstone's icon leaves the grid at once (you carry none). Make or take one Healthstone
   so you carry it, `/kcd sim start item`, play to *You no longer have Healthstone* (the icon goes),
   then `/kcd sim stop` → the icon is back at once, in its real cooldown state, with no `/reload`.
@@ -2378,7 +2382,8 @@ Owed: SPELLS-25, SPELLS-26, SPELLS-27, SPELLS-28, SPELLS-29.
 
 The test and sim mode re-look of 2026-12-14 (`docs/test-sim/2026-12-14/`) gives KC-5's items and
 KC-35's label growth sim and suite coverage: a new `item` scenario steps the player's own listed item
-(TS-1), takes it away and back, and the stop hands the grids back to the player's real items (TS-2).
+(TS-1), takes it away and back, and the stop hands the grids back to the player's real items (TS-2);
+`item` refuses a list with no item (TS-3).
 It adds SIM-27 and SIM-28. Owed: SIM-27, SIM-28.
 
 ## Help glyph (2026-11-27)
