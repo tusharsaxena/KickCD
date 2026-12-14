@@ -30,7 +30,7 @@ check in the WoW Forever theme names its client (`Client: Retail.`, `Client: WoW
 | GRID-1 – 28 | Icon grid | both | Layout, cooldown swipe and text, GCD suppression, ready glow, render gating, the charges badge, the ticker owning time, the strip's tooltip above it, the icon tooltip beside the display, the any-cast glow on a friendly caster, the per-style glow knobs and their clamp, the glow through LibKa0s-Glow-1.0, the icon tooltip following its growth through the library, the grid strip placed by the library's place spec |
 | CAST-1 – 24 | Cast bar | both | A cast on the bar, auto-size, per-state colors, anchor modes, the drag strip, two bars at once, empowered casts, the strip's tooltip above it, flipping below at the screen's top, the primary anchor on an empty grid (17 – 18 retired into SIM), the class colors in the preview and after a swap, the bar strip placed by the library's place spec |
 | FOCUS-1 – 19 | Focus tracking | both | The second instance, independent gating, link, unlink, copy styling, per-unit alpha and tint |
-| LABEL-1 – 17 | Text label | both | Every label control, visibility follow, the drag strip clearing the label, rapid changes, the class color in the preview and after a target or focus swap |
+| LABEL-1 – 18 | Text label | both | Every label control, visibility follow, the drag strip clearing the label, rapid changes, the class color in the preview and after a target or focus swap, a large font growing away from the grid |
 | SPELLS-1 – 24 | Spell lists | both | Spec, talent and pet rebuilds, the Spells page and `/kcd spells`, resets, racials, the two ids the 2026-11-15 seed check corrected, WoW Forever's default lists, its ranks as one row, Feral Charge's forms an existing Forever profile's seed, the Forever add gate and the Forever Spells page and words |
 | SIM-1 – 29 | Simulator | both | `/kcd sim`: the duration probe, the party of sample characters, refusals, the four scenarios, the docked sim strip on the grids and a free cast bar, auto-stops, destructive refusals, stand-down, diagnostics, the step panel pinned up for the session, target and focus casting together, the step delay slider, a slow pace keeping the story, the Master controls Sim mode box, the box ticked while the step panel is open or a sim runs, every start path showing the step panel, the party read from the library alone, the sim strip docked on the hidden drag strip, the spell-list resets refusing during a session, a pushed-back cast, no real name in test or sim mode, your item in the `item` scenario, your real items after the stop, the sim strip over a large label |
 | DIAG-1 – 50 | Debug and diagnostics | both | `/kcd debug` subcommands, the report verbs in the console with one chat pointer, the traces, the console and its chrome, the perf panel, `/kcd diagnostics`, resizing the console, copy window and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own Slash and Lifecycle lines, state lines at enable, Clear re-arming the gates, the interrupt dump's secret sentinel, no line under any window title, the library windows' header band, their settings marks opening KickCD's panel, the perf report's client line |
@@ -1053,8 +1053,12 @@ you had before the update is still yours.
   the slider's top value → the text grows upward and its bottom stays 12 px above the icons, never
   over them; the grid strip still clears the top of the text. Set Label anchor point `TOP` and
   Attach point `BOTTOM` → the large label hangs below the grid and grows downward, away from it.
-  Back to size 14 → the label sits where it did before. Fail: any part of the text over an icon.
-  Result:
+  Set Label anchor point `LEFT` and Attach point `RIGHT` → the large label sits beside the grid's
+  right edge and grows to the right, away from it; `RIGHT` on `LEFT` → it grows to the left, away from
+  the grid's left edge; `CENTER` on `TOP` → the text stays centered on the grid's top edge, as every
+  label was before KC-35 (test and sim re-look 2026-12-14, TS-8). Back to size 14 and the default
+  anchor → the label sits where it did before. Fail: any part of the text over an icon, the `CENTER`
+  step excepted, where the text straddles the edge by design. Result:
 
 ## SPELLS
 
@@ -2381,7 +2385,8 @@ DIAG-51. Owed: DIAG-51.
 
 The 2026-12-13 issue batch's KC-35 (KickCD#35) hangs the label's text off its 1x1 holder by the
 label's own anchor point instead of centering it there, so a large font grows away from the attach
-frame: it adds LABEL-18. Owed: LABEL-18.
+frame: it adds LABEL-18 (its sideways and centered steps added by the test and sim re-look of
+2026-12-14, TS-8, before any sign-off). Owed: LABEL-18.
 
 The 2026-12-13 issue batch's KC-5 (KickCD#5) tracks the player's own items beside the spells: an
 **Add type** (Spell / Item) beside the Spells page's picker, `item:<id>` on the `/kcd spells` verbs,

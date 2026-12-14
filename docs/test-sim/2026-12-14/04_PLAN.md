@@ -48,5 +48,33 @@ D-1 to D-4, as 03_FIX_LIST.md → *Deferred carry-overs* gives them, with its re
 | TS-4 | Item secret cases on `Kit.secret` | done: suite-only, Retail-pinned (`T.retailClient` + `T.typedSecrets`); the identity-stub case is replaced, the boolean-order case kept; all three new cases seen red under an `Items.running` and an `Items.Owned` that compare before `IsSecret` (a scratch edit, reverted) | 146625d |
 | TS-5 | `PLAYER_EQUIPMENT_CHANGED` and item tooltip cases | done: suite-only, both clients; seen red with the event dropped from IconGrid's list and with a `SetSpellByID` on the item key (scratch edits, reverted) | 4fbdd24 |
 | TS-6 | Sim strip clear of a 200 px label | done: a characterization case (no fix owed), seen red under a `FrameAbove` handing out the 1x1 holder (a scratch edit, reverted; the default-size case stayed green under it); SIM-29 added | 19a69fa |
-| TS-7 | Docs and the *Add type* tooltip for `item` | done: the `test_settings_spells_editor` case red under the old tooltip; README, scope, slash-dispatch (refusal row 9), ARCHITECTURE, module-map, testing (suite rows and the e2e matrix) and `modules/Sim.lua`'s header; `docs/debug.md` lists no scenario, so it is unchanged; `docs/test-cases.md` regenerated and the badge set to 2048/2048 here, once for TS-1 to TS-7 as 03 planned; SPELLS-25 amended; SIM-4's idle listing gains `item`, so its 2026-10-23 pass is withdrawn | this commit |
-| TS-8 | LABEL-18 sideways growth | open | |
+| TS-7 | Docs and the *Add type* tooltip for `item` | done: the `test_settings_spells_editor` case red under the old tooltip; README, scope, slash-dispatch (refusal row 9), ARCHITECTURE, module-map, testing (suite rows and the e2e matrix) and `modules/Sim.lua`'s header; `docs/debug.md` lists no scenario, so it is unchanged; `docs/test-cases.md` regenerated and the badge set to 2048/2048 here, once for TS-1 to TS-7 as 03 planned; SPELLS-25 amended; SIM-4's idle listing gains `item`, so its 2026-10-23 pass is withdrawn | 41dfb80 |
+| TS-8 | LABEL-18 sideways growth | done: smoke-only (no case owed; `test_unitlabel_apply` pins the point-for-point anchor); LABEL-18 gains `LEFT` on `RIGHT`, `RIGHT` on `LEFT` and `CENTER` on `TOP` steps, its Result still blank; the Index's LABEL range corrected to 1 – 18 | this commit |
+
+## Result
+
+**Gate at TS-8** (each fix gated the same way before its row was marked done): `luacheck .` 0 warnings /
+0 errors in 188 files; `lua tests/run.lua` 2048 passed, 0 failed, 1 skipped (2049);
+`KA0S_KIT_CLIENT=forever lua tests/run.lua` 2038 passed, 0 failed, 11 skipped (2049); the seed
+contract's `unittest` green. From the baseline 2028 / 2018 passed of 2029.
+
+**Matrix totals (02_COVERAGE.md's 17 focus rows), before → after:**
+
+| | Seen through `U` / `S` | of which `U(real)` only | Headless or smoke only | n/a |
+|---|---|---|---|---|
+| Retail | 13 → 14 | 7 → 1 (IT8) | 2 → 1 (IT9, now on `Kit.secret`) | 2 |
+| WoW Forever | 13 → 14 | 7 → 1 (IT8) | 1 → 0 | 3 |
+
+IT1 to IT6 are now `S:item` (TS-1, TS-2), and IT7 too (the item tooltip, hovered in a locked
+session, with a case of its own, TS-5). IT8 stays `U(real)`: the player's own list decides an item's
+place and the overflow (03's trade-offs). IT10 is pinned (TS-3), LB3 has its smoke steps (TS-8) and
+LB5 its large-size case (TS-6).
+
+**Side finding, left alone:** `Compat.GetItemCount` (`fn(itemID) or 0`) and `Compat.IsEquippedItem`
+(`fn(itemID) and true or false`) make a boolean test on the client's answer. Item counts and the
+equipped flag are not secret on Retail today, and Lua 5.1 cannot trap a boolean test, so no case can
+pin it; if a client ever restricts them, those two lines raise before `Items.Owned`'s `IsSecret`
+guard is reached.
+
+**Smoke owed (Results blank):** SIM-27, SIM-28, SIM-29 (new); SPELLS-25 and LABEL-18 (amended);
+SIM-4 (its idle listing changed, so its owner pass was withdrawn).
