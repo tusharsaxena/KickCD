@@ -13,9 +13,9 @@ local HEALTHSTONE = 5512
 
 --- A fresh enabled instance whose client carries `items`: { [itemID] = { count, equipped, cd = {start,
 --- duration, enable}, icon, name } }. The C_Item member reads the table at call time, so a case
---- may reshape it after load.
-local function withItems(items)
-    local inst = T.load(true, true)
+--- may reshape it after load. `mutate(mocks)` reshapes the client before the addon loads.
+local function withItems(items, mutate)
+    local inst = T.load(true, true, mutate)
     local m = inst.mocks
     m.C_Item = {
         GetItemCooldown = function(id)
@@ -42,6 +42,14 @@ local function withItems(items)
         end,
     }
     return inst, items
+end
+
+--- A Retail client with the kit's typed secrets (T.typedSecrets): a T.secret answers Compat.IsSecret
+--- and traps every compare, arithmetic and concatenation, so a read that compares before it asks
+--- IsSecret raises here as it would in the client (test and sim re-look 2026-12-14, TS-4).
+local function retailSecrets(m)
+    T.retailClient(m)
+    T.typedSecrets(m)
 end
 
 local function hunterList(NS)
@@ -95,12 +103,47 @@ test("Items.Cooldown: running only with enable, a start and a duration", functio
     assertFalse((Items.Cooldown(HEALTHSTONE)), "a zero start is a finished cooldown")
 end)
 
-test("Items.Cooldown: a secret number reads as not running rather than raising", function()
-    local inst = withItems({ [HEALTHSTONE] = { count = 1, cd = { 100, 60, 1 } } })
-    inst.NS.Compat.IsSecret = function(v) return v == 60 end
-    local ok, active = pcall(inst.NS.Items.Cooldown, HEALTHSTONE)
-    assertTrue(ok, "no compare on a secret")
-    assertFalse(active)
+test("Items.Cooldown (Retail): a secret start or duration (Kit.secret) reads as not running, without raising", function()
+    -- red under: an Items.running that compares the start or the duration before it asks IsSecret
+    -- (Kit.secret traps the compare; the identity IsSecret stub this replaces trapped nothing)
+    local s = T.secret
+    local inst, items = withItems({ [HEALTHSTONE] = { count = 1, cd = { 100, 60, 1 } } }, retailSecrets)
+    for _, cd in ipairs({ { s(100), 60, 1 }, { 100, s(60), 1 }, { s(100), s(60), s(1) } }) do
+        items[HEALTHSTONE].cd = cd
+        local ok, active = pcall(inst.NS.Items.Cooldown, HEALTHSTONE)
+        assertTrue(ok, "a compare on a secret: " .. tostring(active))
+        assertFalse(active)
+    end
+end)
+
+test("Items.Owned and Items.Texture (Retail): a secret count or icon reads as none, without raising", function()
+    -- red under: a `count > 0` (or an icon handed on) before the IsSecret test
+    local s = T.secret
+    local inst = withItems({ [HEALTHSTONE] = { count = s(3), icon = s(538745) } }, retailSecrets)
+    local ok, owned = pcall(inst.NS.Items.Owned, HEALTHSTONE)
+    assertTrue(ok, "a compare on a secret count: " .. tostring(owned))
+    assertFalse(owned, "a secret count reads not carried")
+    assertNil(inst.NS.Items.Texture(HEALTHSTONE), "a secret icon is refused")
+end)
+
+test("The ticker's item path (Retail) draws a secret item cooldown as ready, without raising", function()
+    -- red under: a liveHandle item branch that reads the cooldown triple itself and compares it
+    local s = T.secret
+    local inst, items = withItems({ [HEALTHSTONE] = { count = 1, cd = { 100, 60, 1 } } }, retailSecrets)
+    local NS = inst.NS
+    NS.db.profile.spells.HUNTER[NS.Const.SPEC.BEASTMASTERY] = {
+        { itemID = HEALTHSTONE, category = "stun", enabled = true },
+    }
+    local IconGrid = NS:GetModule("IconGrid")
+    local gi = IconGrid:GetInstance("target")
+    IconGrid:BuildActiveList(gi)
+    local btn = gi.pool.active["item:5512"]
+    assertTrue(btn ~= nil, "sanity: the carried item is drawn")
+    items[HEALTHSTONE].cd = { s(100), s(60), s(1) }
+    btn._cdEnded = false
+    local ok, err = pcall(btn._TickCooldown, btn, 1)
+    assertTrue(ok, "the tick raised on a secret: " .. tostring(err))
+    assertTrue(btn._cdEnded, "a secret item cooldown draws ready")
 end)
 
 test("Items.Cooldown: a secret enable flag is tested for secrecy before any boolean test (KC-REV)", function()
