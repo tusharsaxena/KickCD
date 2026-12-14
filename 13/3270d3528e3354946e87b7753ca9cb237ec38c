@@ -1,0 +1,9 @@
+PASS_AFTER_FIX (TS review, 2026-12-15, feat/2026-12-14-test-sim, master..HEAD TS-0..TS-8)
+- Item data reaches the live render path: SimWorld providers GetItemCooldown/GetItemCount/IsEquippedItem on the Compat seam (W.PROVIDED 14), read by core/Items.lua -> Cooldowns/IconGrid; not the bus, not SavedVariables (H4 byte-identical cases green).
+- Marker: item icons draw on the same icon grid the sim strip docks on; TS-6 pins the strip clear of a 200 px label.
+- Deterministic: timeline pure, no math.random; party kicker from Sim.Sample; item 5512 named only in a refusal line (exists on both clients); no one-client data.
+- Stop reset forgets _itemSig and re-delivers bag events with the seam off; e2e pins the session's carried item gone after stop.
+- Smoke rows SIM-27..29, LABEL-18, SPELLS-25 Results blank; no edits under libs/ or tests/_kit/; eol suite green; largest file 1117 lines.
+- FIXED 133270d: the item scenario never ran under the real-name guard (test_sim_real_name hard-coded four scenarios); case added for both clients, inventory/badge 2049.
+- NIT (left): smoke Index SIM row still says 'the four scenarios' before listing the item rows.
+- Gate: Retail 2049/0/1, Forever 2039/0/11 (2050), luacheck 0/0 in 188 files, seeds unittest OK.
