@@ -339,6 +339,14 @@ L["not carried"] =
     "not carried"
 L["You use %s."] =
     "You use %s."
+L["You no longer have %s."] =
+    "You no longer have %s."
+L["You have %s again."] =
+    "You have %s again."
+L["%s is gone"] =
+    "%s is gone"
+L["%s is back"] =
+    "%s is back"
 -- The scenarios (modules/SimScenario.lua, KC-08): the enemies, each scenario's label and every
 -- step label. The party is the library's sample characters, whose names are data and never a
 -- locale key (preview-mode, Sample characters; AD-87-KC). The role words "your kick" and
@@ -423,6 +431,10 @@ L["Your item beside your kick"] =
     "Your item beside your kick"
 L["You use your item"] =
     "You use your item"
+L["You no longer have your item"] =
+    "You no longer have your item"
+L["You have your item again, still cooling"] =
+    "You have your item again, still cooling"
 L["The cooldown ends: your item is ready"] =
     "The cooldown ends: your item is ready"
 

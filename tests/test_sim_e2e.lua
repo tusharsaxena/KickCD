@@ -484,7 +484,7 @@ local function withItemRow(ctx)
     assertEqual(ctx.NS.Database:AddSpell("SHAMAN", S.ENHANCEMENT, ITEM_KEY), "added")
 end
 
-test("Sim e2e item: your item is drawn carried and ready, cools on use, and is ready again on its expiry", function()
+test("Sim e2e item: your item is drawn carried and ready, cools on use, leaves and comes back, and is ready again", function()
     -- red under: no item provider (the item rides along at its live state: none carried, no icon)
     -- and no ItemUse driver
     local ctx = fresh()
@@ -504,6 +504,16 @@ test("Sim e2e item: your item is drawn carried and ready, cools on use, and is r
             assertTrue(ctx.state(ITEM_KEY).isActive, "the item is not cooling after the use")
             assertEqual(played.detail, NS.L["%s used"]:format("Healthstone"))
         end
+        c[nth(steps, "ItemGone")] = function(_, _, from)
+            -- red under: no ItemGone driver (TS-2)
+            assertTrue(ctx.delivered("BAG_UPDATE_DELAYED", nil, from) ~= nil, "no BAG_UPDATE_DELAYED")
+            assertNil(gi.pool.active[ITEM_KEY], "the item's icon stayed after it left")
+            assertNil(ctx.state(ITEM_KEY), "the engine still watches an item the player no longer has")
+        end
+        c[nth(steps, "ItemBack")] = function()
+            assertTrue(gi.pool.active[ITEM_KEY] ~= nil, "the item's icon did not come back")
+            assertTrue(ctx.state(ITEM_KEY).isActive, "the item came back ready, not still cooling")
+        end
         c[nth(steps, "Kick")] = function()
             assertTrue(ctx.state(KICK).isActive, "your kick did not land beside the item")
             assertTrue(ctx.state(ITEM_KEY).isActive, "the item stopped cooling")
@@ -513,6 +523,8 @@ test("Sim e2e item: your item is drawn carried and ready, cools on use, and is r
         end
         return c
     end)
+    -- After the stop the grid follows real possession: the live client has none (TS-2).
+    assertNil(gi.pool.active[ITEM_KEY], "the session's carried item outlived the stop")
 end)
 
 -- ── the auto-run a typed start arms (LibKa0s v1.76.0, LK-01) ────────────────

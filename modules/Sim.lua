@@ -526,9 +526,13 @@ end)
 
 -- (b) Re-sync the engine to the real client: the cast bars and grids re-read the real target and
 -- focus, the cooldowns re-poll, and the watched set is rebuilt from the real reads.
+-- The two bag events re-read the player's REAL items (TS-2): the signatures are forgotten first, so
+-- the possession change the session left behind rebuilds the grids, and the session's "carried" or
+-- "gone" never outlives it (preview-mode: exactly as it was at stop).
 local CLEANUP_EVENTS = { "PLAYER_TARGET_CHANGED", "PLAYER_FOCUS_CHANGED", "SPELL_UPDATE_COOLDOWN",
-    "SPELL_UPDATE_CHARGES" }
+    "SPELL_UPDATE_CHARGES", "BAG_UPDATE_COOLDOWN", "BAG_UPDATE_DELAYED" }
 NS.Sim:OnStop(function()
+    Host.ResetItemSignatures()
     for _, event in ipairs(CLEANUP_EVENTS) do NS.Sim:DeliverForCleanup(event) end
     local Cooldowns = module("Cooldowns")
     if Cooldowns then Cooldowns:Rebuild() end

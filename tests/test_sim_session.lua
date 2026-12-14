@@ -491,3 +491,44 @@ test("Sim run: waits the sim.stepDelay setting between steps, and a change lands
     NS.Sim:Stop()
     env.advance(0)
 end)
+
+-- ── 7. a listed item after the stop (test and sim re-look 2026-12-14, TS-2) ─
+
+test("Sim stop: a listed item follows REAL possession again, whatever the session answered", function()
+    -- red under: a stop that keeps the modules' item signatures: the grid kept the session's
+    -- "carried" icon for an item the player has none of, and hid one the player does carry
+    local count = 0
+    local env = ready()
+    local NS = env.NS
+    env.mocks.C_Item = {
+        GetItemCooldown = function() return 0, 0, true end,
+        GetItemInfoInstant = function(id) return id, "Consumable", "", "", 538745 end,
+        GetItemNameByID = function() return "Healthstone" end,
+        RequestLoadItemDataByID = function() end,
+        GetItemCount = function() return count end,
+        IsEquippedItem = function() return false end,
+    }
+    assertEqual(NS.Database:AddSpell("SHAMAN", S.ENHANCEMENT, "item:5512"), "added")
+    local IconGrid = NS:GetModule("IconGrid")
+    local gi = IconGrid:GetInstance("target")
+    IconGrid:OnItemsChanged()
+    assertNil(gi.pool.active["item:5512"], "sanity: none carried, no icon")
+    assertTrue(start(env))
+    assertEqual(NS.SimHost.item, 5512, "your item resolved at the prepare")
+    assertTrue(gi.pool.active["item:5512"] ~= nil, "the session carries it")
+    NS.Sim:Stop()
+    env.advance(0)
+    assertNil(NS.SimHost.item)
+    assertNil(gi.pool.active["item:5512"], "the session's carried icon outlived the stop")
+    assertNil(NS:GetModule("Cooldowns"):StateFor("item:5512"), "the watched set kept the session's item")
+    -- The other way: a session that took the item away, while the player really carries one.
+    count = 1
+    IconGrid:OnItemsChanged()
+    assertTrue(start(env))
+    NS.SimWorld.SetItemOwned(5512, false)
+    NS.Sim:Fire("BAG_UPDATE_DELAYED")
+    assertNil(gi.pool.active["item:5512"], "sanity: the session took it away")
+    NS.Sim:Stop()
+    env.advance(0)
+    assertTrue(gi.pool.active["item:5512"] ~= nil, "the real Healthstone stayed hidden after the stop")
+end)

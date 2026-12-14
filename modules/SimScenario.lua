@@ -20,7 +20,8 @@ local _, NS = ...
 --   leave  a roster change no handler reads, then a target swap onto a cast already in progress
 --          (the cast bar snaps through Castbar:Reevaluate)
 --   item   your item beside your kick: the first enabled item row on your list, used (its cooldown
---          and BAG_UPDATE_COOLDOWN), then ready again, while a channel holds the grid open. It names
+--          and BAG_UPDATE_COOLDOWN), gone and back (BAG_UPDATE_DELAYED, or PLAYER_EQUIPMENT_CHANGED for
+--          a worn one), then ready again, while a channel holds the grid open. It names
 --          no item id: it drives the player's own row (modules/Sim.lua's Host.ResolveItem), and the
 --          start refuses a list with no item
 --
@@ -308,6 +309,8 @@ function TIMELINES.item()
         target(a),
         cast(a, L["%s starts a channel"]:format(n), { channel = true, duration = SC.ITEM_CAST }),
         step("ItemUse", { label = L["You use your item"] }),
+        step("ItemGone", { label = L["You no longer have your item"] }),
+        step("ItemBack", { label = L["You have your item again, still cooling"] }),
         kick(a),
         cast(a, L["%s casts again while your kick cools"]:format(n)),
         step("Expire", { spell = "item", label = L["The cooldown ends: your item is ready"] }),

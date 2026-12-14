@@ -84,7 +84,7 @@ test("SimDrivers: the module publishes DRIVERS and EVENTS, one EVENTS row per dr
     local D = NS.SimDrivers
     assertTrue(type(D) == "table" and type(D.DRIVERS) == "table" and type(D.EVENTS) == "table")
     for _, kind in ipairs({ "Setup", "Combat", "Target", "Focus", "CastStart", "ChannelStart", "Interruptible",
-        "Kick", "PartyKick", "Complete", "Cc", "Die", "Leave", "Expire", "Delay", "ItemUse" }) do
+        "Kick", "PartyKick", "Complete", "Cc", "Die", "Leave", "Expire", "Delay", "ItemUse", "ItemGone", "ItemBack" }) do
         assertTrue(type(D.DRIVERS[kind]) == "function", "no driver for " .. kind)
         assertTrue(type(D.EVENTS[kind]) == "table" and #D.EVENTS[kind] > 0, "no EVENTS row for " .. kind)
     end
@@ -621,5 +621,52 @@ test("SimDrivers Expire: item clears your item's cooldown, cancels its timer and
         ctx.reset()
         ctx.env.advance(20)
         assertEqual(ctx.names(), "", "the canceled timer never fires")
+    end)
+end)
+
+test("SimDrivers ItemGone / ItemBack: BAG_UPDATE_DELAYED hides your item's icon and brings it back, still cooling", function()
+    -- red under: no ItemGone / ItemBack driver (test and sim re-look 2026-12-14, TS-2)
+    inSession(function(ctx)
+        local NS = ctx.NS
+        withItem(ctx)
+        local list = NS.db.profile.spells.SHAMAN[S.ENHANCEMENT]
+        list[#list + 1] = { itemID = ITEM, category = "stun", enabled = true }
+        local IconGrid = NS:GetModule("IconGrid")
+        local gi = IconGrid:GetInstance("target")
+        IconGrid._itemSig = nil
+        IconGrid:OnItemsChanged()
+        assertTrue(gi.pool.active["item:5512"] ~= nil, "sanity: the carried item is drawn")
+        ctx.play({ kind = "ItemUse" })
+        ctx.reset()
+        assertEqual(ctx.play({ kind = "ItemGone" }), NS.L["%s is gone"]:format(NS.L["your item"]))
+        assertEqual(ctx.names(), "BAG_UPDATE_DELAYED")
+        assertNil(gi.pool.active["item:5512"], "the icon stayed after the item left")
+        assertEqual(ctx.play({ kind = "ItemUse" }), NS.L["not carried"], "an item not carried is not used")
+        ctx.reset()
+        assertEqual(ctx.play({ kind = "ItemBack" }), NS.L["%s is back"]:format(NS.L["your item"]))
+        assertEqual(ctx.names(), "BAG_UPDATE_DELAYED")
+        assertTrue(gi.pool.active["item:5512"] ~= nil, "the icon did not come back")
+        assertTrue((NS.Items.Cooldown(ITEM)), "it came back still cooling")
+        list[#list] = nil
+    end)
+end)
+
+test("SimDrivers ItemGone / ItemBack: a worn item fires PLAYER_EQUIPMENT_CHANGED; no item fires nothing", function()
+    inSession(function(ctx)
+        local NS = ctx.NS
+        NS.SimHost.item = ITEM
+        ctx.W.AddItem(ITEM, true)
+        ctx.play({ kind = "ItemGone" })
+        assertEqual(ctx.names(), "PLAYER_EQUIPMENT_CHANGED")
+        assertEqual(NS.Compat.IsEquippedItem(ITEM), false, "taken off")
+        ctx.reset()
+        ctx.play({ kind = "ItemBack" })
+        assertEqual(ctx.names(), "PLAYER_EQUIPMENT_CHANGED")
+        assertEqual(NS.Compat.IsEquippedItem(ITEM), true, "worn again")
+        ctx.reset()
+        NS.SimHost.item = nil
+        assertEqual(ctx.play({ kind = "ItemGone" }), NS.L["no item tracked"])
+        assertEqual(ctx.play({ kind = "ItemBack" }), NS.L["no item tracked"])
+        assertEqual(ctx.names(), "")
     end)
 end)

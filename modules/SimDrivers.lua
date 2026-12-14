@@ -430,7 +430,7 @@ function DRIVERS.Leave(step)
     return L["%s left"]:format(name)
 end
 
--- ── the player's item (test and sim re-look 2026-12-14, TS-1) ────────────────────────────────
+-- ── the player's item (test and sim re-look 2026-12-14, TS-1, TS-2) ─────────────────────────────
 
 --- "Your item": the session's resolved itemID and its world record, or nil.
 local function yourItem()
@@ -478,6 +478,26 @@ function DRIVERS.ItemUse()
     say(L["You use %s."]:format(name))
     return L["%s used"]:format(name)
 end
+
+--- Your item leaves you (`owned` false) or comes back (true), its cooldown running on: the event
+--- the client fires is PLAYER_EQUIPMENT_CHANGED for an item worn at the prepare (a trinket taken off
+--- and put away, then worn again), else BAG_UPDATE_DELAYED (the last one used, then a new one made).
+--- No payload: both handlers ignore it, and a slot number would be invented (TS-2).
+local function setItemOwned(owned)
+    local id, it = yourItem()
+    if not id then return L["no item tracked"] end
+    W.SetItemOwned(id, owned)
+    fire(it.worn and "PLAYER_EQUIPMENT_CHANGED" or "BAG_UPDATE_DELAYED")
+    local name = itemName(id)
+    say((owned and L["You have %s again."] or L["You no longer have %s."]):format(name))
+    return (owned and L["%s is back"] or L["%s is gone"]):format(name)
+end
+
+EVENTS.ItemGone = { "BAG_UPDATE_DELAYED", "PLAYER_EQUIPMENT_CHANGED" }
+function DRIVERS.ItemGone() return setItemOwned(false) end
+
+EVENTS.ItemBack = { "BAG_UPDATE_DELAYED", "PLAYER_EQUIPMENT_CHANGED" }
+function DRIVERS.ItemBack() return setItemOwned(true) end
 
 --- Compressed time for your item: its cooldown ends now and BAG_UPDATE_COOLDOWN fires.
 local function expireItem()
