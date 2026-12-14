@@ -900,12 +900,13 @@ Total.
 - sim panel header: idle before any session, the gear sits beside the close
 - sim panel header: after a session stops, the gear moves back beside the close
 
-### test_sim_real_name.lua (4)
+### test_sim_real_name.lua (5)
 
 - real name: the check is live on this host, a planted read of the player's name is caught
 - real name: the unlocked preview (KickCD's test mode) never names the player
 - real name: the four Retail scenarios never name the player
 - real name: the four WoW Forever scenarios never name the player, surname included
+- real name: `item` never names the player on either client (test and sim re-look 2026-12-14, TS-REV)
 
 ### test_sample_names.lua (3)
 
@@ -2475,7 +2476,7 @@ Total.
 | test_sim_checkbox.lua | 13 |
 | test_sim_start_panel.lua | 9 |
 | test_sim_panel_header.lua | 2 |
-| test_sim_real_name.lua | 4 |
+| test_sim_real_name.lua | 5 |
 | test_sample_names.lua | 3 |
 | test_debuglog.lua | 13 |
 | test_debuglogsetup.lua | 24 |
@@ -2558,4 +2559,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2048** |
+| **Total** | **2049** |
