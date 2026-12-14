@@ -46,7 +46,7 @@ D-1 to D-4, as 03_FIX_LIST.md → *Deferred carry-overs* gives them, with its re
 | TS-2 | `ItemGone` / `ItemBack`, the stop's item reset | done: 5 cases red before the fix (no drivers, no steps, and a stop that kept the session's "carried" icon); `item` is 11 steps; SIM-27 amended, SIM-28 added | da79e39 |
 | TS-3 | The `item` refusal; the items-alone refusal pinned | done: the `item` refusal case red before the check (the scenario started with no item); the items-alone case is a characterization (no fix owed); SIM-28 gained the refusal steps | fd8dd71 |
 | TS-4 | Item secret cases on `Kit.secret` | done: suite-only, Retail-pinned (`T.retailClient` + `T.typedSecrets`); the identity-stub case is replaced, the boolean-order case kept; all three new cases seen red under an `Items.running` and an `Items.Owned` that compare before `IsSecret` (a scratch edit, reverted) | 146625d |
-| TS-5 | `PLAYER_EQUIPMENT_CHANGED` and item tooltip cases | done: suite-only, both clients; seen red with the event dropped from IconGrid's list and with a `SetSpellByID` on the item key (scratch edits, reverted) | this commit |
-| TS-6 | Sim strip clear of a 200 px label | open | |
+| TS-5 | `PLAYER_EQUIPMENT_CHANGED` and item tooltip cases | done: suite-only, both clients; seen red with the event dropped from IconGrid's list and with a `SetSpellByID` on the item key (scratch edits, reverted) | 4fbdd24 |
+| TS-6 | Sim strip clear of a 200 px label | done: a characterization case (no fix owed), seen red under a `FrameAbove` handing out the 1x1 holder (a scratch edit, reverted; the default-size case stayed green under it); SIM-29 added | this commit |
 | TS-7 | Docs and the *Add type* tooltip for `item` | open | |
 | TS-8 | LABEL-18 sideways growth | open | |
