@@ -147,16 +147,17 @@ end)
 
 test("MediaSetup: the library-drawn marks are declared, because the debug console is wired", function()
     -- close (Core.MakeCloseButton given this addon's name: the debug console, the
-    -- perf panel, the copy window) and copy / clear (the debug console's title bar)
-    -- are drawn by LibKa0s, so no NS.Icon call here names them. A pruned icon still
+    -- perf panel, the copy window), copy / clear (the debug console's title bar) and
+    -- minimise / expand (the console's fold mark, DebugLogWindow minor 6, LibKa0s
+    -- v1.133.0, LK-139) are drawn by LibKa0s, so no NS.Icon call here names them. A pruned icon still
     -- resolves to a path and draws blank; only the declaration keeps them shipped.
-    -- red under: dropping close, copy or clear from the `LibKa0s icons:` line.
+    -- red under: dropping close, copy, clear, minimise or expand from the `LibKa0s icons:` line.
     local fh = io.open(T.root .. "/core/DebugLogSetup.lua", "r")
     assertTrue(fh ~= nil, "core/DebugLogSetup.lua is gone; revisit which marks the library draws")
     if fh then fh:close() end
     local declared = {}
     for _, name in ipairs(declaredIcons()) do declared[name] = true end
-    for _, name in ipairs({ "close", "copy", "clear" }) do
+    for _, name in ipairs({ "close", "copy", "clear", "minimise", "expand" }) do
         assertTrue(declared[name] == true,
             "the library draws '" .. name .. "' for this addon, but CLAUDE.md does not declare it")
     end

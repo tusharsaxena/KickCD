@@ -99,7 +99,7 @@ Which checks to run for a partial change:
   DIAG-1 – 6, DIAG-28 and COMBAT-7 – 9. DEGRADED-11 is the only check that runs a call site on the
   library-less load.
 - **Debug console** (the window, its subcommands, the scrollbar and line counter, the title-bar art):
-  DIAG-1 – 6, DIAG-16 – 25, DIAG-28, DIAG-34 – 37, DIAG-39, COMBAT-7 – 9 and PANEL-25.
+  DIAG-1 – 6, DIAG-16 – 25, DIAG-28, DIAG-34 – 37, DIAG-39, DIAG-51, COMBAT-7 – 9 and PANEL-25.
 - **Diagnostics** (`modules/Diagnostics.lua`, the descriptor's `diagnostics` or `brandName`, a seam a
   section reads through, or a chat dump a section reuses): DIAG-27 – 33, DIAG-39 – 40, DIAG-17, COMBAT-11, GRID-14,
   DEGRADED-9, then DIAG-1 – 6 and COMBAT-7 – 9.
@@ -1652,6 +1652,16 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   block leads with a `client:` line, `Retail (<interface>)` on Retail and `WoW Forever (<interface>)` on
   WoW Forever; on WoW Forever the `who:` line names your whole character (first name and surname) with
   the realm's ruleset, not `Name-`. Fail: no `client:` line, the wrong client, or a Lua error. Result:
+- **DIAG-51. The debug console folds to its title bar (LibKa0s v1.133.0, DebugLogWindow minor 6, LibKa0s#139).**
+  `/kcd debug window`, then drag the resize grip to make the console taller. Its title bar reads Copy,
+  Clear, the minimize mark, the gear and the close, left to right, each mark drawn (no blank square).
+  Hover the minimize mark → *Minimize window*; click it → the log, the scrollbar, the footer and the grip hide,
+  the title bar stays where it was and the width does not change, and the mark turns to expand (tooltip
+  *Expand window*). Click it again → the console comes back at the height you dragged it to. Fold it, close it
+  with the X, `/kcd debug window` → it opens still folded; `/reload` → it opens expanded. In combat the
+  mark still folds and expands. The copy window and the sim or perf step panel carry no minimize mark.
+  Fail: a mark missing or drawn blank, the title bar jumping, a lost height or width, or a Lua error.
+  Result: pending
 
 ## DEGRADED
 
@@ -2330,6 +2340,11 @@ The LibKa0s v1.132.0 re-vendor (RV-KC of Ka0sAddonsCommonTasks `docs/2026-12-13-
 that test and sim mode never draw the player's name (LibKa0s#138), and adds the dependent rows' Needs
 tails on the Cast bar and Text label entries (LibKa0s#135): it adds PANEL-41, SIM-26 and DIAG-50.
 Owed: PANEL-41, SIM-26, DIAG-50.
+
+The LibKa0s v1.133.0 re-vendor (RV133-KC of Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`,
+M6, `docs/revendor/2026-12-14-v1.133.0/`) brings the debug console's minimize mark and fold
+(DebugLogWindow minor 6, LibKa0s#139) and ships the two icons the mark draws: it adds
+DIAG-51. Owed: DIAG-51.
 
 The 2026-12-13 issue batch's KC-35 (KickCD#35) hangs the label's text off its 1x1 holder by the
 label's own anchor point instead of centering it there, so a large font grows away from the attach

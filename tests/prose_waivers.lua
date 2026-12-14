@@ -21,5 +21,11 @@ return {
         -- The same FIELD NAME, read once more: tests/test_sim_e2e.lua counts the live timers left
         -- after a session stops, skipping an entry whose flag (or whose handle's) says it was canceled.
         ["tests/test_sim_e2e.lua"] = { ["cancel" .. "led"] = true },
+        -- A LIBRARY CATALOG KEY, not prose. LibKa0s ships `libs/LibKa0s/media/icons/minimise.tga` and
+        -- catalogs it under that name; the debug console's minimize mark draws it (DebugLogWindow
+        -- minor 6, LibKa0s v1.133.0). CLAUDE.md's `LibKa0s icons:` line must name the key so the
+        -- prune keeps the file, and tests/test_mediasetup.lua checks the line declares it.
+        ["CLAUDE.md"] = { ["minimis"] = true },
+        ["tests/test_mediasetup.lua"] = { ["minimis"] = true },
     },
 }
