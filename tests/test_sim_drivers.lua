@@ -84,7 +84,7 @@ test("SimDrivers: the module publishes DRIVERS and EVENTS, one EVENTS row per dr
     local D = NS.SimDrivers
     assertTrue(type(D) == "table" and type(D.DRIVERS) == "table" and type(D.EVENTS) == "table")
     for _, kind in ipairs({ "Setup", "Combat", "Target", "Focus", "CastStart", "ChannelStart", "Interruptible",
-        "Kick", "PartyKick", "Complete", "Cc", "Die", "Leave", "Expire", "Delay" }) do
+        "Kick", "PartyKick", "Complete", "Cc", "Die", "Leave", "Expire", "Delay", "ItemUse" }) do
         assertTrue(type(D.DRIVERS[kind]) == "function", "no driver for " .. kind)
         assertTrue(type(D.EVENTS[kind]) == "table" and #D.EVENTS[kind] > 0, "no EVENTS row for " .. kind)
     end
@@ -565,5 +565,61 @@ test("SimDrivers Expire: a charge spell is back to full and fires CHARGES then C
         ctx.play({ kind = "Expire", spell = "cc" })
         assertEqual(ctx.names(), "SPELL_UPDATE_COOLDOWN")
         assertNil(ctx.world.spells[CC].start, "the CC's own cooldown is gone (the GCD may still run)")
+    end)
+end)
+
+-- ── the player's item (test and sim re-look 2026-12-14, TS-1) ───────────────
+
+local ITEM = 5512
+
+--- A session whose "your item" is ITEM, carried and ready.
+local function withItem(ctx)
+    ctx.NS.SimHost.item = ITEM
+    ctx.W.AddItem(ITEM, false)
+end
+
+test("SimDrivers ItemUse: puts your item on its cooldown and fires BAG_UPDATE_COOLDOWN", function()
+    -- red under: no ItemUse driver (no scenario could show an item cooling)
+    inSession(function(ctx)
+        local NS = ctx.NS
+        withItem(ctx)
+        local detail = ctx.play({ kind = "ItemUse" })
+        assertEqual(ctx.names(), "BAG_UPDATE_COOLDOWN")
+        assertEqual(ctx.world.items[ITEM].duration, ctx.D.ITEM_CD)
+        assertTrue((NS.Items.Cooldown(ITEM)), "the item key reads active")
+        local state = NS:GetModule("Cooldowns"):PollSpell("item:5512")
+        assertTrue(state ~= nil and state.isActive, "the engine polls it cooling")
+        assertEqual(detail, NS.L["%s used"]:format(NS.L["your item"]))
+        assertEqual(ctx.lines[1], simLine(NS, "You use %s.", NS.L["your item"]))
+        ctx.reset()
+        assertEqual(ctx.play({ kind = "ItemUse" }), NS.L["on cooldown"], "a second use meets the cooldown")
+        assertEqual(ctx.names(), "", "and fires nothing")
+    end)
+end)
+
+test("SimDrivers ItemUse: with no item tracked it narrates and fires nothing", function()
+    inSession(function(ctx)
+        local NS = ctx.NS
+        NS.SimHost.item = nil
+        assertEqual(ctx.play({ kind = "ItemUse" }), NS.L["no item tracked"])
+        assertEqual(ctx.names(), "")
+        assertEqual(ctx.lines[1], simLine(NS, "No item is tracked, so nothing is used."))
+    end)
+end)
+
+test("SimDrivers Expire: item clears your item's cooldown, cancels its timer and fires BAG_UPDATE_COOLDOWN", function()
+    -- red under: an Expire that resolves only "kick" and "cc"
+    inSession(function(ctx)
+        local NS = ctx.NS
+        withItem(ctx)
+        ctx.play({ kind = "ItemUse" })
+        ctx.reset()
+        local detail = ctx.play({ kind = "Expire", spell = "item" })
+        assertEqual(ctx.names(), "BAG_UPDATE_COOLDOWN")
+        assertFalse((NS.Items.Cooldown(ITEM)), "ready again")
+        assertEqual(detail, NS.L["%s ready"]:format(NS.L["your item"]))
+        ctx.reset()
+        ctx.env.advance(20)
+        assertEqual(ctx.names(), "", "the canceled timer never fires")
     end)
 end)

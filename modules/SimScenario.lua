@@ -1,6 +1,7 @@
 local _, NS = ...
--- modules/SimScenario.lua — the simulator's made-up party and KickCD#38's four scenarios (KC-08;
--- design-kc-sim §4, decision D1; OWNER_SCOPE B4).
+-- modules/SimScenario.lua — the simulator's made-up party, KickCD#38's four scenarios (KC-08;
+-- design-kc-sim §4, decision D1; OWNER_SCOPE B4) and the `item` scenario (KickCD#5's items; test and
+-- sim re-look 2026-12-14, TS-1).
 --
 -- ── THE PARTY IS NARRATIVE ───────────────────────────────────────────────────────────────────
 --
@@ -18,6 +19,10 @@ local _, NS = ...
 --          completes, the kick coming back
 --   leave  a roster change no handler reads, then a target swap onto a cast already in progress
 --          (the cast bar snaps through Castbar:Reevaluate)
+--   item   your item beside your kick: the first enabled item row on your list, used (its cooldown
+--          and BAG_UPDATE_COOLDOWN), then ready again, while a channel holds the grid open. It names
+--          no item id: it drives the player's own row (modules/Sim.lua's Host.ResolveItem), and the
+--          start refuses a list with no item
 --
 -- ── PURE TIMELINES ───────────────────────────────────────────────────────────────────────────
 --
@@ -150,6 +155,9 @@ SC.ENEMIES = ENEMIES_BY_CLIENT[SC.CLIENT]
 -- and the `miss` shielded casts 5, so the kick three steps after each meets it live; each ran out
 -- with the kick's own step at 4 and 3.
 SC.CAST, SC.LEAVE_CAST, SC.CHANNEL, SC.SHIELD_CAST = 3, 5, 5, 5
+-- The `item` scenario's channel runs 8, so every item step lands while it holds the grid open under
+-- every visibility mode, and the kick after them still meets it live.
+SC.ITEM_CAST = 8
 
 --- One step: `kind` plus `fields` (copied, so a timeline never shares a table between calls).
 local function step(kind, fields)
@@ -290,15 +298,34 @@ function TIMELINES.leave()
     }
 end
 
+--- Your item beside your kick (test and sim re-look 2026-12-14, TS-1). The role word "your item"
+--- stays literal in a label: modules/Sim.lua's StepLabel names the item while a session runs.
+function TIMELINES.item()
+    local a = "casterA"
+    local n = enemyName(a)
+    return {
+        combat(true),
+        target(a),
+        cast(a, L["%s starts a channel"]:format(n), { channel = true, duration = SC.ITEM_CAST }),
+        step("ItemUse", { label = L["You use your item"] }),
+        kick(a),
+        cast(a, L["%s casts again while your kick cools"]:format(n)),
+        step("Expire", { spell = "item", label = L["The cooldown ends: your item is ready"] }),
+        partyKick(KICKER.first, a),
+        combat(false),
+    }
+end
+
 -- ── fill the host's table in place (modules/Sim.lua created it) ──────────────────────────────
 
-SC.NAMES = { "pull", "boss", "miss", "leave" }
+SC.NAMES = { "pull", "boss", "miss", "leave", "item" }
 -- WoW Forever has no Mythic+, so its pull is a dungeon's (the key stays `pull`).
 SC.LABELS = {
     pull  = SC.CLIENT == "forever" and L["Dungeon pull, several kickers"] or L["Mythic+ pull, several kickers"],
     boss  = L["Boss kick rotation"],
     miss  = L["Kick on cooldown, uninterruptible cast"],
     leave = L["Party member leaves mid-pull"],
+    item  = L["Your item beside your kick"],
 }
 
 local Host = NS.SimHost

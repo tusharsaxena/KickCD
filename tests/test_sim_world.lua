@@ -273,6 +273,91 @@ test("SimWorld casts: the same enemy set as focus answers the same cast on focus
     end)
 end)
 
+-- ── 4b. items (test and sim re-look 2026-12-14, TS-1) ───────────────────────
+
+local ITEM, OTHER = 5512, 5513
+
+test("SimWorld items: a listed item reads carried and ready; an unlisted one answers the live client", function()
+    -- red under: no item provider (the item reads ride through a session live, W.PROVIDED with 11 keys)
+    local env = fresh()
+    env.mocks.C_Item = {
+        GetItemCooldown = function() return 50, 90, true end,
+        GetItemCount = function(id) return id == OTHER and 7 or 0 end,
+        IsEquippedItem = function() return false end,
+    }
+    inWorld(env, function(_, world)
+        local NS, C = env.NS, env.NS.Compat
+        NS.SimWorld.AddItem(ITEM, false)
+        assertTrue(world.items[ITEM] ~= nil, "the world holds the listed item")
+        local r = pack(C.GetItemCooldown(ITEM))
+        assertEqual(r[1], 0); assertEqual(r[2], 0); assertEqual(r[3], true)
+        assertEqual(C.GetItemCount(ITEM), 1, "carried, though the live client has none")
+        assertEqual(C.IsEquippedItem(ITEM), false)
+        assertTrue(NS.Items.Owned(ITEM))
+        assertFalse((NS.Items.Cooldown(ITEM)), "ready")
+        -- Anything the world does not list falls through to the live client.
+        assertEqual(C.GetItemCount(OTHER), 7)
+        assertEqual((C.GetItemCooldown(OTHER)), 50)
+    end)
+end)
+
+test("SimWorld items: UseItem runs a cooldown whose expiry fires BAG_UPDATE_COOLDOWN; ClearItemCooldown ends it", function()
+    inWorld(fresh(), function(env, world)
+        local NS = env.NS
+        local t = env.mocks.__now
+        NS.SimWorld.AddItem(ITEM, false)
+        NS.SimWorld.UseItem(ITEM, 6)
+        local r = pack(NS.Compat.GetItemCooldown(ITEM))
+        assertEqual(r[1], t); assertEqual(r[2], 6); assertEqual(r[3], true)
+        local active, handle = NS.Items.Cooldown(ITEM)
+        assertTrue(active, "the item reads cooling")
+        assertEqual(handle:GetTotalDuration(), 6)
+        local counts, _, restore = spyDeliver(NS)
+        env.advance(5)
+        assertNil(counts.BAG_UPDATE_COOLDOWN, "fired before the cooldown ran out")
+        env.advance(1)
+        restore()
+        assertEqual(counts.BAG_UPDATE_COOLDOWN, 1)
+        assertFalse((NS.Items.Cooldown(ITEM)), "ready after the expiry")
+        NS.SimWorld.UseItem(ITEM, 6)
+        NS.SimWorld.ClearItemCooldown(ITEM)
+        assertFalse((NS.Items.Cooldown(ITEM)), "cleared at once")
+        local counts2, _, restore2 = spyDeliver(NS)
+        env.advance(10)
+        restore2()
+        assertNil(counts2.BAG_UPDATE_COOLDOWN, "a cleared cooldown's timer still fired")
+        assertNil(world.timers["item:5512"])
+    end)
+end)
+
+test("SimWorld items: SetItemOwned takes a carried item away and back; a worn one answers equipped", function()
+    inWorld(fresh(), function(env)
+        local NS, C = env.NS, env.NS.Compat
+        NS.SimWorld.AddItem(ITEM, false)
+        NS.SimWorld.AddItem(OTHER, true)
+        assertEqual(C.IsEquippedItem(OTHER), true, "a trinket worn at the start answers equipped")
+        NS.SimWorld.SetItemOwned(ITEM, false)
+        NS.SimWorld.SetItemOwned(OTHER, false)
+        assertEqual(C.GetItemCount(ITEM), 0)
+        assertFalse(NS.Items.Owned(ITEM))
+        assertFalse(NS.Items.Owned(OTHER), "taken off and put away")
+        NS.SimWorld.SetItemOwned(ITEM, true)
+        NS.SimWorld.SetItemOwned(OTHER, true)
+        assertTrue(NS.Items.Owned(ITEM))
+        assertEqual(C.IsEquippedItem(OTHER), true)
+    end)
+end)
+
+test("SimWorld: W.PROVIDED is the fourteen keys, the three item reads included", function()
+    local W = fresh().NS.SimWorld
+    assertEqual(#W.PROVIDED, 14)
+    local keys = {}
+    for _, k in ipairs(W.PROVIDED) do keys[k] = true end
+    for _, k in ipairs({ "GetItemCooldown", "GetItemCount", "IsEquippedItem" }) do
+        assertTrue(keys[k] == true, k .. " is not provided")
+    end
+end)
+
 -- ── 5-7. idle seam, no world, CanBuild ──────────────────────────────────────
 
 test("SimWorld idle: with no session every member answers the live client", function()
@@ -320,6 +405,7 @@ test("SimWorld: the mutators are no-ops with no world installed", function()
     W.StartCast("x", { duration = 1 }); W.EndCast("x"); W.SetInterruptible("x", true)
     W.StartCooldown(KICK, 1); W.ClearCooldown(KICK); W.StartGcd(1.5)
     W.SetCharges(KICK, 2); W.UseCharge(KICK, 1); W.MarkOffGcd(KICK)
+    W.AddItem(5512, false); W.UseItem(5512, 1); W.ClearItemCooldown(5512); W.SetItemOwned(5512, false)
     assertNil(NS.SimHost.world, "a mutator built a world of its own")
     assertFalse(NS.SimWorld.CanBuild() == nil, "CanBuild answers a boolean")
 end)

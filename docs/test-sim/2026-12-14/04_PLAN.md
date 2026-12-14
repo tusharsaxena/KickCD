@@ -1,0 +1,52 @@
+# Test and sim mode re-look, 2026-12-14: Phase 2b plan
+
+Phase 2b of `/dev-copilot:wow-test-sim-mode-data` (dev-copilot 2.30.0), executing
+[03_FIX_LIST.md](03_FIX_LIST.md) on `feat/2026-12-14-test-sim`. Files 01 to 03 are frozen from the
+approval on; only the ledger below moves. Standard v2.132.0; Sim document 9.3.13.7 (LibKa0s v1.133.0).
+
+## Approval
+
+Recorded in 03_FIX_LIST.md → *Owner approval*: the owner's instruction of 2026-12-14 ("add test
+mode/sim mode data for all the new features you added"), applied by the run lead. **Approved:** TS-1
+to TS-8, every row on the focus (KC-5 items, KC-35 label growth). **Deferred:** D-1 to D-4 (older
+features). The open decisions are 03_FIX_LIST.md's *Claude's calls*, kept as written apart from the
+refinements below.
+
+## Claude's calls made while executing
+
+- **Step labels carry a role word, not a formatted name.** 03 drafted the item steps as `You use %s`,
+  with `%s` the item's name. A timeline is built idle (the step panel previews it) and must stay pure,
+  so the labels carry the role word **`your item`** instead, the way `your kick` and `your CC` already
+  work: `modules/Sim.lua`'s `StepLabel` swaps in the item's client name (`Items.Name`) once a session
+  has resolved it, and leaves the role word while idle or while the name is uncached. The labels are
+  `You use your item`, `You no longer have your item`, `You have your item again, still cooling` and
+  `The cooldown ends: your item is ready`. *No longer have* covers both the bag and the worn case, so
+  no label depends on a live read.
+- **Step 10 is a party kick, not your kick.** 03's timeline kicks at step 7 and again at step 10, three
+  story seconds apart, against a 15 s kick cooldown, so the second kick would always meet the cooldown.
+  Step 10 is the first kicker's interrupt instead, so the second cast ends truthfully.
+- **The item cooldown is `D.ITEM_CD` (6 story seconds) in `modules/SimDrivers.lua`,** beside
+  `D.KICK_CD` and `D.CC_CD`, rather than an `SC.` constant: the drivers own every cooldown time.
+- **The worn case fires `PLAYER_EQUIPMENT_CHANGED` with no payload.** Both handlers ignore it, and a
+  slot number would be invented data.
+- **The stop's item reset (TS-2)** clears both modules' `_itemSig` and delivers `BAG_UPDATE_COOLDOWN`
+  and `BAG_UPDATE_DELAYED` through `DeliverForCleanup` with the seam off, so the grids re-read real
+  possession and the real cooldown. The prepare clears the same two signatures and re-runs both
+  `OnItemsChanged`, so a session's first `ItemGone` always rebuilds.
+
+## Rows left for later
+
+D-1 to D-4, as 03_FIX_LIST.md → *Deferred carry-overs* gives them, with its reasons.
+
+## Ledger
+
+| ID | Fix | Status | Commit |
+|---|---|---|---|
+| TS-1 | `item` scenario, item providers, `ItemUse`, `Expire` item | done: 13 cases red before the fix (no item provider, no `ItemUse` driver, no `item` scenario); 9 steps until TS-2 adds two; SIM-27 added | this commit |
+| TS-2 | `ItemGone` / `ItemBack`, the stop's item reset | open | |
+| TS-3 | The `item` refusal; the items-alone refusal pinned | open | |
+| TS-4 | Item secret cases on `Kit.secret` | open | |
+| TS-5 | `PLAYER_EQUIPMENT_CHANGED` and item tooltip cases | open | |
+| TS-6 | Sim strip clear of a 200 px label | open | |
+| TS-7 | Docs and the *Add type* tooltip for `item` | open | |
+| TS-8 | LABEL-18 sideways growth | open | |

@@ -11,6 +11,9 @@ local _, NS = ...
 --            shared by key, so target and focus can be the same mob
 --   spells   [id] = { start, duration, offGcd, maxCharges, charges, chargeStart, chargeDuration,
 --                     recharge }
+--   items    [itemID] = { owned, worn, start, duration } -- the player's listed items, every one
+--                     carried (or worn) and ready from the prepare on (test and sim re-look 2026-12-14,
+--                     TS-1); an item the table does not hold answers the live client
 --   gcd      nil|{ start, duration }
 --   combat   true while the simulation has put the player in combat
 --   timers   [id] = the expiry handle NS.Sim:After answered ("gcd" for the GCD)
@@ -27,7 +30,8 @@ local _, NS = ...
 -- calls one only while a session is active; each reads NS.SimHost.world at call time and answers
 -- fallback(...) (the live member) when there is none. Spell identity is NOT provided:
 -- GetSpellInfo, GetSpellTexture, IsSpellAvailable and GetSpecialization* answer live, the player's
--- real spells (design D4). Compat.GetCastingInfo / GetChannelInfo need no provider: they compose
+-- real spells (design D4). Item identity (the icon, the name) is not provided either; the three item
+-- reads (cooldown, count, equipped) are, for the listed items only. Compat.GetCastingInfo / GetChannelInfo need no provider: they compose
 -- from the wrapped raw readers below (core/Compat.lua).
 
 NS.SimWorld = NS.SimWorld or {}
@@ -71,7 +75,7 @@ end
 
 --- A fresh, empty world. `opts` is reserved for the session's prepare; nothing reads it yet.
 function W.Build(_)
-    return { units = {}, enemies = {}, spells = {}, gcd = nil, combat = false, timers = {}, castSeq = 0 }
+    return { units = {}, enemies = {}, spells = {}, items = {}, gcd = nil, combat = false, timers = {}, castSeq = 0 }
 end
 
 --- Whether the client can build the duration objects the world answers (design D5).
@@ -233,6 +237,51 @@ function W.UseCharge(id, recharge)
     startRecharge(w, id, s)
 end
 
+-- ── the player's items (test and sim re-look 2026-12-14, TS-1, TS-2) ─────────────────────────
+
+--- The timer key an item's cooldown runs under (a spell's is its number).
+local function itemTimer(id) return "item:" .. tostring(id) end
+
+--- Item `id` is one the session answers for: carried, or worn when `worn`, its cooldown ready.
+function W.AddItem(id, worn)
+    local w = world()
+    if not (w and id ~= nil) then return end
+    w.items[id] = { owned = true, worn = worn and true or false }
+end
+
+--- Item `id` goes on a `dur`-second cooldown now; its expiry fires BAG_UPDATE_COOLDOWN.
+function W.UseItem(id, dur)
+    local w = world()
+    local it = w and w.items[id]
+    if not it then return end
+    it.start, it.duration = now(), tonumber(dur) or 0
+    local key = itemTimer(id)
+    cancel(w, key)
+    w.timers[key] = after(it.duration, function()
+        w.timers[key] = nil
+        it.start, it.duration = nil, nil
+        fire("BAG_UPDATE_COOLDOWN")
+    end)
+end
+
+--- Item `id`'s cooldown ends at once, its timer canceled (the drivers' compressed expiry). Fires
+--- nothing.
+function W.ClearItemCooldown(id)
+    local w = world()
+    if not w then return end
+    cancel(w, itemTimer(id))
+    local it = w.items[id]
+    if it then it.start, it.duration = nil, nil end
+end
+
+--- The player no longer has item `id` (false), or has it again (true), worn again if it was worn.
+--- Its cooldown runs on regardless, as the client's does. Fires nothing.
+function W.SetItemOwned(id, owned)
+    local w = world()
+    local it = w and w.items[id]
+    if it then it.owned = owned and true or false end
+end
+
 -- ── the answers ───────────────────────────────────────────────────────────────────────────────
 
 --- The cooldown spell `id` shows now: start, duration (both nil when ready). The later-ending of
@@ -361,11 +410,34 @@ function P.UnitChannelDuration(fallback, unit, ...)
     return cast and newDuration(cast.start, cast.duration) or nil
 end
 
+function P.GetItemCooldown(fallback, id, ...)
+    local w = world()
+    local it = w and w.items[id]
+    if not it then return fallback(id, ...) end
+    if it.start and now() < it.start + it.duration then return it.start, it.duration, true end
+    return 0, 0, true
+end
+
+function P.GetItemCount(fallback, id, ...)
+    local w = world()
+    local it = w and w.items[id]
+    if not it then return fallback(id, ...) end
+    return it.owned and 1 or 0
+end
+
+function P.IsEquippedItem(fallback, id, ...)
+    local w = world()
+    local it = w and w.items[id]
+    if not it then return fallback(id, ...) end
+    return it.owned and it.worn
+end
+
 -- The keys, in a fixed order (the provider table is iterated only here).
 W.PROVIDED = {
     "GetSpellCooldown", "GetSpellCooldownDuration", "GetSpellCharges", "IsSpellUsable",
     "UnitExists", "UnitCanAttack", "UnitIsDead",
     "UnitCastingInfo", "UnitChannelInfo", "UnitCastingDuration", "UnitChannelDuration",
+    "GetItemCooldown", "GetItemCount", "IsEquippedItem",
 }
 
 if NS.SimSeam and NS.SimSeam.SetProvider then

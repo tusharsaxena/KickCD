@@ -222,6 +222,8 @@ L["your kick"] =
     "your kick"
 L["your CC"] =
     "your CC"
+L["your item"] =
+    "your item"
 L["Fires"] =
     "Fires"
 L["Through"] =
@@ -326,6 +328,17 @@ L["%s ready"] =
     "%s ready"
 L["%s: %d charges"] =
     "%s: %d charges"
+-- The item drivers (test and sim re-look 2026-12-14, TS-1, TS-2).
+L["No item is tracked, so nothing is used."] =
+    "No item is tracked, so nothing is used."
+L["no item tracked"] =
+    "no item tracked"
+L["You do not have %s, so nothing is used."] =
+    "You do not have %s, so nothing is used."
+L["not carried"] =
+    "not carried"
+L["You use %s."] =
+    "You use %s."
 -- The scenarios (modules/SimScenario.lua, KC-08): the enemies, each scenario's label and every
 -- step label. The party is the library's sample characters, whose names are data and never a
 -- locale key (preview-mode, Sample characters; AD-87-KC). The role words "your kick" and
@@ -405,6 +418,13 @@ L["Clear your focus"] =
     "Clear your focus"
 L["Target %s mid-cast"] =
     "Target %s mid-cast"
+-- The `item` scenario (TS-1). The role word "your item" stays literal: StepLabel names the item.
+L["Your item beside your kick"] =
+    "Your item beside your kick"
+L["You use your item"] =
+    "You use your item"
+L["The cooldown ends: your item is ready"] =
+    "The cooldown ends: your item is ready"
 
 -- Settings: top-level subcategory titles
 L["General"]                     = "General"

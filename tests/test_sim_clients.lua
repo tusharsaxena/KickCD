@@ -184,11 +184,12 @@ end
 
 --- Play scenario `name` to its end on a Forever `class` player knowing `learn`; answers the printed
 --- lines and whether KickCDDB came out as it went in.
-local function playForever(class, learn, name)
+local function playForever(class, learn, name, setup)
     local env = S.load({ forever = { class = class, learn = learn } })
     env.advance(100)
     local NS = env.NS
     NS.db.profile.locked = true
+    if setup then setup(env) end
     local lines = {}
     NS.Util.print = function(...)
         local parts = {}
@@ -216,6 +217,30 @@ test("Sim (Forever): all four stories play to their end for a Mage and a Warrior
             assertTrue(#lines > 0, who[1] .. " " .. name .. ": nothing was said")
             assertTrue(same, who[1] .. " " .. name .. ": the session changed KickCDDB")
         end
+    end
+end)
+
+test("Sim (Forever): `item` plays to its end for a Mage and a Warrior, your item cooling and ready again", function()
+    -- red under: no item provider and no ItemUse driver (test and sim re-look 2026-12-14, TS-1)
+    local function healthstone(env)
+        env.mocks.C_Item = {
+            GetItemCooldown = function() return 0, 0, true end,
+            GetItemInfoInstant = function(id) return id, "Consumable", "", "", 538745 end,
+            GetItemNameByID = function(id) return id == 5512 and "Healthstone" or nil end,
+            RequestLoadItemDataByID = function() end,
+            GetItemCount = function() return 0 end,
+            IsEquippedItem = function() return false end,
+        }
+        local NS = env.NS
+        local _, classFile = env.mocks.UnitClass("player")
+        assertEqual(NS.Database:AddSpell(classFile, NS.Util.PlayerSpecID(), "item:5512"), "added")
+    end
+    for _, who in ipairs({ { "MAGE", { 2139, 118 } }, { "WARRIOR", { 6552, 72, 12809 } } }) do
+        local lines, same, NS = playForever(who[1], who[2], "item", healthstone)
+        local said = table.concat(lines, "\n")
+        assertTrue(said:find(NS.L["[sim] %s"]:format(NS.L["You use %s."]:format("Healthstone")), 1, true) ~= nil,
+            who[1] .. ": the item was not used")
+        assertTrue(same, who[1] .. " item: the session changed KickCDDB")
     end
 end)
 
