@@ -161,6 +161,8 @@ end
 -- @return DurationObject|nil  nil once the spell has no charges or is on its
 --   spell-level cooldown (the full-cooldown branch owns it then)
 function Cooldowns.RechargeHandle(spellID)
+    -- An item (core/Items.lua, KickCD#5) has no charges, so no recharge.
+    if NS.Items.IDOf(spellID) then return nil end
     spellID = Ranks.Resolve(spellID)
     local _, _, _, _, isActive = NS.Compat.GetSpellCooldown(spellID)
     return rechargeHandle(spellID, NS.Compat.GetSpellCharges(spellID), isActive)
@@ -231,6 +233,14 @@ function Cooldowns:PollSpell(spellID, parentKey)
     -- are themselves API calls and part of the poll's real cost, and every exit
     -- closes it. tests/test_perfsetup.lua pins that no exit is left unclosed.
     local __t0 = Perf.on and debugprofilestop()
+
+    -- An ITEM key (core/Items.lua, KickCD#5): the player's own item, polled through the item
+    -- readers. Nil while the player does not have it, as an unknown spell is.
+    if NS.Items.IDOf(spellID) then
+        local itemState = NS.Items.State(spellID)
+        if __t0 then Perf.Note("pollSpell", debugprofilestop() - __t0, parentKey) end
+        return itemState
+    end
 
     if not isPollable(spellID) then
         if __t0 then Perf.Note("pollSpell", debugprofilestop() - __t0, parentKey) end
@@ -358,8 +368,9 @@ function Cooldowns:Rebuild()
     local watchedIDs, skippedIDs = {}, {}
     for _, entry in ipairs(list) do
         if entry.enabled ~= false then
-            local id = entry.spellID
-            local state = self:PollSpell(id)
+            -- The entry's key: its spellID, or "item:N" for an item row (core/Items.lua, KickCD#5).
+            local id = NS.Items.EntryKey(entry)
+            local state = id ~= nil and self:PollSpell(id) or nil
             if state then
                 self.watched[id] = state
                 watchedIDs[#watchedIDs + 1] = id
@@ -621,6 +632,12 @@ local LIFECYCLE_EVENTS = {
     -- without waiting for a spec change.
     { "SPELLS_CHANGED",                "Rebuild" },
     { "TRAIT_CONFIG_UPDATED",          "Rebuild" },
+    -- A tracked item's cooldown (KickCD#5): the item twin of SPELL_UPDATE_COOLDOWN.
+    { "BAG_UPDATE_COOLDOWN",           "OnCooldownEvent" },
+    -- A tracked item gained or lost (a healthstone made, the last potion drunk, a trinket swapped):
+    -- rebuild, but only when a listed item's possession actually moved (OnItemsChanged).
+    { "BAG_UPDATE_DELAYED",            "OnItemsChanged" },
+    { "PLAYER_EQUIPMENT_CHANGED",      "OnItemsChanged" },
 }
 
 -- WoW Forever's own rows, registered only there (clients-§4, by declaration): a form change swaps
@@ -714,6 +731,21 @@ function Cooldowns:OnPlayerEnteringWorld()
     self:Rebuild()
 end
 
+--- The bag and equipment events (KickCD#5). A list with no item pays one walk of the list; a list
+--- with items rebuilds only when which listed items the player has changed since the last look
+--- (core/Items.lua's OwnedSignature), so a loot burst over unrelated items rebuilds nothing.
+function Cooldowns:OnItemsChanged()
+    local class, spec = ResolveClassSpec()
+    local list = class and spec and NS.Database and NS.Database:GetSpellList(class, spec)
+    local sig = NS.Items.OwnedSignature(list)
+    if sig == self._itemSig then return end
+    -- Recorded even when nil (no item listed, or no spec yet): a stale signature kept across a spec
+    -- whose list has no item would match the first possession change back on this one (KC-REV).
+    self._itemSig = sig
+    if sig == nil then return end
+    self:Rebuild()
+end
+
 function Cooldowns:OnSpecChanged(_, unit)
     -- PLAYER_SPECIALIZATION_CHANGED's payload is the unit token; ignore for
     -- units other than the player.
@@ -772,7 +804,14 @@ function Cooldowns:DebugDump(emit)
     -- Stable-ish output: collect IDs and sort.
     local ids = {}
     for id in pairs(self.watched) do ids[#ids + 1] = id end
-    table.sort(ids)
+    -- Spells (numbers) first in id order, then items ("item:N" keys) by key: a mixed list cannot
+    -- be sorted by `<` alone (KickCD#5).
+    table.sort(ids, function(a, b)
+        local an, bn = type(a) == "number", type(b) == "number"
+        if an ~= bn then return an end
+        if an then return a < b end
+        return tostring(a) < tostring(b)
+    end)
     -- charges may be secret in combat for charged spells; tostring on a
     -- secret returns a secret, which then trips string.format and
     -- table.concat downstream. Substitute a safe placeholder.
@@ -790,11 +829,13 @@ function Cooldowns:DebugDump(emit)
     local safeStr = NS.SafeToString
     for _, id in ipairs(ids) do
         local s = self.watched[id]
-        local name = NS.Compat.GetSpellInfo(Ranks.Resolve(id)) or "?"
+        local itemID = NS.Items.IDOf(id)
+        local name = itemID and (NS.Items.Name(itemID) or "?")
+            or NS.Compat.GetSpellInfo(Ranks.Resolve(id)) or "?"
         -- We deliberately don't print remaining time — :GetRemainingDuration()
         -- is secret in combat and even tostring would error in tainted scope.
-        p(("  [%d] %s ready=%s active=%s cdObj=%s chargeCdObj=%s charges=%s"):format(
-            id, name,
+        p(("  [%s] %s ready=%s active=%s cdObj=%s chargeCdObj=%s charges=%s"):format(
+            tostring(id), name,
             tostring(s.ready),
             tostring(s.isActive),
             s.cdObject and "yes" or "nil",

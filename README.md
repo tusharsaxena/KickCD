@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1999%2F1999_passing-green)
+![Tests](https://img.shields.io/badge/Tests-2028%2F2028_passing-green)
 
 ![KickCD: Is this cast worth a kick?](https://media.forgecdn.net/attachments/2385/91/kickcd-showcase-gif.gif)
 
@@ -123,7 +123,7 @@ KickCD wears one of nine skins, Ka0s Default to start with (WoW Forever on the W
 | How do I move the grids or cast bars? | Run `/kcd unlock`, drag, then `/kcd lock`; one lock covers every unit. A cast bar drags only when set to move freely, otherwise it follows its grid. `/kcd resetposition` puts both icon grids back; a free cast bar stays put until `/kcd resetall`. |
 | Where do my spell defaults come from, and why isn't every spell there? | Each class and spec (on WoW Forever, each class) comes with a starter list, set up the first time you use that character. The grid then shows only the spells you can cast right now, so spells from talents you didn't pick, spells you haven't learned and pet abilities without a pet are hidden. To start over, use `/kcd spells resetall` (all specs) or `/kcd spells reset` (one spec). |
 | Can I add my own spells? | Yes, in Settings → Spells or with `/kcd spells add`. On Retail, for the spec you're currently playing, you can only add spells the game already tracks as cooldowns. On WoW Forever you can add anything you or your pet knows. |
-| Does it track items or trinkets? | Not yet. It tracks spells only. |
+| Does it track items or trinkets? | Yes, your own. On the Spells page, set **Add type** to **Item** and type the item's id or name or shift-click its link, or use `/kcd spells add item:<id>`. A trinket, potion or healthstone then shows its cooldown on the grid while you carry or wear it. Items track your own cooldown only, never a party member's. |
 | Why won't the settings panel open in combat? | The game blocks it mid-fight. Run `/kcd config` again once combat ends. |
 | Are there per-character settings? | Yes, see Settings → Profiles. Every character starts on a shared default, and you can split off a per-character, per-class, per-realm or per-faction profile whenever you like. `/kcd profile` lists your profiles, and `/kcd profile name` switches to one without opening the panel. |
 | Does the fill direction change for channels? | Yes. A channel drains the way the matching cast would fill, so a bar that fills to the right during a cast drains to the left during a channel. |
@@ -178,7 +178,7 @@ If you've found a bug or want a feature, file it at [https://github.com/tusharsa
 
 The **?** on the icon grid's and cast bar's drag strips is from [Phosphor](https://phosphoricons.com) by Phosphor Icons (MIT, the Fill weight). The other icons come from
 [Open Iconic](https://github.com/iconic/open-iconic) by Waybury, MIT: the drag handles and remove marks on the Spells page,
-the settings gear on those strips, the debug console's close, copy and clear buttons, the
+the settings gear on those strips, the debug console's close, copy, clear, minimize and expand buttons, the
 simulator's done check, the skin picker's settings gear and eye, and the small marks drawn beside skinned controls.
 
 The icons ship inside the addon, with their license text beside them.

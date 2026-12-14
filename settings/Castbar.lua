@@ -86,6 +86,20 @@ local function addUnitRows(unit)
 local PREFIX = "units." .. unit .. ".castbar."
 local STAMP  = { panel = "castbar", section = "castbar", unit = unit }
 
+-- EVERY ROW BELOW ENABLE CAST BAR DOES NOTHING WHILE IT IS OFF, so each says so (options-ui-§21
+-- *Dependent rows*, LibKa0s#135 KC RV130-1): " Needs Enable cast bar." on the General tab beside it,
+-- and the location on every other tab. Hand-built rows go through addDep, composed blocks pass
+-- NEEDS (the composer appends the same sentence), and their skin companions go through dep.
+-- Wording only: no row is disabled, as the other parent switches on this page already do.
+local NEEDS = { label = L["Enable cast bar"], where = L["Cast bar > General"] }
+local function dep(row)
+    local tail = row.group == L["General"] and L["Needs %s."]:format(NEEDS.label)
+        or L["Needs %s (%s)."]:format(NEEDS.label, NEEDS.where)
+    row.desc = row.desc .. " " .. tail
+    return row
+end
+local function addDep(t) add(dep(t)) end
+
 -- General --------------------------------------------------------------
 -- The page's master toggle and the axis the bar runs on. NINE ROWS BECAME
 -- FOUR: this tab had grown into the drawer everything landed in, and its other
@@ -114,7 +128,7 @@ local GROW_DEFAULT_FOR_ORIENTATION = {
     VERTICAL   = "UP",
 }
 
-add{
+addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["General"],
     path  = "units."..unit..".castbar.orientation", type = "string",
     label = L["Orientation"],
@@ -160,7 +174,7 @@ add{
     end,
 }
 
-add{
+addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["General"],
     path  = "units."..unit..".castbar.growDirection", type = "string",
     label = L["Growth direction"],
@@ -192,7 +206,7 @@ add{
     valuesFor = growOptionsFor,
 }
 
-add{
+addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["General"],
     path  = "units."..unit..".castbar.showSpark", type = "bool",
     label = L["Show spark"],
@@ -240,7 +254,7 @@ local POSITION_ANCHOR_VALUES_ORDER = H.AnchorOrder()
 -- H.RenderUnitPanel with no afterGroup at all, so there was no hook to detach.
 -- Renaming a group that DOES carry one detaches it silently, because the group
 -- name IS the hook key.
-add{
+addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["Size and position"],
     subgroup = L["Size"],
     path  = "units."..unit..".castbar.autoSize", type = "bool",
@@ -251,7 +265,7 @@ add{
     solo    = true,
 }
 
-add{
+addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["Size and position"],
     subgroup = L["Size"],
     path  = "units."..unit..".castbar.width", type = "number",
@@ -259,7 +273,7 @@ add{
     desc = L["Cast bar width in pixels. Overridden by Auto-size to icon grid while the bar is horizontal."],
     default = 250, min = 100, max = 500, step = 5, fmt = "%d px",
 }
-add{
+addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["Size and position"],
     subgroup = L["Size"],
     path  = "units."..unit..".castbar.height", type = "number",
@@ -270,7 +284,7 @@ add{
 -- The anchor rows are the group Anchor mode picks (options-ui-§22, LibKa0s#67):
 -- Free uses none of them, so they drop from the page while the bar is Free.
 local anchored = { path = "units." .. unit .. ".castbar.anchorMode", equals = "PRIMARY" }
-add{
+addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["Size and position"],
     subgroup = L["Position"],
     path  = "units."..unit..".castbar.anchorMode", type = "string",
@@ -284,7 +298,7 @@ add{
     sorting = { "FREE", "PRIMARY" },
     solo    = true,
 }
-add{
+addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["Size and position"],
     subgroup = L["Position"],
     shownWhen = anchored,
@@ -294,7 +308,7 @@ add{
     default = "BOTTOM_LEFT",
     values  = POSITION_ANCHOR_VALUES, sorting = POSITION_ANCHOR_VALUES_ORDER,
 }
-add{
+addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["Size and position"],
     subgroup = L["Position"],
     shownWhen = anchored,
@@ -304,7 +318,7 @@ add{
     default = "TOP_LEFT",
     values  = POSITION_ANCHOR_VALUES, sorting = POSITION_ANCHOR_VALUES_ORDER,
 }
-add{
+addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["Size and position"],
     subgroup = L["Position"],
     shownWhen = anchored,
@@ -313,7 +327,7 @@ add{
     desc = L["Horizontal pixel offset between the cast bar's anchor point and the icon's anchor point (positive = right)."],
     default = 0, min = -200, max = 200, step = 1, fmt = "%d px",
 }
-add{
+addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["Size and position"],
     subgroup = L["Position"],
     shownWhen = anchored,
@@ -329,7 +343,7 @@ add{
 -- The spell icon beside the bar: whether it is drawn at all, on which side, and
 -- how big. Its own tab until item 020 (KIC-L17). The two hide paths name each
 -- other in their tooltips (KIC-L28).
-add{
+addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["Size and position"],
     subgroup = L["Spell icon"],
     path  = "units."..unit..".castbar.iconPosition", type = "string",
@@ -343,7 +357,7 @@ add{
     },
     sorting = { "LEFT", "RIGHT", "OFF" },
 }
-add{
+addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["Size and position"],
     subgroup = L["Spell icon"],
     path  = "units."..unit..".castbar.iconSize", type = "number",
@@ -404,7 +418,7 @@ local TEXT_POSITION_VALUES_ORDER = {
 -- go?" finds the on/off switch alongside the placement controls. Order:
 --     [Show spell name] | [Anchor]
 --     [X offset]        | [Y offset]
-add{
+addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["Text"],
     subgroup = L["Spell name"],
     path  = "units."..unit..".castbar.showName", type = "bool",
@@ -412,7 +426,7 @@ add{
     desc = L["Display the cast spell's name on the bar. Its color is set for each cast state, under Spell name on the Interruptible and Non-interruptible tabs."],
     default = true,
 }
-add{
+addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["Text"],
     subgroup = L["Spell name"],
     path  = "units."..unit..".castbar.namePosition", type = "string",
@@ -421,7 +435,7 @@ add{
     default = "CENTER",
     values  = TEXT_POSITION_VALUES, sorting = TEXT_POSITION_VALUES_ORDER,
 }
-add{
+addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["Text"],
     subgroup = L["Spell name"],
     path  = "units."..unit..".castbar.nameOffsetX", type = "number",
@@ -429,7 +443,7 @@ add{
     desc = L["Horizontal pixel shift on top of the anchor (positive = right, negative = left)."],
     default = 0, min = -200, max = 200, step = 1, fmt = "%d px",
 }
-add{
+addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["Text"],
     subgroup = L["Spell name"],
     path  = "units."..unit..".castbar.nameOffsetY", type = "number",
@@ -437,7 +451,7 @@ add{
     desc = L["Vertical pixel shift on top of the anchor (positive = up, negative = down)."],
     default = 0, min = -100, max = 100, step = 1, fmt = "%d px",
 }
-add{
+addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["Text"],
     subgroup = L["Spell name"],
     path  = "units."..unit..".castbar.nameTruncate", type = "number",
@@ -452,7 +466,7 @@ add{
 -- Order:
 --     [Show cast time] | [Anchor]
 --     [X offset]       | [Y offset]
-add{
+addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["Text"],
     subgroup = L["Cast time"],
     path  = "units."..unit..".castbar.showTime", type = "bool",
@@ -460,7 +474,7 @@ add{
     desc = L["Display the remaining / total cast time on the bar."],
     default = true,
 }
-add{
+addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["Text"],
     subgroup = L["Cast time"],
     path  = "units."..unit..".castbar.timePosition", type = "string",
@@ -469,7 +483,7 @@ add{
     default = "CENTER",
     values  = TEXT_POSITION_VALUES, sorting = TEXT_POSITION_VALUES_ORDER,
 }
-add{
+addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["Text"],
     subgroup = L["Cast time"],
     path  = "units."..unit..".castbar.timeOffsetX", type = "number",
@@ -477,7 +491,7 @@ add{
     desc = L["Horizontal pixel shift on top of the anchor (positive = right, negative = left)."],
     default = 0, min = -200, max = 200, step = 1, fmt = "%d px",
 }
-add{
+addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["Text"],
     subgroup = L["Cast time"],
     path  = "units."..unit..".castbar.timeOffsetY", type = "number",
@@ -487,6 +501,7 @@ add{
 }
 
 H.AddComposed(H.FontGroup{
+    needs    = NEEDS,
     prefix = PREFIX, page = "castbar", group = L["Text"],
     subgroup = L["Font (both texts)"],
     keys = {
@@ -498,8 +513,8 @@ H.AddComposed(H.FontGroup{
     fromSkin = true,
     -- The cast time's color and both texts' shadow have a companion each (FS-KC-FLIP).
     extra = {
-        SkinRow(PREFIX .. "textColorFromSkin", L["Use the skin's color"], L["Cast time color"]),
-        SkinRow(PREFIX .. "fontShadowFromSkin", L["Use the skin's shadow"], L["Font shadow"]),
+        dep(SkinRow(PREFIX .. "textColorFromSkin", L["Use the skin's color"], L["Cast time color"])),
+        dep(SkinRow(PREFIX .. "fontShadowFromSkin", L["Use the skin's shadow"], L["Font shadow"])),
     },
     -- "From skin" leads Font flags and is its default (flagsFromSkin, LibKa0s v1.82.0, D-07): the
     -- flags then follow the Skin tab's Font outline; a flag the player picks wins.
@@ -555,6 +570,7 @@ H.AddComposed(H.FontGroup{
 
 -- Interruptible appearance --------------------------------------------
 H.AddComposed(H.BarGroup{
+    needs    = NEEDS,
     prefix   = PREFIX .. "interruptible.", page = "castbar", group = L["Interruptible"],
     subgroup = L["Fill"],
     keys     = { barTexture = "statusBarTexture" },
@@ -567,22 +583,25 @@ H.AddComposed(H.BarGroup{
     classColor = { source = "unit", unit = unit },
 }, STAMP)
 H.AddComposed(H.ColorPair{
+    needs    = NEEDS,
     prefix   = PREFIX .. "interruptible.", page = "castbar", group = L["Interruptible"],
     subgroup = L["Spell name"],
     key      = "nameTextColor", label = L["Spell name color"],
     defaults = { nameTextColor = { r = 1, g = 1, b = 1, a = 1 } },
     classColor = { source = "unit", unit = unit },
-    extra    = { SkinRow(PREFIX .. "interruptible.nameTextColorFromSkin", L["Use the skin's color"], L["Spell name color"]) },
+    extra    = { dep(SkinRow(PREFIX .. "interruptible.nameTextColorFromSkin", L["Use the skin's color"], L["Spell name color"])) },
 }, STAMP)
 H.AddComposed(H.ColorPair{
+    needs    = NEEDS,
     prefix   = PREFIX .. "interruptible.", page = "castbar", group = L["Interruptible"],
     subgroup = L["Background"],
     key      = "bgColor", label = L["Background color"],
     defaults = { bgColor = { r = 0, g = 0, b = 0, a = 0.5 } },
     classColor = { source = "unit", unit = unit },
-    extra    = { SkinRow(PREFIX .. "interruptible.bgColorFromSkin", L["Use the skin's color"], L["Background color"]) },
+    extra    = { dep(SkinRow(PREFIX .. "interruptible.bgColorFromSkin", L["Use the skin's color"], L["Background color"])) },
 }, STAMP)
 H.AddComposed(H.BorderGroup{
+    needs    = NEEDS,
     prefix   = PREFIX .. "interruptible.", page = "castbar", group = L["Interruptible"],
     subgroup = L["Border"],
     show     = true,
@@ -592,7 +611,7 @@ H.AddComposed(H.BorderGroup{
     -- bar.borderStyle is "None" on Ka0s Default and most skins (KC-A1, the owner's ruling).
     -- borderTextureFromSkin, default true (X3). The color has a companion too.
     fromSkin = "icon",
-    extra    = { SkinRow(PREFIX .. "interruptible.borderColorFromSkin", L["Use the skin's color"], L["Border color"]) },
+    extra    = { dep(SkinRow(PREFIX .. "interruptible.borderColorFromSkin", L["Use the skin's color"], L["Border color"])) },
     defaults = { borderShow = true, borderStyle = "Blizzard Tooltip",
                  borderSize = 2, borderColor = { r = 0, g = 0, b = 0, a = 1 },
                  borderStyleFromSkin = true },
@@ -601,6 +620,7 @@ H.AddComposed(H.BorderGroup{
 
 -- Uninterruptible appearance ------------------------------------------
 H.AddComposed(H.BarGroup{
+    needs    = NEEDS,
     prefix   = PREFIX .. "uninterruptible.", page = "castbar", group = L["Non-interruptible"],
     subgroup = L["Fill"],
     keys     = { barTexture = "statusBarTexture" },
@@ -616,22 +636,25 @@ H.AddComposed(H.BarGroup{
     classColor = { source = "unit", unit = unit },
 }, STAMP)
 H.AddComposed(H.ColorPair{
+    needs    = NEEDS,
     prefix   = PREFIX .. "uninterruptible.", page = "castbar", group = L["Non-interruptible"],
     subgroup = L["Spell name"],
     key      = "nameTextColor", label = L["Spell name color"],
     defaults = { nameTextColor = { r = 1, g = 1, b = 1, a = 1 } },
     classColor = { source = "unit", unit = unit },
-    extra    = { SkinRow(PREFIX .. "uninterruptible.nameTextColorFromSkin", L["Use the skin's color"], L["Spell name color"]) },
+    extra    = { dep(SkinRow(PREFIX .. "uninterruptible.nameTextColorFromSkin", L["Use the skin's color"], L["Spell name color"])) },
 }, STAMP)
 H.AddComposed(H.ColorPair{
+    needs    = NEEDS,
     prefix   = PREFIX .. "uninterruptible.", page = "castbar", group = L["Non-interruptible"],
     subgroup = L["Background"],
     key      = "bgColor", label = L["Background color"],
     defaults = { bgColor = { r = 0, g = 0, b = 0, a = 0.5 } },
     classColor = { source = "unit", unit = unit },
-    extra    = { SkinRow(PREFIX .. "uninterruptible.bgColorFromSkin", L["Use the skin's color"], L["Background color"]) },
+    extra    = { dep(SkinRow(PREFIX .. "uninterruptible.bgColorFromSkin", L["Use the skin's color"], L["Background color"])) },
 }, STAMP)
 H.AddComposed(H.BorderGroup{
+    needs    = NEEDS,
     prefix   = PREFIX .. "uninterruptible.", page = "castbar", group = L["Non-interruptible"],
     subgroup = L["Border"],
     show     = true,
@@ -641,7 +664,7 @@ H.AddComposed(H.BorderGroup{
     -- bar.borderStyle is "None" on Ka0s Default and most skins (KC-A1, the owner's ruling).
     -- borderTextureFromSkin, default true (X3). The color has a companion too.
     fromSkin = "icon",
-    extra    = { SkinRow(PREFIX .. "uninterruptible.borderColorFromSkin", L["Use the skin's color"], L["Border color"]) },
+    extra    = { dep(SkinRow(PREFIX .. "uninterruptible.borderColorFromSkin", L["Use the skin's color"], L["Border color"])) },
     defaults = { borderShow = true, borderStyle = "Blizzard Tooltip",
                  borderSize = 2, borderColor = { r = 0, g = 0, b = 0, a = 1 },
                  borderStyleFromSkin = true },

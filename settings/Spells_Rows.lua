@@ -28,6 +28,9 @@ local function commitSoon() return deps().commitSoon() end
 local function getSpellName(id) return deps().getSpellName(id) end
 local function getSpellIcon(id) return deps().getSpellIcon(id) end
 local function categoryList() return deps().categoryList() end
+-- The key every writer verb takes for a row: its spellID, or "item:N" for an item row (core/Items.lua,
+-- KickCD#5).
+local function keyOf(entry) return NS.Items.EntryKey(entry) end
 
 -- Status-glyph textures for the "known to the player?" indicator on each
 -- row. Matches the In-bags / Not-in-bags glyphs ConsumableMaster uses
@@ -159,7 +162,7 @@ end
 -- hovering either one shows the same spell tooltip.
 local function rowSpellIcon(AceGUI, entry)
     local icon = Spells.Acquire(AceGUI, "Icon")
-    icon:SetImage(getSpellIcon(entry.spellID) or 134400, unpack(SPELL_ICON_CROP))
+    icon:SetImage(getSpellIcon(keyOf(entry)) or 134400, unpack(SPELL_ICON_CROP))
     Spells.SpellIconEdge(icon)
     alignIconArt(icon, 20)
     icon:SetImageSize(20, 20)
@@ -170,9 +173,14 @@ local function rowSpellIcon(AceGUI, entry)
         icon.image:SetDesaturated(entry.enabled == false)
     end
     local function showSpellTooltip(widget)
-        if not entry.spellID then return end
+        local itemID = type(entry.itemID) == "number" and entry.itemID
+        if not (entry.spellID or itemID) then return end
         GameTooltip:SetOwner(widget.frame, "ANCHOR_RIGHT")
-        GameTooltip:SetSpellByID(NS.SpellRanks.Resolve(entry.spellID))
+        if itemID then
+            NS.Items.SetTooltip(GameTooltip, itemID)
+        else
+            GameTooltip:SetSpellByID(NS.SpellRanks.Resolve(entry.spellID))
+        end
         GameTooltip:Show()
     end
     local function hideSpellTooltip() GameTooltip:Hide() end
@@ -188,7 +196,8 @@ end
 -- callbacks are cleared by Release.
 local function rowNameLabel(AceGUI, entry, showSpellTooltip, hideSpellTooltip)
     local label = Spells.Acquire(AceGUI, "InteractiveLabel")
-    local name = getSpellName(entry.spellID) or ("#" .. tostring(entry.spellID))
+    local key = keyOf(entry)
+    local name = getSpellName(key) or ("#" .. tostring(key))
     label:SetText(name)
     -- Was 190 (trimmed from 220 to make room for the known/unknown
     -- status glyph). Bumped 25% to 238 to take advantage of the empty
@@ -210,7 +219,7 @@ local function rowEnableCheck(AceGUI, entry, icon)
     check:SetValue(entry.enabled ~= false)
     check:SetWidth(40)
     check:SetCallback("OnValueChanged", function(_, _, value)
-        writer("SetSpellEnabled", entry.spellID, value)
+        writer("SetSpellEnabled", keyOf(entry), value)
         if icon.image and icon.image.SetDesaturated then
             icon.image:SetDesaturated(not value)
         end
@@ -255,7 +264,20 @@ end
 --- every form.
 --- @return boolean
 function Spells.RowKnown(entry)
+    -- An item row reads "known" while the player has it, carried or equipped (KickCD#5): the same
+    -- question the icon grid asks before it draws the item.
+    if type(entry.itemID) == "number" then return NS.Items.Owned(entry.itemID) end
     return Compat.IsSpellAvailable ~= nil and NS.SpellRanks.IsAvailable(entry.spellID) or false
+end
+
+--- The status glyph's hint: a spell's known / not known, an item's carried / not carried, the
+--- item's saying it tracks the player alone (KickCD#5).
+local function knownHint(entry, known)
+    if type(entry.itemID) == "number" then
+        return known and L["Item carried. Items track your own cooldown only."]
+            or L["Item not carried. It shows on the grid once you have it. Items track your own cooldown only."]
+    end
+    return known and L["Spell known"] or L["Spell not known"]
 end
 
 local function rowKnownGlyph(AceGUI, entry)
@@ -274,7 +296,7 @@ local function rowKnownGlyph(AceGUI, entry)
     -- No OnClick — the glyph is purely informational. AceGUI's Icon
     -- still renders a clickable region without a callback, but the
     -- click is a no-op which matches what we want.
-    local statusTooltip = known and L["Spell known"] or L["Spell not known"]
+    local statusTooltip = knownHint(entry, known)
     statusIcon:SetCallback("OnEnter", function(widget) showHint(widget.frame, statusTooltip) end)
     statusIcon:SetCallback("OnLeave", function() GameTooltip:Hide() end)
     return statusIcon
@@ -299,7 +321,7 @@ local function rowCategoryDropdown(AceGUI, entry)
     dd:SetValue(entry.category or "other")
     dd:SetWidth(120)
     dd:SetCallback("OnValueChanged", function(_, _, value)
-        if writer("SetSpellCategory", entry.spellID, value) then commitSoon() end
+        if writer("SetSpellCategory", keyOf(entry), value) then commitSoon() end
     end)
     -- Through the widget's callbacks, not a hook on dd.frame: that frame is
     -- pooled, and AceGUI never mouse-enables it, so the old hook both leaked
@@ -334,7 +356,7 @@ local function rowRemoveButton(AceGUI, list, index)
         -- valid until the next rebuild, so a stale click past the end of a list
         -- that has since shrunk reads nil and removes nothing.
         onClick = function()
-            local removedId = list[index] and list[index].spellID
+            local removedId = list[index] and keyOf(list[index])
             if writer("RemoveSpell", removedId) then commitSoon() end
         end,
     })

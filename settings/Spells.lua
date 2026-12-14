@@ -101,6 +101,9 @@ local reorder
 local fallbackLabel    -- shown when AceGUI isn't available
 local selectedClass
 local selectedSpec
+-- What the band's add box adds: "spell" or "item" (KickCD#5), chosen by the Type dropdown beside
+-- the picker. Session state, never stored: every open starts on Spell, the page's common case.
+local addKind = "spell"
 local rebuildScheduled
 -- True until the first OnShow consumes it. Re-armed in OnHide whenever
 -- the entire Settings UI hides (full close), so the next /kcd config
@@ -256,8 +259,11 @@ end
 
 -- The name and the icon are the RESOLVED id's (core/SpellRanks.lua, MKF-KC-09): the rank the grid
 -- draws on WoW Forever, the id itself on Retail.
+-- An item key (core/Items.lua, KickCD#5) answers the item's name and icon.
 local function getSpellName(id)
     if not id then return nil end
+    local itemID = NS.Items.IDOf(id)
+    if itemID then return NS.Items.Name(itemID) end
     if Compat.GetSpellInfo then
         local name = Compat.GetSpellInfo(NS.SpellRanks.Resolve(id))
         if name then return name end
@@ -267,6 +273,8 @@ end
 
 local function getSpellIcon(id)
     if not id then return nil end
+    local itemID = NS.Items.IDOf(id)
+    if itemID then return NS.Items.Texture(itemID) end
     if Compat.GetSpellTexture then return Compat.GetSpellTexture(NS.SpellRanks.Resolve(id)) end
     return nil
 end
@@ -392,6 +400,39 @@ local ADD_STRINGS = {
     unknown   = L["Unknown spell {id}"],
     looking   = L["Looking up spells..."],
 }
+
+--- The add box's words in Item mode (KickCD#5), through the locale for the reason ADD_STRINGS gives.
+local ITEM_ADD_STRINGS = {
+    add       = L["Add"],
+    nameHint  = L["Names work for items you carry (or carried this session) and ones this list knows; otherwise use the id or shift-click a link."],
+    empty     = L["Type an item id, an item link or an item name."],
+    notFound  = L["No item named '{text}' in your bags."],
+    ambiguous = L["Several items are named '{text}' — pick one from the list, or use the id."],
+    unknown   = L["Unknown item {id}"],
+    looking   = L["Looking up items..."],
+}
+
+--- The item ids this spec already lists, for the add box's suggestions in Item mode (the bags come
+--- with `kind = "item"`).
+local function currentItemIds()
+    local out = {}
+    local list = getActiveList()
+    if type(list) ~= "table" then return out end
+    for _, e in ipairs(list) do
+        if type(e) == "table" and type(e.itemID) == "number" then out[#out + 1] = e.itemID end
+    end
+    return out
+end
+
+--- The add box's accept path in Item mode (KickCD#5). The library resolves a number it cannot name
+--- too, so the existence check is this page's: an id the game does not have is refused in chat and
+--- adds nothing. No spell gate applies, and the item tracks the player's own cooldown.
+local function addItemFromBox(id)
+    if not NS.Items.Exists(id) then
+        return notify((L["Unknown item {id}"]:gsub("{id}", tostring(id))))
+    end
+    if writer("AddSpell", NS.Items.Key(id)) then commitSoon() end
+end
 
 --- The ids this spec already lists, for the add box's suggestions.
 ---
@@ -681,7 +722,7 @@ local function fillRows(AceGUI, scroll, list)
     H.RenderGrid(ctx, spellItems(AceGUI, list, built), scroll, { gap = false })
     if not reorder then return end
     for _, b in ipairs(built) do
-        local id = list[b.index].spellID
+        local id = NS.Items.EntryKey(list[b.index])
         reorder:AddRow(b.group.frame, { ghostText = getSpellName(id) or ("#" .. tostring(id)) })
     end
     reorder:Finish(scroll.content or scroll.frame)
@@ -997,6 +1038,11 @@ Spells.__headerDeps = {
     currentSpellIds  = currentSpellIds,
     addFromBox       = addFromBox,
     ADD_STRINGS      = ADD_STRINGS,
+    currentItemIds   = currentItemIds,
+    addItemFromBox   = addItemFromBox,
+    ITEM_ADD_STRINGS = ITEM_ADD_STRINGS,
+    getAddKind       = function() return addKind end,
+    setAddKind       = function(kind) addKind = (kind == "item") and "item" or "spell" end,
     HEADER_ROW_GAP   = HEADER_ROW_GAP,
     setSelection     = function(classFile, specID) selectedClass, selectedSpec = classFile, specID end,
 }

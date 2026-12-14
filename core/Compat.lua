@@ -267,6 +267,78 @@ function Compat.IsSpellUsable(spellID)
 end
 
 -- ---------------------------------------------------------------------------
+-- Item APIs (KickCD#5: an item tracked beside the spells, the player's own)
+-- ---------------------------------------------------------------------------
+--
+-- Each reader asks the C_Item member first, then the legacy global both clients may still carry,
+-- and answers a fixed value when neither exists. Item cooldowns are not cooldown-restricted on
+-- Retail (C_Item.GetItemCooldown declares no secret predicate; ConsumableMaster's
+-- core/MacroDisplay.lua reads the plain triple in combat), but core/Items.lua still tests every
+-- number through Compat.IsSecret before comparing it.
+
+--- The item's cooldown. C_Item.GetItemCooldown, then C_Container.GetItemCooldown, then the global.
+-- @param itemID number
+-- @return startTime, duration, enable -- 0, 0, false when no reader exists
+function Compat.GetItemCooldown(itemID)
+    local item, container = _G.C_Item, _G.C_Container
+    local fn = (item and item.GetItemCooldown) or (container and container.GetItemCooldown)
+        or _G.GetItemCooldown
+    if not fn then return 0, 0, false end
+    return fn(itemID)
+end
+
+--- The item's icon file id, from the instant (uncached-safe) lookup.
+-- @param itemID number
+-- @return number|nil
+-- GetItemInfoInstant first: it answers nil for an id the game does not have, which is what
+-- core/Items.lua's Exists asks (GetItemIconByID hands back a question mark for anything).
+function Compat.GetItemIcon(itemID)
+    local item = _G.C_Item
+    local fn = (item and item.GetItemInfoInstant) or _G.GetItemInfoInstant
+    if fn then return (select(5, fn(itemID))) end
+    if item and item.GetItemIconByID then return item.GetItemIconByID(itemID) end
+    return nil
+end
+
+--- The item's name, or nil while the client has not cached the item yet.
+-- @param itemID number
+-- @return string|nil
+function Compat.GetItemName(itemID)
+    local item = _G.C_Item
+    if item and item.GetItemNameByID then return item.GetItemNameByID(itemID) end
+    local fn = (item and item.GetItemInfo) or _G.GetItemInfo
+    if not fn then return nil end
+    return (fn(itemID))
+end
+
+--- Ask the client to cache the item, so a later Compat.GetItemName answers. Absent: nothing.
+-- @param itemID number
+function Compat.RequestLoadItem(itemID)
+    local item = _G.C_Item
+    if item and item.RequestLoadItemDataByID then item.RequestLoadItemDataByID(itemID) end
+end
+
+--- How many of the item the player carries (the bags, equipped items included). Absent: 0.
+-- @param itemID number
+-- @return number
+function Compat.GetItemCount(itemID)
+    local item = _G.C_Item
+    local fn = (item and item.GetItemCount) or _G.GetItemCount
+    if not fn then return 0 end
+    return fn(itemID) or 0
+end
+
+--- Whether the player has the item equipped (a trinket). Absent: false.
+-- @param itemID number
+-- @return boolean
+function Compat.IsEquippedItem(itemID)
+    local item = _G.C_Item
+    local fn = (item and item.IsEquippedItem) or _G.IsEquippedItem
+    if not fn then return false end
+    return fn(itemID) and true or false
+end
+
+-- ---------------------------------------------------------------------------
 -- Specialization APIs
 -- ---------------------------------------------------------------------------
 --

@@ -29,6 +29,8 @@ local function sortedKeys(t) return deps().sortedKeys(t) end
 local function specOrder(classFile) return deps().specOrder(classFile) end
 local function currentSpellIds(...) return deps().currentSpellIds(...) end
 local function addFromBox(...) return deps().addFromBox(...) end
+local function currentItemIds(...) return deps().currentItemIds(...) end
+local function addItemFromBox(...) return deps().addItemFromBox(...) end
 
 -- Title-cases a SCREAMING_TOKEN like "DEATHKNIGHT" or "BLOOD" into "Deathknight"
 -- / "Blood". Splits compound class tokens that appear glued together
@@ -189,8 +191,6 @@ local function buildSpellsHeader(AceGUI, headerCtx, group)
     if selectedClass and selectedSpec then
         specDD:SetValue(selectedClass .. "/" .. selectedSpec)
     end
-    -- The picker owns its whole row.
-    specDD:SetFullWidth(true)
     specDD:SetCallback("OnValueChanged", function(_, _, value)
         local classFile, specID = value:match("^([^/]+)/(%d+)$")
         if classFile and specID then
@@ -198,7 +198,31 @@ local function buildSpellsHeader(AceGUI, headerCtx, group)
             Spells:RefreshRows()
         end
     end)
-    group:AddChild(specDD)
+    -- THE PICKER SHARES ITS ROW WITH THE ADD BOX'S TYPE (KickCD#5): Spell or Item. Two labeled
+    -- dropdowns are one height (AceGUI's SetLabel sets 40 on both), so side by side they line up
+    -- caption to caption and box to box, and the band stays two rows (the options-ui-§14 deviation
+    -- in docs/ARCHITECTURE.md is unchanged). The Type changes what the box below resolves and adds;
+    -- the page re-renders so the box is rebuilt for the new kind.
+    local pickRow = Spells.Acquire(AceGUI, "SimpleGroup")
+    pickRow:SetLayout("Flow")
+    pickRow:SetFullWidth(true)
+    specDD:SetRelativeWidth(0.72)
+    pickRow:AddChild(specDD)
+    local typeDD = Spells.Acquire(AceGUI, "Dropdown")
+    typeDD:SetLabel(L["Add type"])
+    typeDD:SetList({ spell = L["Spell"], item = L["Item"] }, { "spell", "item" })
+    typeDD:SetValue(deps().getAddKind())
+    typeDD:SetRelativeWidth(0.26)
+    typeDD:SetCallback("OnValueChanged", function(_, _, value)
+        deps().setAddKind(value)
+        Spells:RefreshRows()
+    end)
+    if H and H.AttachTooltip then
+        H.AttachTooltip(typeDD, L["Add type"],
+            L["Whether the box below adds a spell or an item (a trinket, a potion, a healthstone). Items track your own cooldown only, never a party member's."])
+    end
+    pickRow:AddChild(typeDD)
+    group:AddChild(pickRow)
 
     -- THE LIBRARY'S ADD CONTROL, where a Button and a StaticPopup used to be. What the popup
     -- could not do, and this does: resolve a typed NAME through the client, take a shift-clicked
@@ -217,6 +241,21 @@ local function buildSpellsHeader(AceGUI, headerCtx, group)
     -- "List" layout); HEADER_ROW_GAP is the term settings/Spells.lua's band height sum names.
     -- O.IdInput ends in `group:AddChild(row)`, so the add row lands third.
     H.AddSpacer(group, deps().HEADER_ROW_GAP)
+
+    -- Item mode (KickCD#5): the library's own item kind, the bags as its suggestion source and the
+    -- item tooltip, plus the items this spec already lists. No Cooldown Manager tag: that gate is
+    -- about spells.
+    if deps().getAddKind() == "item" then
+        H.IdInput(headerCtx, group, {
+            kind       = "item",
+            label      = L["Add an item"],
+            tooltip    = L["Type an item id or a name and pick from the list, or shift-click an item link into the box, then press Enter or Add. Items track your own cooldown only, never a party member's."],
+            strings    = deps().ITEM_ADD_STRINGS,
+            candidates = currentItemIds,
+            onAdd      = addItemFromBox,
+        })
+        return
+    end
 
     H.IdInput(headerCtx, group, {
         -- THE LIBRARY'S OWN SPELL KIND, by name rather than a host table. A named kind needs no

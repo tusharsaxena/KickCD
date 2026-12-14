@@ -51,6 +51,14 @@ end
 -- @return number|nil spellID, string|nil name
 function SpellInput.Resolve(input)
     if not input or input == "" then return nil end
+    -- An item (KickCD#5): `item:<id>` or a whole item link resolves to the item's key, named by
+    -- the item (or by the key while the client has not cached it). An id the game does not have
+    -- resolves to nothing.
+    local key, itemID = NS.Items.ParseKey(input)
+    if key then
+        if not NS.Items.Exists(itemID) then return nil end
+        return key, NS.Items.Name(itemID) or key
+    end
     local Compat = NS.Compat or {}
     if not Compat.GetSpellInfo then return nil end
     local id = tonumber(input)
@@ -301,6 +309,8 @@ end
 --- confirmed the spell exists.
 -- @return boolean, string|nil reason
 function SpellInput.Admissible(id, class, spec)
+    -- An item is the player's own, and no spell gate applies to it (KickCD#5).
+    if NS.Items.IDOf(id) then return true end
     if not SpellInput.IsLivePair(class, spec) then return true end
     if not SpellInput.CooldownManagerGated() then return SpellInput.KnownOrListed(id, class, spec) end
     local cmSet = SpellInput.CooldownManagerSet()

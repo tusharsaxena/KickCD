@@ -396,7 +396,7 @@ local function sameEntries(a, b)
     if #a ~= #b then return false end
     for i = 1, #a do
         local x, y = a[i], b[i]
-        if x.spellID ~= y.spellID or x.category ~= y.category
+        if x.spellID ~= y.spellID or x.itemID ~= y.itemID or x.category ~= y.category
             or (x.enabled ~= false) ~= (y.enabled ~= false) then
             return false
         end
@@ -505,10 +505,14 @@ end
 
 local NO_LIST = "no spell list for that class/spec"
 
+-- By the entry's KEY (core/Items.lua): a spell row's spellID, an item row's "item:N" -- so every verb
+-- below that takes a spellID takes an item key the same way (KickCD#5).
 local function findEntry(list, spellID)
     if not (list and spellID) then return nil end
+    local keyOf = NS.Items and NS.Items.EntryKey
     for i, e in ipairs(list) do
-        if e.spellID == spellID then return e, i end
+        local key = keyOf and keyOf(e) or e.spellID
+        if key == spellID then return e, i end
     end
 end
 
@@ -562,6 +566,12 @@ function Database:AddSpell(class, spec, spellID)
         return nil
     end
     if NS.SpellRanks then spellID = NS.SpellRanks.Family(spellID) end
+    -- An item key (core/Items.lua, KickCD#5) stores as an item entry; Family left it untouched.
+    local itemID = NS.Items and NS.Items.IDOf(spellID)
+    if type(spellID) ~= "number" and not itemID then
+        refused("add", class, spec, "not a spell id or an item key", spellID)
+        return nil
+    end
     if class ~= nil and not Database.IsKnownClass(class) then
         refused("add", class, spec, "unknown class", spellID)
         return nil, "unknown class"
@@ -579,7 +589,11 @@ function Database:AddSpell(class, spec, spellID)
         end
         return "enabled"
     end
-    list[#list + 1] = { spellID = spellID, category = "other", enabled = true }
+    if itemID then
+        list[#list + 1] = { itemID = itemID, category = "other", enabled = true }
+    else
+        list[#list + 1] = { spellID = spellID, category = "other", enabled = true }
+    end
     if NS.State and NS.State.debug then
         trace("add %s to %s: %d spells", tostring(spellID), where(class, spec), #list)
     end

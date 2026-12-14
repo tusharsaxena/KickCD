@@ -264,8 +264,10 @@ end
 --- disabled, or carries no ID. One statement of the eligibility rule, read
 --- once per entry — it used to be written out twice, once in the
 --- duplicate-detection arm and once in its else.
+--- An item row contributes its "item:N" key (core/Items.lua, KickCD#5), which keys its icon exactly
+--- as a spellID keys a spell's.
 local function eligibleSpellID(entry)
-    if entry and entry.enabled ~= false and entry.spellID then return entry.spellID end
+    if entry and entry.enabled ~= false then return NS.Items.EntryKey(entry) end
     return nil
 end
 
@@ -278,6 +280,9 @@ end
 --- Pet spells (Counter Shot, Spell Lock) are likewise hidden until
 --- their pet is summoned.
 local function isRenderable(spellID)
+    -- An item renders while the player has it, carried or equipped (KickCD#5).
+    local itemID = NS.Items.IDOf(spellID)
+    if itemID then return NS.Items.Owned(itemID) end
     -- The name is the resolved id's; availability is the resolver's, of the base rank the
     -- spellbook holds, so a form's override (Feral Charge, MKF-KC-10) keeps the slot.
     local name      = NS.Compat.GetSpellInfo(Ranks.Resolve(spellID))
@@ -311,6 +316,12 @@ end
 --- them from tainted execution — so skip the call and leave the icon blank
 --- rather than erroring out of BuildActiveList partway.
 local function applySpellTexture(btn, spellID)
+    local itemID = NS.Items.IDOf(spellID)
+    if itemID then
+        local itemTex = NS.Items.Texture(itemID)
+        if itemTex then btn.icon:SetTexture(itemTex) end
+        return
+    end
     local tex = NS.Compat.GetSpellTexture(Ranks.Resolve(spellID))
     local texSecret = tex ~= nil and NS.Compat.IsSecret(tex)
     if tex and not texSecret then btn.icon:SetTexture(tex) end
@@ -778,6 +789,10 @@ local LIFECYCLE_EVENTS = {
     -- always shows only the spells the player can currently cast.
     { "SPELLS_CHANGED",                "OnSpellsChanged" },
     { "TRAIT_CONFIG_UPDATED",          "OnSpellsChanged" },
+    -- A tracked item gained or lost (KickCD#5): rebuild only when a listed item's possession
+    -- actually moved (OnItemsChanged), as modules/Cooldowns.lua does for its watched set.
+    { "BAG_UPDATE_DELAYED",            "OnItemsChanged" },
+    { "PLAYER_EQUIPMENT_CHANGED",      "OnItemsChanged" },
     -- The two global unit-change events. These are GLOBAL (no unit filter),
     -- so they register at MODULE level via plain RegisterEvent — NOT through
     -- NewUnitCastFilter (which is for the UNIT_SPELLCAST_* family). Each
@@ -1013,6 +1028,22 @@ function IconGrid:OnSpellsChanged()
         self:BuildActiveList(inst)
         self:Layout(inst)
     end)
+end
+
+--- The bag and equipment events (KickCD#5): a tracked item shows while the player has it, so a
+--- change in which listed items the player has rebuilds every live grid. Anything else -- a list
+--- with no item, a loot burst over unrelated items -- rebuilds nothing (core/Items.lua's
+--- OwnedSignature, compared with the last one this module saw).
+function IconGrid:OnItemsChanged()
+    local classFile, specID = getActiveSpecKey()
+    local list = classFile and specID and NS.Database and NS.Database:GetSpellList(classFile, specID)
+    local sig = NS.Items.OwnedSignature(list)
+    if sig == self._itemSig then return end
+    -- Recorded even when nil (no item listed, or no spec yet): a stale signature kept across a spec
+    -- whose list has no item would match the first possession change back on this one (KC-REV).
+    self._itemSig = sig
+    if sig == nil then return end
+    self:OnSpellsChanged()
 end
 
 -- ---------------------------------------------------------------------------

@@ -845,11 +845,15 @@ local function spellsList(self, rest)
     report(self, "Spells", "spells list", function(out)
         out(("spells for %s/%s"):format(class, sd(spec)))
         for i, e in ipairs(list) do
-            local name = (Compat.GetSpellInfo and Compat.GetSpellInfo(e.spellID))
+            -- An item row (KickCD#5) lists under its key, named by the item.
+            local key = NS.Items.EntryKey(e)
+            local itemID = NS.Items.IDOf(key)
+            local name = itemID and (NS.Items.Name(itemID) or "?")
+                         or (Compat.GetSpellInfo and Compat.GetSpellInfo(e.spellID))
                          or "?"
             local flag = e.enabled == false and " (disabled)" or ""
-            out(("  %2d. #%-7d %s [%s]%s"):format(
-                i, e.spellID, name, e.category or "other", flag))
+            out(("  %2d. #%-7s %s [%s]%s"):format(
+                i, tostring(key), name, e.category or "other", flag))
         end
     end)
 end
@@ -870,16 +874,22 @@ local function spellsAdd(self, rest)
     if not result then return p(self, "db not ready") end
     commitSpellsChange()
     if result == "enabled" then
-        return p(self, ("%s (#%d) already in %s/%s, re-enabled")
-                  :format(name or "?", id, class, sd(spec)))
+        return p(self, ("%s (#%s) already in %s/%s, re-enabled")
+                  :format(name or "?", tostring(id), class, sd(spec)))
     end
-    p(self, ("added %s (#%d) to %s/%s")
-        :format(name or "?", id, class, sd(spec)))
+    p(self, ("added %s (#%s) to %s/%s")
+        :format(name or "?", tostring(id), class, sd(spec)))
+end
+
+-- The row a remove / enable / disable / category names: a spell id, or an item's `item:<id>` key
+-- (KickCD#5).
+local function entryKeyOf(token)
+    return tonumber(token) or (NS.Items.IDOf(token) and token) or nil
 end
 
 local function spellsRemove(self, rest)
     local args = tokenize(rest)
-    local id = tonumber(args[1])
+    local id = entryKeyOf(args[1])
     if not id then
         return spellsRefuse(self, "remove", "no spell id", NS.Util.SpellsWords("Usage: /kcd spells remove <id> [CLASS SPEC]"))
     end
@@ -891,15 +901,15 @@ local function spellsRemove(self, rest)
                   tostring(class), sd(spec)))
     end
     if not self.Database:RemoveSpell(class, spec, id) then
-        return p(self, ("Spell #%d not in %s/%s"):format(id, class, sd(spec)))
+        return p(self, ("Spell #%s not in %s/%s"):format(tostring(id), class, sd(spec)))
     end
     commitSpellsChange()
-    p(self, ("removed #%d from %s/%s"):format(id, class, sd(spec)))
+    p(self, ("removed #%s from %s/%s"):format(tostring(id), class, sd(spec)))
 end
 
 local function spellsSetEnabled(self, rest, enabled)
     local args = tokenize(rest)
-    local id = tonumber(args[1])
+    local id = entryKeyOf(args[1])
     if not id then
         return spellsRefuse(self, enabled and "enable" or "disable", "no spell id",
                   NS.Util.SpellsWords(("Usage: /kcd spells %s <id> [CLASS SPEC]"):format(enabled and "enable" or "disable")))
@@ -912,16 +922,16 @@ local function spellsSetEnabled(self, rest, enabled)
                   ("No spell list for %s/%s"):format(tostring(class), sd(spec)))
     end
     if not self.Database:SetSpellEnabled(class, spec, id, enabled) then
-        return p(self, ("Spell #%d not in %s/%s"):format(id, class, sd(spec)))
+        return p(self, ("Spell #%s not in %s/%s"):format(tostring(id), class, sd(spec)))
     end
     commitSpellsChange()
-    p(self, ("#%d %s in %s/%s"):format(
-        id, enabled and "enabled" or "disabled", class, sd(spec)))
+    p(self, ("#%s %s in %s/%s"):format(
+        tostring(id), enabled and "enabled" or "disabled", class, sd(spec)))
 end
 
 local function spellsSetCategory(self, rest)
     local args = tokenize(rest)
-    local id = tonumber(args[1])
+    local id = entryKeyOf(args[1])
     local cat = args[2] and args[2]:lower() or nil
     if not (id and cat) then
         return spellsRefuse(self, "category", "no spell id or category",
@@ -942,11 +952,11 @@ local function spellsSetCategory(self, rest)
                   tostring(class), sd(spec)))
     end
     if not self.Database:SetSpellCategory(class, spec, id, cat) then
-        return p(self, ("Spell #%d not in %s/%s"):format(id, class, sd(spec)))
+        return p(self, ("Spell #%s not in %s/%s"):format(tostring(id), class, sd(spec)))
     end
     commitSpellsChange()
-    p(self, ("#%d category = %s in %s/%s"):format(
-        id, cat, class, sd(spec)))
+    p(self, ("#%s category = %s in %s/%s"):format(
+        tostring(id), cat, class, sd(spec)))
 end
 
 -- Per-spec reset: rebuild this single (class, spec) list through
@@ -975,9 +985,9 @@ end
 local SPELLS_COMMANDS = {
     {"list",     NS.L["List spells to the debug console — `... list [CLASS SPEC]`"],
         function(self, rest) spellsList(self, rest) end},
-    {"add",      NS.L["Add a spell — `... add <id|name> [CLASS SPEC]`"],
+    {"add",      NS.L["Add a spell or an item — `... add <id|name|item:id> [CLASS SPEC]`"],
         function(self, rest) spellsAdd(self, rest) end},
-    {"remove",   NS.L["Remove a spell — `... remove <id> [CLASS SPEC]`"],
+    {"remove",   NS.L["Remove a spell or an item — `... remove <id|item:id> [CLASS SPEC]`"],
         function(self, rest) spellsRemove(self, rest) end},
     {"enable",   NS.L["Enable a spell — `... enable <id> [CLASS SPEC]`"],
         function(self, rest) spellsSetEnabled(self, rest, true) end},

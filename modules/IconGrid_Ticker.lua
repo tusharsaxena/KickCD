@@ -130,6 +130,14 @@ end
 -- @return DurationObject|nil, boolean  the handle, and true when branch 1's
 --   cooldown has ended
 local function liveHandle(icon, branch)
+    -- An item (core/Items.lua, KickCD#5): its plain active flag and a fresh handle, the same pair
+    -- the spell branch reads below. An item has no recharge branch.
+    local itemID = NS.Items.IDOf(icon.spellID)
+    if itemID then
+        local active, handle = NS.Items.Cooldown(itemID)
+        if not active then return nil, true end
+        return handle, false
+    end
     if branch == 1 then
         -- The resolved id (core/SpellRanks.lua, MKF-KC-09): a cache read, never a rank walk.
         local live = NS.SpellRanks.Resolve(icon.spellID)

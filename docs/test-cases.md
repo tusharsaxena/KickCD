@@ -340,7 +340,7 @@ Total.
 - the link row repaints structurally only when the link actually changes
 - CopyStyling onto an already-unlinked Focus still refreshes the panels once
 
-### test_schema.lua (44)
+### test_schema.lua (46)
 
 - Settings.Schema is assembled from the settings/* files
 - Validate reports 0 errors on the shipped schema
@@ -356,6 +356,8 @@ Total.
 - PartitionUnitRows splits alwaysPerUnit rows from styled rows
 - debug console stays session-only: it is a row, and it never reaches the db
 - Show spell name's tooltip points to where the spell name's color is set
+- castbar: every row under Enable cast bar ends with the Needs tail
+- label: every row under Show label ends with the Needs tail
 - Non-interruptible > Fill's Bar color tooltip names /kcd sim start miss as the way to see the look
 - Text label > Placement pairs the attached widget's point first, then the label's
 - every pinned tab draws its subsection headings in the designed order
@@ -883,6 +885,13 @@ Total.
 - sim panel header: idle before any session, the gear sits beside the close
 - sim panel header: after a session stops, the gear moves back beside the close
 
+### test_sim_real_name.lua (4)
+
+- real name: the check is live on this host, a planted read of the player's name is caught
+- real name: the unlocked preview (KickCD's test mode) never names the player
+- real name: the four Retail scenarios never name the player
+- real name: the four WoW Forever scenarios never name the player, surname included
+
 ### test_sample_names.lua (3)
 
 - sample names: no Sample/Mock name literal in the addon's own shipped code
@@ -1255,7 +1264,7 @@ Total.
 - Castbar:GetCastbarFrame does not create an instance for an unknown unit
 - UnitLabel:Apply parents the label to the icon grid, not the cast bar (General-visibility, not cast-gated)
 
-### test_unitlabel_apply.lua (26)
+### test_unitlabel_apply.lua (28)
 
 - Apply writes the unit's own label text
 - Apply writes an empty string rather than nil for a cleared label
@@ -1283,6 +1292,8 @@ Total.
 - the label takes the TRACKED unit's class color, keeping the stored alpha
 - an unresolvable class falls through to the swatch, never to white
 - a LINKED Focus resolves on the unit being drawn, not on the table's source
+- a large label font grows UP, never down into the icon grid (KC-35)
+- the text hangs off its holder by the label's own point (KC-35)
 
 ### test_castbar.lua (8)
 
@@ -1543,6 +1554,30 @@ Total.
 - an unchanged record keeps its GCD attribution only while a GCD runs
 - a changed record is stamped with whose doing its transition was
 - Refresh closes its spellPoll bracket once and a stateEmit bracket per emit
+
+### test_items.lua (21)
+
+- Items: an item travels as 'item:N'; a spell keeps its number
+- Items.ParseKey takes the key or a whole item link, anchored at both ends
+- Items.ParseKey takes a Retail link, whose color is |cnIQ<n>: rather than hex (KC-REV)
+- Items.Cooldown: running only with enable, a start and a duration
+- Items.Cooldown: a secret number reads as not running rather than raising
+- Items.Cooldown: a secret enable flag is tested for secrecy before any boolean test (KC-REV)
+- Items.Owned: carried or equipped
+- Compat item readers answer fixed values with no client API
+- Database:AddSpell stores an item key as an item entry, and finds it by key
+- Database:AddSpell refuses a string that is neither a spell id nor an item key
+- Cooldowns polls an item the player has, and drops one they do not
+- Cooldowns:Rebuild watches an item row under its key, and the dump takes a mixed list
+- IconGrid draws a carried item with its own icon, and hides one the player has none of
+- A bag update rebuilds only when a listed item's possession moved
+- A spell-only spell list in between forgets the signature, so a possession change back is seen (KC-REV)
+- A list with no item pays nothing for a bag update
+- /kcd spells add item:<id> adds the item; remove item:<id> takes it out
+- /kcd spells add refuses an item id the game does not have
+- Spells page: an item row reads known while the player has it
+- Spells page: the Type switches the add box to items, and an item id adds an item row
+- Spells page: an item id the game does not have is refused and adds nothing
 
 ### test_settings_log.lua (20)
 
@@ -2394,7 +2429,7 @@ Total.
 | test_event_routes.lua | 13 |
 | test_locale.lua | 17 |
 | test_units.lua | 26 |
-| test_schema.lua | 44 |
+| test_schema.lua | 46 |
 | test_schema_store.lua | 10 |
 | test_database.lua | 27 |
 | test_color_shape.lua | 28 |
@@ -2420,6 +2455,7 @@ Total.
 | test_sim_checkbox.lua | 13 |
 | test_sim_start_panel.lua | 9 |
 | test_sim_panel_header.lua | 2 |
+| test_sim_real_name.lua | 4 |
 | test_sample_names.lua | 3 |
 | test_debuglog.lua | 13 |
 | test_debuglogsetup.lua | 24 |
@@ -2441,7 +2477,7 @@ Total.
 | test_icongrid_handle.lua | 35 |
 | test_lifecycle.lua | 7 |
 | test_unitlabel.lua | 4 |
-| test_unitlabel_apply.lua | 26 |
+| test_unitlabel_apply.lua | 28 |
 | test_castbar.lua | 8 |
 | test_castbar_helpers.lua | 33 |
 | test_castbar_frame.lua | 61 |
@@ -2451,6 +2487,7 @@ Total.
 | test_cooldowns.lua | 22 |
 | test_cooldowns_gates.lua | 23 |
 | test_cooldowns_refresh.lua | 10 |
+| test_items.lua | 21 |
 | test_settings_log.lua | 20 |
 | test_settings_spells.lua | 4 |
 | test_settings_spells_editor.lua | 41 |
@@ -2501,4 +2538,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1999** |
+| **Total** | **2028** |

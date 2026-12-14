@@ -132,6 +132,7 @@ Profile shape (see `defaults/Profile.lua` `DEFAULT_PROFILE`, published as `NS.C`
         [CLASS] = {
             [specID] = {
                 { spellID, category, enabled }, ...
+                { itemID,  category, enabled }, ...   -- a tracked item (KickCD#5)
             },
         },
     },

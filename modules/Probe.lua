@@ -283,10 +283,15 @@ local function spellFacts()
     local R, out = NS.SpellRanks, {}
     for i, entry in ipairs(list) do
         local id = entry.spellID
-        local resolved = R.Resolve(id)
-        out[i] = { id = id, resolved = plain(resolved), category = plain(entry.category),
-            available = plain(R.IsAvailable(id)), usable = plain(R.IsUsable(id)),
-            maxCharges = plain((select(2, Compat.GetSpellCharges(resolved)))) }
+        if type(id) == "number" then
+            local resolved = R.Resolve(id)
+            out[i] = { id = id, resolved = plain(resolved), category = plain(entry.category),
+                available = plain(R.IsAvailable(id)), usable = plain(R.IsUsable(id)),
+                maxCharges = plain((select(2, Compat.GetSpellCharges(resolved)))) }
+        else
+            -- An item row (KickCD#5) has no spell facts: it probes as its key alone.
+            out[i] = { id = NS.Items and NS.Items.EntryKey(entry), category = plain(entry.category) }
+        end
     end
     return { class = class, spec = plain(spec), rows = out }
 end
