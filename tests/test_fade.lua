@@ -1,0 +1,288 @@
+-- tests/test_fade.lua — the fade (LibKa0s#98; FF-2 of Ka0sAddonsCommonTasks
+-- docs/2026-12-15-FADE_AND_FOLDED_MARKER, calls C1-C5, C8).
+--
+-- KickCD routes its two HUD display families through the library's fader (core/FadeSetup.lua):
+-- the icon grids (modules/IconGrid.lua, IconGrid_Visibility.lua) and the cast bars
+-- (modules/Castbar.lua, Castbar_Frame.lua). The General page's Window tab writes the three
+-- settings (`general.fade`, `general.fadeIn`, `general.fadeOut`), which the library reads for these
+-- displays and for its own windows.
+--
+-- The kit's mock sets LIBKA0S_FADE_MODE = "instant", so every other suite sees a show or hide
+-- complete inside its call. These cases switch the fader to "live" and step it by hand
+-- (W.FadeStep), then restore the environment's mode with an explicit W.FadeMode(nil). Each case
+-- asserts END STATES: shown at the resting alpha, hidden after the fade-out, and a reversal that
+-- never hides the frame.
+
+local T = _G.KICKCD_TEST
+local test, assertEqual, assertTrue, assertFalse, assertNil =
+    T.test, T.assertEqual, T.assertTrue, T.assertFalse, T.assertNil
+
+local function near(a, b, msg)
+    assertTrue(type(a) == "number" and math.abs(a - b) < 1e-6,
+        (msg or "alpha") .. ": expected " .. tostring(b) .. ", got " .. tostring(a))
+end
+
+--- A fresh enabled instance, its Widgets major, and the profile, with the fader live for `fn`.
+local function live(fn)
+    local inst = T.load(true, true)
+    local W = inst.mocks.LibStub("LibKa0s-Widgets-1.0")
+    W.FadeMode("live")
+    local ok, err = pcall(fn, inst, W, inst.NS.db.profile)
+    W.FadeFinish()
+    W.FadeMode(nil)
+    if not ok then error(err, 0) end
+end
+
+--- A hostile unit casting on `unit`'s slot; `notInterruptible` is the cast's flag.
+local function casting(mocks, notInterruptible)
+    mocks.UnitExists = function() return true end
+    mocks.UnitCanAttack = function() return true end
+    mocks.UnitCastingInfo = function()
+        return "Chaos Bolt", "", "tex", 1, 2, false, 7, notInterruptible, 116858
+    end
+    mocks.UnitChannelInfo = function() return nil end
+end
+
+-- ── the Window tab and the owner's config ────────────────────────────────────
+
+test("the Window tab carries the library's three fade rows at general.*, defaults on, 0.2 s, 0.2 s", function()
+    -- red under: dropping H.AddComposed(H.FadeRows{ base = "general" }, ...) from settings/General.lua
+    local NS = T.NS
+    local fade = NS.Settings.Store.FindRow("general.fade")
+    local fin  = NS.Settings.Store.FindRow("general.fadeIn")
+    local fout = NS.Settings.Store.FindRow("general.fadeOut")
+    assertTrue(fade and fin and fout, "the three rows must be registered")
+    assertEqual(fade.group, "Window")
+    assertEqual(fade.label, "Fade windows and displays")
+    assertEqual(fin.label, "Fade-in duration (s)")
+    assertEqual(fout.label, "Fade-out duration (s)")
+    assertEqual(fade.default, true)
+    near(fin.default, 0.2, "fade-in default")
+    near(fout.default, 0.2, "fade-out default")
+    assertEqual(fin.min, 0); assertEqual(fin.max, 1); near(fin.step, 0.05, "step")
+    assertEqual(fade.panel, "general")
+    local d = NS.DEFAULT_PROFILE.general
+    assertEqual(d.fade, true); near(d.fadeIn, 0.2); near(d.fadeOut, 0.2)
+end)
+
+test("the owner's fade config is the live profile's Window tab, for KickCD's displays and the library's windows", function()
+    -- red under: dropping NS.Fade.Register() from NS:OnInitialize (the library then answers its
+    -- defaults, on / 0.2 / 0.2, whatever the Window tab says)
+    local inst = T.load(true, true)
+    local W = inst.mocks.LibStub("LibKa0s-Widgets-1.0")
+    local p = inst.NS.db.profile
+    p.general.fade, p.general.fadeIn, p.general.fadeOut = false, 0.5, 0.75
+    local on, fin, fout = W.FadeConfig("KickCD")
+    assertFalse(on, "the switch reads the profile")
+    near(fin, 0.5, "fade-in reads the profile")
+    near(fout, 0.75, "fade-out reads the profile")
+end)
+
+-- ── the icon grid ────────────────────────────────────────────────────────────
+
+--- The grid's LOGICAL shown state, read through the seam the displays use (C5).
+local function logicallyShown(inst, gi) return inst.NS.Fade.Shown(gi.fader, gi.grid) end
+
+test("the icon grid fades in to its Master alpha and out to hidden", function()
+    -- red under: grid:Show() / grid:Hide() in IconGrid:RefreshVisibility instead of Fade.Show /
+    -- Fade.Hide (the grid then shows at once, at full alpha, and hides at once)
+    live(function(inst, W, p)
+        local IconGrid = inst.NS:GetModule("IconGrid")
+        local gi = IconGrid:GetInstance("target")
+        local grid = gi.grid
+        p.locked, p.visibility, p.alpha = true, "in_combat", 0.8
+        inst.NS.State.inCombat = false
+        IconGrid:RefreshVisibility(gi)
+        W.FadeFinish()
+        assertFalse(grid:IsShown(), "sanity: out of combat the grid is hidden")
+
+        inst.NS.State.inCombat = true
+        IconGrid:RefreshVisibility(gi)
+        assertTrue(grid:IsShown(), "a fade-in shows the frame at once")
+        assertEqual(W.FadeActive(), 1, "and runs one fade")
+        W.FadeStep(0.1)
+        near(grid:GetAlpha(), 0.4, "half way to the Master alpha")
+        W.FadeStep(0.2)
+        assertEqual(W.FadeActive(), 0, "the fade-in ends")
+        near(grid:GetAlpha(), 0.8, "at the Master alpha")
+
+        inst.NS.State.inCombat = false
+        IconGrid:RefreshVisibility(gi)
+        assertTrue(grid:IsShown(), "a fade-out keeps the frame up while it runs")
+        assertFalse(logicallyShown(inst, gi), "but it is logically hidden from its start (C5)")
+        W.FadeStep(0.3)
+        assertFalse(grid:IsShown(), "hidden after the fade-out")
+        near(grid:GetAlpha(), 0.8, "the resting alpha is put back on the hidden grid")
+    end)
+end)
+
+test("a show during the grid's fade-out reverses it, and the grid is never hidden", function()
+    -- red under: Fade.Show answering a fade-out with a plain Show (the fade-out then still ends in
+    -- the real Hide, C5)
+    live(function(inst, W, p)
+        local IconGrid = inst.NS:GetModule("IconGrid")
+        local gi = IconGrid:GetInstance("target")
+        local grid = gi.grid
+        p.locked, p.visibility, p.alpha = true, "in_combat", 1
+        inst.NS.State.inCombat = true
+        IconGrid:RefreshVisibility(gi)
+        W.FadeFinish()
+        inst.NS.State.inCombat = false
+        IconGrid:RefreshVisibility(gi)
+        W.FadeStep(0.1)
+        assertEqual(gi.fader:IsFading(), "out")
+        inst.NS.State.inCombat = true
+        IconGrid:RefreshVisibility(gi)
+        assertEqual(gi.fader:IsFading(), "in", "the second toggle reverses the fade")
+        W.FadeStep(0.05)
+        assertTrue(grid:IsShown(), "never hidden on the way back")
+        W.FadeFinish()
+        assertTrue(grid:IsShown(), "shown at the end")
+        near(grid:GetAlpha(), 1, "at the resting alpha")
+    end)
+end)
+
+test("0 s and the switch off show and hide the grid at once", function()
+    -- red under: a FadeConfig source that ignores general.fadeIn / general.fade
+    live(function(inst, W, p)
+        local IconGrid = inst.NS:GetModule("IconGrid")
+        local gi = IconGrid:GetInstance("target")
+        local grid = gi.grid
+        p.locked, p.visibility, p.alpha = true, "in_combat", 1
+        inst.NS.State.inCombat = false
+        IconGrid:RefreshVisibility(gi)
+        W.FadeFinish()
+
+        p.general.fadeIn = 0
+        inst.NS.State.inCombat = true
+        IconGrid:RefreshVisibility(gi)
+        assertEqual(W.FadeActive(), 0, "0 s: no fade-in runs")
+        assertTrue(grid:IsShown())
+        near(grid:GetAlpha(), 1)
+
+        p.general.fade = false
+        inst.NS.State.inCombat = false
+        IconGrid:RefreshVisibility(gi)
+        assertEqual(W.FadeActive(), 0, "off: no fade-out runs")
+        assertFalse(grid:IsShown(), "off: hidden at once")
+    end)
+end)
+
+test("the Master alpha holds after a visibility refresh", function()
+    -- red under: ApplyInterruptibilityMask writing 1 again (it put full opacity back over
+    -- ApplyGeneral's Master alpha on every refresh until FF-2)
+    local inst = T.load(true, true)
+    local IconGrid = inst.NS:GetModule("IconGrid")
+    local p = inst.NS.db.profile
+    p.locked, p.visibility, p.alpha = true, "always", 0.6
+    local gi = IconGrid:GetInstance("target")
+    IconGrid:ApplyGeneral(gi)
+    IconGrid:RefreshVisibility(gi)
+    near(gi.grid:GetAlpha(), 0.6, "the refresh keeps the Master alpha")
+end)
+
+test("in the interruptible-only mode an uninterruptible cast's icons stay at 0 through the fade-in", function()
+    -- red under: attaching the grid's fader to the frame itself (no setAlpha writer), which ramps a
+    -- plain SetAlpha over the secret mask and shows the uninterruptible cast's icons
+    live(function(inst, W, p)
+        local IconGrid = inst.NS:GetModule("IconGrid")
+        local gi = IconGrid:GetInstance("target")
+        local grid = gi.grid
+        p.locked, p.visibility, p.alpha = true, "target_casting_interruptible", 1
+        inst.mocks.UnitExists = function() return false end
+        IconGrid:RefreshVisibility(gi)
+        W.FadeFinish()
+        assertFalse(grid:IsShown(), "sanity: no cast, no grid")
+
+        casting(inst.mocks, true)
+        IconGrid:RefreshVisibility(gi)
+        assertEqual(gi.fader:IsFading(), "in")
+        W.FadeStep(0.1)
+        near(grid:GetAlpha(), 0, "masked at every step")
+        W.FadeStep(0.2)
+        near(grid:GetAlpha(), 0, "and at the end")
+        assertTrue(grid.__alphaFromBoolean ~= nil, "through SetAlphaFromBoolean")
+    end)
+end)
+
+test("in the interruptible-only mode an interruptible cast fades in, and the cast's end hides at once", function()
+    -- red under: a Fade.Hide in that mode (a fade-out from the resting alpha would flash an
+    -- uninterruptible cast's icons once its flag is gone)
+    live(function(inst, W, p)
+        local IconGrid = inst.NS:GetModule("IconGrid")
+        local gi = IconGrid:GetInstance("target")
+        local grid = gi.grid
+        p.locked, p.visibility, p.alpha = true, "target_casting_interruptible", 1
+        casting(inst.mocks, false)
+        inst.mocks.UnitExists = function() return false end
+        IconGrid:RefreshVisibility(gi)
+        W.FadeFinish()
+        casting(inst.mocks, false)
+        IconGrid:RefreshVisibility(gi)
+        W.FadeStep(0.1)
+        near(grid:GetAlpha(), 0.5, "an interruptible cast ramps")
+        W.FadeFinish()
+        near(grid:GetAlpha(), 1)
+
+        inst.mocks.UnitExists = function() return false end
+        IconGrid:RefreshVisibility(gi)
+        assertEqual(W.FadeActive(), 0, "no fade-out in the masked mode")
+        assertFalse(grid:IsShown(), "hidden at once")
+    end)
+end)
+
+-- ── the cast bar ─────────────────────────────────────────────────────────────
+
+test("the cast bar fades in, fades out to hidden, and a show mid-fade reverses it", function()
+    -- red under: frame:Show() in Castbar:ShowPreview or frame:Hide() in Castbar:Stop instead of the
+    -- fader (Fade.Show / hideBar)
+    live(function(inst, W, p)
+        local CB = inst.NS:GetModule("Castbar")
+        local bar = CB:GetInstance("target")
+        CB:EnsureFrame(bar)
+        local frame = bar.frame
+        inst.NS.Fade.HideNow(bar.fader, frame)   -- the enable left the unlocked preview up
+        p.locked, p.visibility = false, "always"
+        CB:ShowPreview(bar)
+        assertTrue(frame:IsShown())
+        assertEqual(bar.fader:IsFading(), "in", "the unlocked preview fades in")
+        W.FadeFinish()
+        near(frame:GetAlpha(), 1, "at its resting alpha")
+
+        p.locked = true
+        CB:Stop(bar)
+        assertEqual(bar.fader:IsFading(), "out", "locked with no cast: it fades out")
+        assertFalse(inst.NS.Fade.Shown(bar.fader, frame), "logically hidden at once")
+        W.FadeStep(0.1)
+        p.locked = false
+        CB:ShowPreview(bar)
+        assertEqual(bar.fader:IsFading(), "in", "a show mid-fade-out reverses it")
+        W.FadeFinish()
+        assertTrue(frame:IsShown(), "never hidden")
+
+        p.locked = true
+        CB:Stop(bar)
+        W.FadeStep(0.3)
+        assertFalse(frame:IsShown(), "hidden after the fade-out")
+        near(frame:GetAlpha(), 1, "the resting alpha put back")
+    end)
+end)
+
+test("in the interruptible-only mode the cast bar of an uninterruptible cast stays at 0 through the fade-in", function()
+    -- red under: the bar's fader without its setAlpha writer (Castbar_Frame.lua EnsureFrame)
+    live(function(inst, W, p)
+        local CB = inst.NS:GetModule("Castbar")
+        local bar = CB:GetInstance("target")
+        CB:EnsureFrame(bar)
+        local frame = bar.frame
+        inst.NS.Fade.HideNow(bar.fader, frame)   -- the enable left the unlocked preview up
+        p.locked, p.visibility = true, "target_casting_interruptible"
+        casting(inst.mocks, true)
+        inst.NS.Fade.Show(bar.fader, frame)
+        W.FadeStep(0.1)
+        near(frame:GetAlpha(), 0, "masked at every step")
+        W.FadeFinish()
+        near(frame:GetAlpha(), 0, "and at the end")
+        assertNil(bar.fader:IsFading())
+    end)
+end)

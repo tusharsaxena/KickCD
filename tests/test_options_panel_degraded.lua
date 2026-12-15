@@ -44,16 +44,20 @@ test("with LibKa0s absent the schema loads complete BAR the composed blocks", fu
     assertNil(degraded.mocks.LibStub("LibKa0s-Options-1.0", true),
         "sanity: the degraded load must not have the major")
 
+    -- The Window tab's three fade rows (O.FadeRows, LibKa0s#98) are composed too, but carry no
+    -- `order`: their fingerprint is the `window` section settings/General.lua stamps on them, which
+    -- no hand-written row uses. The stub's FadeRows answers no rows.
+    local function isComposed(row) return row.order ~= nil or row.section == "window" end
     local composed, hostDeclared = 0, 0
     for _, row in ipairs(full.NS.Settings.Schema) do
-        if row.order ~= nil then composed = composed + 1 else hostDeclared = hostDeclared + 1 end
+        if isComposed(row) then composed = composed + 1 else hostDeclared = hostDeclared + 1 end
     end
     assertTrue(composed > 0, "sanity: this addon must actually compose something")
 
     assertEqual(#degraded.NS.Settings.Schema, hostDeclared,
         "the degraded load must register every row the HOST declares")
     for _, row in ipairs(degraded.NS.Settings.Schema) do
-        assertNil(row.order,
+        assertTrue(not isComposed(row),
             "a composed row survived the library's absence: " .. tostring(row.path))
     end
     assertEqual(#full.NS.Settings.Schema - #degraded.NS.Settings.Schema, composed,
@@ -192,7 +196,7 @@ end)
 --
 -- red under: dropping `untabbedSkipRender` from General's RenderTabbedSchema, or
 -- a row of the group losing its skipRender.
-test("the General page draws Master controls, the Simulator and Skin tabs, with no empty Units tab", function()
+test("the General page draws Master controls, the Simulator, Window and Skin tabs, with no empty Units tab", function()
     local inst = T.load(true, true)
     local iH = inst.NS.Settings.Helpers
     local ctx = iH.__panelFor("general")
@@ -201,8 +205,9 @@ test("the General page draws Master controls, the Simulator and Skin tabs, with 
     iH.RefreshPanel(ctx, true)
     local buttons = (ctx.__tabLayout or {}).buttons or {}
     -- The Skin tab (skinning-§3) is the stub's AppearanceTab entry here: inert, but on the strip,
-    -- after Master controls and the Simulator tab (R3-SIM-KC), and last (settings rework 2026-12-09).
-    assertEqual(#buttons, 3, "three tabs on the General page")
+    -- after Master controls, the Simulator tab (R3-SIM-KC) and the Window tab (LibKa0s#98), and
+    -- last (settings rework 2026-12-09).
+    assertEqual(#buttons, 4, "four tabs on the General page")
     assertEqual(ctx.activeTab, iH.MASTER_GROUP, "and the first is Master controls")
 end)
 

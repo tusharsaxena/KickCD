@@ -705,8 +705,9 @@ end)
 -- buttons' labels, which is what the player sees.
 --
 -- red under: the sim.stepDelay row declared after the skin rows in settings/General.lua again,
--- which draws Master controls | Skin | Simulator.
-test("the General page's strip reads Master controls, Simulator, Skin, with Skin last", function()
+-- which draws Master controls | Skin | Simulator; or the Window tab's fade rows (LibKa0s#98)
+-- declared after the skin rows, which draws Skin before Window.
+test("the General page's strip reads Master controls, Simulator, Window, Skin, with Skin last", function()
     local inst = T.load(true, true)
     local iH = inst.NS.Settings.Helpers
     local ctx = iH.__panelFor("general")
@@ -717,7 +718,7 @@ test("the General page's strip reads Master controls, Simulator, Skin, with Skin
     for i, b in ipairs((ctx.__tabLayout or {}).buttons or {}) do
         got[i] = tostring(b.__ka0sTabTipLabel)
     end
-    assertEqual(table.concat(got, " | "), "Master controls | Simulator | Skin")
+    assertEqual(table.concat(got, " | "), "Master controls | Simulator | Window | Skin")
 end)
 
 -- ── the reader, and the stored FALSE it must not fold away ──────────────────

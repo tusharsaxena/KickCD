@@ -1422,6 +1422,19 @@ Total.
 - an empty grid announcement drops the cached primary icon and anchors to the grid frame
 - a focus grid announcement never touches the target bar's cache
 
+### test_fade.lua (10)
+
+- the Window tab carries the library's three fade rows at general.*, defaults on, 0.2 s, 0.2 s
+- the owner's fade config is the live profile's Window tab, for KickCD's displays and the library's windows
+- the icon grid fades in to its Master alpha and out to hidden
+- a show during the grid's fade-out reverses it, and the grid is never hidden
+- 0 s and the switch off show and hide the grid at once
+- the Master alpha holds after a visibility refresh
+- in the interruptible-only mode an uninterruptible cast's icons stay at 0 through the fade-in
+- in the interruptible-only mode an interruptible cast fades in, and the cast's end hides at once
+- the cast bar fades in, fades out to hidden, and a show mid-fade reverses it
+- in the interruptible-only mode the cast bar of an uninterruptible cast stays at 0 through the fade-in
+
 ### test_castbar_skin.lua (49)
 
 - StructureSignature is stable for identical inputs
@@ -1779,7 +1792,7 @@ Total.
 - libs/LibKa0s/Options.lua takes no locale override, so none can be mis-passed
 - OptionsSetup: the Options descriptor is told the FOLDER name, and `info` is declared iff an IdList draws it
 - General's Reset all settings tooltip says it is the same act as Profiles -> Reset Profile
-- the General page's strip reads Master controls, Simulator, Skin, with Skin last
+- the General page's strip reads Master controls, Simulator, Window, Skin, with Skin last
 - the panel's schema reader hands back a stored FALSE as false, not nil
 - the landing page is drawn by the library's BuildLandingPage, logo and commands
 
@@ -1790,7 +1803,7 @@ Total.
 - the degraded stub keeps the global reset real
 - the degraded stub opens no panel and says so once
 - the linked-Focus note is plain text naming the band's Link to Target
-- the General page draws Master controls, the Simulator and Skin tabs, with no empty Units tab
+- the General page draws Master controls, the Simulator, Window and Skin tabs, with no empty Units tab
 - a linked Focus page draws the full strip and only the link note, plus its alwaysPerUnit rows
 - the Units band is one row: picker and enable, plus link and copy for Focus
 - the band's acts carry each row's label and body, and the copy act its own
@@ -2502,6 +2515,7 @@ Total.
 | test_castbar.lua | 8 |
 | test_castbar_helpers.lua | 33 |
 | test_castbar_frame.lua | 61 |
+| test_fade.lua | 10 |
 | test_castbar_skin.lua | 49 |
 | test_castbar_debug.lua | 19 |
 | test_debug_secrets.lua | 8 |
@@ -2559,4 +2573,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2049** |
+| **Total** | **2059** |

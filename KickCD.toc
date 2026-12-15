@@ -80,6 +80,9 @@ core\CoreSetup.lua
 # NS.Skin, which every module that builds a frame reads. Below core\CoreSetup.lua for
 # NS.Util.print and above every frame-building file; settings\General.lua reads its value tables.
 core\SkinSetup.lua
+# The LibKa0s fade seam (LibKa0s#98): NS.Fade, which modules\IconGrid.lua and modules\Castbar.lua
+# attach their faders through. Above the # Modules block; it resolves NS.db at call time only.
+core\FadeSetup.lua
 # Conventional position: defines nothing another file reads at load; the recorders
 # NS.RegisterEventList and Util.NewUnitCastFilter call are reached at runtime.
 core\Events.lua

@@ -171,6 +171,17 @@ is the General page's Simulator tab (`settings/General.lua`), with `modules/Sim.
 step, so a change lands from the next one. Its section, `sim`, is one no module reacts to. Adding it
 moved no stored path and needed no step: AceDB merges the declared default into every profile.
 
+## `general.*` — the fade (General > Window)
+
+`general.fade` (bool, default true), `general.fadeIn` and `general.fadeOut` (seconds, 0 to 1 in 0.05
+steps, default 0.2; 0 is no fade) are the Window tab's three rows, emitted by the library's
+`O.FadeRows{ base = "general" }` (LibKa0s v1.134.0, LibKa0s#98) with its labels, ranges and defaults.
+`core/FadeSetup.lua` registers the profile's `general` table as the owner's fade config
+(`W.RegisterFade("KickCD", fn)`), and the library reads it at every show and hide of the icon grids,
+the cast bars and its own windows, so a write needs no onChange. Their section, `window`, is one no
+module reacts to. Profile-scoped and additive: AceDB merges the declared defaults into every
+profile, so no schema step and no migration.
+
 ## Spell list lifecycle
 
 `spells` is seeded once on first profile creation by `Database:BuildSpells` (on WoW Forever by absent key instead: see below), which deep-copies `NS.DefaultSpells` and appends the player's racial cast-stopper. Subsequent edits are user-owned; the seeder is idempotent on populated profiles.
