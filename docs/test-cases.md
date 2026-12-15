@@ -1422,7 +1422,7 @@ Total.
 - an empty grid announcement drops the cached primary icon and anchors to the grid frame
 - a focus grid announcement never touches the target bar's cache
 
-### test_fade.lua (10)
+### test_fade.lua (14)
 
 - the Window tab carries the library's three fade rows at general.*, defaults on, 0.2 s, 0.2 s
 - the owner's fade config is the live profile's Window tab, for KickCD's displays and the library's windows
@@ -1434,6 +1434,10 @@ Total.
 - in the interruptible-only mode an interruptible cast fades in, and the cast's end hides at once
 - the cast bar fades in, fades out to hidden, and a show mid-fade reverses it
 - in the interruptible-only mode the cast bar of an uninterruptible cast stays at 0 through the fade-in
+- a cast's start fades the locked cast bar in
+- locking an idle unlocked cast bar fades its preview out
+- a unit switched off fades its grid and its cast bar out
+- a stand-down hides the grid and the cast bar at once and leaves no fade running
 
 ### test_castbar_skin.lua (49)
 
@@ -2515,7 +2519,7 @@ Total.
 | test_castbar.lua | 8 |
 | test_castbar_helpers.lua | 33 |
 | test_castbar_frame.lua | 61 |
-| test_fade.lua | 10 |
+| test_fade.lua | 14 |
 | test_castbar_skin.lua | 49 |
 | test_castbar_debug.lua | 19 |
 | test_debug_secrets.lua | 8 |
@@ -2573,4 +2577,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2059** |
+| **Total** | **2063** |

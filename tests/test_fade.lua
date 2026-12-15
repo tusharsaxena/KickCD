@@ -286,3 +286,96 @@ test("in the interruptible-only mode the cast bar of an uninterruptible cast sta
         assertNil(bar.fader:IsFading())
     end)
 end)
+
+-- ── every routed site (FF-REV: each would survive a plain Show / Hide without these) ──────────
+
+local function castRecord(notInterruptible)
+    return {
+        name = "Chaos Bolt", texture = "tex", spellID = 116858,
+        notInterruptible = notInterruptible == true, isChannel = false,
+        duration = {
+            GetTotalDuration     = function() return 3 end,
+            GetElapsedDuration   = function() return 1 end,
+            GetRemainingDuration = function() return 2 end,
+        },
+    }
+end
+
+test("a cast's start fades the locked cast bar in", function()
+    -- red under: inst.frame:Show() in Castbar:Start instead of Fade.Show
+    live(function(inst, W, p)
+        local CB = inst.NS:GetModule("Castbar")
+        local bar = CB:GetInstance("target")
+        CB:EnsureFrame(bar)
+        p.locked, p.visibility = true, "always"
+        inst.NS.Fade.HideNow(bar.fader, bar.frame)
+        CB:Start(bar, castRecord(false))
+        assertTrue(bar.frame:IsShown(), "the bar is up at once")
+        assertEqual(bar.fader:IsFading(), "in", "and fades in")
+        W.FadeFinish()
+        near(bar.frame:GetAlpha(), 1, "at its resting alpha")
+    end)
+end)
+
+test("locking an idle unlocked cast bar fades its preview out", function()
+    -- red under: frame:Hide() in Castbar:ApplyLock instead of Castbar.HideBar
+    live(function(inst, W, p)
+        local CB = inst.NS:GetModule("Castbar")
+        local bar = CB:GetInstance("target")
+        CB:EnsureFrame(bar)
+        p.locked, p.visibility = false, "always"
+        CB:ShowPreview(bar)
+        W.FadeFinish()
+        assertTrue(bar.frame:IsShown(), "sanity: the unlocked preview is up")
+        p.locked = true
+        CB:ApplyLock(bar)
+        assertEqual(bar.fader:IsFading(), "out", "the lock fades the preview out")
+        assertTrue(bar.frame:IsShown(), "still up while it fades")
+        W.FadeFinish()
+        assertFalse(bar.frame:IsShown(), "hidden at the end")
+    end)
+end)
+
+test("a unit switched off fades its grid and its cast bar out", function()
+    -- red under: inst.grid:Hide() in IconGrid:DisableUnit, or a plain frame:Hide() in
+    -- Castbar:DisableUnit, instead of the fader
+    live(function(inst, W, p)
+        local NS = inst.NS
+        local IconGrid, CB = NS:GetModule("IconGrid"), NS:GetModule("Castbar")
+        local gi, bar = IconGrid:GetInstance("target"), CB:GetInstance("target")
+        CB:EnsureFrame(bar)
+        p.locked, p.visibility, p.alpha = true, "always", 1
+        IconGrid:RefreshVisibility(gi)
+        CB:Start(bar, castRecord(false))
+        W.FadeFinish()
+        assertTrue(gi.grid:IsShown() and bar.frame:IsShown(), "sanity: both up")
+
+        IconGrid:DisableUnit("target")
+        CB:DisableUnit("target")
+        assertEqual(gi.fader:IsFading(), "out", "the grid fades out")
+        assertEqual(bar.fader:IsFading(), "out", "the cast bar fades out")
+        assertTrue(gi.grid:IsShown() and bar.frame:IsShown(), "both still up while they fade")
+        W.FadeFinish()
+        assertFalse(gi.grid:IsShown(), "the grid hidden at the end")
+        assertFalse(bar.frame:IsShown(), "the cast bar hidden at the end")
+    end)
+end)
+
+test("a stand-down hides the grid and the cast bar at once and leaves no fade running", function()
+    -- red under: Fade.Hide instead of Fade.HideNow in IconGrid:Suspend or Castbar:Suspend
+    live(function(inst, W, p)
+        local NS = inst.NS
+        local IconGrid, CB = NS:GetModule("IconGrid"), NS:GetModule("Castbar")
+        local gi, bar = IconGrid:GetInstance("target"), CB:GetInstance("target")
+        CB:EnsureFrame(bar)
+        p.locked, p.visibility, p.alpha = true, "always", 1
+        IconGrid:RefreshVisibility(gi)
+        CB:Start(bar, castRecord(false))
+        W.FadeStep(0.1)   -- both mid fade-in
+        IconGrid:Suspend()
+        CB:Suspend()
+        assertEqual(W.FadeActive(), 0, "no fade runs while stood down")
+        assertFalse(gi.grid:IsShown(), "the grid hidden at once")
+        assertFalse(bar.frame:IsShown(), "the cast bar hidden at once")
+    end)
+end)
