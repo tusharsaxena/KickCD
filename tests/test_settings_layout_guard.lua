@@ -14,6 +14,8 @@
 -- LibKa0s v1.85.0 (FS-KC-FLIP of the 2026-11-01 full skinning run) added the fifteen color and shadow
 -- companions per unit and moved the font and bar texture picks' defaults to the Ka0s picks.
 -- R3-SIM-KC (the 2026-11-02 smoke round 3) added sim.stepDelay, the simulator's step delay.
+-- FF-2 (the 2026-12-15 fade run, LibKa0s#98) added the Window tab's general.fade, general.fadeIn
+-- and general.fadeOut.
 
 local T = _G.KICKCD_TEST
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
@@ -51,6 +53,9 @@ end
 local PIN = {
     "alpha number 1 0 1 0.050000000000000003",
     "enabled bool true nil nil nil",
+    "general.fade bool true nil nil nil",
+    "general.fadeIn number 0.20000000000000001 0 1 0.050000000000000003",
+    "general.fadeOut number 0.20000000000000001 0 1 0.050000000000000003",
     "global.minimap.shown bool true nil nil nil",
     "locked bool false nil nil nil",
     "scale number 1 0.5 2 0.050000000000000003",

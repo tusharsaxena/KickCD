@@ -1028,8 +1028,8 @@ L["The unit's identity label: what it says, where it sits and its font."] =
     "The unit's identity label: what it says, where it sits and its font."
 L["Restore every tab of the entry selected on the left, for the unit in the band, to its defaults. The other unit keeps its own. The band's Enable this unit and Link to Target are reset by the General page's Defaults."] =
     "Restore every tab of the entry selected on the left, for the unit in the band, to its defaults. The other unit keeps its own. The band's Enable this unit and Link to Target are reset by the General page's Defaults."
-L["Restore the Master controls and Simulator tabs to their defaults. It also resets both units' Enable this unit and Focus's Link to Target, which sit in the Units page's band."] =
-    "Restore the Master controls and Simulator tabs to their defaults. It also resets both units' Enable this unit and Focus's Link to Target, which sit in the Units page's band."
+L["Restore the Master controls, Simulator and Window tabs to their defaults. It also resets both units' Enable this unit and Focus's Link to Target, which sit in the Units page's band."] =
+    "Restore the Master controls, Simulator and Window tabs to their defaults. It also resets both units' Enable this unit and Focus's Link to Target, which sit in the Units page's band."
 
 -- The skin (core/SkinSetup.lua, settings/General.lua's Skin tab rows; skinning-§2, §3)
 L["Ka0s skins"]                  = "Ka0s skins"

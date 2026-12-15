@@ -423,6 +423,13 @@ local DEFAULT_PROFILE = {
     -- Simulator tab draws it; modules/Sim.lua reads it at each step.
     sim = { stepDelay = 1 },
 
+    -- The fade (LibKa0s#98; the General page's Window tab, O.FadeRows{ base = "general" }): the
+    -- icon grids, the cast bars and the library's own windows fade in on show and out on hide. On,
+    -- 0.2 s each way, the library's FADE_DEFAULTS; 0 s is no fade. Read by the library at every
+    -- show and hide through core/FadeSetup.lua's registration. Additive: AceDB fills the table on
+    -- every existing profile, so no schema step.
+    general = { fade = true, fadeIn = 0.2, fadeOut = 0.2 },
+
     -- Per-unit widgets. Appearance (icons/castbar) is duplicated per unit;
     -- Focus defaults to link=true so it mirrors Target's appearance live
     -- (NS.Units resolves the link). enabled/anchors/label.text stay per-unit

@@ -283,6 +283,7 @@ local SUITES = {
     "test_castbar",
     "test_castbar_helpers",
     "test_castbar_frame",
+    "test_fade",
     "test_castbar_skin",
     "test_castbar_debug",
     "test_debug_secrets",

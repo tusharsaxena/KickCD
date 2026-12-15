@@ -41,6 +41,9 @@ local SECTIONS = {
     -- The simulator's pace (R3-SIM-KC): a section no module reacts to, because modules/Sim.lua
     -- reads sim.stepDelay at each step.
     sim = true,
+    -- The Window tab's three fade rows (LibKa0s#98, settings/General.lua): a section no module
+    -- reacts to, because the library reads general.fade / fadeIn / fadeOut at every show and hide.
+    window = true,
 }
 
 test("Settings.Schema is assembled from the settings/* files", function()
@@ -275,9 +278,10 @@ end)
 -- KC-03 (the 2026-10-29 skinning rollout) adds one "Use the skin's ..." companion after each HUD
 -- media block: Icons > Appearance and Annotations one each, Cast bar > Text one, each state two
 -- (the bar texture's and the border's), Text label > Font one. Simulator precedes Appearance, so Skin
--- is the strip's last tab (skinning-§3; settings rework 2026-12-09, D1).
+-- is the strip's last tab (skinning-§3; settings rework 2026-12-09, D1). The Window tab's three fade
+-- rows (O.FadeRows, LibKa0s#98) sit between them.
 local STRIP = {
-    general = { { "Master controls", 8 }, { "Units", 3 }, { "Simulator", 1 }, { "Appearance", 8 } },
+    general = { { "Master controls", 8 }, { "Units", 3 }, { "Simulator", 1 }, { "Window", 3 }, { "Appearance", 8 } },
     icons   = {
         { "Size and layout", 10 }, { "Appearance", 12 }, { "Annotations", 14 },
         { "Ready glow", 36 },
@@ -1022,6 +1026,8 @@ local TAB_SINGLE_SUBJECT = {
             .. "rows carry no subgroup.",
         ["Simulator"] = "the simulator's pace (R3-SIM-KC): one slider, sim.stepDelay, so the tab "
             .. "label names it and no heading repeats it.",
+        ["Window"] = "the fade (LibKa0s#98): the library's three O.FadeRows rows, one subject, so "
+            .. "the rows carry no subgroup.",
     },
     castbar = {
         ["General"] = "what the bar IS: enabled, orientation, growth, spark. The size rows, the "

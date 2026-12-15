@@ -25,6 +25,8 @@ local IconGrid = NS:GetModule("IconGrid")
 local instances       = IconGrid._instances
 local instanceCasting = IconGrid.InstanceCasting
 local isEnabled       = IconGrid.MasterEnabled
+-- The fade seam (core/FadeSetup.lua, LibKa0s#98), loaded before modules/.
+local Fade            = NS.Fade
 
 -- Resolve the addon-wide "General visibility" setting. Defaults to
 -- "always" if the field is missing. Both this module and
@@ -79,27 +81,45 @@ local function shouldBeVisible(inst)
     return true  -- "always"
 end
 
--- For the "target_casting_interruptible" mode, drive the grid frame's
--- alpha through SetAlphaFromBoolean(notInterruptible, 0, 1) so that an
--- in-progress cast on the unit only shows the icons when the cast is
--- interruptible. The flag is the 12.0 secret-tainted notInterruptible,
--- handed verbatim to a C-side method that accepts secrets — never read
--- in Lua. For all other modes (and while unlocked, where the user is
--- repositioning and needs to see the grid regardless) the grid runs at
--- alpha=1 (children carry their own alphas).
-local function ApplyInterruptibilityMask(inst)
+-- The grid's resting alpha: the Master alpha row (`alpha`, General > Master controls), which
+-- IconGrid:ApplyGeneral also writes. The fader's spec.alpha (IconGrid:EnsureGrid), so a fade-in
+-- ends at it.
+local function masterAlpha()
+    local profile = NS.db and NS.db.profile
+    return (profile and profile.alpha) or 1
+end
+IconGrid.MasterAlpha = masterAlpha
+
+-- Write the grid's alpha `a`. For the "target_casting_interruptible" mode, while locked
+-- (Fade.Masked), through SetAlphaFromBoolean(notInterruptible, 0, a) so that an in-progress cast on
+-- the unit only shows the icons when the cast is interruptible. The flag is the 12.0
+-- secret-tainted notInterruptible, handed verbatim to a C-side method that accepts secrets — never
+-- read in Lua. For all other modes (and while unlocked, where the user is repositioning and needs
+-- to see the grid regardless), or with no hostile cast to mask by, a plain SetAlpha(a); children
+-- carry their own alphas and multiply with it.
+--
+-- It is ALSO the grid fader's alpha writer (core/FadeSetup.lua, `spec.setAlpha`): every step of a
+-- fade-in re-applies the mask at the step's alpha from the cast's live flag, so an uninterruptible
+-- cast's icons stay at 0 for the whole ramp.
+local function writeAlpha(inst, a)
     local grid = inst.grid
     if not grid then return end
-    local profile = NS.db and NS.db.profile
-    local unlocked = profile and profile.locked == false
-    local mode = visibilityMode()
-    if not unlocked
-       and mode == "target_casting_interruptible"
+    if Fade.Masked()
        and NS.State.ApplyInterruptibleAlpha
-       and NS.State.ApplyInterruptibleAlpha(grid, inst.unit, 1) then
+       and NS.State.ApplyInterruptibleAlpha(grid, inst.unit, a) then
         return
     end
-    grid:SetAlpha(1)
+    grid:SetAlpha(a)
+end
+IconGrid._WriteAlpha = writeAlpha
+
+-- The grid at its resting alpha, the Master alpha, masked as above. It used to write 1 here, which
+-- put back full opacity over ApplyGeneral's Master alpha on every refresh (FF-2). A fade under way
+-- owns the alpha until it ends: the fader's own steps write it, mask included, and a write here
+-- would flash the grid at full alpha for a frame.
+local function ApplyInterruptibilityMask(inst)
+    if not inst.grid or Fade.Fading(inst.fader) then return end
+    writeAlpha(inst, masterAlpha())
 end
 
 --- Apply the visibility decision (shouldBeVisible) to the grid frame.
@@ -122,11 +142,16 @@ function IconGrid:RefreshVisibility(inst)
             tostring(visibilityMode()), show and "shown" or "hidden")
     end
     inst.lastVisible = show
+    -- Through the fader (core/FadeSetup.lua, LibKa0s#98): a show fades in, a hide fades out, and a
+    -- show during a fade-out reverses it. In the secret-mask mode the hide is immediate (HideNow):
+    -- it follows the cast's end, when no flag is left to mask a fade-out by.
     if show then
-        grid:Show()
+        Fade.Show(inst.fader, grid)
         ApplyInterruptibilityMask(inst)
+    elseif Fade.Masked() then
+        Fade.HideNow(inst.fader, grid)
     else
-        grid:Hide()
+        Fade.Hide(inst.fader, grid)
     end
     if __t0 then Perf.Note("visibility", debugprofilestop() - __t0) end
 end

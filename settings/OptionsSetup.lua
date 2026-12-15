@@ -443,6 +443,10 @@ if not lib then
     -- AppearanceRows answers nil, as the live one does when it cannot draw.
     Helpers.AppearanceTab  = function() return { key = "Appearance", label = "Skin", render = function() end } end
     Helpers.AppearanceRows = function() return nil end
+    -- The Window tab's fade rows (LibKa0s v1.134.0, OptionsAppearance minor 9, LibKa0s#98). With no
+    -- library there is no fader to configure, so FadeRows answers an empty row list: the tab
+    -- declares nothing and the concatenation that builds its rows stays a plain list.
+    Helpers.FadeRows       = function() return {} end
     -- The first-run skin picker (LibKa0s v1.79.0, OptionsSkinPicker minor 1). Without the library
     -- there is no skin to pick: SkinPicker draws nothing and answers nil (never the live one's
     -- second value, "queued": there is no queue), and HideSkinPicker is a no-op.

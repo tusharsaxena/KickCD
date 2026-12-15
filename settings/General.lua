@@ -1,9 +1,10 @@
 -- settings/General.lua
 --
--- General canvas panel. THREE tabs, in strip order: Master controls, Simulator (the one
--- sim.stepDelay slider, R3-SIM-KC), then Skin (skinning-§3, the library's O.AppearanceTab, keyed
--- "Appearance" and labeled "Skin"; last, as the page has no Keybindings tab). The strip follows
--- each group's first declared row, so the Simulator row is declared ahead of the skin rows.
+-- General canvas panel. FOUR tabs, in strip order: Master controls, Simulator (the one
+-- sim.stepDelay slider, R3-SIM-KC), Window (the library's three fade rows, O.FadeRows, LibKa0s#98),
+-- then Skin (skinning-§3, the library's O.AppearanceTab, keyed "Appearance" and labeled "Skin";
+-- last, as the page has no Keybindings tab). The strip follows each group's first declared row,
+-- so the Simulator and Window rows are declared ahead of the skin rows.
 -- The per-unit rows filed under the `Units` group below are skipRender and drawn
 -- by the Units page's band instead (KIC-L01/L02, item 020), so that group is no
 -- tab here (RenderTabbedSchema's untabbedSkipRender).
@@ -296,6 +297,20 @@ add{
     validate = function(v) return NS.SimHost.ValidStepDelay(v) end,
 }
 
+-- ── The Window tab (LibKa0s#98) ───────────────────────────────────────────
+--
+-- The library's three rows, O.FadeRows (OptionsAppearance minor 9): "Fade windows and displays",
+-- "Fade-in duration (s)" and "Fade-out duration (s)", 0 to 1 s in 0.05 s steps, 0 = no fade, the
+-- sliders disabled while the fade is off. Their words, ranges and defaults are the library's; the
+-- paths are `general.fade`, `general.fadeIn` and `general.fadeOut` (defaults/Profile.lua), which
+-- core/FadeSetup.lua registers as the owner's fade config, so the library reads them at every show
+-- and hide and a write needs no onChange. The group is the library's "Window". Declared after the
+-- Simulator row and before the skin rows, so the strip reads Master controls | Simulator | Window
+-- | Skin (options-ui: Window after the addon's own General tabs, before Skin). Its own section,
+-- `window`, which no module listens for. On the degraded path the stub answers no rows and the
+-- tab is not drawn.
+H.AddComposed(H.FadeRows{ base = "general" }, { panel = "general", section = "window" })
+
 -- ── The Skin tab (skinning-§3) ─────────────────────────────────────────────
 --
 -- The library's own entry (O.AppearanceTab): the skin source, the nine skins, Font and texture,
@@ -409,7 +424,7 @@ local function Build(mainCategory)
         -- disclosure: the three rows the Units page's band draws keep their
         -- `panel = "general"` stamp, so this button resets them (settings/Grid.lua
         -- carries the other half).
-        defaultsTooltip = L["Restore the Master controls and Simulator tabs to their defaults. It also resets both units' Enable this unit and Focus's Link to Target, which sit in the Units page's band."],
+        defaultsTooltip = L["Restore the Master controls, Simulator and Window tabs to their defaults. It also resets both units' Enable this unit and Focus's Link to Target, which sit in the Units page's band."],
     })
     -- Parked, not wired: the Defaults button doesn't exist until the
     -- panel's first OnShow (H.EnsureDefaultsButton).

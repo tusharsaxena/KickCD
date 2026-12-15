@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-2049%2F2049_passing-green)
+![Tests](https://img.shields.io/badge/Tests-2063%2F2063_passing-green)
 
 ![KickCD: Is this cast worth a kick?](https://media.forgecdn.net/attachments/2385/91/kickcd-showcase-gif.gif)
 
@@ -107,6 +107,10 @@ Each tab sets the bar's look for that kind of cast, in four blocks: Fill, Spell 
 #### Icon grid layout (Units → Icons → Size and layout)
 
 The primary anchor sets where the block of secondary icons sits relative to the main icon. The grow direction sets the order they fill in, and Rows × Cols sets how many fit. Any anchor works with any grow direction.
+
+#### Fading (General → Window)
+
+The icon grids and cast bars fade in when they appear and fade out when they go, and so do the debug console, the simulator's step panel and the copy windows. **Fade windows and displays** turns it on or off, and the two sliders set how long each way takes, from 0 to 1 second (0.2 to start with; 0 means no fade). A grid fades in to your Master alpha, not past it. With General visibility on the interruptible-spell choice, a cast you can't interrupt still never shows, even mid-fade, and a set disappears at once when its cast ends.
 
 #### Skins (General → Skin)
 

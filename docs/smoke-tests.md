@@ -36,6 +36,7 @@ check in the WoW Forever theme names its client (`Client: Retail.`, `Client: WoW
 | DIAG-1 – 50 | Debug and diagnostics | both | `/kcd debug` subcommands, the report verbs in the console with one chat pointer, the traces, the console and its chrome, the perf panel, `/kcd diagnostics`, resizing the console, copy window and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own Slash and Lifecycle lines, state lines at enable, Clear re-arming the gates, the interrupt dump's secret sentinel, no line under any window title, the library windows' header band, their settings marks opening KickCD's panel, the perf report's client line |
 | DEGRADED-1 – 17 | Library-absent install | both | `libs/LibKa0s` renamed aside: fallbacks, refusals, the shared cause clause, restore, plain sub-help rows, the interrupt dump's sentinel, the HUD on its stored picks, the reports in chat |
 | SKIN-1 – 50 | Skins | both | The skinning rollout: Ka0s Default's one HUD change (O2), the one-time reset per profile, the Skin tab, each skin live on the HUD, the "Use the skin's ..." boxes, the settings pages and tool surfaces on the skin, the font and texture overrides, Ignore fonts (the HUD included), EllesmereUI on and off, the copy, profiles, combat, the first-run skin picker and its preview, Apply, gear, stand-down, combat and cross-addon queue, then LibKa0s v1.82.0: the Font outline, From skin flags and their one-time step, `/kcd skin`, HUD and window width parity, picked HUD fonts kept off the skin, a stored pick of the deleted Friz, the skin list closing on an outside press, the Spells page's icons cropped and edged, the round 6 picker copy and its unlock eye, the Font shadow row following its skin box, the charges badge's shadow |
+| FADE-1 – 10 | [Fade](#fade) | both | The General page's Window tab, the icon grids and cast bars fading in and out, a reversal by a second toggle, 0 s and the switch off, the interruptible-only mode's mask, the library's windows on KickCD's settings, a stand-down |
 | LAYER-1 – 9 | Frame layering | both | Icon text over the swipe, border and glow, the cast bar's spark and text over its border, the cast bar over its grid, the label over the bar it is attached to, the drag strips on top (7 retired with the sim strip), the tool windows raising on click, the icon tooltip |
 | LOC-1 – 7 | Non-English client | both | Spec seeding and resolution on a non-English client, the spec-key upgrade, the cast-bar name cap counted in characters |
 | FOREVER-1 – 16 | [WoW Forever](#wow-forever) | WoW Forever | The port on the WoW Forever client: the install and its listing, the class lists, casts and the interrupt flag, focus, ranks and Feral Charge, the global cooldown, the absences (the Cooldown Manager gate, empowered casts, charges, Mythic+), the simulator, the probe session, the `both` checks on Forever, then the Retail regression checks (ruling R8) and the Retail-only features still present |
@@ -71,6 +72,7 @@ check in the WoW Forever theme names its client (`Client: Retail.`, `Client: WoW
 
 Which checks to run for a partial change:
 
+- **The fade, or `core/FadeSetup.lua`, or a show or hide of a grid or cast bar:** FADE-1 – 10.
 - **Border dropdown, or `settings/OptionsSetup.lua`'s live wiring:** PANEL-19, PANEL-23, PANEL-30 and
   PANEL-39.
 - **LibKa0s re-vendor, or a seam file** (`core/CoreSetup.lua`, `core/DebugLogSetup.lua`,
@@ -367,8 +369,8 @@ you had before the update is still yours.
   icon prune); this only proves nothing broke. `tests/test_options_panel.lua` pins the field and
   that `info` is declared exactly when an `O.IdList` is drawn. `/kcd debug off`. Result: pass (owner-marked 2026-10-10)
 
-- **PANEL-31. General after item 020.** Open General → three tabs, in this order: `Master controls`,
-  `Simulator` (SIM-15) and `Skin` (SKIN-4), Skin last, and no `Units` tab. Hover Defaults → it says it restores the Master controls and Simulator tabs and also resets both units'
+- **PANEL-31. General after item 020.** Open General → four tabs, in this order: `Master controls`,
+  `Simulator` (SIM-15), `Window` (FADE-1) and `Skin` (SKIN-4), Skin last, and no `Units` tab. Hover Defaults → it says it restores the Master controls, Simulator and Window tabs and also resets both units'
   *Enable this unit* and Focus's *Link to Target*, which sit in the Units page's band. Hover General
   visibility → *"When KickCD's displays (icon grids, cast bars and labels) are shown. Enable KickCD
   still wins: off hides everything."*; its list reads `Always`, `In combat`, `When the tracked unit is
@@ -376,7 +378,8 @@ you had before the update is still yours.
   library's unlocked-is-the-preview sentence (*"... this is the addon's test mode."*). Set General
   visibility to a non-default value, `/reload` → still set (`/kcd get visibility`). (Amended by
   KC-05, 2026-10-29: the Skin tab.) Rewritten by the settings rework 2026-12-09 (D1, Simulator ahead
-  of Skin): the 2026-10-30 pass covered the two-tab strip. Result: pass (owner-marked 2026-12-10)
+  of Skin): the 2026-10-30 pass covered the two-tab strip. Amended by FF-2 (2026-12-15, LibKa0s#98:
+  the Window tab and the Defaults tooltip); the 2026-12-10 pass covered the three-tab strip. Result:
 - **PANEL-32. The Units page's band.** The tree reads **General · Units · Spells · Profiles** (no
   *Grid*). Open Units with Target in the band → one row: `[Unit] [Enable this unit]`, the enable at the
   same height as the picker's control. Pick Focus → `[Unit] [Enable this unit] [Link to Target] [Copy
@@ -1848,7 +1851,7 @@ after each check. Every check also fails on a Lua error or a taint warning.
   → every **Use the skin's ...** box on Units > Icons, Cast bar and Text label is ticked for both
   units, and the HUD looks as SKIN-1 describes. Untick one, then Profiles → Reset Profile → ticked
   again. Delete `SkinNew`. Result: pass (owner-marked 2026-10-30)
-- **SKIN-4. The Skin tab (KC-01).** General → the strip reads `Master controls | Simulator | Skin`, Skin last
+- **SKIN-4. The Skin tab (KC-01).** General → the strip reads `Master controls | Simulator | Window | Skin`, Skin last
   (there is no Keybindings tab). Skin shows a **Skin source** heading over *Ka0s skins* (on) and
   *EllesmereUI* (disabled with a line saying why, unless EllesmereUI is loaded and can skin this
   addon), a **Look** heading over the nine skins three to a line, each with its color swatches, a
@@ -1858,7 +1861,7 @@ after each check. Every check also fails on a Lua error or a taint warning.
   prints `obsidian`. `/kcd set skin.skin nosuchskin` is refused and nothing moves; `/kcd set skin.skin
   ka0s` → back to Ka0s Default, and the tab shows it. General → **Defaults** → Master controls reset,
   the skin untouched. Re-opened for LibKa0s v1.83.0 (KC-F01): the rows read *Skin's default (X)*.
-  Result: Owner reported pass, 2026-10-31
+  Amended by FF-2 (2026-12-15, LibKa0s#98: the Window tab joins the strip before Skin); the earlier pass covered the strip without it. Result:
 - **SKIN-5. Each skin, live, on the HUD (KC-03).** `/kcd unlock` with both units enabled, Focus
   unlinked, then pick each skin in turn: Obsidian, Azeroth, Glass, High Contrast, Ember, WoW Default,
   WoW Midnight, WoW Forever, then Ka0s Default again → with **no reload** every grid, cast bar and
@@ -2192,6 +2195,60 @@ after each check. Every check also fails on a Lua error or a taint warning.
   → gone on both with no reload. Fail: the badge keeping a shadow on Ka0s Default, or a badge and
   countdown that disagree under any skin. Result: pass (owner, 2026-11-24)
 
+## FADE
+
+The fade (LibKa0s#98; FF-2 of Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/`,
+LibKa0s v1.134.0). KickCD's icon grids and cast bars fade in when they show and out when they hide,
+with the General page's **Window** tab; the library's own windows (the debug console, the copy and
+export windows, the perf panel, the sim step panel) follow the same three settings. Frames inside a
+display (icons, glows, the label, the drag and sim strips) fade with it, never on their own. Start
+each check from General → **Defaults** (on, 0.2 s, 0.2 s) unless it says otherwise. Client: both.
+
+- **FADE-1. The Window tab.** `/kcd config` → General → the strip reads `Master controls | Simulator
+  | Window | Skin`. Window shows **Fade windows and displays** (ticked) and two sliders, **Fade-in
+  duration (s)** and **Fade-out duration (s)**, each at 0.2, from 0 to 1 in 0.05 steps, each with a
+  tooltip. Untick the box → both sliders disable; tick it → they enable. `/kcd get general.fadeIn`
+  prints 0.2; `/kcd set general.fadeOut 0.5`, `/reload` → the slider reads 0.5. General →
+  **Defaults** → the three are back at on, 0.2, 0.2. Result:
+- **FADE-2. The icon grid fades in and out.** General visibility **In combat**, `/kcd lock`, Master
+  alpha 0.5, Fade-in and Fade-out 1. Attack a dummy → the grid comes up over about a second, ending
+  as transparent as Master alpha says (half), not at full opacity. Leave combat → it fades away over
+  about a second and is gone. Enter and leave combat again → the same, and the grid stays at half
+  alpha while shown. Fail: a grid that pops in or out at once, ends at full opacity, or flickers.
+  Result:
+- **FADE-3. A second toggle reverses the fade.** General visibility **In combat**, Fade-in and
+  Fade-out 1, out of combat. `/kcd unlock` → the grid fades in (unlocked always shows); `/kcd lock`
+  → it starts fading out; `/kcd unlock` again before it is gone → it comes back from the alpha it had
+  reached, without blinking out first. The same with the Lock frame checkbox clicked twice quickly.
+  Result:
+- **FADE-4. 0 s is no fade.** Fade-in and Fade-out at 0. Repeat FADE-2's combat steps and FADE-6's
+  cast → the grid and the cast bar appear and disappear at once, as before this build. Result:
+- **FADE-5. The switch off.** Untick **Fade windows and displays** (sliders at 1). The grid, the cast
+  bar and `/kcd debug window` show and hide at once. Tick it again → they fade. Result:
+- **FADE-6. The cast bar fades in and out.** General visibility **Always**, `/kcd lock`, Fade-in and
+  Fade-out 1. Target a hostile caster: the cast bar fades in as the cast starts and fades out after
+  it ends. A second cast that starts while the bar is still fading out brings it back from where it
+  was, with no blink. `/kcd unlock` with no cast → the placeholder bar fades in; `/kcd lock` → it
+  fades out. Result:
+- **FADE-7. The interruptible-only mode keeps its mask.** General visibility **When the tracked unit
+  is casting an interruptible spell** (the default), `/kcd lock`, Fade-in 1. An interruptible cast →
+  the grid and the cast bar fade in over about a second. An uninterruptible cast (a boss's shielded
+  cast, or a dummy's) → neither shows at any point during the second: no icon or bar flashes up.
+  When a cast ends, both disappear at once: in this mode there is no fade-out, by design (the
+  cast's flag that hides an uninterruptible cast is gone when it ends). A cast that turns
+  uninterruptible mid-fade disappears at once. Result:
+- **FADE-8. The library's windows follow KickCD's Window tab.** Fade-in 1 and Fade-out 1.
+  `/kcd debug window` → the console fades in over a second; its close X → it fades out, and General's
+  **Debug console** box reads unticked at once. `/kcd sim panel` → the step panel fades in; its close
+  → fades out. Escape on an open console still closes it at once. Set Fade-in 0 → both open at once.
+  Result:
+- **FADE-9. A stand-down hides at once.** With the grid up (`/kcd unlock`), `/kcd disable` → the grid
+  and the bar go at once, with no fade (the addon stands down with nothing running). `/kcd enable` →
+  they fade back in. Result:
+- **FADE-10. A unit switched off fades out.** Visibility **Always**, `/kcd lock`, Fade-out 1, Focus
+  enabled with a focus target. Units → Focus → untick **Enable this unit** → the focus grid fades
+  out; tick it → it fades in. Result:
+
 ## Non-English client
 
 A client set to a non-English locale; frFR is the reported case (issue #8), and an Elemental Shaman
@@ -2382,6 +2439,14 @@ The LibKa0s v1.133.0 re-vendor (RV133-KC of Ka0sAddonsCommonTasks `docs/2026-12-
 M6, `docs/revendor/2026-12-14-v1.133.0/`) brings the debug console's minimize mark and fold
 (DebugLogWindow minor 6, LibKa0s#139) and ships the two icons the mark draws: it adds
 DIAG-51. Owed: DIAG-51.
+
+The fade (FF-1 and FF-2 of Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/`, LibKa0s
+v1.134.0, `docs/revendor/2026-12-15-v1.134.0/`, LibKa0s#98) adds the General page's Window tab and
+fades the icon grids, the cast bars and the library's windows: it adds FADE-1 to FADE-10 and amends
+PANEL-31 and SKIN-4 (the strip gains Window before Skin), whose owner passes are withdrawn. The grid
+now holds its Master alpha after a visibility refresh, which FADE-2 checks. KickCD builds no folded
+window, so the fold's mode marker changes nothing here. Owed: FADE-1, FADE-2, FADE-3, FADE-4,
+FADE-5, FADE-6, FADE-7, FADE-8, FADE-9, FADE-10, PANEL-31, SKIN-4.
 
 The 2026-12-13 issue batch's KC-35 (KickCD#35) hangs the label's text off its 1x1 holder by the
 label's own anchor point instead of centering it there, so a large font grows away from the attach

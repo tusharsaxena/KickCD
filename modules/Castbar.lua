@@ -74,6 +74,8 @@ local Castbar = NS:NewModule("Castbar", "AceEvent-3.0")
 -- file load, never through an NS lookup on the hot path. core/PerfSetup.lua
 -- loads before modules/, so this is always the real instance or its stub.
 local Perf = NS.Perf
+-- The fade seam (core/FadeSetup.lua, LibKa0s#98), loaded before modules/.
+local Fade = NS.Fade
 local L       = NS.L
 
 -- ---------------------------------------------------------------------------
@@ -272,18 +274,34 @@ end
 --- without needing Lua-side comparison. Other modes / no-cast / unlocked
 --- (so the user can drag the bar regardless of cast state) → alpha 1.
 --- Called whenever the bar shows OR the interruptibility flag flips.
-local function ApplyVisibilityMask(barFrame, unit)
+---
+--- `alpha` (default 1) is the alpha an interruptible cast shows at: the bar fader's alpha writer
+--- (EnsureFrame, core/FadeSetup.lua) passes each fade step's, so a fade-in re-applies the mask
+--- from the cast's live flag and an uninterruptible cast stays at 0 through the ramp. A fade under
+--- way owns the alpha until it ends (`barFrame.kcdFader`): a write from a show or a flag flip then
+--- waits for the fader's next step, which reads the flag again.
+local function ApplyVisibilityMask(barFrame, unit, alpha)
     if not barFrame then return end
+    if alpha == nil and Fade.Fading(barFrame.kcdFader) then return end
+    alpha = alpha or 1
     local profile = NS.db and NS.db.profile
     local unlocked = profile and profile.locked == false
     local mode = (profile and profile.visibility) or "always"
     if not unlocked
        and mode == "target_casting_interruptible"
        and NS.State.ApplyInterruptibleAlpha
-       and NS.State.ApplyInterruptibleAlpha(barFrame, unit, 1) then
+       and NS.State.ApplyInterruptibleAlpha(barFrame, unit, alpha) then
         return
     end
-    barFrame:SetAlpha(1)
+    barFrame:SetAlpha(alpha)
+end
+
+--- Hide the bar: a fade-out (LibKa0s#98), at once in the secret-mask mode (core/FadeSetup.lua,
+--- THE SECRET MASK: the hide follows the cast's end, when no flag is left to mask by).
+local function hideBar(inst)
+    local frame = inst.frame
+    if not frame then return end
+    if Fade.Masked() then Fade.HideNow(inst.fader, frame) else Fade.Hide(inst.fader, frame) end
 end
 
 local function unpackColor(c, fr, fg, fb, fa)
@@ -696,7 +714,8 @@ function Castbar:Start(inst, rec)
 
     if isVisible(inst) then
         logCastOutcome(inst, "shown")
-        inst.frame:Show()
+        -- Through the fader (LibKa0s#98): a fade-in, or a fade-out reversed by the next cast.
+        Fade.Show(inst.fader, inst.frame)
         ApplyVisibilityMask(inst.frame, inst.unit)
         inst.frame:SetScript("OnUpdate", inst.onUpdateScript)
     else
@@ -718,7 +737,7 @@ function Castbar:Stop(inst)
     if (not locked) and isVisible(inst) then
         self:ShowPreview(inst)
     else
-        frame:Hide()
+        hideBar(inst)
     end
 end
 
@@ -756,10 +775,12 @@ function Castbar:ShowPreview(inst)
     frame.bar.interruptible:SetValue(0.5)
     frame.bar.uninterruptible:SetMinMaxValues(0, 1)
     frame.bar.uninterruptible:SetValue(0.5)
-    frame:Show()
     -- Preview is only shown while unlocked (caller's invariant), so the
-    -- visibility mode is ignored — leave alpha at 1.
-    frame:SetAlpha(1)
+    -- visibility mode is ignored — alpha 1, the fader's resting alpha. Through
+    -- the fader (LibKa0s#98): it fades in, and while a fade runs the fader
+    -- owns the alpha, so the plain write is only for a bar no fade is moving.
+    Fade.Show(inst.fader, frame)
+    if not Fade.Fading(inst.fader) then frame:SetAlpha(1) end
 end
 
 function Castbar:Reevaluate(inst)
@@ -816,7 +837,7 @@ function Castbar:DisableUnit(unit)
     if not inst then return end
     if inst.castFilter then inst.castFilter.Disarm() end
     self:Stop(inst)
-    if inst.frame then inst.frame:Hide() end
+    hideBar(inst)
     -- Only a live instance going down is an edge; OnDisable walks every unit.
     if inst.enabled and NS.State and NS.State.debug then
         NS.Debug("Castbar", "[%s] unit disabled", unit)
@@ -891,7 +912,8 @@ function Castbar:Suspend()
         if inst then
             if inst.castFilter then inst.castFilter.Disarm() end
             self:Stop(inst)
-            if inst.frame then inst.frame:Hide() end
+            -- At once, never faded: a stand-down leaves nothing running (performance-§6).
+            if inst.frame then Fade.HideNow(inst.fader, inst.frame) end
         end
     end
 end
@@ -973,6 +995,7 @@ Castbar.Cfg                 = cfg
 Castbar.ForEachEnabled      = forEachEnabled
 Castbar.IsVisible           = isVisible
 Castbar.ApplyVisibilityMask = ApplyVisibilityMask
+Castbar.HideBar             = hideBar
 
 -- For modules/Castbar_Frame.lua (#24): the primary-icon resolver ApplyAnchor
 -- prefers, and the per-frame loop EnsureFrame wraps once per instance.

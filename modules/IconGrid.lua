@@ -554,7 +554,9 @@ function IconGrid:ApplyGeneral(inst)
     local profile = NS.db and NS.db.profile
     if not profile then return end
     grid:SetScale(profile.scale or 1.0)
-    grid:SetAlpha(profile.alpha or 1.0)
+    -- The Master alpha is also the grid fader's resting alpha (EnsureGrid), read live; while a fade
+    -- runs the fader owns the alpha and ends it there, so it is written only when none does.
+    if not NS.Fade.Fading(inst.fader) then grid:SetAlpha(profile.alpha or 1.0) end
     -- The scale moves the grid's edges on screen, so the strip decides its side again (PS-KC).
     if IconGrid.PlaceHandle then IconGrid:PlaceHandle(inst) end
 end
@@ -623,6 +625,16 @@ function IconGrid:EnsureGrid(inst)
     -- which hides the strip with it. nil without LibKa0s-Widgets-1.0, which every use guards for.
     inst.handle = IconGrid._BuildHandle(inst, grid)
 
+    -- The fade (core/FadeSetup.lua, LibKa0s#98): one fader per grid, resting at the Master alpha,
+    -- writing its alpha through the interruptible mask (IconGrid_Visibility.lua's writeAlpha).
+    -- The grid starts HIDDEN, so the first RefreshVisibility (EnableUnit, below) fades it in when it
+    -- is due and a grid that is not due never shows for a fade-out's length at enable.
+    grid:Hide()
+    inst.fader = NS.Fade.Attach(grid, {
+        alpha    = function() return IconGrid.MasterAlpha() end,
+        setAlpha = function(a) IconGrid._WriteAlpha(inst, a) end,
+    })
+
     -- Apply the current locked state. ApplyLock toggles EnableMouse +
     -- RegisterForDrag, which is the only correct way to "release" the mouse
     -- without permanently breaking drag — calling SetMovable(false) on a
@@ -677,7 +689,12 @@ function IconGrid:DisableUnit(unit)
     local inst = instances[unit]
     if not inst then return end
     if inst.castFilter then inst.castFilter.Disarm() end
-    if inst.grid then inst.grid:Hide() end
+    -- A unit switched off fades out (LibKa0s#98); in the secret-mask mode it hides at once
+    -- (core/FadeSetup.lua, THE SECRET MASK).
+    if inst.grid then
+        if NS.Fade.Masked() then NS.Fade.HideNow(inst.fader, inst.grid)
+        else NS.Fade.Hide(inst.fader, inst.grid) end
+    end
     -- Only a live instance going down is an edge; OnDisable walks every unit.
     if inst.enabled and NS.State and NS.State.debug then
         NS.Debug("IconGrid", "[%s] unit disabled", unit)
@@ -710,7 +727,9 @@ function IconGrid:Suspend()
     for _, u in ipairs(NS.Units.LIST) do
         local inst = instances[u]
         if inst and inst.castFilter then inst.castFilter.Disarm() end
-        if inst and inst.grid then inst.grid:Hide() end
+        -- At once, never faded: a stand-down leaves nothing running (performance-§6), the fader's
+        -- driver included.
+        if inst and inst.grid then NS.Fade.HideNow(inst.fader, inst.grid) end
     end
     -- The 0.1s cooldown ticker is module-level and outlives any single
     -- icon, so nothing in the loop above reaches it. Left armed it would wake up

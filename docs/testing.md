@@ -227,6 +227,18 @@ color (a cast state, MC), and the charges badge carries a shadow probe (`expect 
 host copy `NS.SKIN_FALLBACK` to the library's Ka0s Default values. What a skin looks like in the client
 is [smoke-tests.md](smoke-tests.md)'s SKIN checks.
 
+The fade (LibKa0s#98, `core/FadeSetup.lua`) has one suite, `tests/test_fade.lua`. The kit's mock sets
+`LIBKA0S_FADE_MODE = "instant"` (kit revision 76), so every other suite sees a show or a hide complete
+inside its call and asserts end states unchanged. `tests/test_fade.lua` switches the fader to
+`W.FadeMode("live")`, steps it with `W.FadeStep(seconds)` or ends it with `W.FadeFinish()`, and
+restores the environment's mode with an explicit `W.FadeMode(nil)`. Per display family (the icon
+grid, the cast bar) it pins the fade-in to the resting alpha (the grid's Master alpha), the fade-out
+to hidden with the resting alpha put back, a show during a fade-out reversing it without a hide, 0 s
+and the switch off as instant, and the interruptible-only mode keeping an uninterruptible cast at
+alpha 0 through the fade-in (through the mock's `SetAlphaFromBoolean`) with no fade-out at the cast's
+end. It also pins the Window tab's three rows and that `W.FadeConfig("KickCD")` reads the live
+profile. What the fade looks like in the client is [smoke-tests.md](smoke-tests.md)'s FADE checks.
+
 The simulator (`LibKa0s-Sim-1.0`, KickCD#38) has its own suites and a shared fixture. The first two
 pin the prerequisites the seam stands on (the Compat readers and the one dispatch), the rest the
 simulator itself:

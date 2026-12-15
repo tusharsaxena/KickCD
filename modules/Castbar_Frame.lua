@@ -217,7 +217,7 @@ function Castbar:ApplyLock(inst)
         if (not profileLocked) and isVisible(inst) then
             self:ShowPreview(inst)
         else
-            frame:Hide()
+            Castbar.HideBar(inst)
         end
     end
 end
@@ -355,6 +355,14 @@ function Castbar:EnsureFrame(inst)
     inst.onUpdateScript = function() onUpdate(inst) end
 
     frame:Hide()
+    -- The fade (core/FadeSetup.lua, LibKa0s#98): one fader per bar, resting at 1, writing its alpha
+    -- through the interruptible mask at each step (ApplyVisibilityMask's `alpha`). The frame
+    -- carries it too, so the mask's other callers can tell a fade is under way.
+    inst.fader = NS.Fade.Attach(frame, {
+        alpha    = 1,
+        setAlpha = function(a) Castbar.ApplyVisibilityMask(frame, inst.unit, a) end,
+    })
+    frame.kcdFader = inst.fader
     return frame
 end
 

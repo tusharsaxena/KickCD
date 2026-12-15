@@ -67,6 +67,11 @@ function NS:OnInitialize()
     -- module builds a frame (they enable at PLAYER_LOGIN), so the first paint is the profile's.
     if NS.ApplySkinChoice then NS.ApplySkinChoice() end
 
+    -- The fade's settings (core/FadeSetup.lua): the library reads `general.fade`, `fadeIn` and
+    -- `fadeOut` off the live profile at every show and hide, so this one registration covers a
+    -- settings write and a profile switch, for KickCD's displays and the library's own windows.
+    if NS.Fade and NS.Fade.Register then NS.Fade.Register() end
+
     -- The combat listener (core/State.lua). Armed here rather than at State.lua's
     -- file load because it registers through NS.RegisterEventList, which
     -- core/CoreSetup.lua defines after State.lua loads. ADDON_LOADED always
