@@ -237,10 +237,12 @@ the first that holds. The guard is the word its `Sim` debug line names.
 | 6 | In a group (`IsInGroup()`) | `A simulation cannot start in a group.` | `group` |
 | 7 | Neither the Target nor the Focus grid is enabled | `Enable the Target or the Focus grid first: the simulation plays on them.` | `no unit` |
 | 8 | The current spec's list has no enabled spell the player can use | `Your current spec tracks no spell you can use: add one with /kcd spells add, then start again.` | `no spell` |
-| 9 | The client cannot build a duration object (`NS.SimWorld.CanBuild()`) | `This client cannot build simulated cooldowns, so the simulator cannot run.` | `no durations` |
+| 9 | The scenario is `item` and the list has no enabled item row (`Host.ResolveItem()`; test and sim re-look 2026-12-14, TS-3) | `Your list tracks no item: add one with /kcd spells add item:5512 (a Healthstone), then start again.` | `no item` |
+| 10 | The client cannot build a duration object (`NS.SimWorld.CanBuild()`) | `This client cannot build simulated cooldowns, so the simulator cannot run.` | `no durations` |
 
 The library's own backstop, the stand-down, runs after these. Pinned by `tests/test_sim_session.lua`,
-each condition alone and all nine peeled off in order.
+each condition alone and the scenario-free nine peeled off in order; row 9, the one per-scenario
+prerequisite, has its own cases.
 
 Row 3 is the refusal preview-mode (*The in-game simulator*, the test-mode refusal, standard v2.129.0)
 lets an unlock-is-preview host keep. The standard lets a session start and run while the display is

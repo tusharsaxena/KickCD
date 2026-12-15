@@ -27,7 +27,8 @@ local addonName, NS = ...
 -- and no final pass), so there is no OnStopGuarded step. With the seam off (OnStop), each step
 -- isolated by the library: the world and the spells are dropped, the strip is hidden, and the
 -- engine is re-synced to the REAL client through DeliverForCleanup (the target and focus, the
--- cooldowns and charges, then a Rebuild), ending a simulated combat unless real combat ended it.
+-- cooldowns and charges, the player's items with their signatures forgotten (test and sim re-look
+-- 2026-12-14, TS-2), then a Rebuild), ending a simulated combat unless real combat ended it.
 
 NS.SimHost = NS.SimHost or {}
 local Host = NS.SimHost
@@ -122,6 +123,56 @@ function Host.ResolveStoredSpells()
     return kick, nil
 end
 
+-- ── the player's items (test and sim re-look 2026-12-14, TS-1) ──────────────────────────────
+
+--- The itemIDs of every enabled item row on the active list, in list order. Read-only on the list.
+--- @return number[]
+function Host.ListedItems()
+    local class, spec = classSpec()
+    local list = class and spec and NS.Database and NS.Database:GetSpellList(class, spec)
+    local out = {}
+    for _, entry in ipairs(list or {}) do
+        if type(entry) == "table" and type(entry.itemID) == "number" and entry.enabled ~= false then
+            out[#out + 1] = entry.itemID
+        end
+    end
+    return out
+end
+
+--- "Your item", the one the `item` scenario steps: the first enabled item row, or nil.
+--- @return number|nil
+function Host.ResolveItem()
+    return Host.ListedItems()[1]
+end
+
+--- Forget both modules' item possession signature (modules/Cooldowns.lua and modules/IconGrid.lua
+--- record the last one they saw), so the next bag or equipment event rebuilds from whatever answers
+--- then: the world after the prepare, the real client after the stop.
+function Host.ResetItemSignatures()
+    for _, name in ipairs({ "Cooldowns", "IconGrid" }) do
+        local m = module(name)
+        if m then m._itemSig = nil end
+    end
+end
+
+--- The prepare's items: every listed item carried and ready in the world, worn when the REAL client
+--- has it equipped now (read live: the world has no answer yet), then the grids and the watched set
+--- re-read possession through the seam, so a listed item the player does not carry is drawn too.
+local function prepareItems()
+    local items = Host.ListedItems()
+    Host.item = items[1]
+    if not items[1] then return end
+    for _, id in ipairs(items) do
+        local worn = NS.SimSeam:Live(function() return NS.Compat.IsEquippedItem(id) end)
+        NS.SimWorld.AddItem(id, worn)
+    end
+    Host.ResetItemSignatures()
+    for _, name in ipairs({ "IconGrid", "Cooldowns" }) do
+        local m = module(name)
+        if m and m.OnItemsChanged then m:OnItemsChanged() end
+    end
+end
+
 -- ── refusals (design D9; the preview-mode simulator MUSTs, H5) ───────────────────────────────
 
 -- Each answers its line and the guard word the debug line names, or nil, checked in this order.
@@ -180,6 +231,15 @@ local CHECKS = {
             end
             return L["Your current spec tracks no spell you can use: add one with /kcd spells add, then start again."],
                 "no spell"
+        end
+    end,
+    function(opts)
+        -- The `item` scenario's own prerequisite (H5; test and sim re-look 2026-12-14, TS-3): it steps
+        -- "your item", the first enabled item row, so a list with none would play with nothing to
+        -- show. The id in the line is the Healthstone's, on both clients; it reaches no client read.
+        if opts.scenario == "item" and not Host.ResolveItem() then
+            return L["Your list tracks no item: add one with /kcd spells add item:5512 (a Healthstone), then start again."],
+                "no item"
         end
     end,
     function()
@@ -273,6 +333,7 @@ function Host.Prepare(_, _, _, ready)
     Host.world = NS.SimWorld.Build()
     Host.kick, Host.cc = Host.ResolveSpells()
     if Host.KickOffGcd(Host.kick) then NS.SimWorld.MarkOffGcd(Host.kick) end
+    prepareItems()
     -- The watched set re-polls through the seam, so every icon answers from the world: ready.
     local Cooldowns = module("Cooldowns")
     if Cooldowns then Cooldowns:Rebuild() end
@@ -304,8 +365,20 @@ end
 -- window title (`KickCD - SIM`, the owner's 2026-11-07 ruling: the library default reads `Simulation`).
 -- No `store`: the position is session-only, so nothing reaches SavedVariables.
 
--- The role words a scenario's step labels carry, and the host field each resolves to.
-local ROLES = { { word = L["your kick"], field = "kick" }, { word = L["your CC"], field = "cc" } }
+-- The role words a scenario's step labels carry, and the host field each resolves to. "Your item"
+-- resolves to an itemID, named by the client (TS-1).
+local ROLES = {
+    { word = L["your kick"], field = "kick" }, { word = L["your CC"], field = "cc" },
+    { word = L["your item"], field = "item", item = true },
+}
+
+--- The name role `role` resolves to now, or nil.
+local function roleName(role)
+    local id = Host[role.field]
+    if not id then return nil end
+    if role.item then return NS.Items.Name(id) end
+    return (NS.Compat.GetSpellInfo(id))
+end
 
 --- `text` with every plain occurrence of `word` replaced by `with`.
 local function replacePlain(text, word, with)
@@ -327,8 +400,7 @@ end
 function Host.StepLabel(step)
     local label = step.label or step.kind or "?"
     for _, role in ipairs(ROLES) do
-        local id = Host[role.field]
-        local name = id and NS.Compat.GetSpellInfo(id)
+        local name = roleName(role)
         if type(name) == "string" and name ~= "" then label = replacePlain(label, role.word, name) end
     end
     return label
@@ -449,7 +521,7 @@ end
 
 -- (a) The world and the spells.
 NS.Sim:OnStop(function()
-    Host.world, Host.kick, Host.cc = nil, nil, nil
+    Host.world, Host.kick, Host.cc, Host.item = nil, nil, nil, nil
 end)
 
 -- (a0) The strips (AD-88-KC): hidden, and the bus released.
@@ -464,9 +536,13 @@ end)
 
 -- (b) Re-sync the engine to the real client: the cast bars and grids re-read the real target and
 -- focus, the cooldowns re-poll, and the watched set is rebuilt from the real reads.
+-- The two bag events re-read the player's REAL items (TS-2): the signatures are forgotten first, so
+-- the possession change the session left behind rebuilds the grids, and the session's "carried" or
+-- "gone" never outlives it (preview-mode: exactly as it was at stop).
 local CLEANUP_EVENTS = { "PLAYER_TARGET_CHANGED", "PLAYER_FOCUS_CHANGED", "SPELL_UPDATE_COOLDOWN",
-    "SPELL_UPDATE_CHARGES" }
+    "SPELL_UPDATE_CHARGES", "BAG_UPDATE_COOLDOWN", "BAG_UPDATE_DELAYED" }
 NS.Sim:OnStop(function()
+    Host.ResetItemSignatures()
     for _, event in ipairs(CLEANUP_EVENTS) do NS.Sim:DeliverForCleanup(event) end
     local Cooldowns = module("Cooldowns")
     if Cooldowns then Cooldowns:Rebuild() end

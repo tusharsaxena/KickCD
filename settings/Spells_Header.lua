@@ -219,7 +219,7 @@ local function buildSpellsHeader(AceGUI, headerCtx, group)
     end)
     if H and H.AttachTooltip then
         H.AttachTooltip(typeDD, L["Add type"],
-            L["Whether the box below adds a spell or an item (a trinket, a potion, a healthstone). Items track your own cooldown only, never a party member's."])
+            L["Whether the box below adds a spell or an item (a trinket, a potion, a healthstone). Items track your own cooldown only, never a party member's. /kcd sim start item shows one in a made-up fight."])
     end
     pickRow:AddChild(typeDD)
     group:AddChild(pickRow)

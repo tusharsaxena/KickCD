@@ -30,9 +30,9 @@ check in the WoW Forever theme names its client (`Client: Retail.`, `Client: WoW
 | GRID-1 – 28 | Icon grid | both | Layout, cooldown swipe and text, GCD suppression, ready glow, render gating, the charges badge, the ticker owning time, the strip's tooltip above it, the icon tooltip beside the display, the any-cast glow on a friendly caster, the per-style glow knobs and their clamp, the glow through LibKa0s-Glow-1.0, the icon tooltip following its growth through the library, the grid strip placed by the library's place spec |
 | CAST-1 – 24 | Cast bar | both | A cast on the bar, auto-size, per-state colors, anchor modes, the drag strip, two bars at once, empowered casts, the strip's tooltip above it, flipping below at the screen's top, the primary anchor on an empty grid (17 – 18 retired into SIM), the class colors in the preview and after a swap, the bar strip placed by the library's place spec |
 | FOCUS-1 – 19 | Focus tracking | both | The second instance, independent gating, link, unlink, copy styling, per-unit alpha and tint |
-| LABEL-1 – 17 | Text label | both | Every label control, visibility follow, the drag strip clearing the label, rapid changes, the class color in the preview and after a target or focus swap |
+| LABEL-1 – 18 | Text label | both | Every label control, visibility follow, the drag strip clearing the label, rapid changes, the class color in the preview and after a target or focus swap, a large font growing away from the grid |
 | SPELLS-1 – 24 | Spell lists | both | Spec, talent and pet rebuilds, the Spells page and `/kcd spells`, resets, racials, the two ids the 2026-11-15 seed check corrected, WoW Forever's default lists, its ranks as one row, Feral Charge's forms an existing Forever profile's seed, the Forever add gate and the Forever Spells page and words |
-| SIM-1 – 26 | Simulator | both | `/kcd sim`: the duration probe, the party of sample characters, refusals, the four scenarios, the docked sim strip on the grids and a free cast bar, auto-stops, destructive refusals, stand-down, diagnostics, the step panel pinned up for the session, target and focus casting together, the step delay slider, a slow pace keeping the story, the Master controls Sim mode box, the box ticked while the step panel is open or a sim runs, every start path showing the step panel, the party read from the library alone, the sim strip docked on the hidden drag strip, the spell-list resets refusing during a session, a pushed-back cast, no real name in test or sim mode |
+| SIM-1 – 29 | Simulator | both | `/kcd sim`: the duration probe, the party of sample characters, refusals, the four scenarios, the docked sim strip on the grids and a free cast bar, auto-stops, destructive refusals, stand-down, diagnostics, the step panel pinned up for the session, target and focus casting together, the step delay slider, a slow pace keeping the story, the Master controls Sim mode box, the box ticked while the step panel is open or a sim runs, every start path showing the step panel, the party read from the library alone, the sim strip docked on the hidden drag strip, the spell-list resets refusing during a session, a pushed-back cast, no real name in test or sim mode, your item in the `item` scenario, your real items after the stop, the sim strip over a large label |
 | DIAG-1 – 50 | Debug and diagnostics | both | `/kcd debug` subcommands, the report verbs in the console with one chat pointer, the traces, the console and its chrome, the perf panel, `/kcd diagnostics`, resizing the console, copy window and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own Slash and Lifecycle lines, state lines at enable, Clear re-arming the gates, the interrupt dump's secret sentinel, no line under any window title, the library windows' header band, their settings marks opening KickCD's panel, the perf report's client line |
 | DEGRADED-1 – 17 | Library-absent install | both | `libs/LibKa0s` renamed aside: fallbacks, refusals, the shared cause clause, restore, plain sub-help rows, the interrupt dump's sentinel, the HUD on its stored picks, the reports in chat |
 | SKIN-1 – 50 | Skins | both | The skinning rollout: Ka0s Default's one HUD change (O2), the one-time reset per profile, the Skin tab, each skin live on the HUD, the "Use the skin's ..." boxes, the settings pages and tool surfaces on the skin, the font and texture overrides, Ignore fonts (the HUD included), EllesmereUI on and off, the copy, profiles, combat, the first-run skin picker and its preview, Apply, gear, stand-down, combat and cross-addon queue, then LibKa0s v1.82.0: the Font outline, From skin flags and their one-time step, `/kcd skin`, HUD and window width parity, picked HUD fonts kept off the skin, a stored pick of the deleted Friz, the skin list closing on an outside press, the Spells page's icons cropped and edged, the round 6 picker copy and its unlock eye, the Font shadow row following its skin box, the charges badge's shadow |
@@ -1053,8 +1053,12 @@ you had before the update is still yours.
   the slider's top value → the text grows upward and its bottom stays 12 px above the icons, never
   over them; the grid strip still clears the top of the text. Set Label anchor point `TOP` and
   Attach point `BOTTOM` → the large label hangs below the grid and grows downward, away from it.
-  Back to size 14 → the label sits where it did before. Fail: any part of the text over an icon.
-  Result:
+  Set Label anchor point `LEFT` and Attach point `RIGHT` → the large label sits beside the grid's
+  right edge and grows to the right, away from it; `RIGHT` on `LEFT` → it grows to the left, away from
+  the grid's left edge; `CENTER` on `TOP` → the text stays centered on the grid's top edge, as every
+  label was before KC-35 (test and sim re-look 2026-12-14, TS-8). Back to size 14 and the default
+  anchor → the label sits where it did before. Fail: any part of the text over an icon, the `CENTER`
+  step excepted, where the text straddles the edge by design. Result:
 
 ## SPELLS
 
@@ -1159,7 +1163,8 @@ you had before the update is still yours.
 - **SPELLS-25. Adding an item on the Spells page (KC-5, KickCD#5).** On Retail and on WoW Forever,
   on your own list: the band's first row shows the picker and an **Add type** dropdown beside it,
   caption to caption and box to box. Set **Add type** to **Item** → the box below is captioned
-  **Add an item**, its tooltip says items track your own cooldown only; type a healthstone's or a
+  **Add an item**, its tooltip says items track your own cooldown only; hover **Add type** → its
+  tooltip ends *`/kcd sim start item` shows one in a made-up fight.* (TS-7); type a healthstone's or a
   potion's name you carry and pick it, or shift-click a trinket you wear → a row with the item's icon
   and name is added, and its status mark is the green check with an *Item carried* hint. An item id
   the game does not have (`999999`) is refused in chat and adds nothing. Close and reopen the
@@ -1213,10 +1218,10 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   entry and no key binding for it (as smoked; the launcher's *Sim mode* entry and the Master controls
   *Sim mode* box came later, see SIM-17). Result: pass (owner, 2026-10-23)
 - **SIM-4. The panel, the usage and the auto-run (KC-05, SM-KC-4, SM-KC-15).** `/kcd set visibility
-  always`, then `/kcd sim` → chat prints `Simulation: idle. Scenarios: pull, boss, miss, leave.` and the
+  always`, then `/kcd sim` → chat prints `Simulation: idle. Scenarios: pull, boss, miss, leave, item.` and the
   usage lines (`start <scenario>`, `run`, `step`, `pause`, `resume`, `restart`, `stop`, `status`,
   `panel`), and the step panel opens docked beside the Target grid with the `pull` steps previewed and
-  inert. Read those lines against README's *Simulator* paragraph: they agree on the four scenarios, on
+  inert. Read those lines against README's *Simulator* paragraph: they agree on the five scenarios, on
   nothing being cast, sent or saved, and on `/kcd sim stop` ending it. Press the panel's Start →
   `Simulation started (Mythic+ pull, several kickers): nothing is cast, nothing is saved, and your
   settings are not touched.`, and the run plays a step about every second on its own, each with
@@ -1224,7 +1229,7 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   run pauses, every step up to the clicked one plays, and it waits. The panel's Resume → it plays on to
   `Simulation finished: /kcd sim stop ends it.` `/kcd sim stop`, then `/kcd sim start boss` → it too
   plays on its own. Drag the panel, `/kcd sim stop`, `/reload` and `/kcd sim` → the panel is docked
-  again (its position was session-only). `/kcd sim stop`, `/kcd reset visibility`. Result: pass (owner, 2026-10-23)
+  again (its position was session-only). `/kcd sim stop`, `/kcd reset visibility`. Result:
 - **SIM-5. Each refusal prints its one line and starts nothing (KC-05, SM-KC-5).** Run
   `/kcd sim start pull` in each state below → exactly the line shown, no `Simulation started`, no
   strip, no step played, and the grid shows your real cooldowns:
@@ -1415,6 +1420,38 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   the sim strip, the cast bars and the icon tooltips name only the sample party and enemies, never
   you by name or realm (on WoW Forever, nor your surname). Fail: your name, surname or realm anywhere
   on screen or in chat while unlocked or during a session. Result:
+- **SIM-27. Your item beside your kick: the `item` scenario (test and sim re-look 2026-12-14, TS-1).**
+  Put a Healthstone on your list (`/kcd spells add item:5512`), then **use or bank every Healthstone
+  you carry**, so the real client has none. `/kcd lock`, `/kcd sim` → the step panel lists *Your item
+  beside your kick*; pick it and play it step by step. From the first step the Healthstone's icon is
+  on the Target grid, ready, though you carry none, and the panel's item rows read *You use
+  Healthstone* and *The cooldown ends: Healthstone is ready* (before the session starts they read
+  *your item*). At *You use Healthstone* the icon takes the cooldown swipe, countdown, tint and alpha
+  a spell's cooldown takes, and `[sim] You use Healthstone.` prints. At *You no longer have
+  Healthstone* the icon leaves the grid; at *You have Healthstone again, still cooling* it comes back
+  with its swipe still running (TS-2). Your kick then lands beside it with both icons cooling. At *The
+  cooldown ends* the item icon reads ready again while the kick still cools. Repeat with a listed,
+  worn trinket instead of the Healthstone: it leaves and comes back the same way. Fail: no item icon
+  in the session, an icon that never cools, stays through *no longer have* or never comes back, a step
+  label that still says *your item* during the session, or a Lua error. Result:
+- **SIM-28. The `item` refusal, and your real items after the stop (test and sim re-look 2026-12-14,
+  TS-2, TS-3).** With no item on your list (`/kcd spells remove item:5512` if SIM-27 added it):
+  `/kcd sim start item` → one line, *Your list tracks no item: add one with /kcd spells add item:5512
+  (a Healthstone), then start again.*, and no session starts; `/kcd sim start pull` still starts (stop
+  it). Add the Healthstone back and disable its row on the Spells page → the same refusal; enable it.
+  With the Healthstone listed and none carried: `/kcd sim start item`, then `/kcd sim stop` at any
+  step → the Healthstone's icon leaves the grid at once (you carry none). Make or take one Healthstone
+  so you carry it, `/kcd sim start item`, play to *You no longer have Healthstone* (the icon goes),
+  then `/kcd sim stop` → the icon is back at once, in its real cooldown state, with no `/reload`.
+  Fail: an icon the session drew that stays after the stop, a carried item hidden after the stop, or
+  a Lua error. Result:
+- **SIM-29. The sim strip clears a large label (test and sim re-look 2026-12-14, TS-6; KC-35).** On
+  the Text label page set the Target label's font size to the slider's top value, with the default
+  anchor (the label above the grid). `/kcd lock`, `/kcd sim start boss` → the cyan **Simulation**
+  strip sits above the label's text, its bottom clear of the letters' tops, never across the text or
+  the icons; the label's bottom stays 12 px over the grid. Afterwards, set the label back to the size
+  it had. Fail: a strip over any part of the label's text, a strip between the label and the grid, or
+  a Lua error. Result:
 
 ## DIAG
 
@@ -2348,12 +2385,21 @@ DIAG-51. Owed: DIAG-51.
 
 The 2026-12-13 issue batch's KC-35 (KickCD#35) hangs the label's text off its 1x1 holder by the
 label's own anchor point instead of centering it there, so a large font grows away from the attach
-frame: it adds LABEL-18. Owed: LABEL-18.
+frame: it adds LABEL-18 (its sideways and centered steps added by the test and sim re-look of
+2026-12-14, TS-8, before any sign-off). Owed: LABEL-18.
 
 The 2026-12-13 issue batch's KC-5 (KickCD#5) tracks the player's own items beside the spells: an
 **Add type** (Spell / Item) beside the Spells page's picker, `item:<id>` on the `/kcd spells` verbs,
 and an item's cooldown on the grid while it is carried or worn. It adds SPELLS-25 to SPELLS-29.
 Owed: SPELLS-25, SPELLS-26, SPELLS-27, SPELLS-28, SPELLS-29.
+
+The test and sim mode re-look of 2026-12-14 (`docs/test-sim/2026-12-14/`) gives KC-5's items and
+KC-35's label growth sim and suite coverage: a new `item` scenario steps the player's own listed item
+(TS-1), takes it away and back, and the stop hands the grids back to the player's real items (TS-2);
+the Spells page's **Add type** tooltip names the scenario, amending SPELLS-25 (TS-7), and SIM-4's idle
+listing gains `item`, so its owner pass of 2026-10-23 is withdrawn;
+`item` refuses a list with no item (TS-3); and the sim strip clears a label at a large font (TS-6).
+It adds SIM-27 to SIM-29. Owed: SIM-4, SIM-27, SIM-28, SIM-29.
 
 ## Help glyph (2026-11-27)
 

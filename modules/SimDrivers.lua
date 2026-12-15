@@ -16,7 +16,8 @@ local _, NS = ...
 -- An enemy is named from NS.SimHost.world.enemies (first seen: NS.SimScenario.ENEMIES[key].name,
 -- else the key); a party member from NS.SimScenario.PARTY[key] (modules/SimScenario.lua, KC-08),
 -- read at call time. The role words "kick" and "cc" resolve to NS.SimHost.kick / NS.SimHost.cc when
--- the step plays, so a timeline stays pure.
+-- the step plays, so a timeline stays pure; so does "your item", NS.SimHost.item (an itemID), named
+-- by the client (NS.Items.Name) or the role word while the client has not cached it.
 --
 -- EVENTS[kind] lists every event a kind can fire: modules/Sim.lua's StepTip reads it for the
 -- tooltip's Fires line.
@@ -34,6 +35,7 @@ D.CC_CD = 30       -- your CC's cooldown
 D.GCD = 1.5        -- the global cooldown a CC triggers
 D.RECHARGE = 15    -- one charge's recharge
 D.PUSHBACK = 1     -- how much later a pushed-back cast ends (the Delay step, TS-3)
+D.ITEM_CD = 6      -- your item's cooldown (the `item` scenario; test and sim re-look 2026-12-14, TS-1)
 D.STORY_PACE = 1   -- the step delay the times above are told at
 
 local W = NS.SimWorld
@@ -428,9 +430,89 @@ function DRIVERS.Leave(step)
     return L["%s left"]:format(name)
 end
 
-EVENTS.Expire = { "SPELL_UPDATE_CHARGES", "SPELL_UPDATE_COOLDOWN" }
---- Compressed time: spell step.spell ("kick" / "cc" / an id) comes back now, its timer canceled.
+-- ── the player's item (test and sim re-look 2026-12-14, TS-1, TS-2) ─────────────────────────────
+
+--- "Your item": the session's resolved itemID and its world record, or nil.
+local function yourItem()
+    local id = NS.SimHost and NS.SimHost.item
+    local w = world()
+    if not (id and w and w.items[id]) then return nil end
+    return id, w.items[id]
+end
+
+--- The item's client name, or the role word while it is uncached.
+local function itemName(id)
+    return (id and NS.Items.Name(id)) or L["your item"]
+end
+
+--- The seconds item record `it` stays cooling, or nil when it is ready.
+local function itemLockedFor(it)
+    if not it.start then return nil end
+    local left = it.start + it.duration - now()
+    if left > 0 then return left end
+    return nil
+end
+
+EVENTS.ItemUse = { "BAG_UPDATE_COOLDOWN" }
+--- You use your item: its cooldown starts (D.ITEM_CD at the pace) and BAG_UPDATE_COOLDOWN fires, the
+--- client's signal for an item cooldown. No item, an item not carried and one still cooling each
+--- narrate and fire nothing.
+function DRIVERS.ItemUse()
+    local id, it = yourItem()
+    if not id then
+        say(L["No item is tracked, so nothing is used."])
+        return L["no item tracked"]
+    end
+    local name = itemName(id)
+    if not it.owned then
+        say(L["You do not have %s, so nothing is used."]:format(name))
+        return L["not carried"]
+    end
+    local left = itemLockedFor(it)
+    if left then
+        say(L["%s is on cooldown (%ds)."]:format(name, math.ceil(left)))
+        return L["on cooldown"]
+    end
+    W.UseItem(id, D.ITEM_CD * D.Pace())
+    fire("BAG_UPDATE_COOLDOWN")
+    say(L["You use %s."]:format(name))
+    return L["%s used"]:format(name)
+end
+
+--- Your item leaves you (`owned` false) or comes back (true), its cooldown running on: the event
+--- the client fires is PLAYER_EQUIPMENT_CHANGED for an item worn at the prepare (a trinket taken off
+--- and put away, then worn again), else BAG_UPDATE_DELAYED (the last one used, then a new one made).
+--- No payload: both handlers ignore it, and a slot number would be invented (TS-2).
+local function setItemOwned(owned)
+    local id, it = yourItem()
+    if not id then return L["no item tracked"] end
+    W.SetItemOwned(id, owned)
+    fire(it.worn and "PLAYER_EQUIPMENT_CHANGED" or "BAG_UPDATE_DELAYED")
+    local name = itemName(id)
+    say((owned and L["You have %s again."] or L["You no longer have %s."]):format(name))
+    return (owned and L["%s is back"] or L["%s is gone"]):format(name)
+end
+
+EVENTS.ItemGone = { "BAG_UPDATE_DELAYED", "PLAYER_EQUIPMENT_CHANGED" }
+function DRIVERS.ItemGone() return setItemOwned(false) end
+
+EVENTS.ItemBack = { "BAG_UPDATE_DELAYED", "PLAYER_EQUIPMENT_CHANGED" }
+function DRIVERS.ItemBack() return setItemOwned(true) end
+
+--- Compressed time for your item: its cooldown ends now and BAG_UPDATE_COOLDOWN fires.
+local function expireItem()
+    local id = yourItem()
+    if not id then return L["no item tracked"] end
+    W.ClearItemCooldown(id)
+    fire("BAG_UPDATE_COOLDOWN")
+    return L["%s ready"]:format(itemName(id))
+end
+
+EVENTS.Expire = { "SPELL_UPDATE_CHARGES", "SPELL_UPDATE_COOLDOWN", "BAG_UPDATE_COOLDOWN" }
+--- Compressed time: spell step.spell ("kick" / "cc" / an id) comes back now, its timer canceled;
+--- "item" is your item's cooldown (TS-1).
 function DRIVERS.Expire(step)
+    if step.spell == "item" then return expireItem() end
     local id = resolveSpell(step.spell)
     if not id then return L["no spell"] end
     local w = world()

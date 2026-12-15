@@ -158,15 +158,16 @@ end
 
 -- ── the module ──────────────────────────────────────────────────────────────
 
-test("SimScenario: the four #38 scenarios fill NS.SimHost.SCENARIOS in order, each labeled", function()
+test("SimScenario: the four #38 scenarios and `item` fill NS.SimHost.SCENARIOS in order, each labeled", function()
     local ctx = fresh()
     local NS = ctx.NS
     local sc = NS.SimHost.SCENARIOS
-    assertEqual(table.concat(sc.names, ","), "pull,boss,miss,leave")
+    assertEqual(table.concat(sc.names, ","), "pull,boss,miss,leave,item")
     assertEqual(sc.defs.pull.label, NS.L["Mythic+ pull, several kickers"])
     assertEqual(sc.defs.boss.label, NS.L["Boss kick rotation"])
     assertEqual(sc.defs.miss.label, NS.L["Kick on cooldown, uninterruptible cast"])
     assertEqual(sc.defs.leave.label, NS.L["Party member leaves mid-pull"])
+    assertEqual(sc.defs.item.label, NS.L["Your item beside your kick"])
     -- Re-pinned at AD-87-KC: the party is four of the library's sample characters (below), each
     -- with its class's kick.
     local P = NS.SimScenario.PARTY
@@ -242,7 +243,7 @@ end)
 test("SimScenario: every timeline is pure: two calls answer equal steps and fire nothing", function()
     local ctx = fresh()
     local NS = ctx.NS
-    for _, name in ipairs({ "pull", "boss", "miss", "leave" }) do
+    for _, name in ipairs({ "pull", "boss", "miss", "leave", "item" }) do
         local a, b = timelineOf(ctx, name), timelineOf(ctx, name)
         assertTrue(#a > 0, name .. " is empty")
         assertTrue(a ~= b and a[1] ~= b[1], name .. " shares its tables between calls")
@@ -463,6 +464,67 @@ test("Sim e2e leave: the roster update reaches no handler; the target swap snaps
         end
         return c
     end)
+end)
+
+-- ── item: your item beside your kick (test and sim re-look 2026-12-14, TS-1) ─
+
+local ITEM_KEY = "item:5512"
+
+--- Put a Healthstone (5512) on the Shaman's list. The live client has none of it, so whatever the
+--- grid draws of it during a session is the world's answer.
+local function withItemRow(ctx)
+    ctx.env.mocks.C_Item = {
+        GetItemCooldown = function() return 0, 0, true end,
+        GetItemInfoInstant = function(id) return id, "Consumable", "", "", 538745 end,
+        GetItemNameByID = function(id) return id == 5512 and "Healthstone" or nil end,
+        RequestLoadItemDataByID = function() end,
+        GetItemCount = function() return 0 end,
+        IsEquippedItem = function() return false end,
+    }
+    assertEqual(ctx.NS.Database:AddSpell("SHAMAN", S.ENHANCEMENT, ITEM_KEY), "added")
+end
+
+test("Sim e2e item: your item is drawn carried and ready, cools on use, leaves and comes back, and is ready again", function()
+    -- red under: no item provider (the item rides along at its live state: none carried, no icon)
+    -- and no ItemUse driver
+    local ctx = fresh()
+    withItemRow(ctx)
+    local NS = ctx.NS
+    local gi = NS:GetModule("IconGrid"):GetInstance("target")
+    play(ctx, "item", function(steps)
+        local c = {}
+        c[1] = function()
+            assertTrue(gi.pool.active[ITEM_KEY] ~= nil, "the item is not drawn though the session carries it")
+            assertFalse(ctx.state(ITEM_KEY).isActive, "the item is not ready at the start")
+            assertEqual(NS.SimHost.StepLabel({ label = NS.L["You use your item"] }), "You use Healthstone",
+                "the step label names the item")
+        end
+        c[nth(steps, "ItemUse")] = function(_, played, from)
+            assertTrue(ctx.delivered("BAG_UPDATE_COOLDOWN", nil, from) ~= nil, "no BAG_UPDATE_COOLDOWN")
+            assertTrue(ctx.state(ITEM_KEY).isActive, "the item is not cooling after the use")
+            assertEqual(played.detail, NS.L["%s used"]:format("Healthstone"))
+        end
+        c[nth(steps, "ItemGone")] = function(_, _, from)
+            -- red under: no ItemGone driver (TS-2)
+            assertTrue(ctx.delivered("BAG_UPDATE_DELAYED", nil, from) ~= nil, "no BAG_UPDATE_DELAYED")
+            assertNil(gi.pool.active[ITEM_KEY], "the item's icon stayed after it left")
+            assertNil(ctx.state(ITEM_KEY), "the engine still watches an item the player no longer has")
+        end
+        c[nth(steps, "ItemBack")] = function()
+            assertTrue(gi.pool.active[ITEM_KEY] ~= nil, "the item's icon did not come back")
+            assertTrue(ctx.state(ITEM_KEY).isActive, "the item came back ready, not still cooling")
+        end
+        c[nth(steps, "Kick")] = function()
+            assertTrue(ctx.state(KICK).isActive, "your kick did not land beside the item")
+            assertTrue(ctx.state(ITEM_KEY).isActive, "the item stopped cooling")
+        end
+        c[nth(steps, "Expire")] = function()
+            assertFalse(ctx.state(ITEM_KEY).isActive, "the item is still cooling after its expiry")
+        end
+        return c
+    end)
+    -- After the stop the grid follows real possession: the live client has none (TS-2).
+    assertNil(gi.pool.active[ITEM_KEY], "the session's carried item outlived the stop")
 end)
 
 -- ── the auto-run a typed start arms (LibKa0s v1.76.0, LK-01) ────────────────

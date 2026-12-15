@@ -654,7 +654,7 @@ Total.
 - LibKa0s absent: `/kcd sim` reaches the stub through the degraded dispatcher
 - `/kcd sim` while disabled is refused with the library's line and does not reach NS.Sim
 
-### test_sim_world.lua (17)
+### test_sim_world.lua (21)
 
 - SimWorld: Build answers the empty world shape
 - TOC: modules/SimWorld.lua loads straight after modules/UnitLabel.lua
@@ -669,12 +669,16 @@ Total.
 - SimWorld casts: UnitCastingInfo answers the client's nine positions and a 3 s duration
 - SimWorld casts: a channel answers through UnitChannelInfo and nil through UnitCastingInfo
 - SimWorld casts: the same enemy set as focus answers the same cast on focus
+- SimWorld items: a listed item reads carried and ready; an unlisted one answers the live client
+- SimWorld items: UseItem runs a cooldown whose expiry fires BAG_UPDATE_COOLDOWN; ClearItemCooldown ends it
+- SimWorld items: SetItemOwned takes a carried item away and back; a worn one answers equipped
+- SimWorld: W.PROVIDED is the fourteen keys, the three item reads included
 - SimWorld idle: with no session every member answers the live client
 - SimWorld no world while active: the providers answer fallback(...)
 - SimWorld.CanBuild: true with a duration constructor, false when NewDuration answers nil
 - SimWorld: the mutators are no-ops with no world installed
 
-### test_sim_session.lua (22)
+### test_sim_session.lua (25)
 
 - TOC: modules/Sim.lua loads straight after modules/SimDrivers.lua, under a LOAD-BEARING comment
 - Sim session: NS.Sim is the live instance bound to NS.SimSeam, not core/SimSetup.lua's stub
@@ -682,6 +686,8 @@ Total.
 - Sim refusals: stood down with no slash instance refuses with the fallback line, not an error
 - Sim refusals: InCombatLockdown alone refuses as combat
 - Sim refusals: with every condition set they refuse in CHECKS order, one by one
+- Sim refusals: `item` with no enabled item row refuses with its own line; other scenarios still start
+- Sim refusals: a list of items alone is refused with the no-spell line, for `item` too
 - Sim refusals: the library refuses an unknown scenario and a second session first
 - Host.ResolveSpells: the first watched interrupt is the kick, the first other kept spell the CC
 - Sim start: STARTED, the engine rebuilt on the world, the spells resolved, the panel asked, ready
@@ -698,6 +704,7 @@ Total.
 - sim.stepDelay: a 0.5 to 10 s slider in 0.5 s steps, default 1, on the General page (R3-SIM-KC)
 - Host.DelayAfter reads the sim.stepDelay setting, else a step's wait, else 1 s (R3-SIM-KC)
 - Sim run: waits the sim.stepDelay setting between steps, and a change lands from the next step (R3-SIM-KC)
+- Sim stop: a listed item follows REAL possession again, whatever the session answered
 
 ### test_sim_interference.lua (13)
 
@@ -715,7 +722,7 @@ Total.
 - Sim interference: the watch target registers only while a session runs
 - Sim diagnostics: the sim section says idle, then names the running session
 
-### test_sim_drivers.lua (31)
+### test_sim_drivers.lua (36)
 
 - SimDrivers: the module publishes DRIVERS and EVENTS, one EVENTS row per driver
 - TOC: modules/SimDrivers.lua loads between modules/SimWorld.lua and modules/Sim.lua
@@ -748,10 +755,15 @@ Total.
 - SimDrivers Leave: narrates, then fires GROUP_ROSTER_UPDATE to no handler without raising
 - SimDrivers Expire: kick: cancels the timer, clears the cooldown and fires SPELL_UPDATE_COOLDOWN
 - SimDrivers Expire: a charge spell is back to full and fires CHARGES then COOLDOWN; cc resolves too
+- SimDrivers ItemUse: puts your item on its cooldown and fires BAG_UPDATE_COOLDOWN
+- SimDrivers ItemUse: with no item tracked it narrates and fires nothing
+- SimDrivers Expire: item clears your item's cooldown, cancels its timer and fires BAG_UPDATE_COOLDOWN
+- SimDrivers ItemGone / ItemBack: BAG_UPDATE_DELAYED hides your item's icon and brings it back, still cooling
+- SimDrivers ItemGone / ItemBack: a worn item fires PLAYER_EQUIPMENT_CHANGED; no item fires nothing
 
-### test_sim_e2e.lua (13)
+### test_sim_e2e.lua (14)
 
-- SimScenario: the four #38 scenarios fill NS.SimHost.SCENARIOS in order, each labeled
+- SimScenario: the four #38 scenarios and `item` fill NS.SimHost.SCENARIOS in order, each labeled
 - SimScenario: each party member is a library sample character, its name never localized
 - SimScenario: without LibKa0s the party is empty, and the load raises nothing
 - TOC: modules/SimScenario.lua loads straight after modules/Sim.lua, under a LOAD-BEARING comment
@@ -761,11 +773,12 @@ Total.
 - Sim e2e boss: your kick's charges go 2 -> 1 -> 0, and the expire step brings both back
 - Sim e2e miss: the shield refuses a kick, breaks, the kick lands, the shield comes up, the cast completes
 - Sim e2e leave: the roster update reaches no handler; the target swap snaps onto the cast
+- Sim e2e item: your item is drawn carried and ready, cools on use, leaves and comes back, and is ready again
 - Sim e2e auto-run: `start pull` plays every step at the step delay, then FINISHED
 - Sim pace: at a step delay of 4 s no kick lands on a cast that has already run out
 - Sim pace: at 4 s the story holds: the pull's kick lands and is still cooling; miss refuses on cooldown
 
-### test_sim_clients.lua (20)
+### test_sim_clients.lua (21)
 
 - Sim (Forever): the party is the samples with a Forever kick, Counterspell and Shield Bash
 - Sim (Forever): a party member is named whole, First Surname (forever-quirks-§4)
@@ -782,6 +795,7 @@ Total.
 - Sim (Retail): every kick stays off the global cooldown
 - Sim (Forever): the prepare leaves an on-GCD kick on the global cooldown
 - Sim (Forever): all four stories play to their end for a Mage and a Warrior
+- Sim (Forever): `item` plays to its end for a Mage and a Warrior, your item cooling and ready again
 - Sim (Forever): the pull narrates the whole names and Counterspell
 - Sim (Forever): with no usable spell the refusal speaks of the class
 - Cast routes (Retail): both filters route the empowered cast
@@ -826,13 +840,14 @@ Total.
 - Client shape: each per-client feature's answer is the running client's
 - Client shape: docs/smoke-tests.md names each theme's client and carries the WoW Forever theme
 
-### test_sim_marker.lua (23)
+### test_sim_marker.lua (24)
 
 - sim marker: modules/SimStrip.lua loads straight after modules/SimScenario.lua, before Diagnostics
 - sim marker: the strip's line is in the locale
 - sim marker: idle, no strip is built and no bus target is held
 - sim marker: a start shows a cyan strip docked on each enabled grid's top edge, parented to it
 - sim marker: with the label above the grid, the grid's strip stacks clear of the label
+- sim marker: with a 200 px label font the grid's strip stacks clear of the label's text, not its holder
 - sim marker: with no label above the grid, an anchored cast bar under the grid bounds the block below
 - sim marker: with the label above a cast bar anchored above the grid, the block reaches that label
 - sim marker: with the label on a cast bar above the grid but not above the bar, the bar bounds the block
@@ -885,12 +900,13 @@ Total.
 - sim panel header: idle before any session, the gear sits beside the close
 - sim panel header: after a session stops, the gear moves back beside the close
 
-### test_sim_real_name.lua (4)
+### test_sim_real_name.lua (5)
 
 - real name: the check is live on this host, a planted read of the player's name is caught
 - real name: the unlocked preview (KickCD's test mode) never names the player
 - real name: the four Retail scenarios never name the player
 - real name: the four WoW Forever scenarios never name the player, surname included
+- real name: `item` never names the player on either client (test and sim re-look 2026-12-14, TS-REV)
 
 ### test_sample_names.lua (3)
 
@@ -1555,13 +1571,15 @@ Total.
 - a changed record is stamped with whose doing its transition was
 - Refresh closes its spellPoll bracket once and a stateEmit bracket per emit
 
-### test_items.lua (21)
+### test_items.lua (25)
 
 - Items: an item travels as 'item:N'; a spell keeps its number
 - Items.ParseKey takes the key or a whole item link, anchored at both ends
 - Items.ParseKey takes a Retail link, whose color is |cnIQ<n>: rather than hex (KC-REV)
 - Items.Cooldown: running only with enable, a start and a duration
-- Items.Cooldown: a secret number reads as not running rather than raising
+- Items.Cooldown (Retail): a secret start or duration (Kit.secret) reads as not running, without raising
+- Items.Owned and Items.Texture (Retail): a secret count or icon reads as none, without raising
+- The ticker's item path (Retail) draws a secret item cooldown as ready, without raising
 - Items.Cooldown: a secret enable flag is tested for secrecy before any boolean test (KC-REV)
 - Items.Owned: carried or equipped
 - Compat item readers answer fixed values with no client API
@@ -1572,6 +1590,8 @@ Total.
 - IconGrid draws a carried item with its own icon, and hides one the player has none of
 - A bag update rebuilds only when a listed item's possession moved
 - A spell-only spell list in between forgets the signature, so a possession change back is seen (KC-REV)
+- PLAYER_EQUIPMENT_CHANGED: a listed trinket taken off and put away hides its icon; worn again, it is back
+- Hovering an item icon while locked shows the item's own tooltip; unlocked, the icon takes no mouse
 - A list with no item pays nothing for a bag update
 - /kcd spells add item:<id> adds the item; remove item:<id> takes it out
 - /kcd spells add refuses an item id the game does not have
@@ -1609,7 +1629,7 @@ Total.
 - Spells editor spec change also tracks a class it can render
 - Spells editor exposes specs in Blizzard's order, not numeric order
 
-### test_settings_spells_editor.lua (41)
+### test_settings_spells_editor.lua (42)
 
 - the Add-spell popup appends a validated spell to the selected list
 - input the spell DB does not resolve is refused and nothing is added
@@ -1652,6 +1672,7 @@ Total.
 - a stale remove click after a rebuild cannot run off the end of the list
 - hiding the page cancels the reorder controller too
 - kit reach: a rebuild hands the previous header widgets back through AceGUI:Release
+- the Add type tooltip names `/kcd sim start item`, the scenario that shows an item (TS-7)
 
 ### test_settings_spells_grid.lua (5)
 
@@ -2443,19 +2464,19 @@ Total.
 | test_spec_reads.lua | 8 |
 | test_interrupt_flag.lua | 5 |
 | test_sim_seam.lua | 9 |
-| test_sim_world.lua | 17 |
-| test_sim_session.lua | 22 |
+| test_sim_world.lua | 21 |
+| test_sim_session.lua | 25 |
 | test_sim_interference.lua | 13 |
-| test_sim_drivers.lua | 31 |
-| test_sim_e2e.lua | 13 |
-| test_sim_clients.lua | 20 |
+| test_sim_drivers.lua | 36 |
+| test_sim_e2e.lua | 14 |
+| test_sim_clients.lua | 21 |
 | test_probe.lua | 23 |
 | test_client_shape.lua | 9 |
-| test_sim_marker.lua | 23 |
+| test_sim_marker.lua | 24 |
 | test_sim_checkbox.lua | 13 |
 | test_sim_start_panel.lua | 9 |
 | test_sim_panel_header.lua | 2 |
-| test_sim_real_name.lua | 4 |
+| test_sim_real_name.lua | 5 |
 | test_sample_names.lua | 3 |
 | test_debuglog.lua | 13 |
 | test_debuglogsetup.lua | 24 |
@@ -2487,10 +2508,10 @@ Total.
 | test_cooldowns.lua | 22 |
 | test_cooldowns_gates.lua | 23 |
 | test_cooldowns_refresh.lua | 10 |
-| test_items.lua | 21 |
+| test_items.lua | 25 |
 | test_settings_log.lua | 20 |
 | test_settings_spells.lua | 4 |
-| test_settings_spells_editor.lua | 41 |
+| test_settings_spells_editor.lua | 42 |
 | test_settings_spells_grid.lua | 5 |
 | test_spell_registry.lua | 30 |
 | test_refuse_in_combat.lua | 6 |
@@ -2538,4 +2559,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2028** |
+| **Total** | **2049** |

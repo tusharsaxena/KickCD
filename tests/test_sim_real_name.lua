@@ -98,3 +98,26 @@ test("real name: the four WoW Forever scenarios never name the player, surname i
         assertNoLeaks(guard, "Forever scenario " .. name)
     end
 end)
+
+test("real name: `item` never names the player on either client (test and sim re-look 2026-12-14, TS-REV)", function()
+    -- red under: an item step or narration that names the player rather than the item
+    local function listHealthstone(env)
+        env.mocks.C_Item = {
+            GetItemCooldown = function() return 0, 0, true end,
+            GetItemInfoInstant = function(id) return id, "Consumable", "", "", 538745 end,
+            GetItemNameByID = function(id) return id == 5512 and "Healthstone" or nil end,
+            RequestLoadItemDataByID = function() end,
+            GetItemCount = function() return 0 end,
+            IsEquippedItem = function() return false end,
+        }
+        local NS = env.NS
+        local _, classFile = env.mocks.UnitClass("player")
+        assertEqual(NS.Database:AddSpell(classFile, NS.Util.PlayerSpecID(), "item:5512"), "added")
+    end
+    for _, opts in ipairs({ { client = "retail" }, { forever = { class = "MAGE", learn = { 2139, 118 } } } }) do
+        local env, guard = guarded(opts)
+        listHealthstone(env)
+        play(env, "item")
+        assertNoLeaks(guard, (opts.client or "forever") .. " scenario item")
+    end
+end)

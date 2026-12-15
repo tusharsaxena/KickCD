@@ -13,9 +13,9 @@ local HEALTHSTONE = 5512
 
 --- A fresh enabled instance whose client carries `items`: { [itemID] = { count, equipped, cd = {start,
 --- duration, enable}, icon, name } }. The C_Item member reads the table at call time, so a case
---- may reshape it after load.
-local function withItems(items)
-    local inst = T.load(true, true)
+--- may reshape it after load. `mutate(mocks)` reshapes the client before the addon loads.
+local function withItems(items, mutate)
+    local inst = T.load(true, true, mutate)
     local m = inst.mocks
     m.C_Item = {
         GetItemCooldown = function(id)
@@ -42,6 +42,14 @@ local function withItems(items)
         end,
     }
     return inst, items
+end
+
+--- A Retail client with the kit's typed secrets (T.typedSecrets): a T.secret answers Compat.IsSecret
+--- and traps every compare, arithmetic and concatenation, so a read that compares before it asks
+--- IsSecret raises here as it would in the client (test and sim re-look 2026-12-14, TS-4).
+local function retailSecrets(m)
+    T.retailClient(m)
+    T.typedSecrets(m)
 end
 
 local function hunterList(NS)
@@ -95,12 +103,47 @@ test("Items.Cooldown: running only with enable, a start and a duration", functio
     assertFalse((Items.Cooldown(HEALTHSTONE)), "a zero start is a finished cooldown")
 end)
 
-test("Items.Cooldown: a secret number reads as not running rather than raising", function()
-    local inst = withItems({ [HEALTHSTONE] = { count = 1, cd = { 100, 60, 1 } } })
-    inst.NS.Compat.IsSecret = function(v) return v == 60 end
-    local ok, active = pcall(inst.NS.Items.Cooldown, HEALTHSTONE)
-    assertTrue(ok, "no compare on a secret")
-    assertFalse(active)
+test("Items.Cooldown (Retail): a secret start or duration (Kit.secret) reads as not running, without raising", function()
+    -- red under: an Items.running that compares the start or the duration before it asks IsSecret
+    -- (Kit.secret traps the compare; the identity IsSecret stub this replaces trapped nothing)
+    local s = T.secret
+    local inst, items = withItems({ [HEALTHSTONE] = { count = 1, cd = { 100, 60, 1 } } }, retailSecrets)
+    for _, cd in ipairs({ { s(100), 60, 1 }, { 100, s(60), 1 }, { s(100), s(60), s(1) } }) do
+        items[HEALTHSTONE].cd = cd
+        local ok, active = pcall(inst.NS.Items.Cooldown, HEALTHSTONE)
+        assertTrue(ok, "a compare on a secret: " .. tostring(active))
+        assertFalse(active)
+    end
+end)
+
+test("Items.Owned and Items.Texture (Retail): a secret count or icon reads as none, without raising", function()
+    -- red under: a `count > 0` (or an icon handed on) before the IsSecret test
+    local s = T.secret
+    local inst = withItems({ [HEALTHSTONE] = { count = s(3), icon = s(538745) } }, retailSecrets)
+    local ok, owned = pcall(inst.NS.Items.Owned, HEALTHSTONE)
+    assertTrue(ok, "a compare on a secret count: " .. tostring(owned))
+    assertFalse(owned, "a secret count reads not carried")
+    assertNil(inst.NS.Items.Texture(HEALTHSTONE), "a secret icon is refused")
+end)
+
+test("The ticker's item path (Retail) draws a secret item cooldown as ready, without raising", function()
+    -- red under: a liveHandle item branch that reads the cooldown triple itself and compares it
+    local s = T.secret
+    local inst, items = withItems({ [HEALTHSTONE] = { count = 1, cd = { 100, 60, 1 } } }, retailSecrets)
+    local NS = inst.NS
+    NS.db.profile.spells.HUNTER[NS.Const.SPEC.BEASTMASTERY] = {
+        { itemID = HEALTHSTONE, category = "stun", enabled = true },
+    }
+    local IconGrid = NS:GetModule("IconGrid")
+    local gi = IconGrid:GetInstance("target")
+    IconGrid:BuildActiveList(gi)
+    local btn = gi.pool.active["item:5512"]
+    assertTrue(btn ~= nil, "sanity: the carried item is drawn")
+    items[HEALTHSTONE].cd = { s(100), s(60), s(1) }
+    btn._cdEnded = false
+    local ok, err = pcall(btn._TickCooldown, btn, 1)
+    assertTrue(ok, "the tick raised on a secret: " .. tostring(err))
+    assertTrue(btn._cdEnded, "a secret item cooldown draws ready")
 end)
 
 test("Items.Cooldown: a secret enable flag is tested for secrecy before any boolean test (KC-REV)", function()
@@ -254,6 +297,60 @@ test("A spell-only spell list in between forgets the signature, so a possession 
     IconGrid:OnItemsChanged(); CD:OnItemsChanged()
     assertEqual(grids, 2, "red under a signature kept across the item-free list: it matched and hid the icon")
     assertEqual(polls, 2)
+end)
+
+test("PLAYER_EQUIPMENT_CHANGED: a listed trinket taken off and put away hides its icon; worn again, it is back", function()
+    -- red under: PLAYER_EQUIPMENT_CHANGED dropped from IconGrid's or Cooldowns' event list
+    -- (test and sim re-look 2026-12-14, TS-5)
+    local TRINKET = 37111
+    local inst, items = withItems({ [TRINKET] = { equipped = true } })
+    local NS = inst.NS
+    NS.db.profile.spells.HUNTER[NS.Const.SPEC.BEASTMASTERY] = {
+        { itemID = TRINKET, category = "stun", enabled = true },
+    }
+    local IconGrid, CD = NS:GetModule("IconGrid"), NS:GetModule("Cooldowns")
+    local gi = IconGrid:GetInstance("target")
+    NS.DeliverEvent("PLAYER_EQUIPMENT_CHANGED")
+    assertTrue(gi.pool.active["item:37111"] ~= nil, "sanity: the worn trinket is drawn")
+    assertTrue(CD:StateFor("item:37111") ~= nil, "sanity: and watched")
+    items[TRINKET].equipped = false
+    NS.DeliverEvent("PLAYER_EQUIPMENT_CHANGED")
+    assertNil(gi.pool.active["item:37111"], "the trinket's icon stayed after it was taken off")
+    assertNil(CD:StateFor("item:37111"), "the engine still watches it")
+    items[TRINKET].equipped = true
+    NS.DeliverEvent("PLAYER_EQUIPMENT_CHANGED")
+    assertTrue(gi.pool.active["item:37111"] ~= nil, "the trinket's icon did not come back")
+    assertTrue(CD:StateFor("item:37111") ~= nil)
+end)
+
+test("Hovering an item icon while locked shows the item's own tooltip; unlocked, the icon takes no mouse", function()
+    -- red under: a SetSpellByID on an item key (TS-5)
+    local inst = withItems({ [HEALTHSTONE] = { count = 1 } })
+    local NS, m = inst.NS, inst.mocks
+    NS.db.profile.spells.HUNTER[NS.Const.SPEC.BEASTMASTERY] = {
+        { itemID = HEALTHSTONE, category = "stun", enabled = true },
+    }
+    NS.Units.Icons("target").showTooltip = true
+    NS.db.profile.locked = true
+    local IconGrid = NS:GetModule("IconGrid")
+    local gi = IconGrid:GetInstance("target")
+    IconGrid:BuildActiveList(gi)
+    local btn = gi.pool.active["item:5512"]
+    assertTrue(btn ~= nil, "sanity: the carried item is drawn")
+    local mouse
+    rawset(btn, "EnableMouse", function(_, on) mouse = on and true or false end)
+    local asked, spells = {}, 0
+    m.GameTooltip.SetItemByID = function(_, id) asked[#asked + 1] = id end
+    m.GameTooltip.SetSpellByID = function() spells = spells + 1 end
+    IconGrid:ApplyLock(gi)
+    assertEqual(mouse, true, "locked with tooltips on, the icon takes the mouse")
+    btn:_run("OnEnter")
+    assertEqual(#asked, 1, "the item's tooltip was not asked for")
+    assertEqual(asked[1], HEALTHSTONE)
+    assertEqual(spells, 0, "an item key reached SetSpellByID")
+    NS.db.profile.locked = false
+    IconGrid:ApplyLock(gi)
+    assertEqual(mouse, false, "unlocked, the icon passes the mouse to the grid, so no tooltip opens")
 end)
 
 test("A list with no item pays nothing for a bag update", function()

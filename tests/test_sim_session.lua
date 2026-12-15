@@ -189,6 +189,55 @@ test("Sim refusals: with every condition set they refuse in CHECKS order, one by
     end
 end)
 
+-- ── the `item` scenario's prerequisite (test and sim re-look 2026-12-14, TS-3) ─
+
+--- A Healthstone the client knows (Items.Exists), so `/kcd spells add item:5512` takes it.
+local function knowHealthstone(env)
+    env.mocks.C_Item = {
+        GetItemCooldown = function() return 0, 0, true end,
+        GetItemInfoInstant = function(id) return id, "Consumable", "", "", 538745 end,
+        GetItemNameByID = function() return "Healthstone" end,
+        RequestLoadItemDataByID = function() end,
+        GetItemCount = function() return 1 end,
+        IsEquippedItem = function() return false end,
+    }
+end
+
+test("Sim refusals: `item` with no enabled item row refuses with its own line; other scenarios still start", function()
+    -- red under: no per-scenario item check in CHECKS (the scenario played with no item to show)
+    local env = ready()
+    local NS, L = env.NS, env.NS.L
+    knowHealthstone(env)
+    local line = L["Your list tracks no item: add one with /kcd spells add item:5512 (a Healthstone), then start again."]
+    local ok, answered
+    local lines = said(NS, function() ok, answered = NS.Sim:Start{ scenario = "item" } end)
+    assertFalse(ok, "`item` started with no item on the list")
+    assertEqual(answered, line)
+    assertEqual(table.concat(lines, "\n"), line, "printed once, alone")
+    assertFalse(NS.Sim:IsActive())
+    assertNil(NS.SimHost.world, "a world was built")
+    assertNil(NS.SimHost.Refusal({ scenario = "pull" }), "`pull` needs no item")
+    -- A disabled item row is no item; an enabled one lets it start.
+    assertEqual(NS.Database:AddSpell("SHAMAN", S.ENHANCEMENT, "item:5512"), "added")
+    assertTrue(NS.Database:SetSpellEnabled("SHAMAN", S.ENHANCEMENT, "item:5512", false))
+    assertEqual(NS.SimHost.Refusal({ scenario = "item" }), line, "a disabled item row still refuses")
+    assertTrue(NS.Database:SetSpellEnabled("SHAMAN", S.ENHANCEMENT, "item:5512", true))
+    assertNil(NS.SimHost.Refusal({ scenario = "item" }), "an enabled item row lets `item` start")
+end)
+
+test("Sim refusals: a list of items alone is refused with the no-spell line, for `item` too", function()
+    -- A characterization case (no fix owed): an item row is never "your kick", so a list of items
+    -- alone meets CHECKS' `no spell` line before the item check. Red under a usable() that takes an
+    -- item row as a spell.
+    local env = ready()
+    local NS, L = env.NS, env.NS.L
+    knowHealthstone(env)
+    NS.db.profile.spells.SHAMAN[S.ENHANCEMENT] = { { itemID = 5512, category = "stun", enabled = true } }
+    local spellLine = L["Your current spec tracks no spell you can use: add one with /kcd spells add, then start again."]
+    assertRefused(env, spellLine, "items alone")
+    assertEqual(NS.SimHost.Refusal({ scenario = "item" }), spellLine)
+end)
+
 test("Sim refusals: the library refuses an unknown scenario and a second session first", function()
     local env = ready()
     local NS = env.NS
@@ -490,4 +539,45 @@ test("Sim run: waits the sim.stepDelay setting between steps, and a change lands
     assertEqual(NS.Sim:Status().pos, first + 3, "the step after it follows the new pace")
     NS.Sim:Stop()
     env.advance(0)
+end)
+
+-- ── 7. a listed item after the stop (test and sim re-look 2026-12-14, TS-2) ─
+
+test("Sim stop: a listed item follows REAL possession again, whatever the session answered", function()
+    -- red under: a stop that keeps the modules' item signatures: the grid kept the session's
+    -- "carried" icon for an item the player has none of, and hid one the player does carry
+    local count = 0
+    local env = ready()
+    local NS = env.NS
+    env.mocks.C_Item = {
+        GetItemCooldown = function() return 0, 0, true end,
+        GetItemInfoInstant = function(id) return id, "Consumable", "", "", 538745 end,
+        GetItemNameByID = function() return "Healthstone" end,
+        RequestLoadItemDataByID = function() end,
+        GetItemCount = function() return count end,
+        IsEquippedItem = function() return false end,
+    }
+    assertEqual(NS.Database:AddSpell("SHAMAN", S.ENHANCEMENT, "item:5512"), "added")
+    local IconGrid = NS:GetModule("IconGrid")
+    local gi = IconGrid:GetInstance("target")
+    IconGrid:OnItemsChanged()
+    assertNil(gi.pool.active["item:5512"], "sanity: none carried, no icon")
+    assertTrue(start(env))
+    assertEqual(NS.SimHost.item, 5512, "your item resolved at the prepare")
+    assertTrue(gi.pool.active["item:5512"] ~= nil, "the session carries it")
+    NS.Sim:Stop()
+    env.advance(0)
+    assertNil(NS.SimHost.item)
+    assertNil(gi.pool.active["item:5512"], "the session's carried icon outlived the stop")
+    assertNil(NS:GetModule("Cooldowns"):StateFor("item:5512"), "the watched set kept the session's item")
+    -- The other way: a session that took the item away, while the player really carries one.
+    count = 1
+    IconGrid:OnItemsChanged()
+    assertTrue(start(env))
+    NS.SimWorld.SetItemOwned(5512, false)
+    NS.Sim:Fire("BAG_UPDATE_DELAYED")
+    assertNil(gi.pool.active["item:5512"], "sanity: the session took it away")
+    NS.Sim:Stop()
+    env.advance(0)
+    assertTrue(gi.pool.active["item:5512"] ~= nil, "the real Healthstone stayed hidden after the stop")
 end)

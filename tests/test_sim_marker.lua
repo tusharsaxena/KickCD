@@ -152,6 +152,25 @@ test("sim marker: with the label above the grid, the grid's strip stacks clear o
     stop(ctx)
 end)
 
+test("sim marker: with a 200 px label font the grid's strip stacks clear of the label's text, not its holder", function()
+    -- red under: a FrameAbove that hands out the label's 1x1 holder rather than its FontString: the
+    -- block would end a pixel over the grid, and the cyan strip would lie across a tall label that
+    -- KC-35 grows upward (test and sim re-look 2026-12-14, TS-6)
+    local ctx = ready(function(p)
+        p.units.target.label.style.size = 200
+        p.units.target.label.style.fontFromSkin = false
+    end)
+    start(ctx)
+    local NS = ctx.NS
+    local lbl = NS:GetModule("UnitLabel"):GetInstance("target")
+    assertEqual(NS.Units.LabelStyle("target").size, 200, "sanity: the label is set to 200 px")
+    assertTrue(lbl.text ~= nil and lbl.frame ~= nil, "sanity: the label has its text and its holder")
+    local top = blockOf(NS, "target").__top
+    assertTrue(rawequal(top, lbl.text), "the strip's block is bounded by the label's text")
+    assertFalse(rawequal(top, lbl.frame), "the block stops at the 1x1 holder, under a tall label")
+    stop(ctx)
+end)
+
 test("sim marker: with no label above the grid, an anchored cast bar under the grid bounds the block below", function()
     local ctx = ready(function(p) p.units.target.label.show = false end)
     start(ctx)
