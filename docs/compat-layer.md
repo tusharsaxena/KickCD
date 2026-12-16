@@ -73,8 +73,11 @@ While a simulation session runs, `modules/SimWorld.lua` answers these members fr
 | `UnitCastingInfo(unit)` | the client's nine positions for a cast (name 1, texture 3, start/end ms 4-5, castID 7, `notInterruptible` 8, spellID 9); `nil` for a channel or no cast |
 | `UnitChannelInfo(unit)` | the client's eight positions for a channel (`notInterruptible` 7, spellID 8); `nil` otherwise |
 | `UnitCastingDuration(unit)` / `UnitChannelDuration(unit)` | `NewDuration(start, duration)` of the cast or channel; `nil` otherwise |
+| `GetItemCooldown(id)` | `start, duration, true` while the item's simulated cooldown runs, `0, 0, true` when ready; the live answer for an item the world does not hold (the `item` scenario adds the player's first listed item) |
+| `GetItemCount(id)` | `1` while the world says the player has the item, `0` once it is gone |
+| `IsEquippedItem(id)` | whether the item is held and worn |
 
-`GetCastingInfo` / `GetChannelInfo` have no provider: they compose from the raw readers above. Spell identity is not simulated: `GetSpellInfo`, `GetSpellTexture`, `IsSpellAvailable` and `GetSpecialization*` answer live, the player's real spells (design D4).
+`GetCastingInfo` / `GetChannelInfo` have no provider: they compose from the raw readers above. Spell identity is not simulated: `GetSpellInfo`, `GetSpellTexture`, `IsSpellAvailable` and `GetSpecialization*` answer live, the player's real spells (design D4). Item identity is not either: `GetItemIcon` and `GetItemName` answer live, the player's real item.
 
 ## State helpers (visibility / policy)
 

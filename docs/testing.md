@@ -244,6 +244,13 @@ run instant fades too, apart from two live-fade blocks: `tests/test_sim_e2e.lua`
 `tests/test_sim_checkbox.lua` case (TS-4: the Sim mode box reads unticked, and the open page
 repaints, the moment `/kcd sim panel` closes the idle panel, while its frame still fades out). What the fade looks like in the client is [smoke-tests.md](smoke-tests.md)'s FADE checks.
 
+Tracked items (KickCD#5, `core/Items.lua`) have one suite, `tests/test_items.lua`. On a client
+whose `C_Item` it reshapes per case, it pins the `"item:N"` key helpers, the item readers' client
+ladder, the spell-list writer storing and finding item rows by key, the cooldown poll, the grid
+drawing an item the player has and hiding one they do not, the bag and equipment events rebuilding
+only when a listed item's possession moved, and the `/kcd spells` verbs taking `item:<id>`. The
+`item` scenario's suites are the simulator's, below.
+
 The simulator (`LibKa0s-Sim-1.0`, KickCD#38) has its own suites and a shared fixture. The first two
 pin the prerequisites the seam stands on (the Compat readers and the one dispatch), the rest the
 simulator itself:
@@ -520,7 +527,7 @@ Continuous debug output does **not** go to the chat frame. It routes through the
 - `/kcd debug window` — toggle the on-screen debug console window (ScrollingMessageFrame, a title-bar `copy` / `clear` / `close` trio drawn from the shared LibKa0s icon set, header Debug:ON/OFF toggle, the JetBrains Mono face out of the vendored LibKa0s payload). This is where `NS.Debug` output lands.
 - `/kcd debug on` / `/kcd debug off` / `/kcd debug toggle` — set / clear / flip the session-only debug flag `NS.State.debug` via the single write seam `DebugLog:SetEnabled(on)`. Off by default; not persisted; resets each `/reload`.
 - `/kcd debug diagnostics` — the diagnostic report, the same call as `/kcd diagnostics` (above). Tested before every other `debug` word.
-- `/kcd debug spells` — dump (to the console) the watched cooldown list with `ready / active / cdObj / chargeCdObj / charges` per spell. `cdObj=yes` means a full-cooldown duration object is held; `chargeCdObj=yes` means a charge-recharge timer is ticking while the spell is still castable. We deliberately do NOT print remaining time — `:GetRemainingDuration()` is secret in combat and `tostring` would error in tainted scope; charges are also secret-safed via a `safeStr` placeholder.
+- `/kcd debug spells` — dump (to the console) the watched cooldown list with `ready / active / cdObj / chargeCdObj / charges` per spell (spells first by id, then tracked items as `[item:N]`, KickCD#5). `cdObj=yes` means a full-cooldown duration object is held; `chargeCdObj=yes` means a charge-recharge timer is ticking while the spell is still castable. We deliberately do NOT print remaining time — `:GetRemainingDuration()` is secret in combat and `tostring` would error in tainted scope; charges are also secret-safed via a `safeStr` placeholder.
 - `/kcd debug castbar [target|focus]` — write (to the console) one unit's cast state plus the configured/live per-state colors and `notInterruptible`'s type/secret-status (`Castbar:DebugDump(unit)`, defaulting to `target`). Uses `type()` and `issecretvalue()` rather than `tostring` so a secret-tainted record doesn't error the dump.
 - `/kcd debug interrupt [target|focus]` — dump (to the console) every `UnitCastingInfo` / `UnitChannelInfo` position with `type()` and `issecretvalue()` flag, plus what `NS.State.IsHostileUnitCasting(unit)` (`target` by default) and the addon-wide visibility / glow-trigger logic decided. The reference for diagnosing 12.0 secret-value handling drift (especially regressions in the `target_casting_interruptible` mode where `notInterruptible` cannot be inspected from Lua). Reads safely via the `safeRender` helper that short-circuits secret values to `NS.SECRET` (`<secret>`).
 
