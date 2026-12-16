@@ -73,7 +73,7 @@ While a simulation session runs, `modules/SimWorld.lua` answers these members fr
 | `UnitCastingInfo(unit)` | the client's nine positions for a cast (name 1, texture 3, start/end ms 4-5, castID 7, `notInterruptible` 8, spellID 9); `nil` for a channel or no cast |
 | `UnitChannelInfo(unit)` | the client's eight positions for a channel (`notInterruptible` 7, spellID 8); `nil` otherwise |
 | `UnitCastingDuration(unit)` / `UnitChannelDuration(unit)` | `NewDuration(start, duration)` of the cast or channel; `nil` otherwise |
-| `GetItemCooldown(id)` | `start, duration, true` while the item's simulated cooldown runs, `0, 0, true` when ready; the live answer for an item the world does not hold (the `item` scenario adds the player's first listed item) |
+| `GetItemCooldown(id)` | `start, duration, true` while the item's simulated cooldown runs, `0, 0, true` when ready; the live answer for an item the world does not hold (every session's prepare adds each enabled item row on the active list, carried and ready, worn when the live client has it equipped; the `item` scenario then steps the first) |
 | `GetItemCount(id)` | `1` while the world says the player has the item, `0` once it is gone |
 | `IsEquippedItem(id)` | whether the item is held and worn |
 
