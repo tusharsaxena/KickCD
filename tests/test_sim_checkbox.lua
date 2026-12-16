@@ -8,7 +8,8 @@
 -- toggleSim, the SAME pair its launcher carries (core/LauncherSetup.lua), hoisted to NS.IsSimMode /
 -- NS.ToggleSim in core/SimSetup.lua so the box, the launcher's Sim mode entry and `/kcd sim` are one
 -- act. The cases below pin the row, that pair, the live refresh from the sim's listener and the
--- reset walk stopping a running sim.
+-- reset walk stopping a running sim, and (TS-4, test and sim re-look 2026-12-16) the box during the
+-- step panel's live fade-out.
 
 local T = _G.KICKCD_TEST
 local test, assertEqual, assertTrue, assertFalse =
@@ -239,6 +240,45 @@ test("R7-SIM: the launcher's Sim mode entry reads the same rule", function()
     NS.ToggleSim()
     assertFalse(NS.Sim:IsPanelShown(), "the next click closes the idle window")
     assertFalse(NS.IsSimMode(), "and reads unticked")
+end)
+
+-- ── the box during the step panel's fade-out (test and sim re-look 2026-12-16, TS-4) ──────────
+--
+-- The fade (LibKa0s#98) keeps the panel's frame on screen for the fade-out's length after a hide.
+-- Every case above runs the kit's instant fades; this one runs the fader live. KickCD's part is the
+-- logical read (NS.IsSimMode through IsPanelShown) and the repaint on HidePanel; the close mark's
+-- late notify is the library's (upstream U-1 of docs/test-sim/2026-12-16/03_FIX_LIST.md).
+
+test("TS-4: with fades live, `/kcd sim panel` closing the idle panel unticks the box at once, mid fade-out", function()
+    -- red under: an NS.IsSimMode that reads the panel frame's IsShown(), which stays true until the
+    -- fade-out ends (standalone-windows' Fading in and out: a toggle reads the logical state)
+    local env, NS = fresh()
+    local W = env.mocks.LibStub("LibKa0s-Widgets-1.0")
+    local g = NS.db.profile.general
+    g.fade, g.fadeIn, g.fadeOut = true, 1, 1
+    W.FadeMode("live")
+    local H = NS.Settings.Helpers
+    local n, real = 0, H.RefreshScalars
+    local ok, err = pcall(function()
+        NS.Sim:RunVerb("panel")
+        W.FadeFinish()
+        local frame = panelFrame(env)
+        assertTrue(frame ~= nil and frame:IsShown(), "sanity: `/kcd sim panel` opened the idle panel")
+        assertTrue(NS.IsSimMode(), "sanity: the open panel reads ticked")
+        H.RefreshScalars = function(...) n = n + 1; return real(...) end
+        NS.Sim:RunVerb("panel")
+        assertTrue(frame:IsShown(), "sanity: the panel's frame is still fading out")
+        assertFalse(NS.Sim:IsPanelShown(), "the library reads the panel closed from the fade's start")
+        assertFalse(NS.IsSimMode(), "the box reads unticked while the panel still fades")
+        assertFalse(NS.Settings.Store.Get("state.sim"), "and so does the row")
+        assertTrue(n >= 1, "the open page was not repainted at the close")
+        W.FadeFinish()
+        assertFalse(frame:IsShown(), "the frame hidden at the fade-out's end")
+    end)
+    H.RefreshScalars = real
+    W.FadeFinish()
+    W.FadeMode(nil)
+    if not ok then error(err, 0) end
 end)
 
 -- ── the reset walk ──────────────────────────────────────────────────────────

@@ -184,7 +184,7 @@ tag shown.
 | `state` | `State` | this addon | **Lifecycle first**: the stored `enabled`, whether the latch has stood the addon down, the Lifecycle holds; the schema version stored and in code; the profile and `locked` (unlocked is the placement preview); `State.inCombat` and the viewed unit |
 | `settings` | `Set` | this addon | Every schema row that differs from its default as `path = value (default)`, plus the always-print rows whatever their value: `enabled`, `locked`, `visibility`, `scale`, `alpha`, `units.focus.link`, and per unit its `enabled`, both glow triggers and the cast bar's `enabled`, orientation, grow direction, auto-size and anchor mode. Then how many rows printed |
 | `units` | `Units` | this addon | Per unit: stored enable, linked, and whether it is wanted now |
-| `spells` | `Spells` | this addon | The class and spec, the current spec's list with `off` on a disabled row and `unlearned` on a spell the player does not know, and how many stored lists exist and how many differ from their defaults |
+| `spells` | `Spells` | this addon | The class and spec, the current spec's list with `off` on a disabled row and `unlearned` on a spell the player does not know (a tracked item, KickCD#5, prints as `item:N <name>`, with `not carried` while the player has none), and how many stored lists exist and how many differ from their defaults |
 | `cooldowns` | `Cooldowns` | this addon | The `/kcd debug spells` dump, routed into the report |
 | `cmcache` | `CMCache` | this addon | The Cooldown Manager cache's state and its spell count, read from the memo. Retail only: on WoW Forever the gate is absent and so is the section (MKF-KC-12) |
 | `icongrid` | `IconGrid` | this addon | Per unit: enabled, shown, active and free icons, laid-out count, handle; the saved anchor against the live one; the last visibility decision and the three cached glow-gate scalars (`casting`, `interruptible`, and `any`, the raw cast state the `target_casting` trigger reads) |
@@ -291,7 +291,8 @@ instead: it carries the first three topics for both units, and everything around
 
 `Cooldowns:DebugDump` (`modules/Cooldowns.lua`). It prints a header,
 `Cooldowns: class=<TOKEN> spec=<SPEC> (<specID>)`, then one line per watched spell, sorted by ID:
-`[id] name ready= active= cdObj= chargeCdObj= charges=`. `cdObj=yes` means a full-cooldown duration
+`[id] name ready= active= cdObj= chargeCdObj= charges=`. Tracked items (KickCD#5) follow the
+spells, sorted by key, as `[item:N] name ...`; an item has no charges, so `chargeCdObj=nil`. `cdObj=yes` means a full-cooldown duration
 object is held. `chargeCdObj=yes` means a charge is recharging while the spell is still castable.
 Remaining time is deliberately left out, because `:GetRemainingDuration()` is secret in combat.
 

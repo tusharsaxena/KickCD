@@ -362,7 +362,7 @@ At the command line SPEC is still typed as a name: `Util.ResolveSpecID` accepts 
 
 | Subcommand | Purpose |
 |---|---|
-| `list [CLASS SPEC]` | Write the watched list with index, spell ID, name, category, and disabled flag to the debug console, as a report under a `/kcd spells list` header with one chat pointer (`debug-logging-§15`). An unresolved class/spec is refused in chat, and an empty list is the one chat line `no spells tracked for <CLASS>/<SPEC>`; neither writes to the console. |
+| `list [CLASS SPEC]` | Write the watched list with index, spell ID (an item row's `item:N` key, KickCD#5), name, category, and disabled flag to the debug console, as a report under a `/kcd spells list` header with one chat pointer (`debug-logging-§15`). An unresolved class/spec is refused in chat, and an empty list is the one chat line `no spells tracked for <CLASS>/<SPEC>`; neither writes to the console. |
 | `add <id\|name\|item:id> [CLASS SPEC]` | Append a spell. Re-enables an existing entry rather than duplicating. Accepts spell name as well as ID. `item:<id>` or a whole item link appends the player's own item instead (KickCD#5); an id the game does not have is refused. |
 | `remove <id\|item:id> [CLASS SPEC]` | Drop a spell, or with `item:<id>` an item, from the list. `enable`, `disable` and `category` take `item:<id>` the same way. |
 | `enable <id> [CLASS SPEC]` / `disable <id> [CLASS SPEC]` | Flip the entry's `enabled` flag. This reuse of the reserved pair is allowed; see [below](#spells-enable-and-disable-are-not-the-reserved-verbs). |

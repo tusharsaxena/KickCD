@@ -12,6 +12,9 @@
 -- (W.FadeStep), then restore the environment's mode with an explicit W.FadeMode(nil). Each case
 -- asserts END STATES: shown at the resting alpha, hidden after the fade-out, and a reversal that
 -- never hides the frame.
+--
+-- The last case (test and sim re-look 2026-12-16, TS-3) runs the masked fade on Retail with the
+-- kit's typed secrets (T.typedSecrets, Kit.secret), where the cases above feed plain booleans.
 
 local T = _G.KICKCD_TEST
 local test, assertEqual, assertTrue, assertFalse, assertNil =
@@ -378,4 +381,63 @@ test("a stand-down hides the grid and the cast bar at once and leaves no fade ru
         assertFalse(gi.grid:IsShown(), "the grid hidden at once")
         assertFalse(bar.frame:IsShown(), "the cast bar hidden at once")
     end)
+end)
+
+-- ── the masked fade on Retail's secret flag (test and sim re-look 2026-12-16, TS-3) ──────────
+
+test("the masked fade (Retail) hands SetAlphaFromBoolean the cast's secret flag at every step, grid and bar", function()
+    -- red under: a Compat.InterruptFlag that coerces (`flag and true or false`), which hands the
+    -- setter `true` in place of the secret. Lua 5.1 cannot trap the boolean test itself (the kit's
+    -- secrets.lua header), so the setter's argument being that same secret is the assertion; the
+    -- kit's typed secrets (T.typedSecrets) trap every compare, arithmetic and concatenation, so a
+    -- fade step that read the flag in Lua would raise here.
+    local inst = T.load(true, true, function(m)
+        T.retailClient(m)
+        T.typedSecrets(m)
+    end)
+    local W = inst.mocks.LibStub("LibKa0s-Widgets-1.0")
+    W.FadeMode("live")
+    local ok, err = pcall(function()
+        local NS, p = inst.NS, inst.NS.db.profile
+        local IconGrid, CB = NS:GetModule("IconGrid"), NS:GetModule("Castbar")
+        local gi, bar = IconGrid:GetInstance("target"), CB:GetInstance("target")
+        CB:EnsureFrame(bar)
+        NS.Fade.HideNow(bar.fader, bar.frame)   -- the enable left the unlocked preview up
+        p.locked, p.visibility, p.alpha = true, "target_casting_interruptible", 1
+        inst.mocks.UnitExists = function() return false end
+        IconGrid:RefreshVisibility(gi)
+        W.FadeFinish()
+
+        local flag = T.secret(true)
+        casting(inst.mocks, flag)
+        local seen = {}
+        for _, f in ipairs({ gi.grid, bar.frame }) do
+            local real = f.SetAlphaFromBoolean
+            f.SetAlphaFromBoolean = function(self, b, ...)
+                seen[#seen + 1] = { frame = self, flag = b }
+                return real(self, b, ...)
+            end
+        end
+        IconGrid:RefreshVisibility(gi)
+        NS.Fade.Show(bar.fader, bar.frame)
+        assertEqual(NS.Fade.Fading(gi.fader), "in", "sanity: the grid fades in")
+        assertEqual(NS.Fade.Fading(bar.fader), "in", "sanity: the bar fades in")
+        W.FadeStep(0.05)
+        W.FadeStep(0.1)
+        W.FadeFinish()
+
+        local per = {}
+        for i, call in ipairs(seen) do
+            assertTrue(rawequal(call.flag, flag),
+                ("call %d handed %s, not the cast's secret"):format(i, tostring(call.flag)))
+            per[call.frame] = (per[call.frame] or 0) + 1
+        end
+        assertTrue((per[gi.grid] or 0) >= 3, "the grid's fade steps did not all go through the mask")
+        assertTrue((per[bar.frame] or 0) >= 3, "the bar's fade steps did not all go through the mask")
+        near(gi.grid:GetAlpha(), 0, "the grid masked at the end")
+        near(bar.frame:GetAlpha(), 0, "the bar masked at the end")
+    end)
+    W.FadeFinish()
+    W.FadeMode(nil)
+    if not ok then error(err, 0) end
 end)

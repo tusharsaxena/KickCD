@@ -13,6 +13,10 @@
 -- byte as it was before the start (H4), and no live timer once the session stops. And every
 -- scenario's timeline is pure: two calls answer equal step lists and fire nothing.
 --
+-- The fades-live block at the end (test and sim re-look 2026-12-16, TS-1 and TS-2) plays `pull` and
+-- `miss` with the fader live at 1 s, where every other case runs the kit's instant fades: the stop
+-- mid-cast, the masked fade through `miss`, and the plain fade both ways through `pull`.
+--
 -- The client is tests/sim_support.lua's Enhancement Shaman: Wind Shear (57994) is "your kick",
 -- Capacitor Totem (192058) "your CC", and Hex (51514) is a further on-GCD spell. Every case builds
 -- its own environment (tests/sim_support.lua says why). The story here is Retail's, so every case
@@ -604,4 +608,186 @@ test("Sim pace: at 4 s the story holds: the pull's kick lands and is still cooli
     assertEqual(miss[4].branch, "immune", "the shield that came up is still up, on a cast still live")
     local _, leave = runAtPace("leave", 1)
     assertEqual(leave[1].branch, "land", "the leave scenario's kick meets its cast at the default pace")
+end)
+
+-- ── fades live (test and sim re-look 2026-12-16: TS-1, TS-2) ────────────────
+--
+-- Every case above runs the kit's instant fades (LIBKA0S_FADE_MODE = "instant"), so a show or hide
+-- completes inside its call. These cases switch the fader to "live" at 1 s each way, step it by hand
+-- with W.FadeStep, and restore the environment's mode with an explicit W.FadeMode(nil) whatever
+-- happens, so no later case sees a live fader (each case is its own environment besides).
+
+--- `fn(ctx, W)` on a fresh, locked environment with `profile` applied and the fader live at 1 s in
+--- and 1 s out (the Window tab's maximum).
+local function withLiveFades(profile, fn)
+    local ctx = fresh(profile)
+    local W = ctx.env.mocks.LibStub("LibKa0s-Widgets-1.0")
+    local g = ctx.NS.db.profile.general
+    g.fade, g.fadeIn, g.fadeOut = true, 1, 1
+    W.FadeMode("live")
+    local ok, err = pcall(fn, ctx, W)
+    W.FadeFinish()
+    W.FadeMode(nil)
+    if not ok then error(err, 0) end
+end
+
+--- Start scenario `name` with the member Start (nothing plays until a Step) and play `n` steps,
+--- draining each step's zero-delay ticks; answers the session's step list.
+local function startAndStep(ctx, name, n)
+    local NS, env = ctx.NS, ctx.env
+    local ok, line = NS.Sim:Start{ scenario = name, seed = 0 }
+    assertTrue(ok, name .. " did not start: " .. tostring(line))
+    env.advance(0)
+    for i = 1, n or 0 do
+        assertTrue(NS.Sim:Step() ~= nil, ("%s step %d did not play"):format(name, i))
+        env.advance(0)
+    end
+    return NS.Sim:Steps()
+end
+
+--- Play steps until step `n` has played, draining each step's zero-delay ticks.
+local function stepTo(ctx, n)
+    while (ctx.NS.Sim:Status().pos or 0) < n do
+        assertTrue(ctx.NS.Sim:Step() ~= nil, "a step did not play")
+        ctx.env.advance(0)
+    end
+end
+
+local function near(a, b, msg)
+    assertTrue(type(a) == "number" and math.abs(a - b) < 1e-6,
+        (msg or "alpha") .. ": expected " .. tostring(b) .. ", got " .. tostring(a))
+end
+
+--- Whether `unit`'s grid strip is up.
+local function stripShown(NS, unit)
+    local strip = NS.SimStrip.__strips[unit .. ":icons"]
+    return strip ~= nil and strip:IsShown() == true
+end
+
+-- TS-1: the stop. The strips go at step a0, the re-sync at step b reaches Castbar:Stop, and outside
+-- the masked mode that is a fade-out with the session's spell and icon still on the bar.
+
+test("Sim stop with fades live: `stop` mid-cast under Always leaves the bar hidden, no fade running, no strip", function()
+    -- red under: no OnStop step (d) in modules/Sim.lua: the re-sync's Castbar:Stop fades the target
+    -- bar out over a second with the session's cast still drawn on it, after its strip has gone
+    withLiveFades({ visibility = "always" }, function(ctx, W)
+        local NS = ctx.NS
+        startAndStep(ctx, "pull", 4)
+        W.FadeFinish()
+        local bar = ctx.bar("target")
+        assertTrue(bar.current ~= nil and bar.frame:IsShown(), "sanity: the pull's first cast is on the bar")
+        assertTrue(stripShown(NS, "target"), "sanity: the strip is up while the session runs")
+        NS.Sim:RunVerb("stop")
+        ctx.env.advance(0)
+        assertFalse(NS.Sim:IsActive(), "the session did not stop")
+        assertNil(bar.current, "the re-sync left the session's cast on the bar")
+        assertFalse(bar.frame:IsShown(), "the bar outlived the stop")
+        assertEqual(W.FadeActive(), 0, "a fade still runs after the stop")
+        assertFalse(stripShown(NS, "target"), "a strip outlived the stop")
+    end)
+end)
+
+test("Sim stop with fades live: in the masked mode the same stop already hid the bar at once", function()
+    -- A characterization (green before TS-1): the masked mode's hide is HideNow (core/FadeSetup.lua,
+    -- THE SECRET MASK), so this stop never faded. red under: hideBar fading out in that mode too.
+    withLiveFades({ visibility = "target_casting_interruptible" }, function(ctx, W)
+        local NS = ctx.NS
+        startAndStep(ctx, "pull", 4)
+        W.FadeFinish()
+        local bar = ctx.bar("target")
+        assertTrue(bar.current ~= nil and bar.frame:IsShown(), "sanity: the pull's first cast is on the bar")
+        NS.Sim:RunVerb("stop")
+        ctx.env.advance(0)
+        assertFalse(bar.frame:IsShown(), "the bar outlived the stop")
+        assertEqual(W.FadeActive(), 0, "a fade still runs after the stop")
+        assertFalse(stripShown(NS, "target"), "a strip outlived the stop")
+    end)
+end)
+
+-- TS-2: a scenario under live fades. `miss` is the one way a player sees the masked fade on demand
+-- (SIM-30 clicks its steps inside a 1 s fade-in); `pull` under Always is the plain fade both ways.
+
+test("Sim e2e miss with fades live, masked: 0 through the fade-in, up on the break, 0 mid-fade, gone at once", function()
+    -- red under: the grid's or the bar's fader attached to the frame itself, without its setAlpha
+    -- writer (core/FadeSetup.lua Fade.Attach): the uninterruptible cast's step-3 fade-in then ramps
+    -- to the resting alpha, and the shield that comes up mid-fade at step 9 keeps the ramp
+    withLiveFades({ visibility = "target_casting_interruptible" }, function(ctx, W)
+        local NS = ctx.NS
+        local steps = startAndStep(ctx, "miss", 0)
+        local gi = NS:GetModule("IconGrid"):GetInstance("target")
+        local bar = ctx.bar("target")
+        local function both(fn) fn(gi.grid, gi.fader, "grid"); fn(bar.frame, bar.fader, "bar") end
+        local shieldUp = nth(steps, "CastStart", 1)
+        local second = nth(steps, "CastStart", 2)
+        local flipUp = nth(steps, "Interruptible", 2)
+
+        stepTo(ctx, shieldUp)
+        both(function(f, fader, what)
+            assertTrue(f:IsShown(), what .. ": the uninterruptible cast opens the display")
+            assertEqual(NS.Fade.Fading(fader), "in", what .. ": and starts a fade-in")
+        end)
+        W.FadeStep(0.5)
+        both(function(f, _, what) near(f:GetAlpha(), 0, what .. ": masked half way through the fade-in") end)
+        W.FadeStep(0.6)
+        both(function(f, fader, what)
+            assertNil(NS.Fade.Fading(fader), what .. ": the fade-in ended")
+            near(f:GetAlpha(), 0, what .. ": still masked at its end")
+        end)
+
+        stepTo(ctx, nth(steps, "Interruptible", 1))
+        W.FadeFinish()
+        both(function(f, _, what)
+            assertTrue(f:IsShown(), what .. ": the shield's break keeps the display up")
+            near(f:GetAlpha(), 1, what .. ": at its resting alpha once the cast is interruptible")
+        end)
+
+        stepTo(ctx, second)
+        W.FadeStep(0.3)
+        both(function(f, fader, what)
+            assertEqual(NS.Fade.Fading(fader), "in", what .. ": the second cast fades in")
+            near(f:GetAlpha(), 0.3, what .. ": an interruptible cast ramps")
+        end)
+        stepTo(ctx, flipUp)
+        W.FadeStep(0.1)
+        both(function(f, _, what) near(f:GetAlpha(), 0, what .. ": the shield up mid-fade drops it to 0") end)
+        W.FadeFinish()
+        both(function(f, _, what) near(f:GetAlpha(), 0, what .. ": and the fade ends at 0") end)
+
+        stepTo(ctx, nth(steps, "Complete"))
+        both(function(f, fader, what)
+            assertFalse(f:IsShown(), what .. ": the cast's end hides it at once")
+            assertNil(NS.Fade.Fading(fader), what .. ": with no fade-out")
+        end)
+        NS.Sim:Stop()
+        ctx.env.advance(0)
+    end)
+end)
+
+test("Sim e2e pull with fades live, Always: the first cast's bar fades in, and your kick fades it out", function()
+    -- red under: Castbar:Start showing with frame:Show() or Castbar:Stop hiding with frame:Hide()
+    -- instead of the fader (the bar then pops in and out inside the step)
+    withLiveFades({ visibility = "always" }, function(ctx, W)
+        local NS = ctx.NS
+        local steps = startAndStep(ctx, "pull", 0)
+        local bar = ctx.bar("target")
+        stepTo(ctx, nth(steps, "CastStart", 1) - 1)
+        W.FadeFinish()   -- the target and focus steps re-evaluate the idle bars (a fade-out)
+        assertFalse(bar.frame:IsShown(), "sanity: no cast, no bar")
+        stepTo(ctx, nth(steps, "CastStart", 1))
+        assertTrue(bar.current ~= nil and bar.frame:IsShown(), "the first cast is on the bar")
+        assertEqual(NS.Fade.Fading(bar.fader), "in", "the bar fades in at the cast's start")
+        W.FadeStep(0.5)
+        near(bar.frame:GetAlpha(), 0.5, "half way in")
+        W.FadeFinish()
+        near(bar.frame:GetAlpha(), 1, "at its resting alpha")
+
+        stepTo(ctx, nth(steps, "Kick", 1))
+        assertNil(bar.current, "your kick ended the cast")
+        assertEqual(NS.Fade.Fading(bar.fader), "out", "the bar fades out after the kick")
+        assertTrue(bar.frame:IsShown(), "still up while it fades")
+        W.FadeFinish()
+        assertFalse(bar.frame:IsShown(), "hidden at the fade-out's end")
+        NS.Sim:Stop()
+        ctx.env.advance(0)
+    end)
 end)
