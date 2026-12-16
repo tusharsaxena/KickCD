@@ -1,6 +1,6 @@
 # Testing
 
-A headless Lua unit harness lives under `tests/` — run `lua tests/run.lua` and `KA0S_KIT_CLIENT=forever lua tests/run.lua` from the repo root (each exits non-zero on any failure; KickCD ships on Retail and WoW Forever, so the suite is green under both kit profiles, clients-§6); `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` must stay at 0 warnings and 0 errors — the tree is clean on both counts, so any new warning is a regression, not background noise. The suites load every source under a WoW-API mock and assert pure logic, the message bus, the full `OnInitialize → OnEnable` cascade that AceAddon fires on `PLAYER_LOGIN` (via `test_lifecycle`), and the per-frame coalescing of the chatty `SPELL_UPDATE_*` events (via `test_cooldowns`). The harness draws nothing and cannot model taint, so it complements rather than replaces the in-game checks.
+A headless Lua unit harness lives under `tests/` — run `lua tests/run.lua` and `KA0S_KIT_CLIENT=forever lua tests/run.lua` from the repo root (each exits non-zero on any failure; KickCD ships on Retail and WoW Forever, so the suite is green under both kit profiles, clients-§6), and the same two sharded, `lua tests/run.lua --jobs auto` and `KA0S_KIT_CLIENT=forever lua tests/run.lua --jobs auto`, so every suite stands on its own ([Suite order and `--jobs`](#suite-order-and---jobs)); `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` must stay at 0 warnings and 0 errors — the tree is clean on both counts, so any new warning is a regression, not background noise. The suites load every source under a WoW-API mock and assert pure logic, the message bus, the full `OnInitialize → OnEnable` cascade that AceAddon fires on `PLAYER_LOGIN` (via `test_lifecycle`), and the per-frame coalescing of the chatty `SPELL_UPDATE_*` events (via `test_cooldowns`). The harness draws nothing and cannot model taint, so it complements rather than replaces the in-game checks.
 
 ## Local toolchain
 
@@ -85,6 +85,14 @@ defaults to `true` (`defaults/Profile.lua`, the `focus` entry under `units`) and
 without restore by every unit-page fixture, so a leak out of these cases reddens
 nothing measurable today. Write new cases through the wrappers anyway — the first
 case to render a Focus page without seeding the flag is the one that pays.
+
+## Suite order and `--jobs`
+
+`lua tests/run.lua --jobs N` (or `--jobs auto`) fans the suites out to N child runs of the same runner, each with `--shard I/N` (the vendored kit's `tests/_kit/framework.lua`). Every shard loads every suite file, so whatever a suite publishes at load time is there, but runs only its own **contiguous** slice of `SUITES` in `tests/run.lua`; the driver relays the shards' output in order and adds their counts up. `auto` picks N from the machine's CPUs and free memory, so the slice boundaries move from one machine (and one load) to the next, and **every suite has to stand on its own**: it may not lean on state an earlier suite left behind, and it must not leave behind state that a later suite would trip on. The kit has an `afterSuite` hook and no before-suite one, so a suite that needs state sets it up itself.
+
+KickCD's suites need no helper for this today. The ones that need the full `OnInitialize → OnEnable` cascade, a WoW Forever world or a stood-down addon build their own instance through `T.load(init, enable, mutate, opts)`; the cases on the shared instance park what they move through `T.withFocusLink` / `T.withViewedUnit` (above); and the diagnostics contract runs on an instance of its own. The 2026-12-17 sweep found no order dependency: every suite passed alone on both kit profiles, and `--jobs 2, 3, 4, 5, 7` and `auto` were green on both.
+
+To check one suite alone, run it as its own shard: `lua tests/run.lua --shard I/N` (and `KA0S_KIT_CLIENT=forever lua tests/run.lua --shard I/N`), where N is the number of entries in `SUITES` and I the suite's place in it. The green gate's two `--jobs auto` runs are what catch a new order dependency; a green `auto` run proves only the boundaries that machine picked, so when a sharded run goes red, bisect it with single-suite shards before guessing at a cause.
 
 ## What the frame mock does and doesn't model
 
