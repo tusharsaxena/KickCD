@@ -46,7 +46,7 @@ library's, to be filed on LibKa0s.
 | ID | Fix | Status | Commit |
 |---|---|---|---|
 | TS-1 | The stop finishes the fade-outs it started | done: the *Always* case red before step (d) (`the bar outlived the stop`); the masked-mode case a characterization, green before; SIM-31 added | 07f97ac |
-| TS-2 | Fades-live `miss` and `pull` | done: two characterization cases (the fade is already right; no fix owed), each seen red under its mutant (scratch edits, reverted): the grid's fader attached without its `setAlpha` writer (`miss`: the grid at 0.5 half way through the uninterruptible cast's fade-in) and `Castbar:Start` showing with a plain `frame:Show()` (`pull`: no fade-in); no step count moved; SIM-30 added | this commit |
-| TS-3 | Masked fade steps on `Kit.secret` | pending | |
+| TS-2 | Fades-live `miss` and `pull` | done: two characterization cases (the fade is already right; no fix owed), each seen red under its mutant (scratch edits, reverted): the grid's fader attached without its `setAlpha` writer (`miss`: the grid at 0.5 half way through the uninterruptible cast's fade-in) and `Castbar:Start` showing with a plain `frame:Show()` (`pull`: no fade-in); no step count moved; SIM-30 added | e4bc1ae |
+| TS-3 | Masked fade steps on `Kit.secret` | done: suite-only, Retail-pinned (`T.retailClient` + `T.typedSecrets`) in `tests/test_fade.lua`; a characterization (no fix owed), seen red under a `Compat.InterruptFlag` that coerces a secret (`flag and true or false`: `call 1 handed true`; a scratch edit, reverted); no smoke row (FADE-7 is the in-game check) | this commit |
 | TS-4 | The Sim mode box during the panel's fade-out | pending | |
 | TS-5 | Docs, test-cases and badge | pending | |
