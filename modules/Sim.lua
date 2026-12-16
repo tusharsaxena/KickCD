@@ -28,7 +28,9 @@ local addonName, NS = ...
 -- isolated by the library: the world and the spells are dropped, the strip is hidden, and the
 -- engine is re-synced to the REAL client through DeliverForCleanup (the target and focus, the
 -- cooldowns and charges, the player's items with their signatures forgotten (test and sim re-look
--- 2026-12-14, TS-2), then a Rebuild), ending a simulated combat unless real combat ended it.
+-- 2026-12-14, TS-2), then a Rebuild), ending a simulated combat unless real combat ended it, and
+-- last finishing every grid and cast-bar fade-out those steps started, so the displays leave with
+-- the strip (test and sim re-look 2026-12-16, TS-1).
 
 NS.SimHost = NS.SimHost or {}
 local Host = NS.SimHost
@@ -553,6 +555,26 @@ end)
 NS.Sim:OnStop(function(session, reason)
     if session and session.simCombat and reason ~= "combat" then
         NS.Sim:DeliverForCleanup("PLAYER_REGEN_ENABLED")
+    end
+end)
+
+-- (d) The displays leave with the strip (TS-1, test and sim re-look 2026-12-16). Outside the masked
+-- visibility mode the re-sync (b) and the combat end (c) hide a cast bar or a grid with a FADE-out,
+-- and Castbar:Stop keeps the bar's name and icon, so the session's cast stayed on screen for up to
+-- general.fadeOut after its strip (a0) had gone. Every fade-OUT still running is finished here, the
+-- way a stand-down hides at once (IconGrid:Suspend, Castbar:Suspend). A fade-IN is left alone: it
+-- shows real data the real world asked for, which needs no marker. Registered last, so it runs
+-- after (b) and (c) (the library runs the OnStop steps in registration order).
+local function finishFadeOut(fader, frame)
+    if frame and NS.Fade.Fading(fader) == "out" then NS.Fade.HideNow(fader, frame) end
+end
+NS.Sim:OnStop(function()
+    local IconGrid, Castbar = module("IconGrid"), module("Castbar")
+    for _, unit in ipairs(NS.Units.LIST) do
+        local gi = IconGrid and IconGrid:PeekInstance(unit)
+        if gi then finishFadeOut(gi.fader, gi.grid) end
+        local bar = Castbar and Castbar:PeekInstance(unit)
+        if bar then finishFadeOut(bar.fader, bar.frame) end
     end
 end)
 

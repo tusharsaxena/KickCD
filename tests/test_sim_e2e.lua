@@ -605,3 +605,84 @@ test("Sim pace: at 4 s the story holds: the pull's kick lands and is still cooli
     local _, leave = runAtPace("leave", 1)
     assertEqual(leave[1].branch, "land", "the leave scenario's kick meets its cast at the default pace")
 end)
+
+-- ── fades live (test and sim re-look 2026-12-16: TS-1, TS-2) ────────────────
+--
+-- Every case above runs the kit's instant fades (LIBKA0S_FADE_MODE = "instant"), so a show or hide
+-- completes inside its call. These cases switch the fader to "live" at 1 s each way, step it by hand
+-- with W.FadeStep, and restore the environment's mode with an explicit W.FadeMode(nil) whatever
+-- happens, so no later case sees a live fader (each case is its own environment besides).
+
+--- `fn(ctx, W)` on a fresh, locked environment with `profile` applied and the fader live at 1 s in
+--- and 1 s out (the Window tab's maximum).
+local function withLiveFades(profile, fn)
+    local ctx = fresh(profile)
+    local W = ctx.env.mocks.LibStub("LibKa0s-Widgets-1.0")
+    local g = ctx.NS.db.profile.general
+    g.fade, g.fadeIn, g.fadeOut = true, 1, 1
+    W.FadeMode("live")
+    local ok, err = pcall(fn, ctx, W)
+    W.FadeFinish()
+    W.FadeMode(nil)
+    if not ok then error(err, 0) end
+end
+
+--- Start scenario `name` with the member Start (nothing plays until a Step) and play `n` steps,
+--- draining each step's zero-delay ticks; answers the session's step list.
+local function startAndStep(ctx, name, n)
+    local NS, env = ctx.NS, ctx.env
+    local ok, line = NS.Sim:Start{ scenario = name, seed = 0 }
+    assertTrue(ok, name .. " did not start: " .. tostring(line))
+    env.advance(0)
+    for i = 1, n or 0 do
+        assertTrue(NS.Sim:Step() ~= nil, ("%s step %d did not play"):format(name, i))
+        env.advance(0)
+    end
+    return NS.Sim:Steps()
+end
+
+--- Whether `unit`'s grid strip is up.
+local function stripShown(NS, unit)
+    local strip = NS.SimStrip.__strips[unit .. ":icons"]
+    return strip ~= nil and strip:IsShown() == true
+end
+
+-- TS-1: the stop. The strips go at step a0, the re-sync at step b reaches Castbar:Stop, and outside
+-- the masked mode that is a fade-out with the session's spell and icon still on the bar.
+
+test("Sim stop with fades live: `stop` mid-cast under Always leaves the bar hidden, no fade running, no strip", function()
+    -- red under: no OnStop step (d) in modules/Sim.lua: the re-sync's Castbar:Stop fades the target
+    -- bar out over a second with the session's cast still drawn on it, after its strip has gone
+    withLiveFades({ visibility = "always" }, function(ctx, W)
+        local NS = ctx.NS
+        startAndStep(ctx, "pull", 4)
+        W.FadeFinish()
+        local bar = ctx.bar("target")
+        assertTrue(bar.current ~= nil and bar.frame:IsShown(), "sanity: the pull's first cast is on the bar")
+        assertTrue(stripShown(NS, "target"), "sanity: the strip is up while the session runs")
+        NS.Sim:RunVerb("stop")
+        ctx.env.advance(0)
+        assertFalse(NS.Sim:IsActive(), "the session did not stop")
+        assertNil(bar.current, "the re-sync left the session's cast on the bar")
+        assertFalse(bar.frame:IsShown(), "the bar outlived the stop")
+        assertEqual(W.FadeActive(), 0, "a fade still runs after the stop")
+        assertFalse(stripShown(NS, "target"), "a strip outlived the stop")
+    end)
+end)
+
+test("Sim stop with fades live: in the masked mode the same stop already hid the bar at once", function()
+    -- A characterization (green before TS-1): the masked mode's hide is HideNow (core/FadeSetup.lua,
+    -- THE SECRET MASK), so this stop never faded. red under: hideBar fading out in that mode too.
+    withLiveFades({ visibility = "target_casting_interruptible" }, function(ctx, W)
+        local NS = ctx.NS
+        startAndStep(ctx, "pull", 4)
+        W.FadeFinish()
+        local bar = ctx.bar("target")
+        assertTrue(bar.current ~= nil and bar.frame:IsShown(), "sanity: the pull's first cast is on the bar")
+        NS.Sim:RunVerb("stop")
+        ctx.env.advance(0)
+        assertFalse(bar.frame:IsShown(), "the bar outlived the stop")
+        assertEqual(W.FadeActive(), 0, "a fade still runs after the stop")
+        assertFalse(stripShown(NS, "target"), "a strip outlived the stop")
+    end)
+end)
