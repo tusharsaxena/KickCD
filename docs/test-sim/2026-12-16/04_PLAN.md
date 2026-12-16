@@ -30,6 +30,10 @@ from the refinements below.
   `W.FadeMode(nil)` whatever happens).
 - **Step (d) acts only on a fader that reads `Fading == "out"`,** through `PeekInstance`, so it builds
   no instance and leaves a fade-in to real data alone (03's call 1).
+- **TS-2's `pull` case settles the idle bars first.** The target and focus steps re-evaluate the
+  bars, which starts a fade-out of the empty bar; a cast meeting that fade-out reverses it from
+  where it was (FD4), so the case finishes those fades before the first cast to assert a ramp from 0.
+  The `miss` case asserts the mid-fade drop at the step after the flip, as 03 wrote it.
 
 ## Rows left for later
 
@@ -41,8 +45,8 @@ library's, to be filed on LibKa0s.
 
 | ID | Fix | Status | Commit |
 |---|---|---|---|
-| TS-1 | The stop finishes the fade-outs it started | done: the *Always* case red before step (d) (`the bar outlived the stop`); the masked-mode case a characterization, green before; SIM-31 added | this commit |
-| TS-2 | Fades-live `miss` and `pull` | pending | |
+| TS-1 | The stop finishes the fade-outs it started | done: the *Always* case red before step (d) (`the bar outlived the stop`); the masked-mode case a characterization, green before; SIM-31 added | 07f97ac |
+| TS-2 | Fades-live `miss` and `pull` | done: two characterization cases (the fade is already right; no fix owed), each seen red under its mutant (scratch edits, reverted): the grid's fader attached without its `setAlpha` writer (`miss`: the grid at 0.5 half way through the uninterruptible cast's fade-in) and `Castbar:Start` showing with a plain `frame:Show()` (`pull`: no fade-in); no step count moved; SIM-30 added | this commit |
 | TS-3 | Masked fade steps on `Kit.secret` | pending | |
 | TS-4 | The Sim mode box during the panel's fade-out | pending | |
 | TS-5 | Docs, test-cases and badge | pending | |
