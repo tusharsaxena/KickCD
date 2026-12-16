@@ -1,0 +1,6 @@
+JOBS verify: PASS
+- JOBS-1 (da336dc) is docs-only (docs/testing.md, CRLF kept): no assertion/case touched, SUITES unchanged, no libs/ or tests/_kit/ edits, no addon code; the note's claims (T.load instances, withFocusLink/withViewedUnit restore on failure, diagnostics on its own instance) match tests/run.lua
+- test-cases.md Total 2069 and README badge 2069/2069 match the run; no count changed
+- Matrix retail: serial, --jobs 2,3,4,5,6,7,8,10,13,16,auto all 2069 passed / 0 failed / 1 skipped; shard sweep 1..125/125 all rc=0, sums 2069/0/1
+- Matrix forever: serial, same --jobs list all 2059 passed / 0 failed / 11 skipped; shard sweep 1..125/125 all rc=0, sums 2059/0/11
+- luacheck 0 warnings / 0 errors in 190 files; no JOBS-REV fix needed
