@@ -2230,6 +2230,8 @@ with the General page's **Window** tab; the library's own windows (the debug con
 export windows, the perf panel, the sim step panel) follow the same three settings. Frames inside a
 display (icons, glows, the label, the drag and sim strips) fade with it, never on their own. Start
 each check from General → **Defaults** (on, 0.2 s, 0.2 s) unless it says otherwise. Client: both.
+The simulator under live fades is [SIM](#sim)'s SIM-30 (the interruptible-only mode's fade on demand,
+through `miss`) and SIM-31 (a stop mid-cast).
 
 - **FADE-1. The Window tab.** `/kcd config` → General → the strip reads `Master controls | Simulator
   | Window | Skin`. Window shows **Fade windows and displays** (ticked) and two sliders, **Fade-in

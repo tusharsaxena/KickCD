@@ -761,7 +761,7 @@ Total.
 - SimDrivers ItemGone / ItemBack: BAG_UPDATE_DELAYED hides your item's icon and brings it back, still cooling
 - SimDrivers ItemGone / ItemBack: a worn item fires PLAYER_EQUIPMENT_CHANGED; no item fires nothing
 
-### test_sim_e2e.lua (14)
+### test_sim_e2e.lua (18)
 
 - SimScenario: the four #38 scenarios and `item` fill NS.SimHost.SCENARIOS in order, each labeled
 - SimScenario: each party member is a library sample character, its name never localized
@@ -777,6 +777,10 @@ Total.
 - Sim e2e auto-run: `start pull` plays every step at the step delay, then FINISHED
 - Sim pace: at a step delay of 4 s no kick lands on a cast that has already run out
 - Sim pace: at 4 s the story holds: the pull's kick lands and is still cooling; miss refuses on cooldown
+- Sim stop with fades live: `stop` mid-cast under Always leaves the bar hidden, no fade running, no strip
+- Sim stop with fades live: in the masked mode the same stop already hid the bar at once
+- Sim e2e miss with fades live, masked: 0 through the fade-in, up on the break, 0 mid-fade, gone at once
+- Sim e2e pull with fades live, Always: the first cast's bar fades in, and your kick fades it out
 
 ### test_sim_clients.lua (21)
 
@@ -867,7 +871,7 @@ Total.
 - sim marker: the pin is the library's, d.panel.close = "session" (Sim minor 8)
 - sim marker: PS-KC: a layout pass mid-session places the drag strip's stack, though it is hidden
 
-### test_sim_checkbox.lua (13)
+### test_sim_checkbox.lua (14)
 
 - Sim mode is a session-only Master controls row at state.sim, beside Lock frame
 - the launcher and the box share NS.IsSimMode / NS.ToggleSim, the acts of `/kcd sim`
@@ -881,6 +885,7 @@ Total.
 - R7-SIM: the sim window's OnShow and OnHide repaint the open settings page
 - R7-SIM: the repaint rides the library's panel.onShown, not a host hook on the frame
 - R7-SIM: the launcher's Sim mode entry reads the same rule
+- TS-4: with fades live, `/kcd sim panel` closing the idle panel unticks the box at once, mid fade-out
 - Reset all settings stops a running sim and never starts an idle one
 
 ### test_sim_start_panel.lua (9)
@@ -1422,7 +1427,7 @@ Total.
 - an empty grid announcement drops the cached primary icon and anchors to the grid frame
 - a focus grid announcement never touches the target bar's cache
 
-### test_fade.lua (14)
+### test_fade.lua (15)
 
 - the Window tab carries the library's three fade rows at general.*, defaults on, 0.2 s, 0.2 s
 - the owner's fade config is the live profile's Window tab, for KickCD's displays and the library's windows
@@ -1438,6 +1443,7 @@ Total.
 - locking an idle unlocked cast bar fades its preview out
 - a unit switched off fades its grid and its cast bar out
 - a stand-down hides the grid and the cast bar at once and leaves no fade running
+- the masked fade (Retail) hands SetAlphaFromBoolean the cast's secret flag at every step, grid and bar
 
 ### test_castbar_skin.lua (49)
 
@@ -2485,12 +2491,12 @@ Total.
 | test_sim_session.lua | 25 |
 | test_sim_interference.lua | 13 |
 | test_sim_drivers.lua | 36 |
-| test_sim_e2e.lua | 14 |
+| test_sim_e2e.lua | 18 |
 | test_sim_clients.lua | 21 |
 | test_probe.lua | 23 |
 | test_client_shape.lua | 9 |
 | test_sim_marker.lua | 24 |
-| test_sim_checkbox.lua | 13 |
+| test_sim_checkbox.lua | 14 |
 | test_sim_start_panel.lua | 9 |
 | test_sim_panel_header.lua | 2 |
 | test_sim_real_name.lua | 5 |
@@ -2519,7 +2525,7 @@ Total.
 | test_castbar.lua | 8 |
 | test_castbar_helpers.lua | 33 |
 | test_castbar_frame.lua | 61 |
-| test_fade.lua | 14 |
+| test_fade.lua | 15 |
 | test_castbar_skin.lua | 49 |
 | test_castbar_debug.lua | 19 |
 | test_debug_secrets.lua | 8 |
@@ -2577,4 +2583,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2063** |
+| **Total** | **2069** |
