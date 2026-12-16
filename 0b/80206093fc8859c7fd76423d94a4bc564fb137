@@ -1,0 +1,8 @@
+TS2 independent review (KickCD, feat/2026-12-16-pre-release @ 0b80206): PASS
+- Gate re-run: retail 2069 pass/1 skip, forever 2059 pass/11 skip, both also green under --jobs auto (16 shards); luacheck 0/0 in 190 files.
+- TS-1 OnStop step (d) is registered last in modules/Sim.lua and finishes only fade-OUTs on the live grid/bar instances; with it reverted, the Always stop case goes red as claimed.
+- TS-2/TS-3/TS-4 are characterizations with named red-under mutations; they run on the live render path (frame alpha, SetAlphaFromBoolean), not the bus or SavedVariables.
+- No new sample names or spell ids; existing miss/pull scenarios; TS-3 is pinned to Retail via T.retailClient.
+- SIM-30/SIM-31 Results are blank; SIM range in the index is 1-31; test-cases.md matches --list; badge 2069/2069.
+- No edits under libs/ or tests/_kit/; eol test green; every touched file is under the 1500-line cap.
+- No fixes needed.
