@@ -379,7 +379,7 @@ you had before the update is still yours.
   visibility to a non-default value, `/reload` → still set (`/kcd get visibility`). (Amended by
   KC-05, 2026-10-29: the Skin tab.) Rewritten by the settings rework 2026-12-09 (D1, Simulator ahead
   of Skin): the 2026-10-30 pass covered the two-tab strip. Amended by FF-2 (2026-12-15, LibKa0s#98:
-  the Window tab and the Defaults tooltip); the 2026-12-10 pass covered the three-tab strip. Result:
+  the Window tab and the Defaults tooltip); the 2026-12-10 pass covered the three-tab strip. Result: pass (owner-marked 2026-12-16)
 - **PANEL-32. The Units page's band.** The tree reads **General · Units · Spells · Profiles** (no
   *Grid*). Open Units with Target in the band → one row: `[Unit] [Enable this unit]`, the enable at the
   same height as the picker's control. Pick Focus → `[Unit] [Enable this unit] [Link to Target] [Copy
@@ -473,7 +473,7 @@ you had before the update is still yours.
   General ends *Needs Show label.*; Placement > Attach to and Font > Font color end *Needs Show label
   (Text label > General).*; Show label itself has none. Pick Focus and repeat one of each. Nothing grays
   out that did not before. Fail: a dependent row with no tail, a doubled tail, a tail on the parent
-  itself, or a raw `Needs %s` key. Result:
+  itself, or a raw `Needs %s` key. Result: pass (owner-marked 2026-12-16)
 
 ## PROFILE
 
@@ -1061,7 +1061,7 @@ you had before the update is still yours.
   the grid's left edge; `CENTER` on `TOP` → the text stays centered on the grid's top edge, as every
   label was before KC-35 (test and sim re-look 2026-12-14, TS-8). Back to size 14 and the default
   anchor → the label sits where it did before. Fail: any part of the text over an icon, the `CENTER`
-  step excepted, where the text straddles the edge by design. Result:
+  step excepted, where the text straddles the edge by design. Result: pass (owner-marked 2026-12-16)
 
 ## SPELLS
 
@@ -1173,29 +1173,29 @@ you had before the update is still yours.
   the game does not have (`999999`) is refused in chat and adds nothing. Close and reopen the
   settings → **Add type** is back on **Spell**. Fail: the two dropdowns misaligned, or the band
   taller than before.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SPELLS-26. An item's cooldown on the grid.** With a healthstone (or a potion) on the list and in
   your bags, `/kcd unlock` or set visibility to Always: its icon is on the grid with the item's icon,
   and hovering it (tooltips on) shows the item's tooltip. Use it → the swipe and the countdown run
   for its cooldown and the icon dims like a spell's; when it ends the icon reads ready again. Do
   the same with an on-use trinket you wear. Repeat in combat. Fail: no swipe, the countdown stuck
-  at `0.0`, or a Lua error. Result:
+  at `0.0`, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **SPELLS-27. An item shows only while you have it.** With a healthstone on the list: use your last
   one → its icon leaves the grid within a moment, and its Spells row's mark turns to the red X with
   *Item not carried*; make a new one → the icon is back without a `/reload`. Unequip a listed
   trinket → it leaves; equip it → it returns. Loot a stack of unrelated items with `/kcd debug on`
-  → no `[Cooldowns] rebuild` line for it. Result:
+  → no `[Cooldowns] rebuild` line for it. Result: pass (owner-marked 2026-12-16)
 - **SPELLS-28. `/kcd spells` with items.** `/kcd spells add item:5512` adds Healthstone
   (`added Healthstone (#item:5512) to ...`); `/kcd spells add` followed by a shift-clicked item link
   adds that item; `/kcd spells disable item:5512`, `enable item:5512`, `category item:5512
   stun` and `remove item:5512` each act on the item row; `/kcd spells list` lists it as
   `#item:5512 Healthstone`; `/kcd spells add item:999999` is refused. `/kcd diagnostics` lists the
-  row as `item:5512 Healthstone` (with `not carried` when you have none). Result:
+  row as `item:5512 Healthstone` (with `not carried` when you have none). Result: pass (owner-marked 2026-12-16)
 - **SPELLS-29. Items in combat on Retail (secret values).** In a Mythic+ or raid pull with an item
   on the list: use it mid-fight → its swipe and countdown run and no Lua error appears (BugSack
   or `/console scriptErrors 1`). If the icon instead stays ready while the item is on cooldown in
   combat, the client restricts item cooldowns; say so, since KickCD then reads them as not running.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 
 ## SIM
 
@@ -1232,7 +1232,7 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   run pauses, every step up to the clicked one plays, and it waits. The panel's Resume → it plays on to
   `Simulation finished: /kcd sim stop ends it.` `/kcd sim stop`, then `/kcd sim start boss` → it too
   plays on its own. Drag the panel, `/kcd sim stop`, `/reload` and `/kcd sim` → the panel is docked
-  again (its position was session-only). `/kcd sim stop`, `/kcd reset visibility`. Result:
+  again (its position was session-only). `/kcd sim stop`, `/kcd reset visibility`. Result: pass (owner-marked 2026-12-16)
 - **SIM-5. Each refusal prints its one line and starts nothing (KC-05, SM-KC-5).** Run
   `/kcd sim start pull` in each state below → exactly the line shown, no `Simulation started`, no
   strip, no step played, and the grid shows your real cooldowns:
@@ -1422,7 +1422,7 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   each of `pull`, `boss`, `miss` and `leave` from the step panel → the narration lines, the step panel,
   the sim strip, the cast bars and the icon tooltips name only the sample party and enemies, never
   you by name or realm (on WoW Forever, nor your surname). Fail: your name, surname or realm anywhere
-  on screen or in chat while unlocked or during a session. Result:
+  on screen or in chat while unlocked or during a session. Result: pass (owner-marked 2026-12-16)
 - **SIM-27. Your item beside your kick: the `item` scenario (test and sim re-look 2026-12-14, TS-1).**
   Put a Healthstone on your list (`/kcd spells add item:5512`), then **use or bank every Healthstone
   you carry**, so the real client has none. `/kcd lock`, `/kcd sim` → the step panel lists *Your item
@@ -1436,7 +1436,7 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   cooldown ends* the item icon reads ready again while the kick still cools. Repeat with a listed,
   worn trinket instead of the Healthstone: it leaves and comes back the same way. Fail: no item icon
   in the session, an icon that never cools, stays through *no longer have* or never comes back, a step
-  label that still says *your item* during the session, or a Lua error. Result:
+  label that still says *your item* during the session, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **SIM-28. The `item` refusal, and your real items after the stop (test and sim re-look 2026-12-14,
   TS-2, TS-3).** With no item on your list (`/kcd spells remove item:5512` if SIM-27 added it):
   `/kcd sim start item` → one line, *Your list tracks no item: add one with /kcd spells add item:5512
@@ -1447,14 +1447,14 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   so you carry it, `/kcd sim start item`, play to *You no longer have Healthstone* (the icon goes),
   then `/kcd sim stop` → the icon is back at once, in its real cooldown state, with no `/reload`.
   Fail: an icon the session drew that stays after the stop, a carried item hidden after the stop, or
-  a Lua error. Result:
+  a Lua error. Result: pass (owner-marked 2026-12-16)
 - **SIM-29. The sim strip clears a large label (test and sim re-look 2026-12-14, TS-6; KC-35).** On
   the Text label page set the Target label's font size to the slider's top value, with the default
   anchor (the label above the grid). `/kcd lock`, `/kcd sim start boss` → the cyan **Simulation**
   strip sits above the label's text, its bottom clear of the letters' tops, never across the text or
   the icons; the label's bottom stays 12 px over the grid. Afterwards, set the label back to the size
   it had. Fail: a strip over any part of the label's text, a strip between the label and the grid, or
-  a Lua error. Result:
+  a Lua error. Result: pass (owner-marked 2026-12-16)
 
 ## DIAG
 
@@ -1691,7 +1691,7 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   `/kcd perf start`, wait a few seconds, `/kcd perf finish`, `/kcd perf report` → the report's context
   block leads with a `client:` line, `Retail (<interface>)` on Retail and `WoW Forever (<interface>)` on
   WoW Forever; on WoW Forever the `who:` line names your whole character (first name and surname) with
-  the realm's ruleset, not `Name-`. Fail: no `client:` line, the wrong client, or a Lua error. Result:
+  the realm's ruleset, not `Name-`. Fail: no `client:` line, the wrong client, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **DIAG-51. The debug console folds to its title bar (LibKa0s v1.133.0, DebugLogWindow minor 6, LibKa0s#139).**
   `/kcd debug window`, then drag the resize grip to make the console taller. Its title bar reads Copy,
   Clear, the minimize mark, the gear and the close, left to right, each mark drawn (no blank square).
@@ -1861,7 +1861,7 @@ after each check. Every check also fails on a Lua error or a taint warning.
   prints `obsidian`. `/kcd set skin.skin nosuchskin` is refused and nothing moves; `/kcd set skin.skin
   ka0s` → back to Ka0s Default, and the tab shows it. General → **Defaults** → Master controls reset,
   the skin untouched. Re-opened for LibKa0s v1.83.0 (KC-F01): the rows read *Skin's default (X)*.
-  Amended by FF-2 (2026-12-15, LibKa0s#98: the Window tab joins the strip before Skin); the earlier pass covered the strip without it. Result:
+  Amended by FF-2 (2026-12-15, LibKa0s#98: the Window tab joins the strip before Skin); the earlier pass covered the strip without it. Result: pass (owner-marked 2026-12-16)
 - **SKIN-5. Each skin, live, on the HUD (KC-03).** `/kcd unlock` with both units enabled, Focus
   unlinked, then pick each skin in turn: Obsidian, Azeroth, Glass, High Contrast, Ember, WoW Default,
   WoW Midnight, WoW Forever, then Ka0s Default again → with **no reload** every grid, cast bar and
@@ -2209,45 +2209,45 @@ each check from General → **Defaults** (on, 0.2 s, 0.2 s) unless it says other
   duration (s)** and **Fade-out duration (s)**, each at 0.2, from 0 to 1 in 0.05 steps, each with a
   tooltip. Untick the box → both sliders disable; tick it → they enable. `/kcd get general.fadeIn`
   prints 0.2; `/kcd set general.fadeOut 0.5`, `/reload` → the slider reads 0.5. General →
-  **Defaults** → the three are back at on, 0.2, 0.2. Result:
+  **Defaults** → the three are back at on, 0.2, 0.2. Result: pass (owner-marked 2026-12-16)
 - **FADE-2. The icon grid fades in and out.** General visibility **In combat**, `/kcd lock`, Master
   alpha 0.5, Fade-in and Fade-out 1. Attack a dummy → the grid comes up over about a second, ending
   as transparent as Master alpha says (half), not at full opacity. Leave combat → it fades away over
   about a second and is gone. Enter and leave combat again → the same, and the grid stays at half
   alpha while shown. Fail: a grid that pops in or out at once, ends at full opacity, or flickers.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **FADE-3. A second toggle reverses the fade.** General visibility **In combat**, Fade-in and
   Fade-out 1, out of combat. `/kcd unlock` → the grid fades in (unlocked always shows); `/kcd lock`
   → it starts fading out; `/kcd unlock` again before it is gone → it comes back from the alpha it had
   reached, without blinking out first. The same with the Lock frame checkbox clicked twice quickly.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **FADE-4. 0 s is no fade.** Fade-in and Fade-out at 0. Repeat FADE-2's combat steps and FADE-6's
-  cast → the grid and the cast bar appear and disappear at once, as before this build. Result:
+  cast → the grid and the cast bar appear and disappear at once, as before this build. Result: pass (owner-marked 2026-12-16)
 - **FADE-5. The switch off.** Untick **Fade windows and displays** (sliders at 1). The grid, the cast
-  bar and `/kcd debug window` show and hide at once. Tick it again → they fade. Result:
+  bar and `/kcd debug window` show and hide at once. Tick it again → they fade. Result: pass (owner-marked 2026-12-16)
 - **FADE-6. The cast bar fades in and out.** General visibility **Always**, `/kcd lock`, Fade-in and
   Fade-out 1. Target a hostile caster: the cast bar fades in as the cast starts and fades out after
   it ends. A second cast that starts while the bar is still fading out brings it back from where it
   was, with no blink. `/kcd unlock` with no cast → the placeholder bar fades in; `/kcd lock` → it
-  fades out. Result:
+  fades out. Result: pass (owner-marked 2026-12-16)
 - **FADE-7. The interruptible-only mode keeps its mask.** General visibility **When the tracked unit
   is casting an interruptible spell** (the default), `/kcd lock`, Fade-in 1. An interruptible cast →
   the grid and the cast bar fade in over about a second. An uninterruptible cast (a boss's shielded
   cast, or a dummy's) → neither shows at any point during the second: no icon or bar flashes up.
   When a cast ends, both disappear at once: in this mode there is no fade-out, by design (the
   cast's flag that hides an uninterruptible cast is gone when it ends). A cast that turns
-  uninterruptible mid-fade disappears at once. Result:
+  uninterruptible mid-fade disappears at once. Result: pass (owner-marked 2026-12-16)
 - **FADE-8. The library's windows follow KickCD's Window tab.** Fade-in 1 and Fade-out 1.
   `/kcd debug window` → the console fades in over a second; its close X → it fades out, and General's
   **Debug console** box reads unticked at once. `/kcd sim panel` → the step panel fades in; its close
   → fades out. Escape on an open console still closes it at once. Set Fade-in 0 → both open at once.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **FADE-9. A stand-down hides at once.** With the grid up (`/kcd unlock`), `/kcd disable` → the grid
   and the bar go at once, with no fade (the addon stands down with nothing running). `/kcd enable` →
-  they fade back in. Result:
+  they fade back in. Result: pass (owner-marked 2026-12-16)
 - **FADE-10. A unit switched off fades out.** Visibility **Always**, `/kcd lock`, Fade-out 1, Focus
   enabled with a focus target. Units → Focus → untick **Enable this unit** → the focus grid fades
-  out; tick it → it fades in. Result:
+  out; tick it → it fades in. Result: pass (owner-marked 2026-12-16)
 
 ## Non-English client
 
