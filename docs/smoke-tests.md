@@ -1466,9 +1466,12 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   step and then *Shadowcaster's shield goes up* within that second → both drop to nothing at once,
   mid-fade. At *Shadowcaster's cast completes* → still nothing, and nothing fades. `/kcd sim stop`.
   Then visibility **Always**, `/kcd sim start pull` and let it play → the Target and Focus bars fade
-  in at each cast and fade out after each kick. Fail: an icon or bar that flashes up during the
-  uninterruptible cast or after the shield goes up, a bar that pops in or out at once under Always,
-  or a Lua error. Client: both. Result:
+  in at each cast and fade out after each kick. `/kcd sim stop`. Last, with the session stopped and
+  `/kcd config` open on General → Master controls: `/kcd sim panel` opens the idle step panel (the
+  **Sim mode** box ticks); `/kcd sim panel` again → the panel fades out over a second, and the box
+  unticks **at once**, not when the fade ends (TS-4). Fail: an icon or bar that flashes up during
+  the uninterruptible cast or after the shield goes up, a bar that pops in or out at once under
+  Always, a box that stays ticked while the panel fades, or a Lua error. Client: both. Result:
 - **SIM-31. A stop mid-cast takes the cast bar with it (test and sim re-look 2026-12-16, TS-1).**
   General → Window: Fade-in and Fade-out at **1**. General visibility **Always**, `/kcd lock`, no
   target (or a friendly one). `/kcd sim start pull`, pause on the step panel, and click steps until
@@ -2492,8 +2495,8 @@ It adds SIM-27 to SIM-29. Owed: SIM-4, SIM-27, SIM-28, SIM-29.
 
 The test and sim mode re-look of 2026-12-16 (`docs/test-sim/2026-12-16/`) pairs the simulator with
 the fade: a stop now finishes every grid and cast-bar fade-out its re-sync started, so the session's
-cast leaves with the strip (TS-1); and a session played under live fades shows the masked fade on
-demand in `miss` (TS-2). It adds SIM-30 and SIM-31. Owed: SIM-30, SIM-31.
+cast leaves with the strip (TS-1); a session played under live fades shows the masked fade on
+demand in `miss` (TS-2); and the Sim mode box unticks at once while the step panel fades out (TS-4). It adds SIM-30 and SIM-31. Owed: SIM-30, SIM-31.
 
 ## Help glyph (2026-11-27)
 
