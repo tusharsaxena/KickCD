@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261217-224055`](20261217-224055/) | `1d2cdf2` | clean | 2.0.0 → 2.1.0 | 0/0 | 190 | 2069/1/2070 | pass | 43289 | 6017 | 6.7 | 2.1 | 15 | 0 | **green** |
 | [`20261210-233344`](20261210-233344/) | `5244d70` | clean | 1.5.0 → 2.0.0 | 0/0 | 184 | 1997/1/1998 | pass | 41113 | 5699 | 6.7 | 2.1 | 15 | 0 | **green** |
 | [`20261210-021712`](20261210-021712/) | `8d16829` | clean | 1.5.0 | 0/0 | 184 | 1996/1/1997 | pass | 41101 | 5698 | 6.7 | 2.1 | 15 | 0 | **green** |
 | [`20261209-191814`](20261209-191814/) | `dbb8b62` | clean | 1.5.0 | 0/0 | 184 | 1996/1/1997 | pass | 41101 | 5698 | 6.7 | 2.1 | 15 | 0 | **green** |
@@ -63,18 +64,18 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**1998 cases** — 1997 passed, 0 failed, 1 skipped. The generated inventory
-[`20261210-233344/test-cases.md`](20261210-233344/test-cases.md) is the authority on which cases existed at this run;
+**2070 cases** — 2069 passed, 0 failed, 1 skipped. The generated inventory
+[`20261217-224055/test-cases.md`](20261217-224055/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **1997 → 1998** since the previous run.
+Moved **1998 → 2070** since the previous run.
 
 **1 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
 
 ## Lint
 
-**0 warnings / 0 errors over 184 files** (`luacheck .`).
+**0 warnings / 0 errors over 190 files** (`luacheck .`).
 
 Read that figure with its scope attached: `.luacheckrc` excludes 5 path(s) from it — `libs/`, `docs/audits/`, `_dev/`, `tests/_kit/`, `docs/reviews/` —
 so nothing under them is in the count above. A `0/0` that never moves is partly a statement about
@@ -84,25 +85,25 @@ to whoever thinks to open `.luacheckrc`.
 ## Perf
 
 **7 scenarios** from `tests/perf.lua`; the measurements are in
-[`20261210-233344/perf.json`](20261210-233344/perf.json).
+[`20261217-224055/perf.json`](20261217-224055/perf.json).
 
 | `scenario` | `iters` | `ms/iter` | `api/iter` | `book/iter` | `bytes/iter` |
 |---|---|---|---|---|---|
-| `spellPoll` | 2000 | 0.03801 | 18.0 | 6.0 | 4992.2 |
-| `spellState` | 2000 | 0.00098 | 0.0 | 0.0 | 1.5 |
-| `iconApply` | 2000 | 0.00035 | 0.0 | 0.0 | 0.0 |
-| `probeOverheadOff` | 2000 | 0.00040 | 0.0 | 0.0 | 0.0 |
-| `probeOverheadOn` | 2000 | 0.00082 | 0.0 | 0.0 | 0.1 |
-| `castStart` | 2000 | 0.01671 | 0.0 | 0.0 | 208.3 |
-| `cdText` | 2000 | 0.00573 | 2.0 | 0.0 | 800.0 |
+| `spellPoll` | 2000 | 0.03016 | 18.0 | 6.0 | 4992.2 |
+| `spellState` | 2000 | 0.00071 | 0.0 | 0.0 | 1.5 |
+| `iconApply` | 2000 | 0.00023 | 0.0 | 0.0 | 0.0 |
+| `probeOverheadOff` | 2000 | 0.00023 | 0.0 | 0.0 | 0.0 |
+| `probeOverheadOn` | 2000 | 0.00044 | 0.0 | 0.0 | 0.1 |
+| `castStart` | 2000 | 0.01904 | 0.0 | 0.0 | 208.3 |
+| `cdText` | 2000 | 0.00375 | 2.0 | 0.0 | 800.0 |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261210-233344`](20261210-233344/) — **this run's measurement, not its diff.** Max CCN **15** across 5699
-functions, **0** of them warned on; 7 file(s) in the 1000–1500 band and 0 over the 1500 cap
+Current as of [`20261217-224055`](20261217-224055/) — **this run's measurement, not its diff.** Max CCN **15** across 6017
+functions, **0** of them warned on; 9 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
 Every row below is generated from this run's own `lizard` output. **The `Disposition` column is
@@ -121,13 +122,15 @@ None.
 
 | Band | File | LOC | Disposition |
 |---|---|---|---|
-| 1000–1500 (on notice) | `core/KickCD.lua` | 1107 | Accepted, newly crossed: 994 → 1107 since `d88fbe5`; 488 NLOC in 93 functions (max CCN 15), the rest comments and blanks. Watch: peel a seam before the next sizable addition, not after |
-| 1000–1500 (on notice) | `locales/enUS.lua` | 1012 | Accepted, newly crossed: 886 → 1012; a flat locale table (556 `L[...]` keys, no control flow), growth is string count, not tangle |
-| 1000–1500 (on notice) | `modules/IconGrid.lua` | 1055 | Accepted — 475 NLOC in 60 functions; the rest is comments and blanks, one cohesive per-unit grid manager already peeled twice |
-| 1000–1500 (on notice) | `modules/IconGrid_Render.lua` | 1090 | Accepted, newly crossed: 980 → 1090; 446 NLOC in 42 functions (max CCN 14), already the render half peeled off `modules/IconGrid.lua` |
-| 1000–1500 (on notice) | `settings/Spells.lua` | 1002 | Accepted, newly crossed: 969 → 1002; 386 NLOC in 55 functions (max CCN 12), one settings page's composer |
-| 1000–1500 (on notice) | `tests/test_castbar_frame.lua` | 1001 | Accepted, newly crossed: 704 → 1001; case count, not tangle: 796 NLOC in 104 functions, max CCN 4 |
-| 1000–1500 (on notice) | `tests/test_schema.lua` | 1093 | Accepted — case count, not tangle: 648 NLOC of individual schema cases |
+| 1000–1500 (on notice) | `core/KickCD.lua` | 1122 | Accepted, newly crossed: 994 → 1107 since `d88fbe5`; 488 NLOC in 93 functions (max CCN 15), the rest comments and blanks. Watch: peel a seam before the next sizable addition, not after. Carried forward at the 2.1.0 release run (second release run: 2.0.0, 2.1.0) |
+| 1000–1500 (on notice) | `locales/enUS.lua` | 1067 | Accepted, newly crossed: 886 → 1012; a flat locale table (556 `L[...]` keys, no control flow), growth is string count, not tangle. Carried forward at the 2.1.0 release run (second release run: 2.0.0, 2.1.0) |
+| 1000–1500 (on notice) | `modules/Castbar.lua` | 1003 | Accepted, newly crossed at the 2.1.0 release run: 980 → 1003 with the fade (FF-2); 451 NLOC in 39 functions (avg CCN 5.1, max 14), one per-unit cast bar manager, the rest comments and blanks. Watch: peel a seam before the next sizable addition |
+| 1000–1500 (on notice) | `modules/IconGrid.lua` | 1105 | Accepted — 475 NLOC in 60 functions; the rest is comments and blanks, one cohesive per-unit grid manager already peeled twice. Carried forward at the 2.1.0 release run (second release run: 2.0.0, 2.1.0) |
+| 1000–1500 (on notice) | `modules/IconGrid_Render.lua` | 1094 | Accepted, newly crossed: 980 → 1090; 446 NLOC in 42 functions (max CCN 14), already the render half peeled off `modules/IconGrid.lua`. Carried forward at the 2.1.0 release run (second release run: 2.0.0, 2.1.0) |
+| 1000–1500 (on notice) | `settings/Spells.lua` | 1048 | Accepted, newly crossed: 969 → 1002; 386 NLOC in 55 functions (max CCN 12), one settings page's composer. Carried forward at the 2.1.0 release run (second release run: 2.0.0, 2.1.0) |
+| 1000–1500 (on notice) | `tests/test_castbar_frame.lua` | 1001 | Accepted, newly crossed: 704 → 1001; case count, not tangle: 796 NLOC in 104 functions, max CCN 4. Carried forward at the 2.1.0 release run (second release run: 2.0.0, 2.1.0) |
+| 1000–1500 (on notice) | `tests/test_schema.lua` | 1126 | Accepted — case count, not tangle: 648 NLOC of individual schema cases. Carried forward at the 2.1.0 release run (second release run: 2.0.0, 2.1.0) |
+| 1000–1500 (on notice) | `tests/test_settings_spells_editor.lua` | 1018 | Accepted, newly crossed at the 2.1.0 release run: 982 → 1018 with the item rows (KC-5, TS-7); case count, not tangle: 715 NLOC in 102 functions, max CCN 7. Split by topic (spell rows, item rows) if it grows toward the cap |
 
 `lizard` counts every `and`/`or` short-circuit as a decision, so in Lua a run of
 `t.k = rec.k or D.k` defaulting lines scores high with no visible branching at all: a large CCN
