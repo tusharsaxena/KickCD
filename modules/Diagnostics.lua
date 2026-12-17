@@ -137,25 +137,32 @@ end
 --- One list entry: `id name` plus `off` for a disabled row and `unlearned` for a spell the
 --- player does not know. Asked about the resolved id (core/SpellRanks.lua, MKF-KC-09); when that is
 --- another rank than the stored one (WoW Forever), `rank <id>` names it.
+-- An item row (KickCD#5): its key, the item's name, `off`, and `not carried` while the player
+-- has none.
+local function itemEntryText(e, itemID)
+    local text = NS.Items.Key(itemID) .. " " .. NS.SafeToString(NS.Items.Name(itemID) or "?")
+    if e.enabled == false then text = text .. " off" end
+    if not NS.Items.Owned(itemID) then text = text .. " not carried" end
+    return text
+end
+
+-- Whether the player knows spell `id`: SpellRanks first, then Compat; nil when neither can say.
+local function spellKnown(Compat, id)
+    local known = NS.SpellRanks and NS.SpellRanks.IsAvailable(id)
+    if known == nil and Compat.IsSpellAvailable then known = Compat.IsSpellAvailable(id) end
+    return known
+end
+
 local function entryText(e)
     local Compat = NS.Compat or {}
-    -- An item row (KickCD#5): its key, the item's name, `off`, and `not carried` while the player
-    -- has none.
     local itemID = type(e.itemID) == "number" and e.itemID
-    if itemID and NS.Items then
-        local text = NS.Items.Key(itemID) .. " " .. NS.SafeToString(NS.Items.Name(itemID) or "?")
-        if e.enabled == false then text = text .. " off" end
-        if not NS.Items.Owned(itemID) then text = text .. " not carried" end
-        return text
-    end
+    if itemID and NS.Items then return itemEntryText(e, itemID) end
     local id = e.spellID
     local live = NS.SpellRanks and NS.SpellRanks.Resolve(id) or id
     local text = tostring(id) .. " " .. NS.SafeToString(Compat.GetSpellInfo and Compat.GetSpellInfo(live) or "?")
     if live ~= id then text = text .. " rank " .. tostring(live) end
     if e.enabled == false then text = text .. " off" end
-    local known = NS.SpellRanks and NS.SpellRanks.IsAvailable(id)
-    if known == nil and Compat.IsSpellAvailable then known = Compat.IsSpellAvailable(id) end
-    if known == false then text = text .. " unlearned" end
+    if spellKnown(Compat, id) == false then text = text .. " unlearned" end
     return text
 end
 
