@@ -1471,7 +1471,7 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   **Sim mode** box ticks); `/kcd sim panel` again → the panel fades out over a second, and the box
   unticks **at once**, not when the fade ends (TS-4). Fail: an icon or bar that flashes up during
   the uninterruptible cast or after the shield goes up, a bar that pops in or out at once under
-  Always, a box that stays ticked while the panel fades, or a Lua error. Client: both. Result:
+  Always, a box that stays ticked while the panel fades, or a Lua error. Client: both. Result: pass (owner-marked 2026-12-17)
 - **SIM-31. A stop mid-cast takes the cast bar with it (test and sim re-look 2026-12-16, TS-1).**
   General → Window: Fade-in and Fade-out at **1**. General visibility **Always**, `/kcd lock`, no
   target (or a friendly one). `/kcd sim start pull`, pause on the step panel, and click steps until
@@ -1481,7 +1481,7 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   casting an interruptible spell** → the same, at once. Then, with no session, target a hostile
   caster under **Always** → its bar still fades in and out over a second (FADE-6 unchanged). Fail: a
   bar (or a grid) still drawing the session's cast for any part of a second after the stop, or a Lua
-  error. Client: both. Result:
+  error. Client: both. Result: pass (owner-marked 2026-12-17)
 
 ## DIAG
 
