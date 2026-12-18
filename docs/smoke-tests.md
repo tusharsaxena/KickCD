@@ -1561,7 +1561,7 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   wears KickCD's skin (SKIN-11). (Amended by KC-05, 2026-10-29: the console paints for the skin owner,
   its descriptor's `addonName`.) Rewritten by R4-SEP (LibKa0s v1.85.0 round 4 re-cut): the band is the
   dark gold gradient and the gray divider is gone. (Amended by WT-KC, 2026-12-18: the title reads the
-  plain name, without "Ka0s"; WT-1.) Result:
+  plain name, without "Ka0s"; WT-1.) Result: pass (owner-marked 2026-12-19)
 - **DIAG-21. The title bar marks.** → left to right Copy, Clear, settings and close: four small glyphs
   from `libs/LibKa0s/media/icons/`, one size and one pitch, in the skin's mark tint. Hover each → it
   brightens and a tooltip opens above it: *Copy the log*, *Clear the log*, *Open settings* and *Close*.
@@ -2520,4 +2520,4 @@ category and page headers, the key-binding header, the launcher label and the di
 
 | ID | Check | Result |
 |---|---|---|
-| WT-1 | `/kcd debug window` → the console's title bar reads **KickCD — Debug**, not "Ka0s KickCD — Debug". `/kcd perf start` → the perf panel's title reads **KickCD — Perf Run…** (the library's suffix), with no "Ka0s". `/kcd diagnostics` → the report's markers still read "Ka0s KickCD diagnostics …"; the settings category still reads "Ka0s KickCD". `/kcd unlock` (Focus on) → the two drag strips read **KickCD — Target** and **KickCD — Focus**, with no "Ka0s" (owner ruling 2026-12-19). | |
+| WT-1 | `/kcd debug window` → the console's title bar reads **KickCD — Debug**, not "Ka0s KickCD — Debug". `/kcd perf start` → the perf panel's title reads **KickCD — Perf Run…** (the library's suffix), with no "Ka0s". `/kcd diagnostics` → the report's markers still read "Ka0s KickCD diagnostics …"; the settings category still reads "Ka0s KickCD". `/kcd unlock` (Focus on) → the two drag strips read **KickCD — Target** and **KickCD — Focus**, with no "Ka0s" (owner ruling 2026-12-19). | pass (owner-marked 2026-12-19) |
