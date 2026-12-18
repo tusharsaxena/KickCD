@@ -27,7 +27,7 @@ covers only what KickCD adds on top.
 | Command | Effect |
 |---|---|
 | `/kcd debug` | Toggles the console window and prints the `/kcd debug` verb list. |
-| `/kcd debug window` | Toggles the console window: "Ka0s KickCD — Debug", `KickCDDebugWindow`. |
+| `/kcd debug window` | Toggles the console window: "KickCD — Debug", `KickCDDebugWindow`. |
 | `/kcd debug on` / `off` / `toggle` | Sets, clears or flips the debug flag through `DebugLog:SetEnabled`, and confirms on one chat line. |
 
 What KickCD supplies, all in `core/DebugLogSetup.lua`:

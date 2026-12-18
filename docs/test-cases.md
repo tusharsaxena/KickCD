@@ -943,7 +943,7 @@ Total.
 - FormatColored keeps the steel-blue stamp, tan tag and escaped pipe
 - a nil tag renders as empty brackets rather than the string 'nil'
 - the console registers under the same frame name modules/DebugLog.lua hardcoded
-- the console title is the brand plus the library's own suffix
+- the console title is the plain name (no Ka0s) plus the library's own suffix
 - the debug flag stays the addon's — the library never keeps a copy
 - the enable ack renders the state word green, through the addon's tagged printer
 - the disable ack renders the state word red
@@ -2256,7 +2256,7 @@ Total.
 - a bare /kcd perf answers through the addon's tagged printer
 - the perf panel resolves real English, never a raw STRINGS key
 - no LibKa0s descriptor is handed the key-returning locale table
-- the panel title is the host's brand plus the library's resolved suffix
+- the panel title is the plain name (no Ka0s) plus the library's resolved suffix
 - the VENDORED library ignores a fallback-synthesized locale entry
 - the record stamps a real addon version, never "?"
 - the perf version agrees with the one /kcd version prints
