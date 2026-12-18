@@ -54,7 +54,14 @@ test("the strip's label names the addon and which grid it moves", function()
     -- Both instances draw the same strip when Focus is enabled, so the unit has to be IN the text
     -- or the player is guessing which of two identical strips moves which grid. `__label` is what
     -- the widget was told, which is both what it draws and what it measures.
-    assertEqual(inst.handle.__label, NS.L["Ka0s KickCD"] .. " — " .. NS.L["Target"])
+    assertEqual(inst.handle.__label, "KickCD — " .. NS.L["Target"])
+end)
+
+-- Owner ruling 2026-12-19 (window-titles run, call c): the drag strip is a title too, and reads the
+-- bare name. red under: the strip labeled with L["Ka0s KickCD"], "Ka0s KickCD — Target".
+test("the strip's label carries no Ka0s brand (WT-KC)", function()
+    local _, _, inst = fresh()
+    assertTrue(not inst.handle.__label:find("Ka0s", 1, true), "no brand word on the drag strip")
 end)
 
 test("hovering the grid's strip attaches its tooltip centered above the strip", function()
@@ -288,7 +295,7 @@ end)
 -- ── the strip clears the unit label (owner, in the client, 2026-09-21) ──────────────────────
 --
 -- The strip hangs off the grid's TOP and so does the unit label, by default, so the two drew on
--- top of each other -- "Ka0s KickCD — Target" and "Target" in the same place. The label is what a
+-- top of each other -- "KickCD — Target" and "Target" in the same place. The label is what a
 -- player reads to tell two grids apart, so the strip is what moves.
 --
 -- The decision is UnitLabel's (FrameAbove), read off the CONFIG rather than off the label frame's

@@ -1034,7 +1034,7 @@ you had before the update is still yours.
   cast bar, or anchor it to the grid's bottom → the grid strip returns to the grid's top and the cast
   bar's strip clears the label instead. Result: pass (owner-marked 2026-10-10)
 - **LABEL-14. The strip clears it straight after `/reload`.** Unlocked, `/reload`, no lock toggle →
-  both strips ("Ka0s KickCD — Target" / "— Focus") sit fully above their labels with a small gap.
+  both strips ("KickCD — Target" / "— Focus") sit fully above their labels with a small gap.
   Untick Show label on each unit (unlink Focus first) → that strip drops to just above its icons; tick
   → it climbs back. Font size 30 → the strip still clears it. `/kcd lock` hides both. Result: pass (owner-marked 2026-10-10)
 - **LABEL-15. Rapid changes raise nothing.** Panel open on Text Label, flip Attach to between
@@ -1553,14 +1553,15 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
 - **DIAG-19. Inert when it fits.** After Clear → the scrollbar still shows, thumb parked, ignoring wheel
   and drag, and the right gutter keeps its width. Result: pass (owner-marked 2026-10-10)
 - **DIAG-20. The shared window edge.** On **Ka0s Default**, the console reads as a flat 1px black border
-  with a 1px light-gray highlight inside it and a gold "Ka0s KickCD — Debug" title on a dark gold band,
+  with a 1px light-gray highlight inside it and a gold "KickCD — Debug" title on a dark gold band,
   with no line under the title (DIAG-46). Beside a second Ka0s addon's console on Ka0s Default →
   border, highlight, band and title are
   indistinguishable. A difference means a host passing `applySkin` again or `libs/LibKa0s` drifting
   from `../LibKa0s` (fix upstream and re-vendor, never in `libs/`). Under any other skin the console
   wears KickCD's skin (SKIN-11). (Amended by KC-05, 2026-10-29: the console paints for the skin owner,
   its descriptor's `addonName`.) Rewritten by R4-SEP (LibKa0s v1.85.0 round 4 re-cut): the band is the
-  dark gold gradient and the gray divider is gone. Result:
+  dark gold gradient and the gray divider is gone. (Amended by WT-KC, 2026-12-18: the title reads the
+  plain name, without "Ka0s"; WT-1.) Result: pass (owner-marked 2026-12-19)
 - **DIAG-21. The title bar marks.** → left to right Copy, Clear, settings and close: four small glyphs
   from `libs/LibKa0s/media/icons/`, one size and one pitch, in the skin's mark tint. Hover each → it
   brightens and a tooltip opens above it: *Copy the log*, *Clear the log*, *Open settings* and *Close*.
@@ -2088,7 +2089,7 @@ after each check. Every check also fails on a Lua error or a taint warning.
 - **SKIN-35. The width parity of this addon's windows and strips (KC-01; D-08, D-12).** Under each of
   the nine skins with Font outline **All text**: the debug console (`/kcd debug`), its copy window, the
   sim step panel (`/kcd sim start pull`, then `/kcd sim stop`), the perf panel (`/kcd perf`) and the
-  unlocked drag strips ("Ka0s KickCD — Target", "— Focus" and both cast bars) → no title, button label,
+  unlocked drag strips ("KickCD — Target", "— Focus" and both cast bars) → no title, button label,
   row or strip title cut off or overrunning its frame, and each strip as wide as its title plus its
   help mark. Fail: an ellipsis or a clipped letter anywhere, or a strip whose title is cut short.
   Result: Owner reported pass, 2026-10-31
@@ -2500,6 +2501,10 @@ the fade: a stop now finishes every grid and cast-bar fade-out its re-sync start
 cast leaves with the strip (TS-1); a session played under live fades shows the masked fade on
 demand in `miss` (TS-2); and the Sim mode box unticks at once while the step panel fades out (TS-4). It adds SIM-30 and SIM-31. Owed: SIM-30, SIM-31.
 
+The window-titles run of 2026-12-18 (Ka0sAddonsCommonTasks `docs/2026-12-18-WINDOW_TITLES/`, WT-KC)
+makes every window title bar read the addon's name without the brand word. It adds WT-1 and amends
+DIAG-20's quoted title. Owed: WT-1.
+
 ## Help glyph (2026-11-27)
 
 The owner picked the help and missing-icon glyphs (Ka0sAddonsCommonTasks round 6). Unrun.
@@ -2507,3 +2512,12 @@ The owner picked the help and missing-icon glyphs (Ka0sAddonsCommonTasks round 6
 | ID | Check | Result |
 |---|---|---|
 | GLYPH-1 | Unlock the icon grid and the cast bar: each drag strip shows the **?** help mark as a white filled circle with the question mark cut out (Phosphor `ph:question`), not the bare **?**; hovering it still shows the help tooltip. | |
+
+## Window titles (2026-12-18)
+
+A window title bar reads the addon's name without the brand word (WT-KC). The brand stays on the settings
+category and page headers, the key-binding header, the launcher label and the diagnostics markers. Unrun.
+
+| ID | Check | Result |
+|---|---|---|
+| WT-1 | `/kcd debug window` → the console's title bar reads **KickCD — Debug**, not "Ka0s KickCD — Debug". `/kcd perf start` → the perf panel's title reads **KickCD — Perf Run…** (the library's suffix), with no "Ka0s". `/kcd diagnostics` → the report's markers still read "Ka0s KickCD diagnostics …"; the settings category still reads "Ka0s KickCD". `/kcd unlock` (Focus on) → the two drag strips read **KickCD — Target** and **KickCD — Focus**, with no "Ka0s" (owner ruling 2026-12-19). | pass (owner-marked 2026-12-19) |

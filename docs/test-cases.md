@@ -943,7 +943,7 @@ Total.
 - FormatColored keeps the steel-blue stamp, tan tag and escaped pipe
 - a nil tag renders as empty brackets rather than the string 'nil'
 - the console registers under the same frame name modules/DebugLog.lua hardcoded
-- the console title is the brand plus the library's own suffix
+- the console title is the plain name (no Ka0s) plus the library's own suffix
 - the debug flag stays the addon's — the library never keeps a copy
 - the enable ack renders the state word green, through the addon's tagged printer
 - the disable ack renders the state word red
@@ -1230,10 +1230,11 @@ Total.
 - Anchor mode draws the anchor rows only while the bar is anchored
 - a switched row stays reachable while hidden
 
-### test_icongrid_handle.lua (35)
+### test_icongrid_handle.lua (36)
 
 - the grid carries a drag strip once its frame exists
 - the strip's label names the addon and which grid it moves
+- the strip's label carries no Ka0s brand (WT-KC)
 - hovering the grid's strip attaches its tooltip centered above the strip
 - ApplyLock shows the strip when it registers the drag and hides it when it clears it
 - the strip is sized to its label plus the widget's reserve
@@ -2256,7 +2257,7 @@ Total.
 - a bare /kcd perf answers through the addon's tagged printer
 - the perf panel resolves real English, never a raw STRINGS key
 - no LibKa0s descriptor is handed the key-returning locale table
-- the panel title is the host's brand plus the library's resolved suffix
+- the panel title is the plain name (no Ka0s) plus the library's resolved suffix
 - the VENDORED library ignores a fallback-synthesized locale entry
 - the record stamps a real addon version, never "?"
 - the perf version agrees with the one /kcd version prints
@@ -2518,7 +2519,7 @@ Total.
 | test_icongrid_glowgate.lua | 10 |
 | test_icongrid_glow_knobs.lua | 13 |
 | test_switched_sections.lua | 4 |
-| test_icongrid_handle.lua | 35 |
+| test_icongrid_handle.lua | 36 |
 | test_lifecycle.lua | 7 |
 | test_unitlabel.lua | 4 |
 | test_unitlabel_apply.lua | 28 |
@@ -2583,4 +2584,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2069** |
+| **Total** | **2070** |

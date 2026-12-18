@@ -111,7 +111,7 @@ test("the perf descriptor names the FOLDER and leaves the close control to the l
     -- fields answer two questions — `name` seeds the panel's frame globals,
     -- `addonName` is what the texture path is built from — and they are one
     -- string here only by circumstance. `title` below them is already a third
-    -- ("Ka0s KickCD"), which is what a rename reaches for first. Passed
+    -- ("KickCD", the plain name), which is what a rename reaches for first. Passed
     -- explicitly for the same reason core/DebugLogSetup.lua passes it, and the
     -- two descriptors are deliberately the same shape.
     --
@@ -555,7 +555,7 @@ test("no LibKa0s descriptor is handed the key-returning locale table", function(
         "descriptor handed the fallback locale table at: " .. table.concat(offenders, ", "))
 end)
 
-test("the panel title is the host's brand plus the library's resolved suffix", function()
+test("the panel title is the plain name (no Ka0s) plus the library's resolved suffix", function()
     -- The title in the screenshot read "Ka0s KickCDPANEL_TITLE_SUFFIX": the brand
     -- concatenated with an UNRESOLVED key. Asserted through the panel frame the
     -- library actually builds, not through a Text() helper the instance does not
@@ -570,8 +570,10 @@ test("the panel title is the host's brand plus the library's resolved suffix", f
     local title = frame.__titleText or (frame.title and frame.title.__text)
     assertTrue(title ~= nil and title ~= "", "the panel has no title text")
     assertNil(title:match("PANEL_TITLE"), "the title rendered a raw key: " .. tostring(title))
-    assertTrue(title:find("Ka0s KickCD", 1, true) == 1,
-        "the title must lead with the host's brand; got: " .. tostring(title))
+    -- WT-KC (2026-12-18): the plain name, without the brand word.
+    -- red under: title = "Ka0s KickCD" in core/PerfSetup.lua
+    assertTrue(title:find("KickCD", 1, true) == 1,
+        "the title must lead with the addon's plain name; got: " .. tostring(title))
     assertTrue(title:find("Perf Run", 1, true) ~= nil,
         "and carry the library's resolved suffix; got: " .. tostring(title))
     P.HidePanel()

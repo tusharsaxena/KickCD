@@ -73,7 +73,7 @@ test("the console registers under the same frame name modules/DebugLog.lua hardc
         "expected KickCDDebugWindow in UISpecialFrames, got: " .. seen)
 end)
 
-test("the console title is the brand plus the library's own suffix", function()
+test("the console title is the plain name (no Ka0s) plus the library's own suffix", function()
     -- _frameForTest is a FIELD on the instance, not a method: a headless mock's
     -- Show/Hide track visibility without firing OnShow, so the frame is only
     -- reachable directly.
@@ -81,7 +81,10 @@ test("the console title is the brand plus the library's own suffix", function()
     local f = NS.DebugLog._frameForTest
     NS.DebugLog:Hide()
     assertTrue(f ~= nil, "the library did not expose the console frame")
-    assertEqual(f.titleText, "Ka0s KickCD \226\128\148 Debug")
+    -- WT-KC (2026-12-18): a window title bar reads the addon's name without the brand word;
+    -- `brandName` (the diagnostics markers) keeps "Ka0s KickCD".
+    -- red under: title = "Ka0s KickCD" in core/DebugLogSetup.lua
+    assertEqual(f.titleText, "KickCD \226\128\148 Debug")
 end)
 
 test("the debug flag stays the addon's — the library never keeps a copy", function()
@@ -353,8 +356,8 @@ test("the console title and checkbox carry prose, reached the way the UI reaches
     -- reads. ConsoleCheckbox() is what settings/General.lua renders.
     -- red under: `L = { TITLE_SUFFIX = "TITLE_SUFFIX" }` on the descriptor
     local D = NS.DebugLog
-    local title = "Ka0s KickCD" .. D:Text("TITLE_SUFFIX")
-    assertEqual(title, "Ka0s KickCD \226\128\148 Debug",
+    local title = "KickCD" .. D:Text("TITLE_SUFFIX")
+    assertEqual(title, "KickCD \226\128\148 Debug",
         "the composed title bar changed: " .. title)
 
     local cb = D:ConsoleCheckbox()

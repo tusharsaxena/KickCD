@@ -49,13 +49,14 @@ local HUD_LEVEL = NS.Const.LAYERS.LEVEL.HUD   -- frame-layering-§2 (core/Consta
 --- would leave the player guessing which of two identical strips moves which grid. The unit is
 --- spelled the way the options panel already spells it -- settings/Panel_Render.lua:133's
 --- `(u == "target") and L["Target"] or L["Focus"]` -- rather than a second wording of the same two
---- words, and the title is the key the TOC's `## Title` already carries (locales/enUS.lua).
+--- words. The name is the bare "KickCD", never the brand (owner ruling 2026-12-19, standalone-windows
+--- *Title text*: a drag strip names its display, and the brand stays in the settings and the AddOns list).
 ---
 --- READ AT CALL TIME, not captured at file load: locales/enUS.lua loads before this file per the
 --- TOC, but a module that reaches through NS for its strings costs nothing and cannot be wrong.
 local function handleText(unit)
     local L = NS.L
-    return ("%s — %s"):format(L["Ka0s KickCD"], (unit == "target") and L["Target"] or L["Focus"])
+    return ("%s — %s"):format("KickCD", (unit == "target") and L["Target"] or L["Focus"])
 end
 
 --- Build the strip the player drags THIS unit's grid by, or nil without LibKa0s-Widgets-1.0.

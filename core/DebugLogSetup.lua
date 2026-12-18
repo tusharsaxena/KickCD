@@ -197,9 +197,10 @@ NS.DebugLog = lib:New({
     -- would hand it a path into nowhere, which draws nothing and raises nothing.
     -- Passed explicitly for that reason rather than left to the library to infer.
     addonName = addonName,
-    -- The library appends its own " — Debug", giving "Ka0s KickCD — Debug",
-    -- which is byte for byte what the old title bar read.
-    title = "Ka0s KickCD",
+    -- The library appends its own " — Debug", giving "KickCD — Debug". A window title
+    -- bar reads the addon's name without the brand word (WT-KC, the owner's ruling of
+    -- 2026-12-18); the brand stays on `brandName` below, the diagnostics markers.
+    title = "KickCD",
     -- The brand the diagnostics report's two markers carry (debug-logging-§14).
     -- Spelled out rather than left to fall back on `title`, so a later change
     -- to the window's title cannot move the markers a pasted report is found by.

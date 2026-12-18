@@ -67,11 +67,12 @@ NS.Perf = lib:New({
     -- libs/LibKa0s/PerfPanel.lua builds the close control's texture path from,
     -- and it reads `d.addonName or d.name` -- so leaving this out would still be
     -- right, by luck, until the day the two strings diverge. `title` below is
-    -- already a THIRD string, which is what a rename reaches for first. Passed
+    -- already a THIRD string, which is what a rename reaches for first (the plain
+    -- name without the brand word: a window title bar reads "KickCD", WT-KC). Passed
     -- explicitly for the same reason core/DebugLogSetup.lua passes it, and the
     -- two descriptors are deliberately the same shape.
     addonName = addonName,
-    title   = "Ka0s KickCD",
+    title   = "KickCD",
     slash   = "/kcd",
     -- Not `NS.VERSION` alone. While this file sat ABOVE core/KickCD.lua — which
     -- is where that constant is set — the descriptor captured nil and every
