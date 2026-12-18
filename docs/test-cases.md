@@ -1230,10 +1230,11 @@ Total.
 - Anchor mode draws the anchor rows only while the bar is anchored
 - a switched row stays reachable while hidden
 
-### test_icongrid_handle.lua (35)
+### test_icongrid_handle.lua (36)
 
 - the grid carries a drag strip once its frame exists
 - the strip's label names the addon and which grid it moves
+- the strip's label carries no Ka0s brand (WT-KC)
 - hovering the grid's strip attaches its tooltip centered above the strip
 - ApplyLock shows the strip when it registers the drag and hides it when it clears it
 - the strip is sized to its label plus the widget's reserve
@@ -2518,7 +2519,7 @@ Total.
 | test_icongrid_glowgate.lua | 10 |
 | test_icongrid_glow_knobs.lua | 13 |
 | test_switched_sections.lua | 4 |
-| test_icongrid_handle.lua | 35 |
+| test_icongrid_handle.lua | 36 |
 | test_lifecycle.lua | 7 |
 | test_unitlabel.lua | 4 |
 | test_unitlabel_apply.lua | 28 |
@@ -2583,4 +2584,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2069** |
+| **Total** | **2070** |

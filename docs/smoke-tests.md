@@ -1034,7 +1034,7 @@ you had before the update is still yours.
   cast bar, or anchor it to the grid's bottom → the grid strip returns to the grid's top and the cast
   bar's strip clears the label instead. Result: pass (owner-marked 2026-10-10)
 - **LABEL-14. The strip clears it straight after `/reload`.** Unlocked, `/reload`, no lock toggle →
-  both strips ("Ka0s KickCD — Target" / "— Focus") sit fully above their labels with a small gap.
+  both strips ("KickCD — Target" / "— Focus") sit fully above their labels with a small gap.
   Untick Show label on each unit (unlink Focus first) → that strip drops to just above its icons; tick
   → it climbs back. Font size 30 → the strip still clears it. `/kcd lock` hides both. Result: pass (owner-marked 2026-10-10)
 - **LABEL-15. Rapid changes raise nothing.** Panel open on Text Label, flip Attach to between
@@ -2089,7 +2089,7 @@ after each check. Every check also fails on a Lua error or a taint warning.
 - **SKIN-35. The width parity of this addon's windows and strips (KC-01; D-08, D-12).** Under each of
   the nine skins with Font outline **All text**: the debug console (`/kcd debug`), its copy window, the
   sim step panel (`/kcd sim start pull`, then `/kcd sim stop`), the perf panel (`/kcd perf`) and the
-  unlocked drag strips ("Ka0s KickCD — Target", "— Focus" and both cast bars) → no title, button label,
+  unlocked drag strips ("KickCD — Target", "— Focus" and both cast bars) → no title, button label,
   row or strip title cut off or overrunning its frame, and each strip as wide as its title plus its
   help mark. Fail: an ellipsis or a clipped letter anywhere, or a strip whose title is cut short.
   Result: Owner reported pass, 2026-10-31
@@ -2520,4 +2520,4 @@ category and page headers, the key-binding header, the launcher label and the di
 
 | ID | Check | Result |
 |---|---|---|
-| WT-1 | `/kcd debug window` → the console's title bar reads **KickCD — Debug**, not "Ka0s KickCD — Debug". `/kcd perf start` → the perf panel's title reads **KickCD — Perf Run…** (the library's suffix), with no "Ka0s". `/kcd diagnostics` → the report's markers still read "Ka0s KickCD diagnostics …"; the settings category still reads "Ka0s KickCD". | |
+| WT-1 | `/kcd debug window` → the console's title bar reads **KickCD — Debug**, not "Ka0s KickCD — Debug". `/kcd perf start` → the perf panel's title reads **KickCD — Perf Run…** (the library's suffix), with no "Ka0s". `/kcd diagnostics` → the report's markers still read "Ka0s KickCD diagnostics …"; the settings category still reads "Ka0s KickCD". `/kcd unlock` (Focus on) → the two drag strips read **KickCD — Target** and **KickCD — Focus**, with no "Ka0s" (owner ruling 2026-12-19). | |
