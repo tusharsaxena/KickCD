@@ -243,8 +243,10 @@ end
 -- glyph is informational only; it doesn't gate enable/disable.
 ---
 --- The mark lives on a texture of AceGUI's shared pool, so the release takes it off the skin's
---- replay and gives the tint back. Answers true when a texture took it.
-function Spells.StatusGlyphMark(statusIcon, known)
+--- replay and gives the tint back. Answers true when a texture took it. `remark` is an in-place
+--- update of a glyph already marked (Spells.RefreshGlyphs): its release hook is already chained,
+--- and a second would run twice.
+function Spells.StatusGlyphMark(statusIcon, known, remark)
     local tex = statusIcon.image
     if not tex then return false end
     local stockArt = known and SPELL_KNOWN_ICON or SPELL_NOT_KNOWN_ICON
@@ -254,6 +256,7 @@ function Spells.StatusGlyphMark(statusIcon, known)
         panel = true,
         stock = function(t) t:SetTexture(stockArt) end,
     })
+    if remark then return true end
     NS.SkinOnRelease(statusIcon, function(w)
         NS.SkinForget(tex)
         if w.image and w.image.SetVertexColor then w.image:SetVertexColor(1, 1, 1, 1) end
@@ -282,6 +285,34 @@ local function knownHint(entry, known)
     return known and L["Spell known"] or L["Spell not known"]
 end
 
+-- THE GLYPHS ON THE PAGE NOW, so a spellbook event can update them where they stand (the
+-- 2026-12-19 perf run, 01_AUDIT.md KickCD fix 3): SPELLS_CHANGED and TRAIT_CONFIG_UPDATED change
+-- what the player knows, which is the glyph and nothing else on a row. One record a row, `{ widget,
+-- entry, known }`, made as the row is built; settings/Spells.lua forgets them whenever the rows are
+-- drained, before a widget goes back to AceGUI's pool.
+local glyphs = {}
+
+--- Drop the records of the rows about to be drained.
+function Spells.ForgetGlyphs()
+    if #glyphs > 0 then glyphs = {} end
+end
+
+--- Read each row's known state again and repaint the glyphs that changed: the art, the skin's mark
+--- and the hint (read at hover time from the record). Builds nothing. Answers how many changed.
+function Spells.RefreshGlyphs()
+    local changed = 0
+    for _, rec in ipairs(glyphs) do
+        local known = Spells.RowKnown(rec.entry)
+        if known ~= rec.known then
+            rec.known = known
+            rec.widget:SetImage(known and SPELL_KNOWN_ICON or SPELL_NOT_KNOWN_ICON)
+            Spells.StatusGlyphMark(rec.widget, known, true)
+            changed = changed + 1
+        end
+    end
+    return changed
+end
+
 local function rowKnownGlyph(AceGUI, entry)
     local known = Spells.RowKnown(entry)
     local statusIcon = Spells.Acquire(AceGUI, "Icon")
@@ -298,8 +329,9 @@ local function rowKnownGlyph(AceGUI, entry)
     -- No OnClick — the glyph is purely informational. AceGUI's Icon
     -- still renders a clickable region without a callback, but the
     -- click is a no-op which matches what we want.
-    local statusTooltip = knownHint(entry, known)
-    statusIcon:SetCallback("OnEnter", function(widget) showHint(widget.frame, statusTooltip) end)
+    local rec = { widget = statusIcon, entry = entry, known = known }
+    glyphs[#glyphs + 1] = rec
+    statusIcon:SetCallback("OnEnter", function(widget) showHint(widget.frame, knownHint(entry, rec.known)) end)
     statusIcon:SetCallback("OnLeave", function() GameTooltip:Hide() end)
     return statusIcon
 end

@@ -598,6 +598,7 @@ local function releaseAceGUITree()
     end
     container = nil
     chromeDrawn = false
+    Spells.ForgetGlyphs()
 end
 
 --- Every AceGUI widget this page acquires itself, painted for this addon's skin (skinning-§3), as
@@ -834,6 +835,7 @@ local function renderList()
     if not AceGUI then return showAceGUIMissing() end
     cancelReorder()
     local H = NS.Settings and NS.Settings.Helpers
+    Spells.ForgetGlyphs()
     H.ClearScroll(ctx)
     container = H.EnsureScroll(ctx)
     if not container then return showAceGUIMissing() end
@@ -964,8 +966,21 @@ end
 --
 -- Talent / spellbook changes flip the per-row known/unknown glyph. Refresh while
 -- the panel is open so the indicators stay in sync with what IconGrid is rendering.
+--
+-- THE GLYPHS ALONE, ONCE A BURST (the 2026-12-19 perf run, 01_AUDIT.md KickCD fix 3). The glyph is
+-- the one thing on a row these events change, and a talent swap or a login fires SPELLS_CHANGED
+-- several times over. Each event used to rebuild the whole page (65 widgets on the default list,
+-- 239 at 25 rows). Now the burst is coalesced on the editor's own 50 ms throttle and answered by one
+-- read of the known ranks and a repaint of the glyphs that changed, in place.
+local function refreshKnownNow()
+    if not (panel and panel:IsShown()) then return end
+    NS.SpellRanks.Invalidate()
+    Spells.RefreshGlyphs()
+end
+local refreshKnownSoon = Util.Throttle and Util.Throttle(50, refreshKnownNow) or refreshKnownNow
+
 local function refreshIfShown()
-    if panel and panel:IsShown() then Spells:RefreshRows() end
+    if panel and panel:IsShown() then refreshKnownSoon() end
 end
 
 -- Spec swaps move the SELECTION, not just the rows — see

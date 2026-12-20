@@ -209,3 +209,60 @@ test("a class or spec pick still rebuilds the whole page (fix 2)", function()
     local n = chromeBuilds(inst, function() inst.NS.Settings.SpellsPanel:RefreshRows() end)
     assertEqual(n, 2, "the band and the strip")
 end)
+
+-- ── fix 3: a spellbook event updates the known glyphs, once a burst ─────────
+
+local NOT_READY = [[Interface\RaidFrame\ReadyCheck-NotReady]]
+local READY     = [[Interface\RaidFrame\ReadyCheck-Ready]]
+
+test("a SPELLS_CHANGED burst updates the glyphs in place and builds nothing (fix 3)", function()
+    -- red under: refreshIfShown's full RefreshRows per event (three events, three whole pages).
+    local inst = editorInstance()
+    inst.NS.Compat.IsSpellAvailable = function() return true end
+    inst.NS.Settings.SpellsPanel:RefreshRows()
+    local rows = liveRows(inst)
+    assertEqual(rows[1].children[5].image[1], READY)
+    inst.NS.Compat.IsSpellAvailable = function() return false end
+    local built = widgetsDuring(inst, function()
+        inst.mocks.__fireEvent("SPELLS_CHANGED")
+        inst.mocks.__fireEvent("TRAIT_CONFIG_UPDATED")
+        inst.mocks.__fireEvent("SPELLS_CHANGED")
+        inst.mocks.__flushTimers()
+    end)
+    assertEqual(built, 0, "no widget acquired")
+    for i, row in ipairs(liveRows(inst)) do
+        assertTrue(row == rows[i], "row " .. i .. " is the same widget")
+        assertEqual(row.children[5].image[1], NOT_READY, "row " .. i .. " reads not known")
+    end
+end)
+
+test("a burst of spellbook events reads the list's known state once (fix 3)", function()
+    -- red under: one RowKnown pass per event.
+    local inst = editorInstance()
+    local p = inst.NS.Settings.SpellsPanel
+    local real, reads = p.RowKnown, 0
+    p.RowKnown = function(...) reads = reads + 1; return real(...) end
+    inst.mocks.__fireEvent("SPELLS_CHANGED")
+    inst.mocks.__fireEvent("SPELLS_CHANGED")
+    inst.mocks.__fireEvent("SPELLS_CHANGED")
+    inst.mocks.__flushTimers()
+    p.RowKnown = real
+    assertEqual(reads, #liveRows(inst), "one read a row for the whole burst")
+end)
+
+test("the glyph's hint follows its in-place update (fix 3)", function()
+    local inst = editorInstance()
+    inst.NS.Compat.IsSpellAvailable = function() return true end
+    inst.NS.Settings.SpellsPanel:RefreshRows()
+    inst.NS.Compat.IsSpellAvailable = function() return false end
+    inst.mocks.__fireEvent("SPELLS_CHANGED")
+    inst.mocks.__flushTimers()
+    local glyph = liveRows(inst)[1].children[5]
+    local said
+    local tip = inst.mocks.GameTooltip
+    local realSet = tip.SetText
+    tip.SetText = function(_, text) said = text end
+    glyph:__fire("OnEnter")
+    tip.SetText = realSet
+    assertEqual(said, inst.NS.L["Spell not known"])
+end)
