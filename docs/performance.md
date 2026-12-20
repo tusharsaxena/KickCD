@@ -86,7 +86,8 @@ bundle; the suite is recorded, never gating.
 It asserts on the **deterministic** half only — WoW API calls and bytes allocated per iteration,
 isolated by a full collect either side of the measured loop. Never on wall-clock time: timings move
 with the machine, the CPU governor and whatever else is running, and an assertion on them is a flake
-generator that trains people to ignore the suite.
+generator that trains people to ignore the suite. The frame-budget checks below are the one
+exception: they judge wall clock against a budget times a machine factor of 2, as the kit does.
 
 ### Scenarios
 
@@ -126,6 +127,33 @@ then allocates something else per cast; it is set at 288 against a measured 208.
 one added table (65 bytes/pass here) and still 16 bytes under the 304.0 the defect measured. The
 same identity is pinned inside the green gate by `tests/test_castbar_frame.lua`'s "cast start
 installs ONE cached OnUpdate handler, per unit, not one per cast", because this runner is not.
+
+### Frame budgets (performance-§13)
+
+After the hot-path table, the runner runs the frame-budget checks through the kit's
+`tests/_kit/perf_budget.lua` (LibKa0s#149). Each prints one `budget:` line, and any breach makes
+the runner exit 1. The wall-clock `ms` is the largest iteration, judged against the owner's budgets
+(first open 50 ms, a transition, repaint or any other frame 16 ms) times the kit's machine factor
+(2, or `KA0S_PERF_FACTOR`). The deterministic figures are held strictly to the `BUDGET_CEIL`
+table in `tests/perf.lua`: bytes, client API calls, AceGUI widgets acquired, frames created, Spells
+rows built and report lines. There is one table per kit profile, measured 2026-12-20, plus about 2%.
+
+KickCD has no window of its own, so the checks cover these surfaces:
+
+- the library windows it configures (debug console, perf panel, sim step panel, skin picker), on
+  first open and re-open;
+- its settings pages:
+  - About and General: first draw, and every General tab;
+  - Units: first draw, re-show, each rail entry and its tabs, and the band's unit switch;
+  - Spells, at the default list and at 25 rows: first draw (default list only), re-show, an enable
+    toggle through its commit, a `SPELLS_CHANGED` while shown, and the add box's kind switch;
+- the report verbs `/kcd diagnostics`, `list`, `profile`, `spells list` and `debug spells`;
+- `/kcd unlock` and every sim scenario's start. The sim borrows `tests/sim_support.lua`'s duration
+  fake, because this runner's world has no `C_DurationUtil`.
+
+The 25-row Spells edit and game-event rows are the audit's over-budget rows
+(Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/01_AUDIT.md`). Each edit rebuilds the
+whole page. Their ceilings fall when that is fixed.
 
 ### Reading the output
 
