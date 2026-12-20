@@ -423,6 +423,10 @@ if not lib then
         -- only while a page renders, so the same inert no-op applies. IconChooserLease answers nil, as it
         -- does live with no browser; IconChooserIsStoodDown answers false below.
         "IconChooser", "IconChooserLease", "IconChooserStandDown", "IconChooserStandUp",
+        -- ViewSwitch and ForgetTabs, new at LibKa0s v1.137.0 (Options 42, OptionsTabbed 4): kept tabs.
+        -- Both are reached only from a rendered tabbed page, which never exists here, so the same inert
+        -- no-op applies.
+        "ViewSwitch", "ForgetTabs",
     }) do
         Helpers[name] = function() end
     end

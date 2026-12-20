@@ -133,6 +133,19 @@ if not lib then
             end
             return n
         end,
+        -- The stepped fill's cancel (DebugLog 26, DebugLogDiagnostics 18, LibKa0s v1.137.0): no
+        -- console, no fill to drop, so it answers 0 as the library's own console stub contract says.
+        CancelReport    = function() return 0 end,
+        -- The open timer (DebugLogTiming 1, LibKa0s v1.137.0; performance-§13). With no console there
+        -- is nowhere to log a timing: the timer marks nothing and its Done answers nil (no clock),
+        -- the watcher arms nothing, and the timing section adds no line.
+        OpenTimer       = function()
+            return { Mark = function() end, Done = function() return nil end }
+        end,
+        TimingNote      = function() end,
+        Timings         = function() return {} end,
+        TimingSection   = function(out) return out end,
+        WatchLongFrames = function() end,
         Serialize       = function(_, v)
             return { NS.SafeToString(type(v) == "table" and "<table>" or v) }
         end,
