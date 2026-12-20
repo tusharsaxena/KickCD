@@ -42,6 +42,19 @@ local addonName, NS = ...
 
 local lib = LibStub and LibStub("LibKa0s-DebugLog-1.0", true)
 
+--- Run `fn(...)` bracketed by the console's open timer (DebugLogTiming 1, LibKa0s#149;
+--- performance-§13): one [TIMING] line in `/kcd debug` per call while logging is on, checked
+--- against the owner's budget for `kind` ("open" 50 ms, "transition" 16 ms), and counted for the
+--- diagnostics report's timing section whether logging is on or not. NS.DebugLog is read at call
+--- time, so the degraded stub below (whose timer measures nothing) serves it too. A raise in `fn`
+--- writes no line and propagates.
+function NS.TimeOpen(label, kind, fn, ...)
+    local D = NS.DebugLog
+    local t = D and D.OpenTimer and D:OpenTimer(label, kind)
+    fn(...)
+    if t then t:Done() end
+end
+
 if not lib then
     -- A missing vendored lib must degrade, not error at load. The stub covers
     -- EVERY member the addon calls — core/KickCD.lua's `/kcd debug` verbs,
@@ -270,6 +283,11 @@ NS.DebugLog = lib:New({
 -- function precisely so `NS.Debug("Cast", "unit=%s", unit)` keeps working with
 -- no self and no allocation when the flag is off.
 NS.Debug = NS.DebugLog.Debug
+
+-- The long-frame watch (DebugLogTiming 1, performance-§13): while logging is on, a frame past
+-- LONG_FRAME_MS (100) writes one line naming the last timed work. The library sets its OnUpdate
+-- only while the flag is on, so this costs nothing per frame with logging off.
+NS.DebugLog:WatchLongFrames(true)
 
 -- The optional libraries a feature degrades without, and what degrades: the
 -- icon glows (LibCustomGlow-1.0) and the fonts and textures (LibSharedMedia-3.0).

@@ -317,6 +317,9 @@ function X.Sections()
         { "events",    X.Events },
         { "perf",      X.Perf },
         { "sim",       X.Sim },
+        -- The library's timed opens (DebugLogTiming 1): the Spells page's renders, each label's
+        -- count and first, last and largest ms this session. Read at report time.
+        { "timing",    function(report) return NS.DebugLog.TimingSection(report) end },
     }) do
         if onRetail or not retailOnly[row[1]] then out[#out + 1] = row end
     end

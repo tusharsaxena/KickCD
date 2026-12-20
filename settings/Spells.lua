@@ -863,10 +863,18 @@ end
 -- raise mid-render would otherwise leave it set and every later refresh would
 -- return early for the rest of the session (KICKCD-R-08). The error is re-raised
 -- unchanged.
+-- The page's three refreshes are each timed (NS.TimeOpen, core/DebugLogSetup.lua; performance-§13):
+-- a [TIMING] line in `/kcd debug` and a count in the diagnostics report's timing section, the client's
+-- own figure for what tests/perf.lua counts in widgets. The page's first render in a session is an
+-- open (50 ms); every later one, and the rows and the band alone, are transitions (16 ms).
+local pageRendered = false
+
 function Spells:RefreshRows()
     if not panel or not panel:IsShown() or rebuildScheduled then return end
     rebuildScheduled = true
-    local ok, err = pcall(renderRows)
+    local kind = pageRendered and "transition" or "open"
+    pageRendered = true
+    local ok, err = pcall(NS.TimeOpen, "Spells page", kind, renderRows)
     rebuildScheduled = false
     if not ok then error(err, 0) end
 end
@@ -880,7 +888,7 @@ function Spells:RefreshBand()
     local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
     if not AceGUI then return end
     rebuildScheduled = true
-    local ok, err = pcall(drawChrome, AceGUI)
+    local ok, err = pcall(NS.TimeOpen, "Spells band", "transition", drawChrome, AceGUI)
     rebuildScheduled = false
     if not ok then error(err, 0) end
 end
@@ -891,7 +899,7 @@ function Spells:RefreshList()
     if not chromeDrawn then return self:RefreshRows() end
     if not panel or not panel:IsShown() or rebuildScheduled then return end
     rebuildScheduled = true
-    local ok, err = pcall(renderList)
+    local ok, err = pcall(NS.TimeOpen, "Spells rows", "transition", renderList)
     rebuildScheduled = false
     if not ok then error(err, 0) end
 end

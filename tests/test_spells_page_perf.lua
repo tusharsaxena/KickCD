@@ -401,3 +401,35 @@ test("an item row drawn before its name loaded is named on the next show (fix 4)
     rows = liveRows(inst)
     assertEqual(rows[#rows].children[3].text, "Healthstone", "named on the next show")
 end)
+
+-- ── MEASURE (fix 5): the client's own figures, in /kcd debug ────────────────
+
+--- How many times `label` was timed this session (the console's kept counts, D:Timings()).
+local function timed(inst, label)
+    for _, k in ipairs(inst.NS.DebugLog:Timings()) do
+        if k.label == label then return k.count end
+    end
+    return 0
+end
+
+test("the Spells page's full render, rows-only render and band are each timed (fix 5)", function()
+    -- red under: the three refreshes without NS.TimeOpen. The offline checks count widgets; only
+    -- the client says how long a real AceGUI row takes, so each writes a [TIMING] line.
+    local inst = editorInstance()
+    assertTrue(timed(inst, "Spells page") >= 1, "the first render is timed")
+    local rows0, band0 = timed(inst, "Spells rows"), timed(inst, "Spells band")
+    liveRows(inst)[1].children[8]:__fire("OnClick")
+    inst.mocks.__flushTimers()
+    assertEqual(timed(inst, "Spells rows"), rows0 + 1, "a list change is timed once")
+    inst.NS.Settings.SpellsPanel:RefreshBand()
+    assertEqual(timed(inst, "Spells band"), band0 + 1, "a kind switch is timed once")
+end)
+
+test("the diagnostics report carries the library's timing section (fix 5)", function()
+    local inst = editorInstance()
+    local found
+    for _, s in ipairs(inst.NS.Diagnostics.Sections()) do
+        if s[1] == "timing" then found = s[2] end
+    end
+    assertTrue(found ~= nil, "a timing section is listed")
+end)
