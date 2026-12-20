@@ -1,0 +1,8 @@
+PL-R-KickCD review (lenses: correctness, perf budgets/performance-§13, combat/library contract, regressions from the kept tree). 6 findings, 6 confirmed, all fixed in 024d6ee.
+1. core/KickCD.lua:105 (medium) CONFIRMED: idle first-run job on a seen profile ran MaybeShowSkinPicker's hide arm and closed a /kcd skin picker. Fix: MaybeShowSkinPicker(true) from the idle job only ever shows; test_skin_picker case red first.
+2. settings/Spells.lua:996 (medium) CONFIRMED: kept tree, stale item carried glyphs (no bag/equipment listener). Fix: BAG_UPDATE_DELAYED + PLAYER_EQUIPMENT_CHANGED in PANEL_EVENTS (shown: throttled glyph repaint; hidden: stale for next show).
+3. settings/Spells_Header.lua:280 (low) CONFIRMED: kept band keeps IdInput's per-render suggestion index. Fix: spellbook event (Spell mode) or bag/equipment event (Item mode) while hidden marks the band stale; next show runs RefreshBand.
+4. settings/Spells.lua:998 (low) CONFIRMED: hook rebuilt rows after the same show's render and under the combat cover. Fix: renderedSinceHide skips the hook after a render; names set in place (Spells.NameRows); band redraw waits for out of combat.
+5. settings/Spells.lua:998 (medium) CONFIRMED: same-frame double build on first/dirty show; never-named item rebuilt rows every tab-back. Fix: as 4.
+6. settings/Spells.lua:996 (low) CONFIRMED: structural RefreshList in combat behind the cover. Fix: as 4 (nothing structural in combat).
+Gate: Retail 2104/0/1, Forever 2094/0/11, luacheck 0/0, perf.lua 56 checks 0 over both profiles, 1500-line cap held.
