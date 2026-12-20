@@ -345,6 +345,27 @@ Spells and Profiles share the unified header but render custom bodies:
   The chrome block is drawn **before** the strip: the strip's own band reservation reads `ctx.__bannerHeight`, and the other way round it would not know about it. The header `Defaults` button opens the existing `KICKCD_RESET_SPELLS` StaticPopup, which resets only the currently selected class+spec; the library refuses the press in combat, and the popup's Yes asks `H.RefuseInCombat` again.
 
   **The rows drag** (`LibKa0s-Widgets-1.0`'s `ReorderList`, `options-ui-§18`) — see below.
+
+  **What each change redraws** (the 2026-12-19 perf run, Ka0sAddonsCommonTasks
+  `docs/2026-12-19-PERF_LOADS_WINDOWS/`, performance-§13). The page draws only what moved:
+
+  - *An enable check or a category pick* patches its row in place: the write goes through the
+    in-place commit (`commitInPlace`), whose `CONFIG_CHANGED` carries `inPlace = true`, and the page's
+    own subscriber skips it. Nothing is rebuilt.
+  - *A list change* (add, remove, a drop, a reset, a spec pick) rebuilds the rows only
+    (`Spells:RefreshList`): the band and the strip stay.
+  - *The add box's Type pick* redraws the band only (`Spells:RefreshBand`), never the rows.
+  - *A spellbook event* while the page is up repaints the known glyphs in place, once a 50 ms burst
+    (`Spells.RefreshGlyphs`); while it is hidden it only marks them stale for the next show.
+  - *A hide keeps the tree.* A tab-away or a full close keeps every widget; the next show draws
+    nothing, or only what moved: the rows when the list changed while hidden (`Spells.MarkDirty`, the
+    library's dirty flag), the glyphs when the spellbook moved, a row whose item name was still
+    loading. The tree is released only when a drag is held at the hide (the controller's
+    `dragging` field) or the addon stands down. A full close still re-seeds the selection to the
+    player's class and spec, and marks the page dirty only if that moved it.
+
+  Each render runs under the debug log's open timer (`NS.TimeOpen`): *Spells page* (the full draw,
+  `open` the first time in a session, then `transition`), *Spells rows* and *Spells band*.
 * **Profiles** — AceDBOptions options table rendered into an AceGUI `SimpleGroup` parented to `ctx.body`. `AceConfigDialog:Open("KickCD-Profiles", container)` is called on first show, then `NS.SkinPaintAceTree(container)`: AceConfigDialog acquires its widgets past the Options proxy, so the tree is painted for the skin right after it is drawn (nothing while Ignore settings panel is on). **No Defaults button** — profile management has its own destructive controls inside the AceDBOptions UI.
 
 ## The Spells reorder list (`options-ui-§18`)

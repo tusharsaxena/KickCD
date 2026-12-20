@@ -194,6 +194,7 @@ tag shown.
 | `events` | `Events` | this addon | `rejected events: <names>`, or `rejected events: -` when there are none |
 | `perf` | `Perf` | this addon | Whether a perf capture is running and whether it is suspended |
 | `sim` | `Sim` | this addon | `sim: idle`, or while a simulation runs one line each: the scenario, the step `pos/total`, the events fired, the kick and CC spell ids, and simulated combat `on`/`off` (KickCD#38 H8) |
+| `timing` | `Timing` | the library, by this addon's call | `LibKa0s-DebugLog-1.0`'s `TimingSection`: every open timer this session (the Spells page's *Spells page*, *Spells rows* and *Spells band*) with its count, last and worst time, and the long frames the watch caught (`WatchLongFrames(true)`, core/DebugLogSetup.lua) |
 | `truncated` line | `Diag` | the library | Only when a cap bit: `truncated: N line(s) omitted, per-list caps hit=yes/no` |
 | End marker | `Diag` | the library | `==== Ka0s KickCD diagnostics end: N line(s) ====`, counting both markers |
 

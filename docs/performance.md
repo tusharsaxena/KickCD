@@ -145,15 +145,64 @@ KickCD has no window of its own, so the checks cover these surfaces:
 - its settings pages:
   - About and General: first draw, and every General tab;
   - Units: first draw, re-show, each rail entry and its tabs, and the band's unit switch;
-  - Spells, at the default list and at 25 rows: first draw (default list only), re-show, an enable
-    toggle through its commit, a `SPELLS_CHANGED` while shown, and the add box's kind switch;
+  - Spells, at the default list and at 25 rows: first draw (default list only), re-show, a dirty
+    re-show (the list changed while hidden), an enable toggle through its commit, a list change
+    through its commit, a `SPELLS_CHANGED` while shown, and the add box's kind switch;
 - the report verbs `/kcd diagnostics`, `list`, `profile`, `spells list` and `debug spells`;
 - `/kcd unlock` and every sim scenario's start. The sim borrows `tests/sim_support.lua`'s duration
   fake, because this runner's world has no `C_DurationUtil`.
 
-The 25-row Spells edit and game-event rows are the audit's over-budget rows
-(Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/01_AUDIT.md`). Each edit rebuilds the
-whole page. Their ceilings fall when that is fixed.
+The 25-row Spells edit and game-event rows were the audit's over-budget rows
+(Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/01_AUDIT.md`): every edit, event and show
+rebuilt the whole page. The run's fixes (PL-R-KickCD, the Spells page's *What each change redraws* in
+[settings-panel.md](settings-panel.md#custom-body-tabs-spells--profiles)) moved them. Before and after,
+Retail profile (Forever alike), widgets acquired and the largest iteration's ms on this machine:
+
+| Check | Before | After |
+|---|---|---|
+| spellsEditToggle / 25 rows | 63 widgets, 6.8 ms / 234, 22.9 ms | 0, 2.9 ms / 0, 8.2 ms |
+| spellsGameEvent / 25 rows | 63, 6.6 ms / 234, 25.6 ms | 0, 2.5 ms / 0, 8.5 ms |
+| spellsKindSwitch / 25 rows | 63, 4.4 ms / 234, 23.7 ms | 9, 0.8 ms / 9, 1.4 ms |
+| spellsReshow / 25 rows | 63, 4.2 ms / 234, 16.4 ms | 0, 0.04 ms / 0, 0.04 ms |
+| spellsListChange / 25 rows (new) | 63, 8.2 ms / 234, 27.0 ms (the old full rebuild) | 54, 6.8 ms / 225, 18.3 ms |
+| spellsDirtyShow / 25 rows (new) | (every show was this) | 63, 3.8 ms / 234, 16.3 ms |
+| skinPickerFirstOpen | built in OnEnable's frame at login | 359 KB, 19 frames, on `/kcd skin` or the idle job; faces pre-warmed |
+
+**Not met: a 25-row list change, and a show after one.** A list change (add, remove, drop, reset,
+spec pick) still rebuilds every row: about 0.45 ms and 9 widgets a row offline, 18 ms at 25 rows,
+and a show of a page whose list changed while hidden costs the same, about 16 ms. A real client
+is slower than this runner, so a 25-row list may go past the owner's 16 ms there. The default lists
+are 5 to 7 rows (about 4 to 7 ms). Closing it needs the rows rebound in place on a list change (a
+pooled row per entry, or a virtual list the reorder controller can drive), which `ReorderList`
+does not offer today; recorded as a follow-up for the library rather than built here. The
+in-game `[TIMING]` lines *Spells rows* and *Spells page* (`/kcd debug on`) and the diagnostics
+report's `timing` section give the client's own figure.
+
+**A kept tree reads one library field.** A hide releases the Spells tree only while a drag is held,
+read from `ReorderList`'s `dragging` field, which the library does not document. If a later
+minor renames it, the hide keeps a tree mid-drag; the cancel at the next render still puts the
+drag away. Recorded for the library follow-up above.
+
+### Login, world entry and regen (performance-§13)
+
+- `NS:OnEnable` (PLAYER_LOGIN's frame) builds the addon's own event frames and HUD, which the player
+  asked for by enabling it. It no longer shows the first-run skin picker: that waits on
+  LibKa0s-Stepper-1.0's idle queue (`NS.FIRST_RUN_IDLE_KEY`), a few seconds after the world entry and
+  out of combat. A start held through combat shows on the frame after `PLAYER_REGEN_ENABLED`.
+- The Options descriptor queues the LibSharedMedia font preload and the skin picker's face warm on
+  the same queue (`fontPreload = "idle"`, `skinPickerWarm = "idle"`).
+- No timer walks SavedVariables. The timers are the cooldown ticker, the settings write throttles
+  and the set-log debounce.
+- **Large data: none** (performance-§14): no LoadOnDemand dependency, no ForeverDB or QuestieDB read.
+  `tests/run.lua` declares the kit's `test_foreverdb_loads`.
+
+### Measured in game
+
+The Spells page's renders run under `LibKa0s-DebugLog-1.0`'s open timer (`NS.TimeOpen`,
+core/DebugLogSetup.lua): *Spells page* (the full draw: `open` the first time in a session, then
+`transition`), *Spells rows* (a list change) and *Spells band* (the add box's Type pick). With
+`/kcd debug on` each prints a `[TIMING]` line, and the long-frame watch is on. `/kcd diagnostics`
+prints every timer's count, last and worst time in its `timing` section, logging on or off.
 
 ### Reading the output
 

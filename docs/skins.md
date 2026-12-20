@@ -145,7 +145,10 @@ collection's reference adopter, and every piece below copies its shape.
   picker (`O.SkinPicker`), titled *Choose a skin* with **Ka0s KickCD** on its own line above the
   dropdown (`frame.ownerLabel`, LibKa0s v1.81.0), while the profile's `skin.pickerSeen` is false and the addon stands up: from
   `NS:OnEnable` once a session, and after every profile event, so a new or reset profile shows it once;
-  a start in combat waits for `PLAYER_REGEN_ENABLED`. A pick only previews; **Apply** and the gear save
+  a start in combat waits for `PLAYER_REGEN_ENABLED` and shows on the frame after it, never in it. The
+  login showing is queued on LibKa0s-Stepper-1.0's idle queue (`NS.FIRST_RUN_IDLE_KEY`, performance-§13):
+  it comes a few seconds after the world entry, out of combat, never in PLAYER_LOGIN's frame. A profile
+  event and `/kcd skin` still show it at once. A pick only previews; **Apply** and the gear save
   through `NS.WriteSkinChoice` (the gear opens General on its Skin tab), and the close control and
   Escape put the stored skin back. Since LibKa0s v1.83.0 (LK-A3) the window also carries the Skin tab's Font, Texture, Font outline and Scope rows under the same contract: a change previews and writes nothing, Apply and the gear write what moved, and a dismissal puts back what the window opened with. The library's `onClose`, by any of those routes, sets `pickerSeen`;
   `NS.HideSkinPicker` (the stand-down, and first on every profile event) takes it down without setting

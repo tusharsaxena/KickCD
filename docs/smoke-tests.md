@@ -37,6 +37,7 @@ check in the WoW Forever theme names its client (`Client: Retail.`, `Client: WoW
 | DEGRADED-1 – 17 | Library-absent install | both | `libs/LibKa0s` renamed aside: fallbacks, refusals, the shared cause clause, restore, plain sub-help rows, the interrupt dump's sentinel, the HUD on its stored picks, the reports in chat |
 | SKIN-1 – 50 | Skins | both | The skinning rollout: Ka0s Default's one HUD change (O2), the one-time reset per profile, the Skin tab, each skin live on the HUD, the "Use the skin's ..." boxes, the settings pages and tool surfaces on the skin, the font and texture overrides, Ignore fonts (the HUD included), EllesmereUI on and off, the copy, profiles, combat, the first-run skin picker and its preview, Apply, gear, stand-down, combat and cross-addon queue, then LibKa0s v1.82.0: the Font outline, From skin flags and their one-time step, `/kcd skin`, HUD and window width parity, picked HUD fonts kept off the skin, a stored pick of the deleted Friz, the skin list closing on an outside press, the Spells page's icons cropped and edged, the round 6 picker copy and its unlock eye, the Font shadow row following its skin box, the charges badge's shadow |
 | FADE-1 – 10 | [Fade](#fade) | both | The General page's Window tab, the icon grids and cast bars fading in and out, a reversal by a second toggle, 0 s and the switch off, the interruptible-only mode's mask, the library's windows on KickCD's settings, a stand-down |
+| PL-1 – 10 | [Frame budgets](#frame-budgets-2026-12-20) | both | The Spells page drawing only what moved (in-place edits, list changes, the Type pick, the known marks, a kept tree, the re-seed on close, an item name healed on show), the `[TIMING]` lines and the diagnostics `timing` section, the first-run skin picker waiting for idle after login and for the frame after combat |
 | LAYER-1 – 9 | Frame layering | both | Icon text over the swipe, border and glow, the cast bar's spark and text over its border, the cast bar over its grid, the label over the bar it is attached to, the drag strips on top (7 retired with the sim strip), the tool windows raising on click, the icon tooltip |
 | LOC-1 – 7 | Non-English client | both | Spec seeding and resolution on a non-English client, the spec-key upgrade, the cast-bar name cap counted in characters |
 | FOREVER-1 – 16 | [WoW Forever](#wow-forever) | WoW Forever | The port on the WoW Forever client: the install and its listing, the class lists, casts and the interrupt flag, focus, ranks and Feral Charge, the global cooldown, the absences (the Cooldown Manager gate, empowered casts, charges, Mythic+), the simulator, the probe session, the `both` checks on Forever, then the Retail regression checks (ruling R8) and the Retail-only features still present |
@@ -2505,6 +2506,11 @@ The window-titles run of 2026-12-18 (Ka0sAddonsCommonTasks `docs/2026-12-18-WIND
 makes every window title bar read the addon's name without the brand word. It adds WT-1 and amends
 DIAG-20's quoted title. Owed: WT-1.
 
+The perf and loads run of 2026-12-19 (Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/`,
+PL-R-KickCD) makes the Spells page draw only what moved, times its renders, and moves the first-run
+skin picker off the login and regen frames. It adds PL-1 – 10 ([Frame budgets](#frame-budgets-2026-12-20)).
+Owed: PL-1 – 10.
+
 ## Help glyph (2026-11-27)
 
 The owner picked the help and missing-icon glyphs (Ka0sAddonsCommonTasks round 6). Unrun.
@@ -2521,3 +2527,22 @@ category and page headers, the key-binding header, the launcher label and the di
 | ID | Check | Result |
 |---|---|---|
 | WT-1 | `/kcd debug window` → the console's title bar reads **KickCD — Debug**, not "Ka0s KickCD — Debug". `/kcd perf start` → the perf panel's title reads **KickCD — Perf Run…** (the library's suffix), with no "Ka0s". `/kcd diagnostics` → the report's markers still read "Ka0s KickCD diagnostics …"; the settings category still reads "Ka0s KickCD". `/kcd unlock` (Focus on) → the two drag strips read **KickCD — Target** and **KickCD — Focus**, with no "Ka0s" (owner ruling 2026-12-19). | pass (owner-marked 2026-12-19) |
+
+## Frame budgets (2026-12-20)
+
+The perf and loads run (Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/`, PL-R-KickCD;
+performance-§13 and §14). Run on both clients. Open Settings → KickCD → Spells on a class with a few
+tracked spells; `/kcd debug on` where a check reads `[TIMING]` lines. Unrun.
+
+| ID | Check | Result |
+|---|---|---|
+| PL-1 | Spells page: untick a row's enable box, then pick another category on a row. Each change shows at once, the row stays where it is, the page does not flash or scroll back to the top, and the HUD follows (a disabled spell leaves the grid). `/reload` → both changes kept. | |
+| PL-2 | Spells page: add a spell by id, remove one, drag a row to a new place, and pick another spec. Each time the rows redraw, but the spec picker, the add box (and anything typed in it) and the *Spell list* tab stay put; the drag lands where it was dropped. | |
+| PL-3 | Spells page: change the add box's **Type** (Spell → Item → Spell). Only the add box changes (its hint and tooltip); the rows do not redraw or scroll. | |
+| PL-4 | Spells page open, swap a talent that teaches or removes a listed spell (or learn one at a trainer on WoW Forever). Within a moment the row's known mark updates (the dimmed *not known* look comes or goes), with no full redraw. Repeat with the page on another tab, then come back: the marks are current. | |
+| PL-5 | Spells page: scroll down, click another settings page (or another addon's), then come back. The page reappears instantly, at the same scroll, with the same rows. Close Settings and reopen it on Spells: the same. | |
+| PL-6 | Spells page: pick another class or spec in the picker, close Settings (Escape), reopen it on Spells. The picker is back on your own class and spec, with its rows. While Settings is closed, `/kcd spells add <id>` then reopen: the new row is there. | |
+| PL-7 | Track an item you have never looked at this session (e.g. a trinket in the bank, `/kcd spells add item:<id>`), `/reload`, open Spells: a row may show its id while the name loads; tab away and back, and it shows the item's name. | |
+| PL-8 | `/kcd debug on`, open the Spells page for the first time this session: one `[TIMING] Spells page` line (kind `open`). Add a spell: a `Spells rows` line. Change the add box's Type: a `Spells band` line. Reopen after a list change: a `Spells page` line (kind `transition`). Note the ms each line reports for the owner (none should approach 50 ms on first open, 16 ms after). | |
+| PL-9 | `/kcd diagnostics` (logging on or off): the report ends with a `timing` section listing the Spells timers with their count, last and worst ms, and any long frames caught, before the end marker. | |
+| PL-10 | New profile (`/kcd profile` → new, or a fresh character) with the skin picker unseen: `/reload`. The **Choose a skin** window does not appear the moment the world loads; it appears a few seconds later. Reload again and pull a dummy straight away so you are in combat when that moment comes: no window in combat; it appears just after combat ends. Switching to another unseen profile still shows it at once. | |

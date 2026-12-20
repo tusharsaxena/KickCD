@@ -832,7 +832,7 @@ Total.
 - Probe: nothing is recorded while a simulation runs, and the start refuses during one
 - Probe: Retail records the same start entry, stamped retail
 
-### test_client_shape.lua (9)
+### test_client_shape.lua (10)
 
 - Client shape: the TOC carries the Retail and WoW Forever numbers and no load-gating line
 - Client shape: the Forever number arms the kit's missing-globals scan for both clients
@@ -843,6 +843,7 @@ Total.
 - Client shape: the ARCHITECTURE per-client table names every declared feature
 - Client shape: each per-client feature's answer is the running client's
 - Client shape: docs/smoke-tests.md names each theme's client and carries the WoW Forever theme
+- Client shape: DEPENDENCIES.md's runtime section carries its Large data row, and the kit's load gate is wired
 
 ### test_sim_marker.lua (24)
 
@@ -1694,7 +1695,7 @@ Total.
 - a re-render cancels the reorder controller BEFORE it clears the tree
 - the selection cascade falls back to the first sorted class the defaults know
 - a stale remove click after a rebuild cannot run off the end of the list
-- hiding the page cancels the reorder controller too
+- a hide that releases the tree cancels the reorder controller too
 - kit reach: a rebuild hands the previous header widgets back through AceGUI:Release
 - the Add type tooltip names `/kcd sim start item`, the scenario that shows an item (TS-7)
 
@@ -1705,6 +1706,31 @@ Total.
 - the reorder controller is handed the stacked groups, in list order, each ROW_HEIGHT tall
 - a row that cannot be built leaves no blank group behind
 - an empty list renders the guidance label as the grid's one item
+
+### test_spells_page_perf.lua (22)
+
+- an enable toggle commits without rebuilding the page (fix 1)
+- a category change commits without rebuilding the page (fix 1)
+- a remove in the same commit window as a toggle still rebuilds the rows (fix 1)
+- a remove rebuilds the rows and leaves the band and the strip up (fix 2)
+- an add through the box keeps the box it was typed into (fix 2)
+- a slash write while the page is shown rebuilds the rows only (fix 2)
+- the add box's Spell/Item switch redraws the band and keeps the rows (fix 2)
+- a class or spec pick still rebuilds the whole page (fix 2)
+- a SPELLS_CHANGED burst updates the glyphs in place and builds nothing (fix 3)
+- a burst of spellbook events reads the list's known state once (fix 3)
+- the glyph's hint follows its in-place update (fix 3)
+- a tab-back shows the kept rows and builds nothing (fix 4)
+- closing Settings on the player's own spec and opening it again builds nothing (fix 4)
+- closing Settings while browsing another spec still re-seeds the next open (fix 4)
+- a tab switch keeps a browsed spec (fix 4)
+- a slash write while the page is hidden shows on the next show (fix 4)
+- a spellbook change while the page is hidden repaints the glyphs on the next show (fix 4)
+- a spec change while the page is hidden shows the new spec's list on the next show (fix 4)
+- a write made while the addon stands down shows on the next show (fix 4)
+- an item row drawn before its name loaded is named on the next show (fix 4)
+- the Spells page's full render, rows-only render and band are each timed (fix 5)
+- the diagnostics report carries the library's timing section (fix 5)
 
 ### test_spell_registry.lua (30)
 
@@ -1771,7 +1797,7 @@ Total.
 - TitleCaseToken returns an empty string for nil rather than erroring
 - every shipped class token produces a non-empty display name
 
-### test_options_panel.lua (33)
+### test_options_panel.lua (34)
 
 - the canvas frame carries OnCommit, OnDefault and OnRefresh from the library
 - OnDefault reaches a defaultsOnClick parked AFTER the panel is built
@@ -1806,6 +1832,7 @@ Total.
 - the General page's strip reads Master controls, Simulator, Window, Skin, with Skin last
 - the panel's schema reader hands back a stored FALSE as false, not nil
 - the landing page is drawn by the library's BuildLandingPage, logo and commands
+- the descriptor queues the font preload and the skin picker's warm on the idle queue
 
 ### test_options_panel_degraded.lua (11)
 
@@ -1958,9 +1985,9 @@ Total.
 ### test_skin_picker.lua (30)
 
 - Skin picker: the spec names this owner, its seams, General's Skin tab, and the unlock eye
-- Skin picker: the login showing happened on the unseen default profile
+- Skin picker: the login queued the showing for idle on the unseen default profile
 - Skin picker: an unseen profile shows it; a seen one does not
-- Skin picker: it shows from NS:OnEnable
+- Skin picker: it shows after login, from NS:OnEnable's idle job, never in the login frame
 - Skin picker: in combat a start waits for PLAYER_REGEN_ENABLED, once
 - Skin picker: the combat edge shows it even while State still reads in combat
 - Skin picker: a held start is dropped by HideSkinPicker
@@ -2454,6 +2481,12 @@ Total.
 - toc paths: every core/modules/settings path a TOC comment names exists
 - toc paths: the check is falsifiable, a planted stale path fails and a live one passes
 
+### test_foreverdb_loads.lua (3)
+
+- foreverdb loads: no addon code loads ForeverDB, ForeverDB_Full or ForeverDB_Locales itself
+- foreverdb loads: every allowlist row has a path, a reason and a load to excuse
+- foreverdb loads: the check is falsifiable, a planted load is flagged and a comment is not
+
 ## Totals
 
 | Suite | Cases |
@@ -2495,7 +2528,7 @@ Total.
 | test_sim_e2e.lua | 18 |
 | test_sim_clients.lua | 21 |
 | test_probe.lua | 23 |
-| test_client_shape.lua | 9 |
+| test_client_shape.lua | 10 |
 | test_sim_marker.lua | 24 |
 | test_sim_checkbox.lua | 14 |
 | test_sim_start_panel.lua | 9 |
@@ -2538,10 +2571,11 @@ Total.
 | test_settings_spells.lua | 4 |
 | test_settings_spells_editor.lua | 42 |
 | test_settings_spells_grid.lua | 5 |
+| test_spells_page_perf.lua | 22 |
 | test_spell_registry.lua | 30 |
 | test_refuse_in_combat.lua | 6 |
 | test_settings_widgets.lua | 20 |
-| test_options_panel.lua | 33 |
+| test_options_panel.lua | 34 |
 | test_options_panel_degraded.lua | 11 |
 | test_skinsetup.lua | 14 |
 | test_skin_settings.lua | 15 |
@@ -2583,5 +2617,6 @@ Total.
 | test_skin_switch.lua | 23 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
+| test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2070** |
+| **Total** | **2097** |
