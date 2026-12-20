@@ -266,3 +266,138 @@ test("the glyph's hint follows its in-place update (fix 3)", function()
     tip.SetText = realSet
     assertEqual(said, inst.NS.L["Spell not known"])
 end)
+
+-- ── fix 4: a hide keeps the tree; the next show builds only what moved ──────
+
+local function spellsPanel(inst) return spellsCtx(inst).panel end
+
+--- A tab switch inside an open Settings window: SettingsPanel stays shown.
+local function tabAway(inst)
+    inst.mocks.SettingsPanel:Show()
+    spellsPanel(inst):Hide()
+end
+
+--- The whole Settings window closed.
+local function closeSettings(inst)
+    inst.mocks.SettingsPanel:Hide()
+    spellsPanel(inst):Hide()
+end
+
+test("a tab-back shows the kept rows and builds nothing (fix 4)", function()
+    -- red under: OnHide's release of the whole tree, which made every show a full render.
+    local inst = editorInstance()
+    local rows = liveRows(inst)
+    tabAway(inst)
+    local built = widgetsDuring(inst, function() spellsPanel(inst):Show() end)
+    assertEqual(built, 0, "no widget acquired")
+    assertEqual(#liveRows(inst), #rows)
+    assertTrue(liveRows(inst)[1] == rows[1], "the same row widgets")
+end)
+
+test("closing Settings on the player's own spec and opening it again builds nothing (fix 4)", function()
+    local inst = editorInstance()
+    closeSettings(inst)
+    local built = widgetsDuring(inst, function()
+        inst.mocks.SettingsPanel:Show()
+        spellsPanel(inst):Show()
+    end)
+    assertEqual(built, 0, "no widget acquired")
+end)
+
+test("closing Settings while browsing another spec still re-seeds the next open (fix 4)", function()
+    -- The fresh-open rule: a full close puts the next open back on the player's own spec.
+    local inst = editorInstance()
+    local p = inst.NS.Settings.SpellsPanel
+    local ownClass, ownSpec = p:GetSelection()
+    p.__headerDeps.setSelection("SHAMAN", 263)
+    p:RefreshRows()
+    closeSettings(inst)
+    inst.mocks.SettingsPanel:Show()
+    spellsPanel(inst):Show()
+    local class, spec = p:GetSelection()
+    assertEqual(class, ownClass)
+    assertEqual(spec, ownSpec, "back on the player's own spec")
+    assertEqual(#liveRows(inst), #activeList(inst), "and its rows drawn")
+end)
+
+test("a tab switch keeps a browsed spec (fix 4)", function()
+    local inst = editorInstance()
+    local p = inst.NS.Settings.SpellsPanel
+    p.__headerDeps.setSelection("SHAMAN", 263)
+    p:RefreshRows()
+    tabAway(inst)
+    spellsPanel(inst):Show()
+    assertEqual(select(2, p:GetSelection()), 263, "the browsed spec survives a tab switch")
+end)
+
+test("a slash write while the page is hidden shows on the next show (fix 4)", function()
+    local inst = editorInstance()
+    local class, spec = inst.NS.Settings.SpellsPanel:GetSelection()
+    local before = #activeList(inst)
+    tabAway(inst)
+    inst.NS.Database:AddSpell(class, spec, 12345)
+    inst.NS.Settings.Helpers.FireConfigChanged("spells")
+    spellsPanel(inst):Show()
+    assertEqual(#liveRows(inst), before + 1, "the new row is drawn")
+end)
+
+test("a spellbook change while the page is hidden repaints the glyphs on the next show (fix 4)", function()
+    local inst = editorInstance()
+    inst.NS.Compat.IsSpellAvailable = function() return true end
+    inst.NS.Settings.SpellsPanel:RefreshRows()
+    tabAway(inst)
+    inst.NS.Compat.IsSpellAvailable = function() return false end
+    inst.mocks.__fireEvent("SPELLS_CHANGED")
+    inst.mocks.__flushTimers()
+    local built = widgetsDuring(inst, function() spellsPanel(inst):Show() end)
+    assertEqual(built, 0, "no widget acquired")
+    assertEqual(liveRows(inst)[1].children[5].image[1], NOT_READY)
+end)
+
+test("a spec change while the page is hidden shows the new spec's list on the next show (fix 4)", function()
+    local inst = editorInstance()
+    local p = inst.NS.Settings.SpellsPanel
+    tabAway(inst)
+    inst.mocks.__setPlayerSpec(SHAMAN_CLASS_ID, 2)
+    p:OnPlayerSpecChanged()
+    spellsPanel(inst):Show()
+    assertEqual(select(2, p:GetSelection()), 263)
+    assertEqual(#liveRows(inst), #activeList(inst), "the Enhancement rows are drawn")
+end)
+
+test("a write made while the addon stands down shows on the next show (fix 4)", function()
+    -- The page's subscriptions are released while it stands down (Spells.StandDown), so a kept
+    -- tree would miss a `/kcd spells` write made then.
+    local inst = editorInstance()
+    local class, spec = inst.NS.Settings.SpellsPanel:GetSelection()
+    local before = #activeList(inst)
+    tabAway(inst)
+    inst.NS.Settings.Helpers.SetAndRefresh("enabled", false)
+    inst.mocks.__flushTimers()
+    assertTrue(inst.NS.IsDown(), "the addon is stood down")
+    inst.NS.Database:AddSpell(class, spec, 12345)
+    inst.NS.Settings.Helpers.FireConfigChanged("spells")
+    spellsPanel(inst):Show()
+    assertEqual(#liveRows(inst), before + 1, "the new row is drawn")
+end)
+
+test("an item row drawn before its name loaded is named on the next show (fix 4)", function()
+    -- The client loads item names on demand, so a row can be drawn as "#item:N". Every show used
+    -- to redraw the rows and pick the name up; a kept tree redraws them for exactly this.
+    local inst = editorInstance()
+    local p = inst.NS.Settings.SpellsPanel
+    local class, spec = p:GetSelection()
+    local Items = inst.NS.Items
+    local realName = Items.Name
+    Items.Name = function() return nil end
+    inst.NS.Database:AddSpell(class, spec, Items.Key(5512))
+    inst.NS.Settings.Helpers.FireConfigChanged("spells")
+    local rows = liveRows(inst)
+    assertEqual(rows[#rows].children[3].text, "#item:5512", "drawn before the name loaded")
+    tabAway(inst)
+    Items.Name = function() return "Healthstone" end
+    spellsPanel(inst):Show()
+    Items.Name = realName
+    rows = liveRows(inst)
+    assertEqual(rows[#rows].children[3].text, "Healthstone", "named on the next show")
+end)

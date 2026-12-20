@@ -109,6 +109,9 @@ local rebuildScheduled
 -- change (Spells:RefreshList) rebuilds only the rows while it holds, and the whole page when it
 -- does not (the 2026-12-19 perf run's fix 2).
 local chromeDrawn = false
+-- True when a spellbook event arrived while the page was hidden: the kept rows' glyphs are re-read
+-- on the next show (fix 4). A render clears it, since it reads them afresh.
+local knownStale = false
 -- True until the first OnShow consumes it. Re-armed in OnHide whenever
 -- the entire Settings UI hides (full close), so the next /kcd config
 -- re-seeds selectedClass/Spec to the player's current pair via
@@ -237,7 +240,17 @@ function Spells:OnPlayerSpecChanged()
     seedSelectionToPlayer()
     if panel and panel:IsShown() then
         self:RefreshRows()
+    else
+        Spells.MarkDirty()
     end
+end
+
+--- The page is hidden and its kept tree is out of date: its next show renders it (H.RefreshPanel,
+--- structural, marks a hidden page dirty). A page never built, or one on screen, is left alone.
+function Spells.MarkDirty()
+    if not (ctx and panel) or panel:IsShown() then return end
+    local H = NS.Settings and NS.Settings.Helpers
+    if H and H.RefreshPanel then H.RefreshPanel(ctx, true) end
 end
 
 -- Read-only active-list lookup. Never lazy-creates the per-class /
@@ -598,7 +611,7 @@ local function releaseAceGUITree()
     end
     container = nil
     chromeDrawn = false
-    Spells.ForgetGlyphs()
+    Spells.ForgetRowState()
 end
 
 --- Every AceGUI widget this page acquires itself, painted for this addon's skin (skinning-§3), as
@@ -815,7 +828,8 @@ local function renderRows()
         showAceGUIMissing()
         return
     end
-    -- The rows read the known ranks afresh: the page re-renders on the spellbook events.
+    -- The rows read the known ranks afresh.
+    knownStale = false
     NS.SpellRanks.Invalidate()
     fillRows(AceGUI, container, getActiveList())
     if container.DoLayout then container:DoLayout() end
@@ -835,10 +849,11 @@ local function renderList()
     if not AceGUI then return showAceGUIMissing() end
     cancelReorder()
     local H = NS.Settings and NS.Settings.Helpers
-    Spells.ForgetGlyphs()
+    Spells.ForgetRowState()
     H.ClearScroll(ctx)
     container = H.EnsureScroll(ctx)
     if not container then return showAceGUIMissing() end
+    knownStale = false
     NS.SpellRanks.Invalidate()
     fillRows(AceGUI, container, getActiveList())
     if container.DoLayout then container:DoLayout() end
@@ -911,11 +926,11 @@ local function ensurePanel()
     -- replaces was the one way into the Spells page with no combat guard on
     -- it, on the path a player is most likely to take mid-fight.
     --
-    -- This page renders on EVERY show, not only the first: OnHide below hands
-    -- the whole widget tree back to AceGUI's pool, so a second show that
-    -- skipped the renderer would draw nothing at all. It says so through
-    -- H.RefreshPanel there rather than by reaching for the library's dirty
-    -- flag directly.
+    -- The library calls it on the first show and on a show that finds the page
+    -- dirty. Through the 2026-12-19 perf run this page released its whole tree
+    -- on every hide and so rendered on every show; it keeps it now (OnHide
+    -- below), and says "out of date" through Spells.MarkDirty (H.RefreshPanel)
+    -- rather than by reaching for the library's dirty flag directly.
     H.SetRenderer(ctx, function()
         -- "Fresh open" = the user just brought the entire Settings UI
         -- back up (vs. just switching tabs within an already-open
@@ -930,27 +945,54 @@ local function ensurePanel()
         end
         Spells:RefreshRows()
     end)
+    -- A HIDE KEEPS THE TREE (the 2026-12-19 perf run, 01_AUDIT.md KickCD fix 4). The release this
+    -- handler used to make gave the widgets back to AceGUI's pool, and the price was a full render
+    -- on every show: a tab-back, or opening Settings again (65 widgets on the default list, 239 at
+    -- 25 rows, estimated 8-25 ms in the client). The rows, the band and the reorder handles now stay
+    -- with the hidden page, and the next show draws only what moved meanwhile:
+    --   * a list change (CONFIG_CHANGED, PROFILE_CHANGED), a spec change, or a stand-down or
+    --     stand-up marks the page dirty (Spells.MarkDirty), and the library renders it on its show;
+    --   * a spellbook event marks the glyphs stale, and the show repaints them in place (onShowKept);
+    --   * an item row whose name the client had not loaded is drawn again on the show.
+    -- Two hides still release, as before: one with a drag in flight (its mouse-up will not come back
+    -- to a hidden row), and one while the addon stands down (the page's subscriptions are gone, so
+    -- nothing would mark it dirty).
     panel:SetScript("OnHide", function()
-        -- Ahead of releaseAceGUITree here for the same reason it is ahead of it
-        -- in RefreshRows: a hide hands every row frame back to AceGUI's pool,
-        -- and a handle still parented to one goes with it (options-ui-§18).
-        cancelReorder()
-        releaseAceGUITree()
         if fallbackLabel then fallbackLabel:Hide() end
-        -- Distinguish "user closed the entire Settings UI" from "user
-        -- switched to another tab": SettingsPanel:IsShown() is false in
-        -- the first case, true in the second. Arm the fresh-open flag
-        -- only on full close so the next OnShow re-queries the player's
-        -- current spec; tab swaps leave the flag false and the user's
-        -- dropdown choice survives.
-        if not (SettingsPanel and SettingsPanel:IsShown()) then
-            freshOpen = true
+        -- Distinguish "user closed the entire Settings UI" from "user switched to another tab":
+        -- SettingsPanel:IsShown() is false in the first case, true in the second.
+        local fullClose = not (SettingsPanel and SettingsPanel:IsShown())
+        if (reorder and reorder.dragging) or (NS.IsDown and NS.IsDown()) then
+            -- Ahead of releaseAceGUITree for the same reason it is ahead of it in RefreshRows: a
+            -- release hands every row frame back to AceGUI's pool, and a handle still parented to one
+            -- goes with it (options-ui-§18).
+            cancelReorder()
+            releaseAceGUITree()
+            -- The fresh-open flag re-seeds the selection to the player's current spec on the next
+            -- render; tab swaps leave it false and the user's dropdown choice survives.
+            if fullClose then freshOpen = true end
+            H.RefreshPanel(ctx, true)
+            return
         end
-        -- The tree released above is the page's entire body, so the next show
-        -- MUST re-render. Marking the hidden page dirty is how a host says that
-        -- to the library (H.RefreshPanel, structural); the renderer is skipped
-        -- on a show that finds the page neither unrendered nor dirty.
-        H.RefreshPanel(ctx, true)
+        -- A full close re-seeds NOW what a fresh open used to re-seed on its show: the next open is
+        -- on the player's own spec. Only a seed that moves the selection owes a render; a spec change
+        -- while Settings is closed re-seeds and marks the page dirty itself (OnPlayerSpecChanged).
+        if fullClose then
+            local class, spec = selectedClass, selectedSpec
+            seedSelectionToPlayer()
+            if class ~= selectedClass or spec ~= selectedSpec then H.RefreshPanel(ctx, true) end
+        end
+    end)
+    -- After the library's own OnShow (which renders a page it finds unrendered or dirty): the kept
+    -- tree's small debts.
+    panel:HookScript("OnShow", function()
+        if not chromeDrawn then return end
+        if Spells.NamesPending() then return Spells:RefreshList() end
+        if knownStale then
+            knownStale = false
+            NS.SpellRanks.Invalidate()
+            Spells.RefreshGlyphs()
+        end
     end)
 
     Spells.RegisterPanelEvents()
@@ -980,7 +1022,11 @@ end
 local refreshKnownSoon = Util.Throttle and Util.Throttle(50, refreshKnownNow) or refreshKnownNow
 
 local function refreshIfShown()
-    if panel and panel:IsShown() then refreshKnownSoon() end
+    if panel and panel:IsShown() then
+        refreshKnownSoon()
+    else
+        knownStale = true   -- the kept rows' glyphs, re-read on the next show (fix 4)
+    end
 end
 
 -- Spec swaps move the SELECTION, not just the rows — see
@@ -1017,7 +1063,7 @@ function Spells.RegisterPanelEvents()
     if ev then
         -- A profile switch keeps the selection and the add kind; only the list moves.
         ev:RegisterMessage(NS.MSG.PROFILE_CHANGED, function()
-            if panel and panel:IsShown() then Spells:RefreshList() end
+            if panel and panel:IsShown() then Spells:RefreshList() else Spells.MarkDirty() end
         end)
         -- Slash-command mutations (`/kcd spells add/remove/...`) and the
         -- panel's own commitSoon both fire Ka0s_KickCD_ConfigChanged with
@@ -1027,10 +1073,8 @@ function Spells.RegisterPanelEvents()
         -- A write the page drew in place (`inPlace`, the enable check and the category) is not
         -- answered with a rebuild: the row already shows it.
         ev:RegisterMessage(NS.MSG.CONFIG_CHANGED, function(_, payload)
-            if payload and payload.section == "spells" and not payload.inPlace
-               and panel and panel:IsShown() then
-                Spells:RefreshList()
-            end
+            if not (payload and payload.section == "spells" and not payload.inPlace) then return end
+            if panel and panel:IsShown() then Spells:RefreshList() else Spells.MarkDirty() end
         end)
 
         -- The three game events: PANEL_EVENTS above.
@@ -1097,6 +1141,8 @@ function Spells.StandDown()
         if ev.UnregisterAllEvents   then ev:UnregisterAllEvents()   end
         if ev.UnregisterAllMessages then ev:UnregisterAllMessages() end
     end
+    -- A hidden page's kept tree cannot hear a write made while the addon is down (fix 4).
+    Spells.MarkDirty()
 end
 
 --- Re-arm them. The Cooldown Manager cache is not this page's any more: it and
@@ -1104,6 +1150,7 @@ end
 --- by core/LifecycleSetup.lua.
 function Spells.StandUp()
     Spells.RegisterPanelEvents()
+    Spells.MarkDirty()
 end
 
 Spells.ValidateSpellInput = SpellInput.Resolve

@@ -471,6 +471,12 @@ end
 --     glyph refresh inside the check, and it builds nothing (65 -> 0 and 239 -> 0 widgets); what
 --     is left is the HUD's own SPELLS_CHANGED work. The other Spells rows' bytes moved by a few KB
 --     (one glyph record a row).
+--   * fix 4, a hide keeps the tree: spellsReshow and spellsReshow25 build nothing (65 -> 0 and 239
+--     -> 0 widgets, about 4 and 16 ms -> under 0.1 ms). spellsDirtyShow (new) is the show that
+--     still renders whole, after a list change made while the page was hidden. The 25-row list
+--     now grows with the CONFIG_CHANGED a real write sends, and one show draws it before the 25-row
+--     checks, so the HUD's 25 new icon frames are made there rather than in spellsEditToggle25
+--     (frames 194 -> 0).
 
 local BUDGET_CEIL = {
     retail = {
@@ -507,16 +513,18 @@ local BUDGET_CEIL = {
         unitsRailIcons                  = { bytes = 320800, api = 3, widgets = 29, frames = 0 },
         unitsBandSwitch                 = { bytes = 97100, api = 2, widgets = 6, frames = 0 },
         spellsFirstOpen                 = { bytes = 1077300, api = 126, widgets = 67, frames = 17, rows = 7 },
-        spellsReshow                    = { bytes = 895700, api = 46, widgets = 65, frames = 0, rows = 7 },
+        spellsReshow                    = { bytes = 700, api = 2, widgets = 0, frames = 0, rows = 0 },
         spellsEditToggle                = { bytes = 99900, api = 579, widgets = 0, frames = 0, rows = 0 },
         spellsGameEvent                 = { bytes = 90400, api = 528, widgets = 0, frames = 0, rows = 0 },
         spellsListChange                = { bytes = 866400, api = 568, widgets = 56, frames = 0, rows = 7 },
+        spellsDirtyShow                 = { bytes = 896600, api = 46, widgets = 65, frames = 0, rows = 7 },
+        spellsDirtyShow25               = { bytes = 3330800, api = 143, widgets = 239, frames = 0, rows = 26 },
         spellsKindSwitch                = { bytes = 125200, api = 14, widgets = 10, frames = 0, rows = 0 },
-        spellsReshow25                  = { bytes = 3676300, api = 201, widgets = 239, frames = 39, rows = 26 },
-        spellsEditToggle25              = { bytes = 887100, api = 2058, widgets = 0, frames = 194, rows = 0 },
+        spellsReshow25                  = { bytes = 800, api = 2, widgets = 0, frames = 0, rows = 0 },
+        spellsEditToggle25              = { bytes = 280700, api = 1789, widgets = 0, frames = 0, rows = 0 },
         spellsGameEvent25               = { bytes = 277200, api = 1794, widgets = 0, frames = 0, rows = 0 },
         spellsListChange25              = { bytes = 3494500, api = 1911, widgets = 230, frames = 0, rows = 26 },
-        spellsKindSwitch25              = { bytes = 128000, api = 14, widgets = 10, frames = 0, rows = 0 },
+        spellsKindSwitch25              = { bytes = 122300, api = 14, widgets = 10, frames = 0, rows = 0 },
         reportDiagnostics               = { bytes = 205700, api = 125, widgets = 0, frames = 0, lines = 82 },
         reportList                      = { bytes = 238600, api = 0, widgets = 0, frames = 0, lines = 353 },
         reportProfile                   = { bytes = 1900, api = 0, widgets = 0, frames = 0, lines = 4 },
@@ -563,16 +571,18 @@ local BUDGET_CEIL = {
         unitsRailIcons                  = { bytes = 320800, api = 3, widgets = 29, frames = 0 },
         unitsBandSwitch                 = { bytes = 97100, api = 2, widgets = 6, frames = 0 },
         spellsFirstOpen                 = { bytes = 915800, api = 111, widgets = 58, frames = 15, rows = 6 },
-        spellsReshow                    = { bytes = 755800, api = 59, widgets = 56, frames = 0, rows = 6 },
-        spellsEditToggle                = { bytes = 70000, api = 428, widgets = 0, frames = 0, rows = 0 },
+        spellsReshow                    = { bytes = 700, api = 2, widgets = 0, frames = 0, rows = 0 },
+        spellsEditToggle                = { bytes = 69800, api = 428, widgets = 0, frames = 0, rows = 0 },
         spellsGameEvent                 = { bytes = 67700, api = 429, widgets = 0, frames = 0, rows = 0 },
         spellsListChange                = { bytes = 711000, api = 465, widgets = 46, frames = 0, rows = 6 },
+        spellsDirtyShow                 = { bytes = 756500, api = 59, widgets = 56, frames = 0, rows = 6 },
+        spellsDirtyShow25               = { bytes = 3325800, api = 263, widgets = 239, frames = 0, rows = 26 },
         spellsKindSwitch                = { bytes = 110800, api = 10, widgets = 10, frames = 0, rows = 0 },
-        spellsReshow25                  = { bytes = 3696100, api = 324, widgets = 239, frames = 41, rows = 26 },
+        spellsReshow25                  = { bytes = 800, api = 2, widgets = 0, frames = 0, rows = 0 },
         spellsEditToggle25              = { bytes = 108600, api = 851, widgets = 0, frames = 0, rows = 0 },
         spellsGameEvent25               = { bytes = 114500, api = 980, widgets = 0, frames = 0, rows = 0 },
         spellsListChange25              = { bytes = 3331900, api = 1097, widgets = 230, frames = 0, rows = 26 },
-        spellsKindSwitch25              = { bytes = 113700, api = 10, widgets = 10, frames = 0, rows = 0 },
+        spellsKindSwitch25              = { bytes = 107900, api = 10, widgets = 10, frames = 0, rows = 0 },
         reportDiagnostics               = { bytes = 154500, api = 122, widgets = 0, frames = 0, lines = 78 },
         reportList                      = { bytes = 238600, api = 0, widgets = 0, frames = 0, lines = 353 },
         reportProfile                   = { bytes = 1900, api = 0, widgets = 0, frames = 0, lines = 4 },
@@ -769,8 +779,18 @@ do
             B:open("spellsFirstOpen", function() show(spells) end, spec("spellsFirstOpen", { counters = rows }))
             hide(spells)
         end
+        -- A re-show with nothing changed meanwhile: the kept tree (fix 4).
         B:repaint("spellsReshow" .. suffix, function() show(spells) end,
             spec("spellsReshow" .. suffix, { iters = 10, counters = rows, setup = function() hide(spells) end }))
+        -- A show after a list change made while the page was hidden (a move through the bus, as
+        -- `/kcd spells` sends it): the page is dirty and the library renders it whole.
+        B:transition("spellsDirtyShow" .. suffix, function() show(spells) end,
+            spec("spellsDirtyShow" .. suffix, { iters = 10, counters = rows, setup = function()
+                hide(spells)
+                local class, specID = SpellsPanel:GetSelection()
+                NS.Database:MoveSpell(class, specID, 1, 2)
+                H.FireConfigChanged("spells")
+            end }))
         -- The enable toggle: the write, the 50 ms commit, CONFIG_CHANGED and everything it reaches.
         local on = false
         B:transition("spellsEditToggle" .. suffix, function()
@@ -813,9 +833,12 @@ do
             id = id + 1
             NS.Database:AddSpell(class, specID, id)
         end
+        -- As a write announces itself; the hidden page is now dirty, and one show renders it at 25
+        -- rows (the row frames' pool growing with it) before the 25-row checks measure.
+        H.FireConfigChanged("spells")
+        nextFrame()
+        show(spells); hide(spells)
     end
-    -- The page is past its first open by now, so at 25 rows the show is a re-show, and its largest
-    -- iteration is the first one after the list grew (the row frames' pool growing with it).
     spellsSet("25")
     do
         local class, specID = SpellsPanel:GetSelection()

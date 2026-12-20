@@ -954,13 +954,19 @@ test("a stale remove click after a rebuild cannot run off the end of the list", 
     assertEqual(#list, 1, "the stale click must not eat the surviving row")
 end)
 
-test("hiding the page cancels the reorder controller too", function()
-    -- A hide hands every row frame back to AceGUI's pool exactly as a re-render
-    -- does, so it is the same bug by the other door: a handle still parented to
-    -- one goes into the pool with it and reappears on whatever takes that frame
-    -- next -- possibly in another addon.
-    -- red under: dropping cancelReorder() from the panel's OnHide
+test("a hide that releases the tree cancels the reorder controller too", function()
+    -- A releasing hide hands every row frame back to AceGUI's pool exactly as a
+    -- re-render does, so it is the same bug by the other door: a handle still
+    -- parented to one goes into the pool with it and reappears on whatever takes
+    -- that frame next -- possibly in another addon. Since the 2026-12-19 perf run
+    -- a hide keeps the tree (and the handles with it); the hides that still
+    -- release are a drag in flight and a hide while the addon stands down, the
+    -- second driven here.
+    -- red under: dropping cancelReorder() from the panel's OnHide release path
     local inst, p = editorInstance()
+    inst.NS.Settings.Helpers.SetAndRefresh("enabled", false)
+    inst.mocks.__flushTimers()
+    for _, ctx in ipairs(inst.NS.Settings.Helpers.__panels()) do ctx.panel:Show() end
     p:RefreshRows()
     local canceled = 0
     local W = inst.mocks.LibStub("LibKa0s-Widgets-1.0", true)
