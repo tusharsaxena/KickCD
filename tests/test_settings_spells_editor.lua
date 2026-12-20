@@ -802,13 +802,14 @@ end)
 
 -- ── one render per commit, and a guard a raise cannot latch (KICKCD-R-08) ────
 
---- Count H.PageHeader calls -- one per render -- while fn runs.
+--- Count H.RenderGrid calls -- one per render of the rows -- while fn runs. Not H.PageHeader: a
+--- list change rebuilds the rows under a band that stays up (the 2026-12-19 perf run's fix 2).
 local function countRenders(inst, fn)
     local H = inst.NS.Settings.Helpers
-    local real, n = H.PageHeader, 0
-    H.PageHeader = function(...) n = n + 1; return real(...) end
+    local real, n = H.RenderGrid, 0
+    H.RenderGrid = function(...) n = n + 1; return real(...) end
     local ok, err = pcall(fn)
-    H.PageHeader = real
+    H.RenderGrid = real
     if not ok then error(err, 0) end
     return n
 end

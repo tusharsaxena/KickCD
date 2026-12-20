@@ -461,6 +461,12 @@ end
 --     BYTE ceilings rose about 0.6-0.9 MB with no widget, row or API change: the mock AceGUI's
 --     `__created` list (one entry per widget ever made) now crosses a table resize inside those
 --     checks instead of inside the toggle's, a cost of the harness's bookkeeping, not the page's.
+--     Every later fix moves that resize again, so a 25-row byte ceiling can move by up to 1 MB
+--     with its widget, row and API counts still; those counts are the figures that carry.
+--   * fix 2, the rows apart from the chrome: spellsListChange (new: a move through the bus, as a
+--     drop or `/kcd spells` sends it) rebuilds the rows under a band that stays (63 -> 54 widgets
+--     on Retail's default list), and spellsKindSwitch redraws the band alone (63 -> 9 widgets, 6
+--     -> 0 rows; 234 -> 9 widgets at 25 rows).
 
 local BUDGET_CEIL = {
     retail = {
@@ -500,11 +506,13 @@ local BUDGET_CEIL = {
         spellsReshow                    = { bytes = 893900, api = 46, widgets = 65, frames = 0, rows = 7 },
         spellsEditToggle                = { bytes = 100700, api = 579, widgets = 0, frames = 0, rows = 0 },
         spellsGameEvent                 = { bytes = 977700, api = 560, widgets = 65, frames = 0, rows = 7 },
-        spellsKindSwitch                = { bytes = 901200, api = 44, widgets = 65, frames = 0, rows = 7 },
+        spellsListChange                = { bytes = 859300, api = 568, widgets = 56, frames = 0, rows = 7 },
+        spellsKindSwitch                = { bytes = 122300, api = 14, widgets = 10, frames = 0, rows = 0 },
         spellsReshow25                  = { bytes = 3668600, api = 201, widgets = 239, frames = 39, rows = 26 },
         spellsEditToggle25              = { bytes = 901300, api = 2058, widgets = 0, frames = 194, rows = 0 },
         spellsGameEvent25               = { bytes = 4520100, api = 1904, widgets = 239, frames = 0, rows = 26 },
-        spellsKindSwitch25              = { bytes = 3979700, api = 141, widgets = 239, frames = 0, rows = 26 },
+        spellsListChange25              = { bytes = 4134400, api = 1911, widgets = 230, frames = 0, rows = 26 },
+        spellsKindSwitch25              = { bytes = 122300, api = 14, widgets = 10, frames = 0, rows = 0 },
         reportDiagnostics               = { bytes = 205700, api = 125, widgets = 0, frames = 0, lines = 82 },
         reportList                      = { bytes = 238600, api = 0, widgets = 0, frames = 0, lines = 353 },
         reportProfile                   = { bytes = 1900, api = 0, widgets = 0, frames = 0, lines = 4 },
@@ -554,11 +562,13 @@ local BUDGET_CEIL = {
         spellsReshow                    = { bytes = 754300, api = 59, widgets = 56, frames = 0, rows = 6 },
         spellsEditToggle                = { bytes = 70000, api = 428, widgets = 0, frames = 0, rows = 0 },
         spellsGameEvent                 = { bytes = 818600, api = 453, widgets = 56, frames = 0, rows = 6 },
-        spellsKindSwitch                = { bytes = 756700, api = 57, widgets = 56, frames = 0, rows = 6 },
+        spellsListChange                = { bytes = 714600, api = 465, widgets = 46, frames = 0, rows = 6 },
+        spellsKindSwitch                = { bytes = 107900, api = 10, widgets = 10, frames = 0, rows = 0 },
         spellsReshow25                  = { bytes = 3693600, api = 324, widgets = 239, frames = 41, rows = 26 },
         spellsEditToggle25              = { bytes = 108600, api = 851, widgets = 0, frames = 0, rows = 0 },
         spellsGameEvent25               = { bytes = 4343100, api = 1086, widgets = 239, frames = 0, rows = 26 },
-        spellsKindSwitch25              = { bytes = 3974700, api = 261, widgets = 239, frames = 0, rows = 26 },
+        spellsListChange25              = { bytes = 3971700, api = 1097, widgets = 230, frames = 0, rows = 26 },
+        spellsKindSwitch25              = { bytes = 107900, api = 10, widgets = 10, frames = 0, rows = 0 },
         reportDiagnostics               = { bytes = 154500, api = 122, widgets = 0, frames = 0, lines = 78 },
         reportList                      = { bytes = 238600, api = 0, widgets = 0, frames = 0, lines = 353 },
         reportProfile                   = { bytes = 1900, api = 0, widgets = 0, frames = 0, lines = 4 },
@@ -768,15 +778,22 @@ do
         -- A SPELLS_CHANGED while the page is shown.
         B:frame("spellsGameEvent" .. suffix, function() mocks.__fireEvent("SPELLS_CHANGED") end,
             spec("spellsGameEvent" .. suffix, { iters = 10, counters = rows }))
+        -- A list change through the bus: a move, as a drop or `/kcd spells` sends it (the write,
+        -- CONFIG_CHANGED "spells" and everything it reaches, the HUD's re-read included).
+        B:transition("spellsListChange" .. suffix, function()
+            local class, specID = SpellsPanel:GetSelection()
+            NS.Database:MoveSpell(class, specID, 1, 2)
+            H.FireConfigChanged("spells")
+        end, spec("spellsListChange" .. suffix, { iters = 10, counters = rows }))
         -- The add box's kind switch, Spell to Item and back.
         local deps = SpellsPanel.__headerDeps
         local kind = "spell"
         B:transition("spellsKindSwitch" .. suffix, function()
             kind = (kind == "spell") and "item" or "spell"
             deps.setAddKind(kind)
-            SpellsPanel:RefreshRows()
+            SpellsPanel:RefreshBand()   -- what the Type dropdown's OnValueChanged calls
         end, spec("spellsKindSwitch" .. suffix, { iters = 10, counters = rows }))
-        deps.setAddKind("spell"); SpellsPanel:RefreshRows()
+        deps.setAddKind("spell"); SpellsPanel:RefreshBand()
         hide(spells)
     end
     -- The first open seeds the selection to the player (freshOpen); the panel is shown to measure.

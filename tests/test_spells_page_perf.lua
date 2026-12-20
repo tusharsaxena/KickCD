@@ -115,3 +115,97 @@ test("a remove in the same commit window as a toggle still rebuilds the rows (fi
     assertTrue(built > 0, "the rows were rebuilt for the shorter list")
     assertEqual(#liveRows(inst), before - 1, "and show the shorter list")
 end)
+
+-- ── fix 2: a list change rebuilds the rows, not the chrome ──────────────────
+
+--- How many times H.PageHeader and H.TabStrip ran while fn runs: the chrome's two builders.
+local function chromeBuilds(inst, fn)
+    local H = inst.NS.Settings.Helpers
+    local realHeader, realStrip, n = H.PageHeader, H.TabStrip, 0
+    H.PageHeader = function(...) n = n + 1; return realHeader(...) end
+    H.TabStrip   = function(...) n = n + 1; return realStrip(...) end
+    local ok, err = pcall(fn)
+    H.PageHeader, H.TabStrip = realHeader, realStrip
+    if not ok then error(err, 0) end
+    return n
+end
+
+test("a remove rebuilds the rows and leaves the band and the strip up (fix 2)", function()
+    -- red under: the CONFIG_CHANGED subscriber's full RefreshRows (the band, the add box and the
+    -- strip rebuilt for a list change).
+    local inst = editorInstance()
+    local list = activeList(inst)
+    local before = #list
+    local n = chromeBuilds(inst, function()
+        liveRows(inst)[1].children[8]:__fire("OnClick")
+        inst.mocks.__flushTimers()
+    end)
+    assertEqual(n, 0, "no chrome rebuilt")
+    assertEqual(#liveRows(inst), before - 1, "the rows show the shorter list")
+end)
+
+test("an add through the box keeps the box it was typed into (fix 2)", function()
+    -- red under: the full rebuild, which drew a new add box (and a new band) after every add.
+    local inst = editorInstance()
+    local g = inst.mocks.__aceGUI
+    local label = inst.NS.L["Add a spell"]
+    local eb
+    for _, w in ipairs(g.__created) do
+        if w.type == "EditBox" and not w.__released and w.labelText == label then eb = w end
+    end
+    assertTrue(eb ~= nil, "the add box was drawn")
+    local before = #activeList(inst)
+    local mark = #g.__created
+    eb:__fire("OnEnterPressed", "12345")
+    inst.mocks.__flushTimers()
+    assertEqual(#activeList(inst), before + 1, "the spell was added")
+    local boxes = 0
+    for i = mark + 1, #g.__created do
+        if g.__created[i].type == "EditBox" then boxes = boxes + 1 end
+    end
+    assertEqual(boxes, 0, "no new add box: the one typed into stays")
+    assertEqual(#liveRows(inst), before + 1, "and the new row is drawn")
+end)
+
+test("a slash write while the page is shown rebuilds the rows only (fix 2)", function()
+    local inst = editorInstance()
+    local class, spec = inst.NS.Settings.SpellsPanel:GetSelection()
+    local before = #activeList(inst)
+    local n = chromeBuilds(inst, function()
+        inst.NS.Database:AddSpell(class, spec, 12345)
+        inst.NS.Settings.Helpers.FireConfigChanged("spells")
+    end)
+    assertEqual(n, 0, "no chrome rebuilt")
+    assertEqual(#liveRows(inst), before + 1)
+end)
+
+test("the add box's Spell/Item switch redraws the band and keeps the rows (fix 2)", function()
+    -- red under: the Type dropdown's full RefreshRows, every row rebuilt for a change above them.
+    local inst = editorInstance()
+    local typeDD
+    for _, w in ipairs(inst.mocks.__aceGUI.__created) do
+        if w.type == "Dropdown" and not w.__released and w.labelText == inst.NS.L["Add type"] then typeDD = w end
+    end
+    assertTrue(typeDD ~= nil, "the Type dropdown was drawn")
+    local rowsBefore = liveRows(inst)
+    local g = inst.mocks.__aceGUI
+    local mark = #g.__created
+    local n = chromeBuilds(inst, function() typeDD:__fire("OnValueChanged", "item") end)
+    assertEqual(n, 2, "the band and the strip redrawn")
+    local box
+    for i = mark + 1, #g.__created do
+        local w = g.__created[i]
+        if w.type == "EditBox" and w.labelText == inst.NS.L["Add an item"] then box = w end
+    end
+    assertTrue(box ~= nil, "the box is rebuilt for items")
+    local rowsAfter = liveRows(inst)
+    assertEqual(#rowsAfter, #rowsBefore)
+    assertTrue(rowsAfter[1] == rowsBefore[1], "the rows are the same widgets")
+end)
+
+test("a class or spec pick still rebuilds the whole page (fix 2)", function()
+    -- The band names the selection, so a pick is the one list change that redraws it.
+    local inst = editorInstance()
+    local n = chromeBuilds(inst, function() inst.NS.Settings.SpellsPanel:RefreshRows() end)
+    assertEqual(n, 2, "the band and the strip")
+end)

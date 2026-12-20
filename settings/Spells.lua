@@ -105,6 +105,10 @@ local selectedSpec
 -- the picker. Session state, never stored: every open starts on Spell, the page's common case.
 local addKind = "spell"
 local rebuildScheduled
+-- True once a full render has drawn the band and the strip this page's rows sit under. A list
+-- change (Spells:RefreshList) rebuilds only the rows while it holds, and the whole page when it
+-- does not (the 2026-12-19 perf run's fix 2).
+local chromeDrawn = false
 -- True until the first OnShow consumes it. Re-armed in OnHide whenever
 -- the entire Settings UI hides (full close), so the next /kcd config
 -- re-seeds selectedClass/Spec to the player's current pair via
@@ -321,7 +325,7 @@ local function doCommit()
     local structural = commitStructural
     commitStructural = false
     if structural and NS.IsDown and NS.IsDown() and panel and panel:IsShown() then
-        Spells:RefreshRows()
+        Spells:RefreshList()
     end
     FireConfigChanged(not structural)
 end
@@ -593,6 +597,7 @@ local function releaseAceGUITree()
         if H and H.ClearScroll then H.ClearScroll(ctx) end
     end
     container = nil
+    chromeDrawn = false
 end
 
 --- Every AceGUI widget this page acquires itself, painted for this addon's skin (skinning-§3), as
@@ -746,28 +751,9 @@ local function fillRows(AceGUI, scroll, list)
     reorder:Finish(scroll.content or scroll.frame)
 end
 
-local function renderRows()
-    local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
-    if not AceGUI then
-        showAceGUIMissing()
-        return
-    end
-
-    -- FIRST, before releaseAceGUITree and before any widget is created. The
-    -- handles and row boxes this reclaims are parented to row frames that
-    -- releaseAceGUITree is about to hand back to AceGUI's pool; cancel after
-    -- that and they stay attached to whatever takes those frames next
-    -- (options-ui-§18).
-    cancelReorder()
-
-    -- Release before creating anything new, or the AceGUI pool leaks a whole
-    -- widget tree per refresh.
-    releaseAceGUITree()
-
-    ensureSelection(sortedKeys(defaults()))
-
+--- The band and the strip: everything above the rows.
+local function drawChrome(AceGUI)
     local H = NS.Settings and NS.Settings.Helpers
-
     -- The chrome band, then the strip, then the content -- in that order,
     -- because the strip's own reservation reads the band the block already
     -- claimed (options-ui-§14). The spec picker and Add spell are page-wide, so
@@ -797,6 +783,31 @@ local function renderRows()
         value = "list",
         onSelect = function() end,
     })
+end
+
+local function renderRows()
+    local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
+    if not AceGUI then
+        showAceGUIMissing()
+        return
+    end
+
+    -- FIRST, before releaseAceGUITree and before any widget is created. The
+    -- handles and row boxes this reclaims are parented to row frames that
+    -- releaseAceGUITree is about to hand back to AceGUI's pool; cancel after
+    -- that and they stay attached to whatever takes those frames next
+    -- (options-ui-§18).
+    cancelReorder()
+
+    -- Release before creating anything new, or the AceGUI pool leaks a whole
+    -- widget tree per refresh.
+    releaseAceGUITree()
+
+    ensureSelection(sortedKeys(defaults()))
+
+    local H = NS.Settings and NS.Settings.Helpers
+
+    drawChrome(AceGUI)
 
     container = H.EnsureScroll(ctx)
     if not container then
@@ -804,6 +815,28 @@ local function renderRows()
         return
     end
     -- The rows read the known ranks afresh: the page re-renders on the spellbook events.
+    NS.SpellRanks.Invalidate()
+    fillRows(AceGUI, container, getActiveList())
+    if container.DoLayout then container:DoLayout() end
+    chromeDrawn = true
+end
+
+--- THE ROWS ALONE (the 2026-12-19 perf run, 01_AUDIT.md KickCD fix 2). An add, a remove, a move, a
+--- reset, a slash write or a profile change moves the list and nothing above it: the band names the
+--- selection and the add kind, the strip names the list, and neither changed. So the scroll's
+--- children are drained and drawn again, and the band (two dropdowns and the library's add box) and
+--- the strip stay up. Before, every such change rebuilt them too, at about 2 ms and 12 widgets of
+--- chrome a time offline, and the add box the player had just typed into was replaced.
+---
+--- The same order as renderRows: the reorder controller is canceled before the drain (options-ui-§18).
+local function renderList()
+    local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
+    if not AceGUI then return showAceGUIMissing() end
+    cancelReorder()
+    local H = NS.Settings and NS.Settings.Helpers
+    H.ClearScroll(ctx)
+    container = H.EnsureScroll(ctx)
+    if not container then return showAceGUIMissing() end
     NS.SpellRanks.Invalidate()
     fillRows(AceGUI, container, getActiveList())
     if container.DoLayout then container:DoLayout() end
@@ -817,6 +850,31 @@ function Spells:RefreshRows()
     if not panel or not panel:IsShown() or rebuildScheduled then return end
     rebuildScheduled = true
     local ok, err = pcall(renderRows)
+    rebuildScheduled = false
+    if not ok then error(err, 0) end
+end
+
+--- The add kind's switch (Spell / Item): the band alone, since the box is rebuilt for the new kind
+--- and nothing under it moved. The strip is redrawn with it, because its reservation reads the
+--- band's (options-ui-§14); the rows stay. The whole page when the band is not up.
+function Spells:RefreshBand()
+    if not chromeDrawn then return self:RefreshRows() end
+    if not panel or not panel:IsShown() or rebuildScheduled then return end
+    local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
+    if not AceGUI then return end
+    rebuildScheduled = true
+    local ok, err = pcall(drawChrome, AceGUI)
+    rebuildScheduled = false
+    if not ok then error(err, 0) end
+end
+
+--- A list change: the rows alone while the band and the strip are up (renderList), the whole page
+--- otherwise (a page never drawn, or one whose tree a hide released). The same guard as RefreshRows.
+function Spells:RefreshList()
+    if not chromeDrawn then return self:RefreshRows() end
+    if not panel or not panel:IsShown() or rebuildScheduled then return end
+    rebuildScheduled = true
+    local ok, err = pcall(renderList)
     rebuildScheduled = false
     if not ok then error(err, 0) end
 end
@@ -942,8 +1000,9 @@ function Spells.RegisterPanelEvents()
     Spells.__ev = Spells.__ev or (NS.NewBusTarget and NS.NewBusTarget())
     local ev = Spells.__ev
     if ev then
+        -- A profile switch keeps the selection and the add kind; only the list moves.
         ev:RegisterMessage(NS.MSG.PROFILE_CHANGED, function()
-            if panel and panel:IsShown() then Spells:RefreshRows() end
+            if panel and panel:IsShown() then Spells:RefreshList() end
         end)
         -- Slash-command mutations (`/kcd spells add/remove/...`) and the
         -- panel's own commitSoon both fire Ka0s_KickCD_ConfigChanged with
@@ -955,7 +1014,7 @@ function Spells.RegisterPanelEvents()
         ev:RegisterMessage(NS.MSG.CONFIG_CHANGED, function(_, payload)
             if payload and payload.section == "spells" and not payload.inPlace
                and panel and panel:IsShown() then
-                Spells:RefreshRows()
+                Spells:RefreshList()
             end
         end)
 
