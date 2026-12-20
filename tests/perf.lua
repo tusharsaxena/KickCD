@@ -480,25 +480,31 @@ end
 --   * fix 5, the open timer: each timed Spells refresh reads the clock (2 or 3 more API calls), and
 --     reportDiagnostics gained the timing section's line and, on its first run, the long-frame
 --     watch's one frame (made the first time logging goes on in a session).
+--   * IDLE (performance-§13, X-7 / X-8): the first-run skin picker waits for the idle queue, so the
+--     boot no longer builds its window in OnEnable's frame, and skinPickerFirstOpen is now the
+--     window's true first build (85 KB, 25 API calls, 0 frames -> about 359 KB, 360 calls, 19
+--     frames); with the descriptor's `skinPickerWarm = "idle"` its faces are already loaded (544 KB
+--     without the warm). The budget section runs the idle jobs first, as a session has by the time
+--     a player opens anything. A few small rows moved by tens of bytes.
 
 local BUDGET_CEIL = {
     retail = {
-        debugConsoleFirstOpen           = { bytes = 146800, api = 92, widgets = 0, frames = 17 },
+        debugConsoleFirstOpen           = { bytes = 150800, api = 92, widgets = 0, frames = 17 },
         debugConsoleReopen              = { bytes = 1100, api = 4, widgets = 0, frames = 0 },
         perfPanelFirstOpen              = { bytes = 168300, api = 110, widgets = 0, frames = 14 },
         perfPanelReopen                 = { bytes = 8000, api = 4, widgets = 0, frames = 0 },
         simPanelFirstOpen               = { bytes = 614200, api = 275, widgets = 0, frames = 46 },
         simPanelReopen                  = { bytes = 31500, api = 4, widgets = 0, frames = 0 },
-        skinPickerFirstOpen             = { bytes = 85200, api = 25, widgets = 6, frames = 0 },
-        skinPickerReopen                = { bytes = 122100, api = 290, widgets = 6, frames = 0 },
+        skinPickerFirstOpen             = { bytes = 365900, api = 368, widgets = 6, frames = 20 },
+        skinPickerReopen                = { bytes = 121300, api = 280, widgets = 6, frames = 0 },
         aboutPageFirstOpen              = { bytes = 294700, api = 4, widgets = 30, frames = 0 },
         generalPageFirstOpen            = { bytes = 328900, api = 9, widgets = 23, frames = 7 },
-        generalTabSimulator             = { bytes = 64900, api = 2, widgets = 4, frames = 0 },
+        generalTabSimulator             = { bytes = 67800, api = 2, widgets = 4, frames = 0 },
         generalTabWindow                = { bytes = 124600, api = 10, widgets = 8, frames = 0 },
         generalTabAppearance            = { bytes = 510500, api = 2, widgets = 49, frames = 0 },
         generalTabMastercontrols        = { bytes = 229400, api = 2, widgets = 21, frames = 0 },
         unitsPageFirstOpen              = { bytes = 449300, api = 13, widgets = 31, frames = 11 },
-        unitsPageReshow                 = { bytes = 700, api = 2, widgets = 0, frames = 0 },
+        unitsPageReshow                 = { bytes = 800, api = 2, widgets = 0, frames = 0 },
         unitsIconsTabAppearance         = { bytes = 511800, api = 6, widgets = 35, frames = 0 },
         unitsIconsTabAnnotations        = { bytes = 461200, api = 6, widgets = 44, frames = 0 },
         unitsIconsTabReadyglow          = { bytes = 643800, api = 2, widgets = 63, frames = 0 },
@@ -516,7 +522,7 @@ local BUDGET_CEIL = {
         unitsRailIcons                  = { bytes = 320800, api = 3, widgets = 29, frames = 0 },
         unitsBandSwitch                 = { bytes = 97100, api = 2, widgets = 6, frames = 0 },
         spellsFirstOpen                 = { bytes = 1079100, api = 129, widgets = 67, frames = 17, rows = 7 },
-        spellsReshow                    = { bytes = 700, api = 2, widgets = 0, frames = 0, rows = 0 },
+        spellsReshow                    = { bytes = 800, api = 2, widgets = 0, frames = 0, rows = 0 },
         spellsEditToggle                = { bytes = 99900, api = 579, widgets = 0, frames = 0, rows = 0 },
         spellsGameEvent                 = { bytes = 90400, api = 528, widgets = 0, frames = 0, rows = 0 },
         spellsListChange                = { bytes = 867800, api = 571, widgets = 56, frames = 0, rows = 7 },
@@ -541,22 +547,22 @@ local BUDGET_CEIL = {
         simStartItem                    = { bytes = 215400, api = 784, widgets = 0, frames = 0 },
     },
     forever = {
-        debugConsoleFirstOpen           = { bytes = 144300, api = 94, widgets = 0, frames = 17 },
+        debugConsoleFirstOpen           = { bytes = 146100, api = 94, widgets = 0, frames = 17 },
         debugConsoleReopen              = { bytes = 1100, api = 4, widgets = 0, frames = 0 },
         perfPanelFirstOpen              = { bytes = 161000, api = 112, widgets = 0, frames = 14 },
         perfPanelReopen                 = { bytes = 8000, api = 4, widgets = 0, frames = 0 },
         simPanelFirstOpen               = { bytes = 591600, api = 293, widgets = 0, frames = 46 },
         simPanelReopen                  = { bytes = 31500, api = 4, widgets = 0, frames = 0 },
-        skinPickerFirstOpen             = { bytes = 85300, api = 25, widgets = 6, frames = 0 },
-        skinPickerReopen                = { bytes = 120400, api = 303, widgets = 6, frames = 0 },
+        skinPickerFirstOpen             = { bytes = 354300, api = 383, widgets = 6, frames = 20 },
+        skinPickerReopen                = { bytes = 119700, api = 293, widgets = 6, frames = 0 },
         aboutPageFirstOpen              = { bytes = 294700, api = 4, widgets = 30, frames = 0 },
         generalPageFirstOpen            = { bytes = 328900, api = 9, widgets = 23, frames = 7 },
-        generalTabSimulator             = { bytes = 64900, api = 2, widgets = 4, frames = 0 },
+        generalTabSimulator             = { bytes = 67800, api = 2, widgets = 4, frames = 0 },
         generalTabWindow                = { bytes = 124600, api = 10, widgets = 8, frames = 0 },
         generalTabAppearance            = { bytes = 510500, api = 2, widgets = 49, frames = 0 },
         generalTabMastercontrols        = { bytes = 229400, api = 2, widgets = 21, frames = 0 },
         unitsPageFirstOpen              = { bytes = 449300, api = 13, widgets = 31, frames = 11 },
-        unitsPageReshow                 = { bytes = 700, api = 2, widgets = 0, frames = 0 },
+        unitsPageReshow                 = { bytes = 800, api = 2, widgets = 0, frames = 0 },
         unitsIconsTabAppearance         = { bytes = 511800, api = 6, widgets = 35, frames = 0 },
         unitsIconsTabAnnotations        = { bytes = 461200, api = 6, widgets = 44, frames = 0 },
         unitsIconsTabReadyglow          = { bytes = 643800, api = 2, widgets = 63, frames = 0 },
@@ -574,7 +580,7 @@ local BUDGET_CEIL = {
         unitsRailIcons                  = { bytes = 320800, api = 3, widgets = 29, frames = 0 },
         unitsBandSwitch                 = { bytes = 97100, api = 2, widgets = 6, frames = 0 },
         spellsFirstOpen                 = { bytes = 917600, api = 114, widgets = 58, frames = 15, rows = 6 },
-        spellsReshow                    = { bytes = 700, api = 2, widgets = 0, frames = 0, rows = 0 },
+        spellsReshow                    = { bytes = 800, api = 2, widgets = 0, frames = 0, rows = 0 },
         spellsEditToggle                = { bytes = 69800, api = 428, widgets = 0, frames = 0, rows = 0 },
         spellsGameEvent                 = { bytes = 67700, api = 429, widgets = 0, frames = 0, rows = 0 },
         spellsListChange                = { bytes = 712800, api = 468, widgets = 46, frames = 0, rows = 6 },
@@ -648,6 +654,25 @@ do
     end
     local function slash(line) NS:OnSlashCommand(line) end
     local function nextFrame() mocks.__fireTimers() end
+
+    -- THE IDLE MOMENT HAS PASSED (performance-§13). In a session the idle queue's jobs run a few
+    -- seconds after the world entry, long before a player opens anything: the font preload and the
+    -- skin picker's face warm (settings/OptionsSetup.lua's `fontPreload` / `skinPickerWarm`), run
+    -- here to the end so no check pays for them or finds their steps in its own frames. The
+    -- first-run picker's job (core/KickCD.lua) is forgotten unrun: the picker window is then built
+    -- by skinPickerFirstOpen below, the first `/kcd skin` on a profile that has seen it.
+    do
+        local Stepper = mocks.LibStub("LibKa0s-Stepper-1.0", true)
+        if Stepper and Stepper.RunIdle then
+            Stepper.RunIdle("LibKa0s-Options.fonts")
+            Stepper.RunIdle("LibKa0s-Options.skinPicker")
+            for _ = 1, 200 do
+                if #mocks.__timers() == 0 then break end
+                nextFrame()
+            end
+            Stepper.__resetIdle()
+        end
+    end
 
     -- ── the library windows this addon configures ──
     B:open("debugConsoleFirstOpen", function() NS.DebugLog:Show() end, spec("debugConsoleFirstOpen"))

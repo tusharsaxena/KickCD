@@ -241,6 +241,14 @@ local descriptor = {
     scheduleTimer = NS.Settings.ScheduleTimer,
 
     getLSM   = function() return LibStub and LibStub("LibSharedMedia-3.0", true) end,
+
+    -- Both on LibKa0s-Stepper-1.0's idle queue (Options minor 42; the 2026-12-19 perf run's X-7 and
+    -- X-8, performance-§13): the LibSharedMedia font preload and the skin picker's face warm run a
+    -- few seconds after PLAYER_ENTERING_WORLD, out of combat, a step at a time, once a session for
+    -- every Ka0s addon. Without them the first settings show and the first skin picker's show start
+    -- that work in their own frame (each falls back to RunIdle if the player gets there first).
+    fontPreload    = "idle",
+    skinPickerWarm = "idle",
     -- The schema's shape check: path, type, group and duplicates on every row,
     -- and every stored path resolving against NS.DEFAULT_PROFILE. A row with its
     -- own `get` stores somewhere else (session state, db.global) and is in no
