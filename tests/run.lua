@@ -364,6 +364,7 @@ local SUITES = {
     -- Kit revision 68's TOC comment gate: every path a KickCD.toc comment names must resolve.
     { name = "test_toc_paths", dir = "tests/_kit/" },
     -- Kit revision 78's ForeverDB load gate (performance-§14): no own LoadAddOn("ForeverDB") here.
+    -- This addon reads no large data, so it passes by finding no load (DEPENDENCIES.md, Large data).
     { name = "test_foreverdb_loads", dir = "tests/_kit/" },
 }
 
