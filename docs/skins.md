@@ -147,7 +147,9 @@ collection's reference adopter, and every piece below copies its shape.
   `NS:OnEnable` once a session, and after every profile event, so a new or reset profile shows it once;
   a start in combat waits for `PLAYER_REGEN_ENABLED` and shows on the frame after it, never in it. The
   login showing is queued on LibKa0s-Stepper-1.0's idle queue (`NS.FIRST_RUN_IDLE_KEY`, performance-§13):
-  it comes a few seconds after the world entry, out of combat, never in PLAYER_LOGIN's frame. A profile
+  it comes a few seconds after the world entry, out of combat, never in PLAYER_LOGIN's frame. That job
+  only ever shows (`NS.MaybeShowSkinPicker(true)`): on a profile that has seen the picker it leaves a
+  window the player opened with `/kcd skin` in those seconds alone. A profile
   event and `/kcd skin` still show it at once. A pick only previews; **Apply** and the gear save
   through `NS.WriteSkinChoice` (the gear opens General on its Skin tab), and the close control and
   Escape put the stored skin back. Since LibKa0s v1.83.0 (LK-A3) the window also carries the Skin tab's Font, Texture, Font outline and Scope rows under the same contract: a change previews and writes nothing, Apply and the gear write what moved, and a dismissal puts back what the window opened with. The library's `onClose`, by any of those routes, sets `pickerSeen`;

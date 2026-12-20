@@ -471,11 +471,14 @@ end
 
 --- Show the picker when this profile has not seen it: answers the library's frame, or nil,
 --- "queued" while another Ka0s addon's picker is up (it shows when that one closes), or nil.
-function NS.MaybeShowSkinPicker()
+--- `fromIdle` (OnEnable's idle job, core/KickCD.lua) only ever shows: on a profile that has seen the
+--- picker it leaves alone a picker the player opened with `/kcd skin` since the loading screen. The
+--- hide arm is for a profile event, which asks with no argument.
+function NS.MaybeShowSkinPicker(fromIdle)
     local O = options()
     if not (O and type(O.SkinPicker) == "function") then return nil end
     if not pickerDue() then
-        NS.HideSkinPicker()
+        if not fromIdle then NS.HideSkinPicker() end
         return nil
     end
     if inCombat() then
@@ -491,7 +494,7 @@ function NS.MaybeShowSkinPicker()
             pickerTimer = _G.C_Timer.NewTimer(0, function()
                 pickerTimer = nil
                 dropPickerDeferral()
-                NS.MaybeShowSkinPicker()
+                NS.MaybeShowSkinPicker(fromIdle)
             end)
         end, NS.State and NS.State.rejectedEvents)
         return nil
@@ -535,10 +538,10 @@ function NS.MaybeShowSkinNotice()
 end
 
 local pickerFirstRun = NS.MaybeShowSkinPicker
-function NS.MaybeShowSkinPicker()
+function NS.MaybeShowSkinPicker(fromIdle)
     local frame, why = NS.MaybeShowSkinNotice()
     if frame or why == "queued" then return frame, why end
-    return pickerFirstRun()
+    return pickerFirstRun(fromIdle)
 end
 
 --- `/kcd skin` (the reserved verb, LibKa0s v1.82.0's O.SkinVerb, OptionsSkinPicker minor 3, ruling

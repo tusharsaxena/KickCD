@@ -34,11 +34,11 @@ local function categoryList() return deps().categoryList() end
 -- KickCD#5).
 local function keyOf(entry) return NS.Items.EntryKey(entry) end
 
--- True when an item row was drawn before the client had loaded the item's name ("#item:N"): the
--- page keeps its tree across a hide (the 2026-12-19 perf run's fix 4), so the next show draws the
--- rows again to name it. Spells resolve in the same frame and never set it. Cleared with the
--- glyph records (Spells.ForgetRowState, below).
-local namesPending = false
+-- The item rows drawn before the client had loaded the item's name ("#item:N"), as `{ label, key }`:
+-- the page keeps its tree across a hide (the 2026-12-19 perf run's fix 4), so the next show names
+-- them in place (Spells.NameRows). Spells resolve in the same frame and never land here. Cleared with
+-- the glyph records (Spells.ForgetRowState, below).
+local unnamed = {}
 
 -- Status-glyph textures for the "known to the player?" indicator on each
 -- row. Matches the In-bags / Not-in-bags glyphs ConsumableMaster uses
@@ -206,7 +206,7 @@ local function rowNameLabel(AceGUI, entry, showSpellTooltip, hideSpellTooltip)
     local label = Spells.Acquire(AceGUI, "InteractiveLabel")
     local key = keyOf(entry)
     local name = getSpellName(key)
-    if not name and type(entry.itemID) == "number" then namesPending = true end
+    if not name and type(entry.itemID) == "number" then unnamed[#unnamed + 1] = { label = label, key = key } end
     label:SetText(name or ("#" .. tostring(key)))
     -- Was 190 (trimmed from 220 to make room for the known/unknown
     -- status glyph). Bumped 25% to 238 to take advantage of the empty
@@ -302,11 +302,29 @@ local glyphs = {}
 --- Drop the records of the rows about to be drained.
 function Spells.ForgetRowState()
     if #glyphs > 0 then glyphs = {} end
-    namesPending = false
+    if #unnamed > 0 then unnamed = {} end
 end
 
 --- Whether a drawn item row is still waiting for its name.
-function Spells.NamesPending() return namesPending end
+function Spells.NamesPending() return #unnamed > 0 end
+
+--- Name the drawn item rows whose names have loaded since, in place: a SetText each, nothing built,
+--- so a show may ask in combat and an item the client never names costs a lookup, not a rebuild
+--- (PL-R-KickCD review). Answers how many were named.
+function Spells.NameRows()
+    local named, left = 0, {}
+    for _, rec in ipairs(unnamed) do
+        local name = getSpellName(rec.key)
+        if name then
+            rec.label:SetText(name)
+            named = named + 1
+        else
+            left[#left + 1] = rec
+        end
+    end
+    unnamed = left
+    return named
+end
 
 --- Read each row's known state again and repaint the glyphs that changed: the art, the skin's mark
 --- and the hint (read at hover time from the record). Builds nothing. Answers how many changed.

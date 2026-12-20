@@ -94,7 +94,8 @@ end
 -- frame, which every addon's own setup already fills, and the picker builds a window and unlocks the
 -- HUD as its preview: no player action asked for it. LibKa0s-Stepper-1.0's idle queue runs it
 -- IDLE_DELAY (5) seconds after PLAYER_ENTERING_WORLD, out of combat, once a session; the job asks
--- NS.MaybeShowSkinPicker then, which re-reads the profile and the stand-down. A profile event
+-- NS.MaybeShowSkinPicker(true) then, which re-reads the profile and the stand-down, and only ever
+-- shows: on a seen profile it leaves a picker the player opened since alone. A profile event
 -- (core/Database.lua) is the player's own act and still asks at once, and so does `/kcd skin`.
 -- Without the library the picker is asked in OnEnable's frame, as before.
 NS.FIRST_RUN_IDLE_KEY = "KickCD.firstRunPicker"
@@ -102,7 +103,7 @@ local function queueFirstRunPicker()
     if not NS.MaybeShowSkinPicker then return end
     local Stepper = LibStub and LibStub("LibKa0s-Stepper-1.0", true)
     if not (Stepper and Stepper.WhenIdle) then return NS.MaybeShowSkinPicker() end
-    Stepper.WhenIdle(NS.FIRST_RUN_IDLE_KEY, function() NS.MaybeShowSkinPicker() end)
+    Stepper.WhenIdle(NS.FIRST_RUN_IDLE_KEY, function() NS.MaybeShowSkinPicker(true) end)
 end
 
 function NS:OnEnable()

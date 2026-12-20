@@ -725,7 +725,7 @@ test("DISABLED at a combat /reload: the parked options build registers no Spells
     for _, reg in ipairs(mocks.__registrationSet()) do
         if reg.target == NS.Settings.SpellsPanel.__ev then back = back + 1 end
     end
-    assertEqual(back, 5, "the enable re-registers the page's three events and two messages")
+    assertEqual(back, 7, "the enable re-registers the page's five events and two messages")
 end)
 
 test("RE-ENABLED: it rebuilds from CURRENT state, not from a snapshot", function()

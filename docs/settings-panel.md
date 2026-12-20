@@ -355,12 +355,18 @@ Spells and Profiles share the unified header but render custom bodies:
   - *A list change* (add, remove, a drop, a reset, a spec pick) rebuilds the rows only
     (`Spells:RefreshList`): the band and the strip stay.
   - *The add box's Type pick* redraws the band only (`Spells:RefreshBand`), never the rows.
-  - *A spellbook event* while the page is up repaints the known glyphs in place, once a 50 ms burst
-    (`Spells.RefreshGlyphs`); while it is hidden it only marks them stale for the next show.
+  - *A spellbook event*, or a bag or equipment event (an item row's *carried* mark), while the page
+    is up repaints the known glyphs in place, once a 50 ms burst (`Spells.RefreshGlyphs`); while it
+    is hidden it only marks them stale for the next show, and marks the add box stale too (a
+    spellbook event in Spell mode, a bag or equipment event in Item mode): the library builds the
+    box's suggestion index once a render, so a kept box would never offer what was learned or looted.
   - *A hide keeps the tree.* A tab-away or a full close keeps every widget; the next show draws
     nothing, or only what moved: the rows when the list changed while hidden (`Spells.MarkDirty`, the
-    library's dirty flag), the glyphs when the spellbook moved, a row whose item name was still
-    loading. The tree is released only when a drag is held at the hide (the controller's
+    library's dirty flag), the glyphs when the spellbook or the bags moved, the band when its add box
+    is stale, and, in place, the name of an item row whose name was still loading
+    (`Spells.NameRows`). A show the library just rendered owes none of these. In combat the band
+    waits for a show out of combat, as the library's own structural renders do; the glyphs and the
+    names are set in place and are not held. The tree is released only when a drag is held at the hide (the controller's
     `dragging` field) or the addon stands down. A full close still re-seeds the selection to the
     player's class and spec, and marks the page dirty only if that moved it.
 

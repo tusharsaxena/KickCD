@@ -166,6 +166,26 @@ test("Skin picker: it shows after login, from NS:OnEnable's idle job, never in t
     if not ok then error(err, 0) end
 end))
 
+test("Skin picker: the idle job on a seen profile leaves a picker the player opened", clean(function()
+    -- red under: the idle job asking NS.MaybeShowSkinPicker's hide arm (PL-R-KickCD review). The job
+    -- runs seconds after the loading screen; on a profile that has seen the picker, a /kcd skin the
+    -- player typed in those seconds must stay up. A profile event still takes it down (below).
+    local Stepper = mocks.LibStub("LibKa0s-Stepper-1.0", true)
+    Stepper.__resetIdle()
+    local ok, err = pcall(quietly, function()
+        Store.Set(PATH, true)
+        NS:OnEnable()
+        local f = NS.RunSkinVerb()
+        assertTrue(f ~= nil and f:IsShown(), "/kcd skin shows the picker on a seen profile")
+        assertTrue(Stepper.RunIdle(NS.FIRST_RUN_IDLE_KEY))
+        assertTrue(f:IsShown(), "the idle job closed the picker the player opened")
+        NS.MaybeShowSkinPicker()
+        assertTrue(not f:IsShown(), "a direct ask on a seen profile still takes it down")
+    end)
+    Stepper.__resetIdle()
+    if not ok then error(err, 0) end
+end))
+
 test("Skin picker: in combat a start waits for PLAYER_REGEN_ENABLED, once", clean(function()
     inCombat(function(setCombat)
         spying(function(calls)

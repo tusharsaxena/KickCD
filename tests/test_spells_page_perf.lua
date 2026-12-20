@@ -269,6 +269,14 @@ end)
 
 -- ── fix 4: a hide keeps the tree; the next show builds only what moved ──────
 
+--- How many times `label` was timed this session (the console's kept counts, D:Timings()).
+local function timed(inst, label)
+    for _, k in ipairs(inst.NS.DebugLog:Timings()) do
+        if k.label == label then return k.count end
+    end
+    return 0
+end
+
 local function spellsPanel(inst) return spellsCtx(inst).panel end
 
 --- A tab switch inside an open Settings window: SettingsPanel stays shown.
@@ -349,8 +357,12 @@ test("a spellbook change while the page is hidden repaints the glyphs on the nex
     inst.NS.Compat.IsSpellAvailable = function() return false end
     inst.mocks.__fireEvent("SPELLS_CHANGED")
     inst.mocks.__flushTimers()
-    local built = widgetsDuring(inst, function() spellsPanel(inst):Show() end)
-    assertEqual(built, 0, "no widget acquired")
+    local rows = liveRows(inst)
+    local rows0 = timed(inst, "Spells rows")
+    spellsPanel(inst):Show()
+    -- The add box above is redrawn for its spellbook index (the review fixes, below); the rows are not.
+    assertEqual(timed(inst, "Spells rows"), rows0, "the rows are not built again")
+    assertTrue(liveRows(inst)[1] == rows[1], "the same row widgets")
     assertEqual(liveRows(inst)[1].children[5].image[1], NOT_READY)
 end)
 
@@ -402,15 +414,126 @@ test("an item row drawn before its name loaded is named on the next show (fix 4)
     assertEqual(rows[#rows].children[3].text, "Healthstone", "named on the next show")
 end)
 
--- ── MEASURE (fix 5): the client's own figures, in /kcd debug ────────────────
+-- ── review fixes: what a kept tree still owes its next show ─────────────────
 
---- How many times `label` was timed this session (the console's kept counts, D:Timings()).
-local function timed(inst, label)
-    for _, k in ipairs(inst.NS.DebugLog:Timings()) do
-        if k.label == label then return k.count end
-    end
-    return 0
+--- An item row on the active list, drawn: the item's name and possession answered by `name` and
+--- `owned` (each a function read at call time). Answers the row.
+local function withItemRow(inst, name, owned)
+    local p = inst.NS.Settings.SpellsPanel
+    local class, spec = p:GetSelection()
+    local Items = inst.NS.Items
+    Items.Name = function() return name() end
+    Items.Owned = function() return owned() end
+    inst.NS.Database:AddSpell(class, spec, Items.Key(5512))
+    inst.NS.Settings.Helpers.FireConfigChanged("spells")
+    local rows = liveRows(inst)
+    return rows[#rows]
 end
+
+--- Run `fn` with InCombatLockdown answering true.
+local function inCombat(inst, fn)
+    local real = inst.mocks.InCombatLockdown
+    inst.mocks.InCombatLockdown = function() return true end
+    local ok, err = pcall(fn)
+    inst.mocks.InCombatLockdown = real
+    if not ok then error(err, 0) end
+end
+
+test("a bag change while the page is hidden repaints an item row's glyph on the next show", function()
+    -- red under: a page with no bag or equipment listener. Every show used to rebuild the rows and
+    -- re-read "carried"; the kept tree has to be told (PL-R-KickCD review).
+    local inst = editorInstance()
+    local carried = false
+    local row = withItemRow(inst, function() return "Healthstone" end, function() return carried end)
+    assertEqual(row.children[5].image[1], NOT_READY, "not carried yet")
+    tabAway(inst)
+    carried = true
+    inst.mocks.__fireEvent("BAG_UPDATE_DELAYED")
+    local built = widgetsDuring(inst, function() spellsPanel(inst):Show() end)
+    assertEqual(built, 0, "repainted in place")
+    assertEqual(row.children[5].image[1], READY, "the glyph reads carried")
+    carried = false
+    inst.mocks.__fireEvent("PLAYER_EQUIPMENT_CHANGED")
+    inst.mocks.__flushTimers()
+    assertEqual(row.children[5].image[1], NOT_READY, "while shown, the glyph follows the change")
+end)
+
+test("a spellbook change while the page is hidden redraws the add box on the next show", function()
+    -- red under: a band kept across the hide. The library builds the box's suggestion index once a
+    -- render, so a kept box never offers a spell learned since (PL-R-KickCD review).
+    local inst = editorInstance()
+    local band0 = timed(inst, "Spells band")
+    tabAway(inst)
+    inst.mocks.__fireEvent("SPELLS_CHANGED")
+    spellsPanel(inst):Show()
+    assertEqual(timed(inst, "Spells band"), band0 + 1, "the band is drawn again")
+    tabAway(inst)
+    spellsPanel(inst):Show()
+    assertEqual(timed(inst, "Spells band"), band0 + 1, "once: a plain tab-back keeps it")
+end)
+
+test("a bag change while hidden redraws the add box in Item mode only", function()
+    local inst = editorInstance()
+    local p = inst.NS.Settings.SpellsPanel
+    local band0 = timed(inst, "Spells band")
+    tabAway(inst)
+    inst.mocks.__fireEvent("BAG_UPDATE_DELAYED")
+    spellsPanel(inst):Show()
+    assertEqual(timed(inst, "Spells band"), band0, "Spell mode's index reads no bag")
+    p.__headerDeps.setAddKind("item")
+    p:RefreshBand()
+    tabAway(inst)
+    inst.mocks.__fireEvent("BAG_UPDATE_DELAYED")
+    spellsPanel(inst):Show()
+    assertEqual(timed(inst, "Spells band"), band0 + 2, "Item mode's index is the bags")
+    p.__headerDeps.setAddKind("spell")
+end)
+
+test("in combat a show builds no widget, and the box waits for a show out of combat", function()
+    -- red under: an OnShow hook that rebuilds under the library's combat cover (PL-R-KickCD review).
+    local inst = editorInstance()
+    local named = false
+    withItemRow(inst, function() return named and "Healthstone" or nil end, function() return true end)
+    tabAway(inst)
+    inst.mocks.__fireEvent("SPELLS_CHANGED")
+    local built
+    inCombat(inst, function()
+        built = widgetsDuring(inst, function() spellsPanel(inst):Show() end)
+    end)
+    assertEqual(built, 0, "nothing structural in combat")
+    named = true
+    tabAway(inst)
+    local band0 = timed(inst, "Spells band")
+    spellsPanel(inst):Show()
+    assertEqual(timed(inst, "Spells band"), band0 + 1, "the box is redrawn on the next show")
+    local rows = liveRows(inst)
+    assertEqual(rows[#rows].children[3].text, "Healthstone", "and the name is filled in")
+end)
+
+test("a show that renders the page does not build the rows a second time for a missing name", function()
+    -- red under: the OnShow hook's RefreshList after the library's own render of the same show
+    -- (PL-R-KickCD review): a name cannot land within the frame.
+    local inst = editorInstance()
+    withItemRow(inst, function() return nil end, function() return true end)
+    tabAway(inst)
+    inst.NS.Settings.Helpers.FireConfigChanged("spells")
+    local page0, rows0 = timed(inst, "Spells page"), timed(inst, "Spells rows")
+    spellsPanel(inst):Show()
+    assertEqual(timed(inst, "Spells page"), page0 + 1, "the dirty page renders once")
+    assertEqual(timed(inst, "Spells rows"), rows0, "and the rows are not built again")
+end)
+
+test("an item the client never names costs a tab-back no widget", function()
+    local inst = editorInstance()
+    withItemRow(inst, function() return nil end, function() return true end)
+    tabAway(inst)
+    local built = widgetsDuring(inst, function() spellsPanel(inst):Show() end)
+    assertEqual(built, 0, "the name is asked for in place")
+    local rows = liveRows(inst)
+    assertEqual(rows[#rows].children[3].text, "#item:5512")
+end)
+
+-- ── MEASURE (fix 5): the client's own figures, in /kcd debug ────────────────
 
 test("the Spells page's full render, rows-only render and band are each timed (fix 5)", function()
     -- red under: the three refreshes without NS.TimeOpen. The offline checks count widgets; only

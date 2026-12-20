@@ -1707,7 +1707,7 @@ Total.
 - a row that cannot be built leaves no blank group behind
 - an empty list renders the guidance label as the grid's one item
 
-### test_spells_page_perf.lua (22)
+### test_spells_page_perf.lua (28)
 
 - an enable toggle commits without rebuilding the page (fix 1)
 - a category change commits without rebuilding the page (fix 1)
@@ -1729,6 +1729,12 @@ Total.
 - a spec change while the page is hidden shows the new spec's list on the next show (fix 4)
 - a write made while the addon stands down shows on the next show (fix 4)
 - an item row drawn before its name loaded is named on the next show (fix 4)
+- a bag change while the page is hidden repaints an item row's glyph on the next show
+- a spellbook change while the page is hidden redraws the add box on the next show
+- a bag change while hidden redraws the add box in Item mode only
+- in combat a show builds no widget, and the box waits for a show out of combat
+- a show that renders the page does not build the rows a second time for a missing name
+- an item the client never names costs a tab-back no widget
 - the Spells page's full render, rows-only render and band are each timed (fix 5)
 - the diagnostics report carries the library's timing section (fix 5)
 
@@ -1982,12 +1988,13 @@ Total.
 - class follow: a focus swap repaints the Focus label's class color
 - class follow: a target swap reruns the cast bar's colors
 
-### test_skin_picker.lua (30)
+### test_skin_picker.lua (31)
 
 - Skin picker: the spec names this owner, its seams, General's Skin tab, and the unlock eye
 - Skin picker: the login queued the showing for idle on the unseen default profile
 - Skin picker: an unseen profile shows it; a seen one does not
 - Skin picker: it shows after login, from NS:OnEnable's idle job, never in the login frame
+- Skin picker: the idle job on a seen profile leaves a picker the player opened
 - Skin picker: in combat a start waits for PLAYER_REGEN_ENABLED, once
 - Skin picker: the combat edge shows it even while State still reads in combat
 - Skin picker: a held start is dropped by HideSkinPicker
@@ -2571,7 +2578,7 @@ Total.
 | test_settings_spells.lua | 4 |
 | test_settings_spells_editor.lua | 42 |
 | test_settings_spells_grid.lua | 5 |
-| test_spells_page_perf.lua | 22 |
+| test_spells_page_perf.lua | 28 |
 | test_spell_registry.lua | 30 |
 | test_refuse_in_combat.lua | 6 |
 | test_settings_widgets.lua | 20 |
@@ -2583,7 +2590,7 @@ Total.
 | test_skin_fonts.lua | 26 |
 | test_skin_flip.lua | 33 |
 | test_class_color_follow.lua | 10 |
-| test_skin_picker.lua | 30 |
+| test_skin_picker.lua | 31 |
 | test_skin_notice.lua | 7 |
 | test_grid.lua | 12 |
 | test_settings_layout_guard.lua | 1 |
@@ -2619,4 +2626,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2097** |
+| **Total** | **2104** |

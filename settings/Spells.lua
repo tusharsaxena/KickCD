@@ -112,6 +112,15 @@ local chromeDrawn = false
 -- True when a spellbook event arrived while the page was hidden: the kept rows' glyphs are re-read
 -- on the next show (fix 4). A render clears it, since it reads them afresh.
 local knownStale = false
+-- True when the band's add box is owed a redraw on the next show: the library builds the box's
+-- suggestion index once a render (the spellbook in Spell mode, the bags in Item mode), so a box
+-- kept across a hide would never offer what the player learned or looted meanwhile (PL-R-KickCD
+-- review). Set by a spellbook event, and by a bag or equipment event in Item mode, while the page
+-- is hidden; cleared by any drawing of the band.
+local bandStale = false
+-- True once the page rendered since its last hide: a show the library just rendered owes nothing
+-- more, since the render read the names, the glyphs and the band afresh.
+local renderedSinceHide = false
 -- True until the first OnShow consumes it. Re-armed in OnHide whenever
 -- the entire Settings UI hides (full close), so the next /kcd config
 -- re-seeds selectedClass/Spec to the player's current pair via
@@ -768,6 +777,7 @@ end
 --- The band and the strip: everything above the rows.
 local function drawChrome(AceGUI)
     local H = NS.Settings and NS.Settings.Helpers
+    bandStale = false
     -- The chrome band, then the strip, then the content -- in that order,
     -- because the strip's own reservation reads the band the block already
     -- claimed (options-ui-§14). The spec picker and Add spell are page-wide, so
@@ -834,6 +844,7 @@ local function renderRows()
     fillRows(AceGUI, container, getActiveList())
     if container.DoLayout then container:DoLayout() end
     chromeDrawn = true
+    renderedSinceHide = true
 end
 
 --- THE ROWS ALONE (the 2026-12-19 perf run, 01_AUDIT.md KickCD fix 2). An add, a remove, a move, a
@@ -967,6 +978,7 @@ local function ensurePanel()
     -- nothing would mark it dirty).
     panel:SetScript("OnHide", function()
         if fallbackLabel then fallbackLabel:Hide() end
+        renderedSinceHide = false
         -- Distinguish "user closed the entire Settings UI" from "user switched to another tab":
         -- SettingsPanel:IsShown() is false in the first case, true in the second.
         local fullClose = not (SettingsPanel and SettingsPanel:IsShown())
@@ -992,15 +1004,19 @@ local function ensurePanel()
         end
     end)
     -- After the library's own OnShow (which renders a page it finds unrendered or dirty): the kept
-    -- tree's small debts.
+    -- tree's small debts. None after a render on this same show, which read everything afresh. The
+    -- names and the glyphs are set in place, nothing built, so they are paid in combat too. The band
+    -- is a rebuild, and in combat the library has covered the page and refuses its own structural
+    -- renders (Options minor 22): it waits for a show out of combat (PL-R-KickCD review).
     panel:HookScript("OnShow", function()
-        if not chromeDrawn then return end
-        if Spells.NamesPending() then return Spells:RefreshList() end
+        if not chromeDrawn or renderedSinceHide then return end
+        if Spells.NamesPending() then Spells.NameRows() end
         if knownStale then
             knownStale = false
             NS.SpellRanks.Invalidate()
             Spells.RefreshGlyphs()
         end
+        if bandStale and not (_G.InCombatLockdown and _G.InCombatLockdown()) then Spells:RefreshBand() end
     end)
 
     Spells.RegisterPanelEvents()
@@ -1034,6 +1050,20 @@ local function refreshIfShown()
         refreshKnownSoon()
     else
         knownStale = true   -- the kept rows' glyphs, re-read on the next show (fix 4)
+        bandStale = true    -- and the add box's spellbook index (PL-R-KickCD review)
+    end
+end
+
+-- A bag or equipment change: an item row's glyph reads "carried" (Spells.RowKnown), and Item mode's
+-- add box suggests from the bags. Every show used to rebuild both; the kept tree is told instead, as
+-- Cooldowns and IconGrid are (PL-R-KickCD review). Shown, the glyphs follow on the same 50 ms
+-- throttle as a spellbook burst; hidden, they and an Item-mode box are owed to the next show.
+local function onItemsChanged()
+    if panel and panel:IsShown() then
+        refreshKnownSoon()
+    else
+        knownStale = true
+        if addKind == "item" then bandStale = true end
     end
 end
 
@@ -1048,6 +1078,8 @@ end
 local PANEL_EVENTS = {
     { "SPELLS_CHANGED",                refreshIfShown },
     { "TRAIT_CONFIG_UPDATED",          refreshIfShown },
+    { "BAG_UPDATE_DELAYED",            onItemsChanged },
+    { "PLAYER_EQUIPMENT_CHANGED",      onItemsChanged },
     { "PLAYER_SPECIALIZATION_CHANGED", onSpecChanged },
 }
 
@@ -1085,7 +1117,7 @@ function Spells.RegisterPanelEvents()
             if panel and panel:IsShown() then Spells:RefreshList() else Spells.MarkDirty() end
         end)
 
-        -- The three game events: PANEL_EVENTS above.
+        -- The game events: PANEL_EVENTS above.
         NS.RegisterEventList(ev, PANEL_EVENTS)
     end
 end
