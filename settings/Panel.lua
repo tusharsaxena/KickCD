@@ -63,9 +63,14 @@ local Helpers = NS.Settings.Helpers
 --- The one CONFIG_CHANGED send site for a settings write (architecture-§4).
 --- settings/SchemaSetup.lua's announce and announceBatch call it with the row's
 --- `section`; Helpers.ResetIconPosition calls it for the anchor it writes.
-function Helpers.FireConfigChanged(section)
+---
+--- `inPlace` (optional) marks a write the sender has already drawn on its own page: the Spells
+--- page's enable check and category dropdown (settings/Spells.lua, the 2026-12-19 perf run's fix
+--- 1). The payload then carries `inPlace = true`, every other subscriber reacts as before, and the
+--- page's own subscriber skips the rebuild it would otherwise run.
+function Helpers.FireConfigChanged(section, inPlace)
     if NS and NS.SendMessage then
-        NS:SendMessage(NS.MSG.CONFIG_CHANGED, { section = section })
+        NS:SendMessage(NS.MSG.CONFIG_CHANGED, { section = section, inPlace = inPlace or nil })
     end
 end
 

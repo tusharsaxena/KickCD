@@ -454,6 +454,14 @@ end
 -- says why. The Spells page's 25-row edit and game-event rows are the audit's over-budget rows
 -- (01_AUDIT.md, KickCD fixes 1-3): they pass the kit's factor offline, and their ceilings fall with
 -- the fix.
+--
+-- MOVED BY THE FIXES (step 3 of PL-R-KickCD, 2026-12-20), each with its commit:
+--   * fix 1, an edit patched in place: spellsEditToggle and spellsEditToggle25 build no widget and
+--     no row (65 -> 0 and 239 -> 0 widgets on Retail). The 25-row game event and kind switch rows'
+--     BYTE ceilings rose about 0.6-0.9 MB with no widget, row or API change: the mock AceGUI's
+--     `__created` list (one entry per widget ever made) now crosses a table resize inside those
+--     checks instead of inside the toggle's, a cost of the harness's bookkeeping, not the page's.
+
 local BUDGET_CEIL = {
     retail = {
         debugConsoleFirstOpen           = { bytes = 146800, api = 92, widgets = 0, frames = 17 },
@@ -490,13 +498,13 @@ local BUDGET_CEIL = {
         unitsBandSwitch                 = { bytes = 97100, api = 2, widgets = 6, frames = 0 },
         spellsFirstOpen                 = { bytes = 1075500, api = 126, widgets = 67, frames = 17, rows = 7 },
         spellsReshow                    = { bytes = 893900, api = 46, widgets = 65, frames = 0, rows = 7 },
-        spellsEditToggle                = { bytes = 989700, api = 623, widgets = 65, frames = 0, rows = 7 },
+        spellsEditToggle                = { bytes = 100700, api = 579, widgets = 0, frames = 0, rows = 0 },
         spellsGameEvent                 = { bytes = 977700, api = 560, widgets = 65, frames = 0, rows = 7 },
         spellsKindSwitch                = { bytes = 901200, api = 44, widgets = 65, frames = 0, rows = 7 },
         spellsReshow25                  = { bytes = 3668600, api = 201, widgets = 239, frames = 39, rows = 26 },
-        spellsEditToggle25              = { bytes = 4517300, api = 2199, widgets = 239, frames = 194, rows = 26 },
-        spellsGameEvent25               = { bytes = 3626100, api = 1904, widgets = 239, frames = 0, rows = 26 },
-        spellsKindSwitch25              = { bytes = 3311200, api = 141, widgets = 239, frames = 0, rows = 26 },
+        spellsEditToggle25              = { bytes = 901300, api = 2058, widgets = 0, frames = 194, rows = 0 },
+        spellsGameEvent25               = { bytes = 4520100, api = 1904, widgets = 239, frames = 0, rows = 26 },
+        spellsKindSwitch25              = { bytes = 3979700, api = 141, widgets = 239, frames = 0, rows = 26 },
         reportDiagnostics               = { bytes = 205700, api = 125, widgets = 0, frames = 0, lines = 82 },
         reportList                      = { bytes = 238600, api = 0, widgets = 0, frames = 0, lines = 353 },
         reportProfile                   = { bytes = 1900, api = 0, widgets = 0, frames = 0, lines = 4 },
@@ -544,13 +552,13 @@ local BUDGET_CEIL = {
         unitsBandSwitch                 = { bytes = 97100, api = 2, widgets = 6, frames = 0 },
         spellsFirstOpen                 = { bytes = 914300, api = 111, widgets = 58, frames = 15, rows = 6 },
         spellsReshow                    = { bytes = 754300, api = 59, widgets = 56, frames = 0, rows = 6 },
-        spellsEditToggle                = { bytes = 820000, api = 484, widgets = 56, frames = 0, rows = 6 },
+        spellsEditToggle                = { bytes = 70000, api = 428, widgets = 0, frames = 0, rows = 0 },
         spellsGameEvent                 = { bytes = 818600, api = 453, widgets = 56, frames = 0, rows = 6 },
         spellsKindSwitch                = { bytes = 756700, api = 57, widgets = 56, frames = 0, rows = 6 },
         spellsReshow25                  = { bytes = 3693600, api = 324, widgets = 239, frames = 41, rows = 26 },
-        spellsEditToggle25              = { bytes = 4081800, api = 1111, widgets = 239, frames = 0, rows = 26 },
-        spellsGameEvent25               = { bytes = 3449100, api = 1086, widgets = 239, frames = 0, rows = 26 },
-        spellsKindSwitch25              = { bytes = 3306300, api = 261, widgets = 239, frames = 0, rows = 26 },
+        spellsEditToggle25              = { bytes = 108600, api = 851, widgets = 0, frames = 0, rows = 0 },
+        spellsGameEvent25               = { bytes = 4343100, api = 1086, widgets = 239, frames = 0, rows = 26 },
+        spellsKindSwitch25              = { bytes = 3974700, api = 261, widgets = 239, frames = 0, rows = 26 },
         reportDiagnostics               = { bytes = 154500, api = 122, widgets = 0, frames = 0, lines = 78 },
         reportList                      = { bytes = 238600, api = 0, widgets = 0, frames = 0, lines = 353 },
         reportProfile                   = { bytes = 1900, api = 0, widgets = 0, frames = 0, lines = 4 },

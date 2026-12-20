@@ -297,28 +297,46 @@ local SpellInput = NS.SpellInput
 -- burst, not a quiet-period wait that delays the first commit
 -- indefinitely.
 
-local function FireConfigChanged()
+local function FireConfigChanged(inPlace)
     local H = NS.Settings and NS.Settings.Helpers
-    if H and H.FireConfigChanged then H.FireConfigChanged("spells") end
+    if H and H.FireConfigChanged then H.FireConfigChanged("spells", inPlace) end
 end
 
-local commitSoon
+local commitSoon, commitInPlace
+
+-- TWO KINDS OF EDIT, ONE THROTTLE (the 2026-12-19 perf run, 01_AUDIT.md KickCD fix 1). An add, a
+-- remove, a move or a reset changes the list's shape, and the rows have to be drawn again. An enable
+-- check or a category change keeps every row where it is, and the row has already drawn it: the
+-- check shows its own state and desaturates the icon, the dropdown shows its own value. Such an
+-- edit fires CONFIG_CHANGED with `inPlace`, so the HUD still re-reads the list and this page's own
+-- subscriber skips the rebuild (65 widgets a click on the default list, 239 at 25 rows). One burst
+-- is one commit, as before; a structural edit anywhere in the burst makes it a structural commit.
+local commitStructural = false
 
 -- ONE render per commit. While the addon is up, FireConfigChanged's own
 -- CONFIG_CHANGED subscriber on this page renders it; rendering here as well drew
 -- the page twice per edit (KICKCD-R-08). While it is stood down that subscriber
 -- is unregistered (Spells.StandDown), so the direct render is the only one.
 local function doCommit()
-    if NS.IsDown and NS.IsDown() and panel and panel:IsShown() then
+    local structural = commitStructural
+    commitStructural = false
+    if structural and NS.IsDown and NS.IsDown() and panel and panel:IsShown() then
         Spells:RefreshRows()
     end
-    FireConfigChanged()
+    FireConfigChanged(not structural)
 end
 
-if Util.Throttle then
-    commitSoon = Util.Throttle(50, doCommit)
-else
-    commitSoon = doCommit
+local throttledCommit = Util.Throttle and Util.Throttle(50, doCommit) or doCommit
+
+--- An edit that changed the list's shape: the rows are drawn again.
+commitSoon = function()
+    commitStructural = true
+    throttledCommit()
+end
+
+--- An edit its row has already drawn (the enable check, the category).
+commitInPlace = function()
+    throttledCommit()
 end
 
 -- ---------------------------------------------------------------------------
@@ -932,8 +950,10 @@ function Spells.RegisterPanelEvents()
         -- section="spells". Subscribing here is what closes the bus
         -- contract — the slash layer no longer reaches across to call
         -- our RefreshRows directly (CR-7).
+        -- A write the page drew in place (`inPlace`, the enable check and the category) is not
+        -- answered with a rebuild: the row already shows it.
         ev:RegisterMessage(NS.MSG.CONFIG_CHANGED, function(_, payload)
-            if payload and payload.section == "spells"
+            if payload and payload.section == "spells" and not payload.inPlace
                and panel and panel:IsShown() then
                 Spells:RefreshRows()
             end
@@ -1021,11 +1041,12 @@ Spells.SortedKeys         = sortedKeys
 -- handed over once here at file end -- commitSoon is bound above by now -- and
 -- read by that file at call time.
 Spells.__rowDeps = {
-    writer       = writer,
-    commitSoon   = commitSoon,
-    getSpellName = getSpellName,
-    getSpellIcon = getSpellIcon,
-    categoryList = categoryList,
+    writer        = writer,
+    commitSoon    = commitSoon,
+    commitInPlace = commitInPlace,
+    getSpellName  = getSpellName,
+    getSpellIcon  = getSpellIcon,
+    categoryList  = categoryList,
 }
 
 -- The same hand-over for the chrome block's builders in settings/Spells_Header.lua

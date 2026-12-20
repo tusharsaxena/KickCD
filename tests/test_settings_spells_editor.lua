@@ -816,10 +816,12 @@ end
 test("one commitSoon flush renders the Spells page once", function()
     -- doCommit used to render AND fire CONFIG_CHANGED, whose own subscriber on this page renders
     -- again: every edit drew the page twice.
+    -- A remove: the enable check no longer renders at all (it patches its row in place, the
+    -- 2026-12-19 perf run's fix 1, tests/test_spells_page_perf.lua).
     local inst, p = editorInstance()
     local rows = rebuildRows(inst, p)
     local n = countRenders(inst, function()
-        rows[1].children[4]:__fire("OnValueChanged", false)
+        rows[1].children[8]:__fire("OnClick")
         inst.mocks.__flushTimers()
     end)
     assertEqual(n, 1, "one edit, one render")
@@ -848,7 +850,7 @@ test("while stood down a commit still repaints the open page", function()
     for _, ctx in ipairs(inst.NS.Settings.Helpers.__panels()) do ctx.panel:Show() end
     local rows = rebuildRows(inst, p)
     local n = countRenders(inst, function()
-        rows[1].children[4]:__fire("OnValueChanged", false)
+        rows[1].children[8]:__fire("OnClick")
         inst.mocks.__flushTimers()
     end)
     assertEqual(n, 1, "the page repaints once with no subscriber to do it")

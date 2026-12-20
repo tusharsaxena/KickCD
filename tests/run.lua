@@ -295,6 +295,7 @@ local SUITES = {
     "test_settings_spells",
     "test_settings_spells_editor",
     "test_settings_spells_grid",
+    "test_spells_page_perf",
     "test_spell_registry",
     "test_refuse_in_combat",
     "test_settings_widgets",

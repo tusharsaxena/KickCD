@@ -25,6 +25,8 @@ local Spells = NS.Settings.SpellsPanel
 local function deps() return Spells.__rowDeps end
 local function writer(verb, ...) return deps().writer(verb, ...) end
 local function commitSoon() return deps().commitSoon() end
+-- An edit the row has already drawn (settings/Spells.lua's commitInPlace): no page rebuild.
+local function commitInPlace() return deps().commitInPlace() end
 local function getSpellName(id) return deps().getSpellName(id) end
 local function getSpellIcon(id) return deps().getSpellIcon(id) end
 local function categoryList() return deps().categoryList() end
@@ -223,7 +225,7 @@ local function rowEnableCheck(AceGUI, entry, icon)
         if icon.image and icon.image.SetDesaturated then
             icon.image:SetDesaturated(not value)
         end
-        commitSoon()
+        commitInPlace()
     end)
     return check
 end
@@ -321,7 +323,7 @@ local function rowCategoryDropdown(AceGUI, entry)
     dd:SetValue(entry.category or "other")
     dd:SetWidth(120)
     dd:SetCallback("OnValueChanged", function(_, _, value)
-        if writer("SetSpellCategory", keyOf(entry), value) then commitSoon() end
+        if writer("SetSpellCategory", keyOf(entry), value) then commitInPlace() end
     end)
     -- Through the widget's callbacks, not a hook on dd.frame: that frame is
     -- pooled, and AceGUI never mouse-enables it, so the old hook both leaked
