@@ -486,10 +486,14 @@ end
 --     frames); with the descriptor's `skinPickerWarm = "idle"` its faces are already loaded (544 KB
 --     without the warm). The budget section runs the idle jobs first, as a session has by the time
 --     a player opens anything. A few small rows moved by tens of bytes.
+--   * RE-VENDOR v1.138.0 (IR-RV-KickCD, 2026-12-22), the copy alone, no addon code changed:
+--     debugConsoleFirstOpen measures 93 API calls on Retail and 95 on Forever, over the 92 and 94
+--     ceilings, and generalTabSimulator 68,909 bytes on both, over 67,800, with every frame,
+--     widget and row count unchanged. Ceilings re-set by the rule above (94 and 96 calls, 70,300).
 
 local BUDGET_CEIL = {
     retail = {
-        debugConsoleFirstOpen           = { bytes = 150800, api = 92, widgets = 0, frames = 17 },
+        debugConsoleFirstOpen           = { bytes = 150800, api = 94, widgets = 0, frames = 17 },
         debugConsoleReopen              = { bytes = 1100, api = 4, widgets = 0, frames = 0 },
         perfPanelFirstOpen              = { bytes = 168300, api = 110, widgets = 0, frames = 14 },
         perfPanelReopen                 = { bytes = 8000, api = 4, widgets = 0, frames = 0 },
@@ -499,7 +503,7 @@ local BUDGET_CEIL = {
         skinPickerReopen                = { bytes = 121300, api = 280, widgets = 6, frames = 0 },
         aboutPageFirstOpen              = { bytes = 294700, api = 4, widgets = 30, frames = 0 },
         generalPageFirstOpen            = { bytes = 328900, api = 9, widgets = 23, frames = 7 },
-        generalTabSimulator             = { bytes = 67800, api = 2, widgets = 4, frames = 0 },
+        generalTabSimulator             = { bytes = 70300, api = 2, widgets = 4, frames = 0 },
         generalTabWindow                = { bytes = 124600, api = 10, widgets = 8, frames = 0 },
         generalTabAppearance            = { bytes = 510500, api = 2, widgets = 49, frames = 0 },
         generalTabMastercontrols        = { bytes = 229400, api = 2, widgets = 21, frames = 0 },
@@ -547,7 +551,7 @@ local BUDGET_CEIL = {
         simStartItem                    = { bytes = 215400, api = 784, widgets = 0, frames = 0 },
     },
     forever = {
-        debugConsoleFirstOpen           = { bytes = 146100, api = 94, widgets = 0, frames = 17 },
+        debugConsoleFirstOpen           = { bytes = 146100, api = 96, widgets = 0, frames = 17 },
         debugConsoleReopen              = { bytes = 1100, api = 4, widgets = 0, frames = 0 },
         perfPanelFirstOpen              = { bytes = 161000, api = 112, widgets = 0, frames = 14 },
         perfPanelReopen                 = { bytes = 8000, api = 4, widgets = 0, frames = 0 },
@@ -557,7 +561,7 @@ local BUDGET_CEIL = {
         skinPickerReopen                = { bytes = 119700, api = 293, widgets = 6, frames = 0 },
         aboutPageFirstOpen              = { bytes = 294700, api = 4, widgets = 30, frames = 0 },
         generalPageFirstOpen            = { bytes = 328900, api = 9, widgets = 23, frames = 7 },
-        generalTabSimulator             = { bytes = 67800, api = 2, widgets = 4, frames = 0 },
+        generalTabSimulator             = { bytes = 70300, api = 2, widgets = 4, frames = 0 },
         generalTabWindow                = { bytes = 124600, api = 10, widgets = 8, frames = 0 },
         generalTabAppearance            = { bytes = 510500, api = 2, widgets = 49, frames = 0 },
         generalTabMastercontrols        = { bytes = 229400, api = 2, widgets = 21, frames = 0 },
