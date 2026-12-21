@@ -170,13 +170,28 @@ local function build()
     -- PLAYER_LOGIN, and drops both itself at PLAYER_LOGIN. It is process-global library state, held
     -- on the Skin major, whoever registered first: no stand-down of this addon owns it or may
     -- unregister it, so a survey of what KickCD is registered for leaves it out.
+    -- The same holds for two shared event frames of LibKa0s v1.137.0: LibKa0s-ForeverDB-1.0's load
+    -- scheduler frame (ForeverDBLoad.lua, `__loadFrame`, made at file load and heard on
+    -- PLAYER_ENTERING_WORLD until it first fires) and LibKa0s-Stepper-1.0's idle-queue frame
+    -- (Stepper.lua, `__idleFrame`, made on the first WhenIdle job). One per client, every host's.
     mocks.__registrationSet = function()
         local out = {}
-        local Skin = mocks.LibStub and mocks.LibStub("LibKa0s-Skin-1.0", true)
-        local libFrame = Skin and rawget(Skin, "__euiEventFrame")
+        local function libField(major, field)
+            local lib = mocks.LibStub and mocks.LibStub(major, true)
+            return lib and rawget(lib, field) or nil
+        end
+        local libFrames = {}
+        for _, pair in ipairs({
+            { "LibKa0s-Skin-1.0", "__euiEventFrame" },
+            { "LibKa0s-ForeverDB-1.0", "__loadFrame" },
+            { "LibKa0s-Stepper-1.0", "__idleFrame" },
+        }) do
+            local f = libField(pair[1], pair[2])
+            if f then libFrames[f] = true end
+        end
         for _, reg in ipairs(mocks.__registrations()) do out[#out + 1] = reg end
         for _, f in ipairs(mocks.__frames or {}) do
-            for event, unit in pairs(f ~= libFrame and f.__events or {}) do
+            for event, unit in pairs(not libFrames[f] and f.__events or {}) do
                 out[#out + 1] = {
                     target = f,
                     kind   = unit == true and "frame" or "unit",

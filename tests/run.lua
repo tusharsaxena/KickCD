@@ -295,6 +295,7 @@ local SUITES = {
     "test_settings_spells",
     "test_settings_spells_editor",
     "test_settings_spells_grid",
+    "test_spells_page_perf",
     "test_spell_registry",
     "test_refuse_in_combat",
     "test_settings_widgets",
@@ -362,6 +363,9 @@ local SUITES = {
     { name = "test_client_globals", dir = "tests/_kit/" },
     -- Kit revision 68's TOC comment gate: every path a KickCD.toc comment names must resolve.
     { name = "test_toc_paths", dir = "tests/_kit/" },
+    -- Kit revision 78's ForeverDB load gate (performance-§14): no own LoadAddOn("ForeverDB") here.
+    -- This addon reads no large data, so it passes by finding no load (DEPENDENCIES.md, Large data).
+    { name = "test_foreverdb_loads", dir = "tests/_kit/" },
 }
 
 -- ---------------------------------------------------------------------------

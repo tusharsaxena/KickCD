@@ -215,7 +215,8 @@ local function buildSpellsHeader(AceGUI, headerCtx, group)
     typeDD:SetRelativeWidth(0.26)
     typeDD:SetCallback("OnValueChanged", function(_, _, value)
         deps().setAddKind(value)
-        Spells:RefreshRows()
+        -- The band alone: the rows do not change with the add kind (the 2026-12-19 perf run, fix 2).
+        Spells:RefreshBand()
     end)
     if H and H.AttachTooltip then
         H.AttachTooltip(typeDD, L["Add type"],

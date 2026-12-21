@@ -25,12 +25,20 @@ local Spells = NS.Settings.SpellsPanel
 local function deps() return Spells.__rowDeps end
 local function writer(verb, ...) return deps().writer(verb, ...) end
 local function commitSoon() return deps().commitSoon() end
+-- An edit the row has already drawn (settings/Spells.lua's commitInPlace): no page rebuild.
+local function commitInPlace() return deps().commitInPlace() end
 local function getSpellName(id) return deps().getSpellName(id) end
 local function getSpellIcon(id) return deps().getSpellIcon(id) end
 local function categoryList() return deps().categoryList() end
 -- The key every writer verb takes for a row: its spellID, or "item:N" for an item row (core/Items.lua,
 -- KickCD#5).
 local function keyOf(entry) return NS.Items.EntryKey(entry) end
+
+-- The item rows drawn before the client had loaded the item's name ("#item:N"), as `{ label, key }`:
+-- the page keeps its tree across a hide (the 2026-12-19 perf run's fix 4), so the next show names
+-- them in place (Spells.NameRows). Spells resolve in the same frame and never land here. Cleared with
+-- the glyph records (Spells.ForgetRowState, below).
+local unnamed = {}
 
 -- Status-glyph textures for the "known to the player?" indicator on each
 -- row. Matches the In-bags / Not-in-bags glyphs ConsumableMaster uses
@@ -197,8 +205,9 @@ end
 local function rowNameLabel(AceGUI, entry, showSpellTooltip, hideSpellTooltip)
     local label = Spells.Acquire(AceGUI, "InteractiveLabel")
     local key = keyOf(entry)
-    local name = getSpellName(key) or ("#" .. tostring(key))
-    label:SetText(name)
+    local name = getSpellName(key)
+    if not name and type(entry.itemID) == "number" then unnamed[#unnamed + 1] = { label = label, key = key } end
+    label:SetText(name or ("#" .. tostring(key)))
     -- Was 190 (trimmed from 220 to make room for the known/unknown
     -- status glyph). Bumped 25% to 238 to take advantage of the empty
     -- space on the right of each row — long spell names like
@@ -223,7 +232,7 @@ local function rowEnableCheck(AceGUI, entry, icon)
         if icon.image and icon.image.SetDesaturated then
             icon.image:SetDesaturated(not value)
         end
-        commitSoon()
+        commitInPlace()
     end)
     return check
 end
@@ -241,8 +250,10 @@ end
 -- glyph is informational only; it doesn't gate enable/disable.
 ---
 --- The mark lives on a texture of AceGUI's shared pool, so the release takes it off the skin's
---- replay and gives the tint back. Answers true when a texture took it.
-function Spells.StatusGlyphMark(statusIcon, known)
+--- replay and gives the tint back. Answers true when a texture took it. `remark` is an in-place
+--- update of a glyph already marked (Spells.RefreshGlyphs): its release hook is already chained,
+--- and a second would run twice.
+function Spells.StatusGlyphMark(statusIcon, known, remark)
     local tex = statusIcon.image
     if not tex then return false end
     local stockArt = known and SPELL_KNOWN_ICON or SPELL_NOT_KNOWN_ICON
@@ -252,6 +263,7 @@ function Spells.StatusGlyphMark(statusIcon, known)
         panel = true,
         stock = function(t) t:SetTexture(stockArt) end,
     })
+    if remark then return true end
     NS.SkinOnRelease(statusIcon, function(w)
         NS.SkinForget(tex)
         if w.image and w.image.SetVertexColor then w.image:SetVertexColor(1, 1, 1, 1) end
@@ -280,6 +292,56 @@ local function knownHint(entry, known)
     return known and L["Spell known"] or L["Spell not known"]
 end
 
+-- THE GLYPHS ON THE PAGE NOW, so a spellbook event can update them where they stand (the
+-- 2026-12-19 perf run, 01_AUDIT.md KickCD fix 3): SPELLS_CHANGED and TRAIT_CONFIG_UPDATED change
+-- what the player knows, which is the glyph and nothing else on a row. One record a row, `{ widget,
+-- entry, known }`, made as the row is built; settings/Spells.lua forgets them whenever the rows are
+-- drained, before a widget goes back to AceGUI's pool.
+local glyphs = {}
+
+--- Drop the records of the rows about to be drained.
+function Spells.ForgetRowState()
+    if #glyphs > 0 then glyphs = {} end
+    if #unnamed > 0 then unnamed = {} end
+end
+
+--- Whether a drawn item row is still waiting for its name.
+function Spells.NamesPending() return #unnamed > 0 end
+
+--- Name the drawn item rows whose names have loaded since, in place: a SetText each, nothing built,
+--- so a show may ask in combat and an item the client never names costs a lookup, not a rebuild
+--- (PL-R-KickCD review). Answers how many were named.
+function Spells.NameRows()
+    local named, left = 0, {}
+    for _, rec in ipairs(unnamed) do
+        local name = getSpellName(rec.key)
+        if name then
+            rec.label:SetText(name)
+            named = named + 1
+        else
+            left[#left + 1] = rec
+        end
+    end
+    unnamed = left
+    return named
+end
+
+--- Read each row's known state again and repaint the glyphs that changed: the art, the skin's mark
+--- and the hint (read at hover time from the record). Builds nothing. Answers how many changed.
+function Spells.RefreshGlyphs()
+    local changed = 0
+    for _, rec in ipairs(glyphs) do
+        local known = Spells.RowKnown(rec.entry)
+        if known ~= rec.known then
+            rec.known = known
+            rec.widget:SetImage(known and SPELL_KNOWN_ICON or SPELL_NOT_KNOWN_ICON)
+            Spells.StatusGlyphMark(rec.widget, known, true)
+            changed = changed + 1
+        end
+    end
+    return changed
+end
+
 local function rowKnownGlyph(AceGUI, entry)
     local known = Spells.RowKnown(entry)
     local statusIcon = Spells.Acquire(AceGUI, "Icon")
@@ -296,8 +358,9 @@ local function rowKnownGlyph(AceGUI, entry)
     -- No OnClick — the glyph is purely informational. AceGUI's Icon
     -- still renders a clickable region without a callback, but the
     -- click is a no-op which matches what we want.
-    local statusTooltip = knownHint(entry, known)
-    statusIcon:SetCallback("OnEnter", function(widget) showHint(widget.frame, statusTooltip) end)
+    local rec = { widget = statusIcon, entry = entry, known = known }
+    glyphs[#glyphs + 1] = rec
+    statusIcon:SetCallback("OnEnter", function(widget) showHint(widget.frame, knownHint(entry, rec.known)) end)
     statusIcon:SetCallback("OnLeave", function() GameTooltip:Hide() end)
     return statusIcon
 end
@@ -321,7 +384,7 @@ local function rowCategoryDropdown(AceGUI, entry)
     dd:SetValue(entry.category or "other")
     dd:SetWidth(120)
     dd:SetCallback("OnValueChanged", function(_, _, value)
-        if writer("SetSpellCategory", keyOf(entry), value) then commitSoon() end
+        if writer("SetSpellCategory", keyOf(entry), value) then commitInPlace() end
     end)
     -- Through the widget's callbacks, not a hook on dd.frame: that frame is
     -- pooled, and AceGUI never mouse-enables it, so the old hook both leaked

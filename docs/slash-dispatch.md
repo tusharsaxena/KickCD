@@ -93,10 +93,10 @@ setting changed while the addon was off has to come back as it is now):
   (`NS.CancelSkinNotice`, `core/SkinSetup.lua`), and the debug log's debounced `[Set]` lines
   (`NS.Settings.FlushPendingSets`, `settings/SchemaSetup.lua`), which are logged at once rather than
   left armed.
-- **`settings/Spells.lua`'s five subscriptions** (two bus messages, three game events) — the
+- **`settings/Spells.lua`'s seven subscriptions** (two bus messages, five game events) — the
   editor's refreshers — and **`core/SpellInput.lua`'s two**, the Cooldown Manager cache
   invalidator. The **page** survives; its reaction to game events does not. A page built while the
-  addon is already down registers none of the five: after a combat `/reload` the library parks the
+  addon is already down registers none of the seven: after a combat `/reload` the library parks the
   options build past the disabled hold and replays it at combat's end, so
   `Spells.RegisterPanelEvents` asks `NS.IsDown` first and the up edge's `Spells.StandUp` registers
   them (KCD-11).

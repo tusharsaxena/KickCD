@@ -124,10 +124,15 @@ end)
 
 -- ── when it shows ────────────────────────────────────────────────────────────────────────────
 
-test("Skin picker: the login showing happened on the unseen default profile", function()
+test("Skin picker: the login queued the showing for idle on the unseen default profile", function()
     -- red under: dropping the call from NS:OnEnable (no profile would ever see it). The load above
-    -- ran the enable cascade; the first case left the window as the login put it up.
+    -- ran the enable cascade, which queued the picker on the idle queue (performance-§13: never in
+    -- the login frame); the idle moment is the harness's to call, so the case runs the job.
     assertEqual(seen(), false, "a fresh profile has not seen the picker")
+    local Stepper = mocks.LibStub("LibKa0s-Stepper-1.0", true)
+    if Stepper.IdleState(NS.FIRST_RUN_IDLE_KEY) == "queued" then
+        quietly(function() Stepper.RunIdle(NS.FIRST_RUN_IDLE_KEY) end)
+    end
     local f = NS.MaybeShowSkinPicker()
     assertTrue(f ~= nil and f:IsShown(), "the picker is up on an unseen profile")
     NS.HideSkinPicker()
@@ -145,11 +150,40 @@ test("Skin picker: an unseen profile shows it; a seen one does not", clean(funct
     end)
 end))
 
-test("Skin picker: it shows from NS:OnEnable", clean(function()
-    spying(function(calls)
+test("Skin picker: it shows after login, from NS:OnEnable's idle job, never in the login frame", clean(function()
+    -- red under: dropping the call from NS:OnEnable (no profile would ever see it), or showing it in
+    -- OnEnable's own frame, PLAYER_LOGIN's (performance-§13: nothing unasked in the login frame).
+    local Stepper = mocks.LibStub("LibKa0s-Stepper-1.0", true)
+    Stepper.__resetIdle()
+    local ok, err = pcall(spying, function(calls)
         quietly(function() NS:OnEnable() end)
-        assertEqual(#calls, 1, "OnEnable shows the picker on an unseen profile")
+        assertEqual(#calls, 0, "nothing shows in OnEnable's frame")
+        assertEqual(Stepper.IdleState(NS.FIRST_RUN_IDLE_KEY), "queued", "the first-run picker waits for idle")
+        quietly(function() assertTrue(Stepper.RunIdle(NS.FIRST_RUN_IDLE_KEY)) end)
+        assertEqual(#calls, 1, "the idle job shows the picker on an unseen profile")
     end)
+    Stepper.__resetIdle()
+    if not ok then error(err, 0) end
+end))
+
+test("Skin picker: the idle job on a seen profile leaves a picker the player opened", clean(function()
+    -- red under: the idle job asking NS.MaybeShowSkinPicker's hide arm (PL-R-KickCD review). The job
+    -- runs seconds after the loading screen; on a profile that has seen the picker, a /kcd skin the
+    -- player typed in those seconds must stay up. A profile event still takes it down (below).
+    local Stepper = mocks.LibStub("LibKa0s-Stepper-1.0", true)
+    Stepper.__resetIdle()
+    local ok, err = pcall(quietly, function()
+        Store.Set(PATH, true)
+        NS:OnEnable()
+        local f = NS.RunSkinVerb()
+        assertTrue(f ~= nil and f:IsShown(), "/kcd skin shows the picker on a seen profile")
+        assertTrue(Stepper.RunIdle(NS.FIRST_RUN_IDLE_KEY))
+        assertTrue(f:IsShown(), "the idle job closed the picker the player opened")
+        NS.MaybeShowSkinPicker()
+        assertTrue(not f:IsShown(), "a direct ask on a seen profile still takes it down")
+    end)
+    Stepper.__resetIdle()
+    if not ok then error(err, 0) end
 end))
 
 test("Skin picker: in combat a start waits for PLAYER_REGEN_ENABLED, once", clean(function()
@@ -160,8 +194,13 @@ test("Skin picker: in combat a start waits for PLAYER_REGEN_ENABLED, once", clea
             assertEqual(#calls, 0, "nothing shows in combat")
             setCombat(false)
             mocks.__fireEvent("PLAYER_REGEN_ENABLED")
-            assertEqual(#calls, 1, "the combat edge shows it, once for two held starts")
+            -- Not in the regen frame itself (performance-§13): it carries every addon's deferred
+            -- combat work. The frame after.
+            assertEqual(#calls, 0, "nothing shows in the PLAYER_REGEN_ENABLED frame")
+            mocks.__fireTimers()
+            assertEqual(#calls, 1, "the frame after the edge shows it, once for two held starts")
             mocks.__fireEvent("PLAYER_REGEN_ENABLED")
+            mocks.__fireTimers()
             assertEqual(#calls, 1, "the one-shot target is gone")
         end)
     end)
@@ -176,10 +215,13 @@ test("Skin picker: the combat edge shows it even while State still reads in comb
             setCombat(false)
             local was = NS.State.inCombat
             NS.State.inCombat = true
-            local ok, err = pcall(mocks.__fireEvent, "PLAYER_REGEN_ENABLED")
+            local ok, err = pcall(function()
+                mocks.__fireEvent("PLAYER_REGEN_ENABLED")
+                mocks.__fireTimers()
+            end)
             NS.State.inCombat = was
             if not ok then error(err, 0) end
-            assertEqual(#calls, 1, "the held start shows on the edge")
+            assertEqual(#calls, 1, "the held start shows on the frame after the edge")
         end)
     end)
 end))
@@ -191,7 +233,16 @@ test("Skin picker: a held start is dropped by HideSkinPicker", clean(function()
             NS.HideSkinPicker()
             setCombat(false)
             mocks.__fireEvent("PLAYER_REGEN_ENABLED")
+            mocks.__fireTimers()
             assertEqual(#calls, 0, "a dropped start must not fire on the combat edge")
+            -- Dropped between the edge and the frame after: the timer it armed is canceled too.
+            setCombat(true)
+            NS.MaybeShowSkinPicker()
+            setCombat(false)
+            mocks.__fireEvent("PLAYER_REGEN_ENABLED")
+            NS.HideSkinPicker()
+            mocks.__fireTimers()
+            assertEqual(#calls, 0, "a start dropped after the edge must not fire on the frame after")
         end)
     end)
 end))

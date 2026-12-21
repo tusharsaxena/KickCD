@@ -123,7 +123,7 @@ test("the addon hands the library its sections with the lifecycle first", functi
     -- WoW Forever, and so is the section.
     local cm = T.NS.Compat.ForClient({ "retail" }) and "cmcache," or ""
     assertEqual(table.concat(names, ","),
-        "state,settings,units,spells,cooldowns," .. cm .. "icongrid,castbar,interrupt,unitlabel,events,perf,sim")
+        "state,settings,units,spells,cooldowns," .. cm .. "icongrid,castbar,interrupt,unitlabel,events,perf,sim,timing")
 end)
 
 test("the report runs every section and none of them fails on a live load", function()

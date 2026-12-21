@@ -40,6 +40,12 @@ per-client feature table (clients-§4).
 - The addon **MUST NOT** fetch a library at build time; vendoring is the rule (library-stack,
   packaging). Listing a library above does not license fetching it.
 
+**Large data: none** (performance-§14). KickCD has no LoadOnDemand dependency and reads neither
+ForeverDB nor QuestieDB, so it schedules no large load and its diagnostics report has no load line.
+Its SavedVariables are one AceDB profile store (`KickCDDB`) and the perf capture store
+(`KickCDPerfDB`), read at `OnInitialize`. `tests/run.lua` declares the kit's `test_foreverdb_loads`
+suite, which holds the tree to that.
+
 ---
 
 ## Development

@@ -26,6 +26,13 @@ local function disabledLogin(combat, claimed)
     O.SkinPicker = function(...) shown = shown + 1; return realPicker(...) end
     if combat then mocks.InCombatLockdown = function() return true end end
     NS:__enableAll()
+    -- The cascade queues the first-run picker (and the notice with it) for the idle moment
+    -- (core/KickCD.lua, performance-§13: never in the login frame). The idle moment is the
+    -- harness's to call: run it now, as the client does a few seconds after the world entry.
+    local Stepper = mocks.LibStub("LibKa0s-Stepper-1.0", true)
+    if Stepper and Stepper.IdleState(NS.FIRST_RUN_IDLE_KEY) == "queued" then
+        Stepper.RunIdle(NS.FIRST_RUN_IDLE_KEY)
+    end
     return inst, function() return shown end
 end
 
@@ -97,6 +104,13 @@ test("the retry asks again once combat ends, and the notice is claimed", functio
     mocks.InCombatLockdown = function() return false end
     mocks.__flushTimers()
     assertTrue(NS.db.global.skinNotice ~= nil, "the retry claimed the notice and recorded it")
+    -- The claimed notice showed the picker, whose first show starts the library's face warm
+    -- (skinPickerWarm = "idle", settings/OptionsSetup.lua): a stepper that loads one face a frame
+    -- and then stops. Run it out; what must not stay armed is the notice's own retry.
+    for _ = 1, 100 do
+        if #mocks.__timers() == 0 then break end
+        mocks.__flushTimers()
+    end
     assertEqual(#mocks.__timers(), 0, "nothing stays armed once the notice is claimed")
 end)
 

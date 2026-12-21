@@ -211,3 +211,17 @@ test("Client shape: docs/smoke-tests.md names each theme's client and carries th
         assertTrue(r8:find(fix, 1, true) ~= nil, "the R8 subsection checks " .. fix .. " on Retail")
     end
 end)
+
+test("Client shape: DEPENDENCIES.md's runtime section carries its Large data row, and the kit's load gate is wired", function()
+    -- documentation-§7 (v2.136.0) and performance-§14: a `Large data` row per large data dependency,
+    -- or `Large data: none`; and the kit's `test_foreverdb_loads` suite declared in tests/run.lua.
+    -- red under: the row dropped, or the suite line missing from the runner.
+    local deps = read("DEPENDENCIES.md")
+    local runtime = deps:match("\n## Runtime %(in%-game%)(.-)\n## ")
+    assertTrue(runtime ~= nil, "DEPENDENCIES.md has a `## Runtime (in-game)` section")
+    assertTrue(runtime:find("Large data: none", 1, true) ~= nil,
+        "the runtime section says `Large data: none` (the addon loads no large data)")
+    local runner = read("tests/run.lua")
+    assertTrue(runner:find('{ name = "test_foreverdb_loads", dir = "tests/_kit/" }', 1, true) ~= nil,
+        "tests/run.lua declares the kit's test_foreverdb_loads suite")
+end)

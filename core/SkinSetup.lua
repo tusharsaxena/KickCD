@@ -345,11 +345,12 @@ end
 
 -- ── the first-run skin picker (LibKa0s OptionsSkinPicker 1, owner ruling O3) ─────────────────
 --
--- WHEN. Once per session at login (NS:OnEnable, after the options panel is registered, so the
--- gear has a page to open, and after the `disabled` hold is taken, so a switched-off addon shows
--- nothing), and again after every profile event (Database:OnProfileChanged), because a new, copied
--- or reset profile carries its own `skin.pickerSeen`. Never while the addon stands down, and never
--- in combat: a start in combat is held for the PLAYER_REGEN_ENABLED edge, one target at most (the
+-- WHEN. Once per session after login (NS:OnEnable queues it on LibKa0s-Stepper-1.0's idle queue,
+-- never in the login frame, performance-§13; after the options panel is registered, so the gear
+-- has a page to open), and again after every profile event (Database:OnProfileChanged), because a
+-- new, copied or reset profile carries its own `skin.pickerSeen`. Never while the addon stands down,
+-- and never in combat: a start in combat is held past the PLAYER_REGEN_ENABLED edge to the frame
+-- after it, one target at most (the
 -- library's queue waits out combat only for the NEXT owner's picker; a first call with nothing up
 -- shows at once, whatever the lockdown). The test is InCombatLockdown alone, not NS.State.inCombat:
 -- the held start runs ON the PLAYER_REGEN_ENABLED edge, possibly before core/State.lua's own
@@ -393,6 +394,7 @@ end
 
 local PICKER_PATH = "skin.pickerSeen"
 local pickerTarget       -- the one-shot PLAYER_REGEN_ENABLED target, while a start is held
+local pickerTimer        -- the frame after that edge, where the held start runs (performance-§13)
 local quietClose = false -- true while NS.HideSkinPicker takes the picker down
 local previewEpoch = 0   -- bumped by a hide that drops the restore; a hook built before it writes nothing
 
@@ -440,6 +442,7 @@ function NS.SkinPickerSpec()
 end
 
 local function dropPickerDeferral()
+    if pickerTimer then pickerTimer:Cancel(); pickerTimer = nil end
     if pickerTarget then pickerTarget:UnregisterAllEvents(); pickerTarget = nil end
 end
 
@@ -468,20 +471,31 @@ end
 
 --- Show the picker when this profile has not seen it: answers the library's frame, or nil,
 --- "queued" while another Ka0s addon's picker is up (it shows when that one closes), or nil.
-function NS.MaybeShowSkinPicker()
+--- `fromIdle` (OnEnable's idle job, core/KickCD.lua) only ever shows: on a profile that has seen the
+--- picker it leaves alone a picker the player opened with `/kcd skin` since the loading screen. The
+--- hide arm is for a profile event, which asks with no argument.
+function NS.MaybeShowSkinPicker(fromIdle)
     local O = options()
     if not (O and type(O.SkinPicker) == "function") then return nil end
     if not pickerDue() then
-        NS.HideSkinPicker()
+        if not fromIdle then NS.HideSkinPicker() end
         return nil
     end
     if inCombat() then
         if pickerTarget then return nil end
         pickerTarget = NS.NewBusTarget and NS.NewBusTarget()
         if not pickerTarget then return nil end
+        -- A frame after the combat edge, never in it (performance-§13): the regen frame carries
+        -- every addon's deferred combat work. A handle dropPickerDeferral (and so the stand-down)
+        -- cancels.
         NS.SafeRegisterEvent(pickerTarget, "PLAYER_REGEN_ENABLED", function()
-            dropPickerDeferral()
-            NS.MaybeShowSkinPicker()
+            pickerTarget:UnregisterAllEvents()
+            if pickerTimer then return end
+            pickerTimer = _G.C_Timer.NewTimer(0, function()
+                pickerTimer = nil
+                dropPickerDeferral()
+                NS.MaybeShowSkinPicker(fromIdle)
+            end)
         end, NS.State and NS.State.rejectedEvents)
         return nil
     end
@@ -524,10 +538,10 @@ function NS.MaybeShowSkinNotice()
 end
 
 local pickerFirstRun = NS.MaybeShowSkinPicker
-function NS.MaybeShowSkinPicker()
+function NS.MaybeShowSkinPicker(fromIdle)
     local frame, why = NS.MaybeShowSkinNotice()
     if frame or why == "queued" then return frame, why end
-    return pickerFirstRun()
+    return pickerFirstRun(fromIdle)
 end
 
 --- `/kcd skin` (the reserved verb, LibKa0s v1.82.0's O.SkinVerb, OptionsSkinPicker minor 3, ruling

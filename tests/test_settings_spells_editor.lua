@@ -802,13 +802,14 @@ end)
 
 -- ── one render per commit, and a guard a raise cannot latch (KICKCD-R-08) ────
 
---- Count H.PageHeader calls -- one per render -- while fn runs.
+--- Count H.RenderGrid calls -- one per render of the rows -- while fn runs. Not H.PageHeader: a
+--- list change rebuilds the rows under a band that stays up (the 2026-12-19 perf run's fix 2).
 local function countRenders(inst, fn)
     local H = inst.NS.Settings.Helpers
-    local real, n = H.PageHeader, 0
-    H.PageHeader = function(...) n = n + 1; return real(...) end
+    local real, n = H.RenderGrid, 0
+    H.RenderGrid = function(...) n = n + 1; return real(...) end
     local ok, err = pcall(fn)
-    H.PageHeader = real
+    H.RenderGrid = real
     if not ok then error(err, 0) end
     return n
 end
@@ -816,10 +817,12 @@ end
 test("one commitSoon flush renders the Spells page once", function()
     -- doCommit used to render AND fire CONFIG_CHANGED, whose own subscriber on this page renders
     -- again: every edit drew the page twice.
+    -- A remove: the enable check no longer renders at all (it patches its row in place, the
+    -- 2026-12-19 perf run's fix 1, tests/test_spells_page_perf.lua).
     local inst, p = editorInstance()
     local rows = rebuildRows(inst, p)
     local n = countRenders(inst, function()
-        rows[1].children[4]:__fire("OnValueChanged", false)
+        rows[1].children[8]:__fire("OnClick")
         inst.mocks.__flushTimers()
     end)
     assertEqual(n, 1, "one edit, one render")
@@ -848,7 +851,7 @@ test("while stood down a commit still repaints the open page", function()
     for _, ctx in ipairs(inst.NS.Settings.Helpers.__panels()) do ctx.panel:Show() end
     local rows = rebuildRows(inst, p)
     local n = countRenders(inst, function()
-        rows[1].children[4]:__fire("OnValueChanged", false)
+        rows[1].children[8]:__fire("OnClick")
         inst.mocks.__flushTimers()
     end)
     assertEqual(n, 1, "the page repaints once with no subscriber to do it")
@@ -951,13 +954,19 @@ test("a stale remove click after a rebuild cannot run off the end of the list", 
     assertEqual(#list, 1, "the stale click must not eat the surviving row")
 end)
 
-test("hiding the page cancels the reorder controller too", function()
-    -- A hide hands every row frame back to AceGUI's pool exactly as a re-render
-    -- does, so it is the same bug by the other door: a handle still parented to
-    -- one goes into the pool with it and reappears on whatever takes that frame
-    -- next -- possibly in another addon.
-    -- red under: dropping cancelReorder() from the panel's OnHide
+test("a hide that releases the tree cancels the reorder controller too", function()
+    -- A releasing hide hands every row frame back to AceGUI's pool exactly as a
+    -- re-render does, so it is the same bug by the other door: a handle still
+    -- parented to one goes into the pool with it and reappears on whatever takes
+    -- that frame next -- possibly in another addon. Since the 2026-12-19 perf run
+    -- a hide keeps the tree (and the handles with it); the hides that still
+    -- release are a drag in flight and a hide while the addon stands down, the
+    -- second driven here.
+    -- red under: dropping cancelReorder() from the panel's OnHide release path
     local inst, p = editorInstance()
+    inst.NS.Settings.Helpers.SetAndRefresh("enabled", false)
+    inst.mocks.__flushTimers()
+    for _, ctx in ipairs(inst.NS.Settings.Helpers.__panels()) do ctx.panel:Show() end
     p:RefreshRows()
     local canceled = 0
     local W = inst.mocks.LibStub("LibKa0s-Widgets-1.0", true)

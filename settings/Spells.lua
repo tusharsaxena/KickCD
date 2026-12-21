@@ -105,6 +105,22 @@ local selectedSpec
 -- the picker. Session state, never stored: every open starts on Spell, the page's common case.
 local addKind = "spell"
 local rebuildScheduled
+-- True once a full render has drawn the band and the strip this page's rows sit under. A list
+-- change (Spells:RefreshList) rebuilds only the rows while it holds, and the whole page when it
+-- does not (the 2026-12-19 perf run's fix 2).
+local chromeDrawn = false
+-- True when a spellbook event arrived while the page was hidden: the kept rows' glyphs are re-read
+-- on the next show (fix 4). A render clears it, since it reads them afresh.
+local knownStale = false
+-- True when the band's add box is owed a redraw on the next show: the library builds the box's
+-- suggestion index once a render (the spellbook in Spell mode, the bags in Item mode), so a box
+-- kept across a hide would never offer what the player learned or looted meanwhile (PL-R-KickCD
+-- review). Set by a spellbook event, and by a bag or equipment event in Item mode, while the page
+-- is hidden; cleared by any drawing of the band.
+local bandStale = false
+-- True once the page rendered since its last hide: a show the library just rendered owes nothing
+-- more, since the render read the names, the glyphs and the band afresh.
+local renderedSinceHide = false
 -- True until the first OnShow consumes it. Re-armed in OnHide whenever
 -- the entire Settings UI hides (full close), so the next /kcd config
 -- re-seeds selectedClass/Spec to the player's current pair via
@@ -233,7 +249,17 @@ function Spells:OnPlayerSpecChanged()
     seedSelectionToPlayer()
     if panel and panel:IsShown() then
         self:RefreshRows()
+    else
+        Spells.MarkDirty()
     end
+end
+
+--- The page is hidden and its kept tree is out of date: its next show renders it (H.RefreshPanel,
+--- structural, marks a hidden page dirty). A page never built, or one on screen, is left alone.
+function Spells.MarkDirty()
+    if not (ctx and panel) or panel:IsShown() then return end
+    local H = NS.Settings and NS.Settings.Helpers
+    if H and H.RefreshPanel then H.RefreshPanel(ctx, true) end
 end
 
 -- Read-only active-list lookup. Never lazy-creates the per-class /
@@ -297,28 +323,46 @@ local SpellInput = NS.SpellInput
 -- burst, not a quiet-period wait that delays the first commit
 -- indefinitely.
 
-local function FireConfigChanged()
+local function FireConfigChanged(inPlace)
     local H = NS.Settings and NS.Settings.Helpers
-    if H and H.FireConfigChanged then H.FireConfigChanged("spells") end
+    if H and H.FireConfigChanged then H.FireConfigChanged("spells", inPlace) end
 end
 
-local commitSoon
+local commitSoon, commitInPlace
+
+-- TWO KINDS OF EDIT, ONE THROTTLE (the 2026-12-19 perf run, 01_AUDIT.md KickCD fix 1). An add, a
+-- remove, a move or a reset changes the list's shape, and the rows have to be drawn again. An enable
+-- check or a category change keeps every row where it is, and the row has already drawn it: the
+-- check shows its own state and desaturates the icon, the dropdown shows its own value. Such an
+-- edit fires CONFIG_CHANGED with `inPlace`, so the HUD still re-reads the list and this page's own
+-- subscriber skips the rebuild (65 widgets a click on the default list, 239 at 25 rows). One burst
+-- is one commit, as before; a structural edit anywhere in the burst makes it a structural commit.
+local commitStructural = false
 
 -- ONE render per commit. While the addon is up, FireConfigChanged's own
 -- CONFIG_CHANGED subscriber on this page renders it; rendering here as well drew
 -- the page twice per edit (KICKCD-R-08). While it is stood down that subscriber
 -- is unregistered (Spells.StandDown), so the direct render is the only one.
 local function doCommit()
-    if NS.IsDown and NS.IsDown() and panel and panel:IsShown() then
-        Spells:RefreshRows()
+    local structural = commitStructural
+    commitStructural = false
+    if structural and NS.IsDown and NS.IsDown() and panel and panel:IsShown() then
+        Spells:RefreshList()
     end
-    FireConfigChanged()
+    FireConfigChanged(not structural)
 end
 
-if Util.Throttle then
-    commitSoon = Util.Throttle(50, doCommit)
-else
-    commitSoon = doCommit
+local throttledCommit = Util.Throttle and Util.Throttle(50, doCommit) or doCommit
+
+--- An edit that changed the list's shape: the rows are drawn again.
+commitSoon = function()
+    commitStructural = true
+    throttledCommit()
+end
+
+--- An edit its row has already drawn (the enable check, the category).
+commitInPlace = function()
+    throttledCommit()
 end
 
 -- ---------------------------------------------------------------------------
@@ -575,6 +619,8 @@ local function releaseAceGUITree()
         if H and H.ClearScroll then H.ClearScroll(ctx) end
     end
     container = nil
+    chromeDrawn = false
+    Spells.ForgetRowState()
 end
 
 --- Every AceGUI widget this page acquires itself, painted for this addon's skin (skinning-§3), as
@@ -728,28 +774,10 @@ local function fillRows(AceGUI, scroll, list)
     reorder:Finish(scroll.content or scroll.frame)
 end
 
-local function renderRows()
-    local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
-    if not AceGUI then
-        showAceGUIMissing()
-        return
-    end
-
-    -- FIRST, before releaseAceGUITree and before any widget is created. The
-    -- handles and row boxes this reclaims are parented to row frames that
-    -- releaseAceGUITree is about to hand back to AceGUI's pool; cancel after
-    -- that and they stay attached to whatever takes those frames next
-    -- (options-ui-§18).
-    cancelReorder()
-
-    -- Release before creating anything new, or the AceGUI pool leaks a whole
-    -- widget tree per refresh.
-    releaseAceGUITree()
-
-    ensureSelection(sortedKeys(defaults()))
-
+--- The band and the strip: everything above the rows.
+local function drawChrome(AceGUI)
     local H = NS.Settings and NS.Settings.Helpers
-
+    bandStale = false
     -- The chrome band, then the strip, then the content -- in that order,
     -- because the strip's own reservation reads the band the block already
     -- claimed (options-ui-§14). The spec picker and Add spell are page-wide, so
@@ -779,13 +807,64 @@ local function renderRows()
         value = "list",
         onSelect = function() end,
     })
+end
+
+local function renderRows()
+    local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
+    if not AceGUI then
+        showAceGUIMissing()
+        return
+    end
+
+    -- FIRST, before releaseAceGUITree and before any widget is created. The
+    -- handles and row boxes this reclaims are parented to row frames that
+    -- releaseAceGUITree is about to hand back to AceGUI's pool; cancel after
+    -- that and they stay attached to whatever takes those frames next
+    -- (options-ui-§18).
+    cancelReorder()
+
+    -- Release before creating anything new, or the AceGUI pool leaks a whole
+    -- widget tree per refresh.
+    releaseAceGUITree()
+
+    ensureSelection(sortedKeys(defaults()))
+
+    local H = NS.Settings and NS.Settings.Helpers
+
+    drawChrome(AceGUI)
 
     container = H.EnsureScroll(ctx)
     if not container then
         showAceGUIMissing()
         return
     end
-    -- The rows read the known ranks afresh: the page re-renders on the spellbook events.
+    -- The rows read the known ranks afresh.
+    knownStale = false
+    NS.SpellRanks.Invalidate()
+    fillRows(AceGUI, container, getActiveList())
+    if container.DoLayout then container:DoLayout() end
+    chromeDrawn = true
+    renderedSinceHide = true
+end
+
+--- THE ROWS ALONE (the 2026-12-19 perf run, 01_AUDIT.md KickCD fix 2). An add, a remove, a move, a
+--- reset, a slash write or a profile change moves the list and nothing above it: the band names the
+--- selection and the add kind, the strip names the list, and neither changed. So the scroll's
+--- children are drained and drawn again, and the band (two dropdowns and the library's add box) and
+--- the strip stay up. Before, every such change rebuilt them too, at about 2 ms and 12 widgets of
+--- chrome a time offline, and the add box the player had just typed into was replaced.
+---
+--- The same order as renderRows: the reorder controller is canceled before the drain (options-ui-§18).
+local function renderList()
+    local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
+    if not AceGUI then return showAceGUIMissing() end
+    cancelReorder()
+    local H = NS.Settings and NS.Settings.Helpers
+    Spells.ForgetRowState()
+    H.ClearScroll(ctx)
+    container = H.EnsureScroll(ctx)
+    if not container then return showAceGUIMissing() end
+    knownStale = false
     NS.SpellRanks.Invalidate()
     fillRows(AceGUI, container, getActiveList())
     if container.DoLayout then container:DoLayout() end
@@ -795,10 +874,43 @@ end
 -- raise mid-render would otherwise leave it set and every later refresh would
 -- return early for the rest of the session (KICKCD-R-08). The error is re-raised
 -- unchanged.
+-- The page's three refreshes are each timed (NS.TimeOpen, core/DebugLogSetup.lua; performance-§13):
+-- a [TIMING] line in `/kcd debug` and a count in the diagnostics report's timing section, the client's
+-- own figure for what tests/perf.lua counts in widgets. The page's first render in a session is an
+-- open (50 ms); every later one, and the rows and the band alone, are transitions (16 ms).
+local pageRendered = false
+
 function Spells:RefreshRows()
     if not panel or not panel:IsShown() or rebuildScheduled then return end
     rebuildScheduled = true
-    local ok, err = pcall(renderRows)
+    local kind = pageRendered and "transition" or "open"
+    pageRendered = true
+    local ok, err = pcall(NS.TimeOpen, "Spells page", kind, renderRows)
+    rebuildScheduled = false
+    if not ok then error(err, 0) end
+end
+
+--- The add kind's switch (Spell / Item): the band alone, since the box is rebuilt for the new kind
+--- and nothing under it moved. The strip is redrawn with it, because its reservation reads the
+--- band's (options-ui-§14); the rows stay. The whole page when the band is not up.
+function Spells:RefreshBand()
+    if not chromeDrawn then return self:RefreshRows() end
+    if not panel or not panel:IsShown() or rebuildScheduled then return end
+    local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
+    if not AceGUI then return end
+    rebuildScheduled = true
+    local ok, err = pcall(NS.TimeOpen, "Spells band", "transition", drawChrome, AceGUI)
+    rebuildScheduled = false
+    if not ok then error(err, 0) end
+end
+
+--- A list change: the rows alone while the band and the strip are up (renderList), the whole page
+--- otherwise (a page never drawn, or one whose tree a hide released). The same guard as RefreshRows.
+function Spells:RefreshList()
+    if not chromeDrawn then return self:RefreshRows() end
+    if not panel or not panel:IsShown() or rebuildScheduled then return end
+    rebuildScheduled = true
+    local ok, err = pcall(NS.TimeOpen, "Spells rows", "transition", renderList)
     rebuildScheduled = false
     if not ok then error(err, 0) end
 end
@@ -833,11 +945,11 @@ local function ensurePanel()
     -- replaces was the one way into the Spells page with no combat guard on
     -- it, on the path a player is most likely to take mid-fight.
     --
-    -- This page renders on EVERY show, not only the first: OnHide below hands
-    -- the whole widget tree back to AceGUI's pool, so a second show that
-    -- skipped the renderer would draw nothing at all. It says so through
-    -- H.RefreshPanel there rather than by reaching for the library's dirty
-    -- flag directly.
+    -- The library calls it on the first show and on a show that finds the page
+    -- dirty. Through the 2026-12-19 perf run this page released its whole tree
+    -- on every hide and so rendered on every show; it keeps it now (OnHide
+    -- below), and says "out of date" through Spells.MarkDirty (H.RefreshPanel)
+    -- rather than by reaching for the library's dirty flag directly.
     H.SetRenderer(ctx, function()
         -- "Fresh open" = the user just brought the entire Settings UI
         -- back up (vs. just switching tabs within an already-open
@@ -852,27 +964,59 @@ local function ensurePanel()
         end
         Spells:RefreshRows()
     end)
+    -- A HIDE KEEPS THE TREE (the 2026-12-19 perf run, 01_AUDIT.md KickCD fix 4). The release this
+    -- handler used to make gave the widgets back to AceGUI's pool, and the price was a full render
+    -- on every show: a tab-back, or opening Settings again (65 widgets on the default list, 239 at
+    -- 25 rows, estimated 8-25 ms in the client). The rows, the band and the reorder handles now stay
+    -- with the hidden page, and the next show draws only what moved meanwhile:
+    --   * a list change (CONFIG_CHANGED, PROFILE_CHANGED), a spec change, or a stand-down or
+    --     stand-up marks the page dirty (Spells.MarkDirty), and the library renders it on its show;
+    --   * a spellbook event marks the glyphs stale, and the show repaints them in place (onShowKept);
+    --   * an item row whose name the client had not loaded is drawn again on the show.
+    -- Two hides still release, as before: one with a drag in flight (its mouse-up will not come back
+    -- to a hidden row), and one while the addon stands down (the page's subscriptions are gone, so
+    -- nothing would mark it dirty).
     panel:SetScript("OnHide", function()
-        -- Ahead of releaseAceGUITree here for the same reason it is ahead of it
-        -- in RefreshRows: a hide hands every row frame back to AceGUI's pool,
-        -- and a handle still parented to one goes with it (options-ui-§18).
-        cancelReorder()
-        releaseAceGUITree()
         if fallbackLabel then fallbackLabel:Hide() end
-        -- Distinguish "user closed the entire Settings UI" from "user
-        -- switched to another tab": SettingsPanel:IsShown() is false in
-        -- the first case, true in the second. Arm the fresh-open flag
-        -- only on full close so the next OnShow re-queries the player's
-        -- current spec; tab swaps leave the flag false and the user's
-        -- dropdown choice survives.
-        if not (SettingsPanel and SettingsPanel:IsShown()) then
-            freshOpen = true
+        renderedSinceHide = false
+        -- Distinguish "user closed the entire Settings UI" from "user switched to another tab":
+        -- SettingsPanel:IsShown() is false in the first case, true in the second.
+        local fullClose = not (SettingsPanel and SettingsPanel:IsShown())
+        if (reorder and reorder.dragging) or (NS.IsDown and NS.IsDown()) then
+            -- Ahead of releaseAceGUITree for the same reason it is ahead of it in RefreshRows: a
+            -- release hands every row frame back to AceGUI's pool, and a handle still parented to one
+            -- goes with it (options-ui-§18).
+            cancelReorder()
+            releaseAceGUITree()
+            -- The fresh-open flag re-seeds the selection to the player's current spec on the next
+            -- render; tab swaps leave it false and the user's dropdown choice survives.
+            if fullClose then freshOpen = true end
+            H.RefreshPanel(ctx, true)
+            return
         end
-        -- The tree released above is the page's entire body, so the next show
-        -- MUST re-render. Marking the hidden page dirty is how a host says that
-        -- to the library (H.RefreshPanel, structural); the renderer is skipped
-        -- on a show that finds the page neither unrendered nor dirty.
-        H.RefreshPanel(ctx, true)
+        -- A full close re-seeds NOW what a fresh open used to re-seed on its show: the next open is
+        -- on the player's own spec. Only a seed that moves the selection owes a render; a spec change
+        -- while Settings is closed re-seeds and marks the page dirty itself (OnPlayerSpecChanged).
+        if fullClose then
+            local class, spec = selectedClass, selectedSpec
+            seedSelectionToPlayer()
+            if class ~= selectedClass or spec ~= selectedSpec then H.RefreshPanel(ctx, true) end
+        end
+    end)
+    -- After the library's own OnShow (which renders a page it finds unrendered or dirty): the kept
+    -- tree's small debts. None after a render on this same show, which read everything afresh. The
+    -- names and the glyphs are set in place, nothing built, so they are paid in combat too. The band
+    -- is a rebuild, and in combat the library has covered the page and refuses its own structural
+    -- renders (Options minor 22): it waits for a show out of combat (PL-R-KickCD review).
+    panel:HookScript("OnShow", function()
+        if not chromeDrawn or renderedSinceHide then return end
+        if Spells.NamesPending() then Spells.NameRows() end
+        if knownStale then
+            knownStale = false
+            NS.SpellRanks.Invalidate()
+            Spells.RefreshGlyphs()
+        end
+        if bandStale and not (_G.InCombatLockdown and _G.InCombatLockdown()) then Spells:RefreshBand() end
     end)
 
     Spells.RegisterPanelEvents()
@@ -888,8 +1032,39 @@ end
 --
 -- Talent / spellbook changes flip the per-row known/unknown glyph. Refresh while
 -- the panel is open so the indicators stay in sync with what IconGrid is rendering.
+--
+-- THE GLYPHS ALONE, ONCE A BURST (the 2026-12-19 perf run, 01_AUDIT.md KickCD fix 3). The glyph is
+-- the one thing on a row these events change, and a talent swap or a login fires SPELLS_CHANGED
+-- several times over. Each event used to rebuild the whole page (65 widgets on the default list,
+-- 239 at 25 rows). Now the burst is coalesced on the editor's own 50 ms throttle and answered by one
+-- read of the known ranks and a repaint of the glyphs that changed, in place.
+local function refreshKnownNow()
+    if not (panel and panel:IsShown()) then return end
+    NS.SpellRanks.Invalidate()
+    Spells.RefreshGlyphs()
+end
+local refreshKnownSoon = Util.Throttle and Util.Throttle(50, refreshKnownNow) or refreshKnownNow
+
 local function refreshIfShown()
-    if panel and panel:IsShown() then Spells:RefreshRows() end
+    if panel and panel:IsShown() then
+        refreshKnownSoon()
+    else
+        knownStale = true   -- the kept rows' glyphs, re-read on the next show (fix 4)
+        bandStale = true    -- and the add box's spellbook index (PL-R-KickCD review)
+    end
+end
+
+-- A bag or equipment change: an item row's glyph reads "carried" (Spells.RowKnown), and Item mode's
+-- add box suggests from the bags. Every show used to rebuild both; the kept tree is told instead, as
+-- Cooldowns and IconGrid are (PL-R-KickCD review). Shown, the glyphs follow on the same 50 ms
+-- throttle as a spellbook burst; hidden, they and an Item-mode box are owed to the next show.
+local function onItemsChanged()
+    if panel and panel:IsShown() then
+        refreshKnownSoon()
+    else
+        knownStale = true
+        if addKind == "item" then bandStale = true end
+    end
 end
 
 -- Spec swaps move the SELECTION, not just the rows — see
@@ -903,6 +1078,8 @@ end
 local PANEL_EVENTS = {
     { "SPELLS_CHANGED",                refreshIfShown },
     { "TRAIT_CONFIG_UPDATED",          refreshIfShown },
+    { "BAG_UPDATE_DELAYED",            onItemsChanged },
+    { "PLAYER_EQUIPMENT_CHANGED",      onItemsChanged },
     { "PLAYER_SPECIALIZATION_CHANGED", onSpecChanged },
 }
 
@@ -924,22 +1101,23 @@ function Spells.RegisterPanelEvents()
     Spells.__ev = Spells.__ev or (NS.NewBusTarget and NS.NewBusTarget())
     local ev = Spells.__ev
     if ev then
+        -- A profile switch keeps the selection and the add kind; only the list moves.
         ev:RegisterMessage(NS.MSG.PROFILE_CHANGED, function()
-            if panel and panel:IsShown() then Spells:RefreshRows() end
+            if panel and panel:IsShown() then Spells:RefreshList() else Spells.MarkDirty() end
         end)
         -- Slash-command mutations (`/kcd spells add/remove/...`) and the
         -- panel's own commitSoon both fire Ka0s_KickCD_ConfigChanged with
         -- section="spells". Subscribing here is what closes the bus
         -- contract — the slash layer no longer reaches across to call
         -- our RefreshRows directly (CR-7).
+        -- A write the page drew in place (`inPlace`, the enable check and the category) is not
+        -- answered with a rebuild: the row already shows it.
         ev:RegisterMessage(NS.MSG.CONFIG_CHANGED, function(_, payload)
-            if payload and payload.section == "spells"
-               and panel and panel:IsShown() then
-                Spells:RefreshRows()
-            end
+            if not (payload and payload.section == "spells" and not payload.inPlace) then return end
+            if panel and panel:IsShown() then Spells:RefreshList() else Spells.MarkDirty() end
         end)
 
-        -- The three game events: PANEL_EVENTS above.
+        -- The game events: PANEL_EVENTS above.
         NS.RegisterEventList(ev, PANEL_EVENTS)
     end
 end
@@ -1003,6 +1181,8 @@ function Spells.StandDown()
         if ev.UnregisterAllEvents   then ev:UnregisterAllEvents()   end
         if ev.UnregisterAllMessages then ev:UnregisterAllMessages() end
     end
+    -- A hidden page's kept tree cannot hear a write made while the addon is down (fix 4).
+    Spells.MarkDirty()
 end
 
 --- Re-arm them. The Cooldown Manager cache is not this page's any more: it and
@@ -1010,6 +1190,7 @@ end
 --- by core/LifecycleSetup.lua.
 function Spells.StandUp()
     Spells.RegisterPanelEvents()
+    Spells.MarkDirty()
 end
 
 Spells.ValidateSpellInput = SpellInput.Resolve
@@ -1021,11 +1202,12 @@ Spells.SortedKeys         = sortedKeys
 -- handed over once here at file end -- commitSoon is bound above by now -- and
 -- read by that file at call time.
 Spells.__rowDeps = {
-    writer       = writer,
-    commitSoon   = commitSoon,
-    getSpellName = getSpellName,
-    getSpellIcon = getSpellIcon,
-    categoryList = categoryList,
+    writer        = writer,
+    commitSoon    = commitSoon,
+    commitInPlace = commitInPlace,
+    getSpellName  = getSpellName,
+    getSpellIcon  = getSpellIcon,
+    categoryList  = categoryList,
 }
 
 -- The same hand-over for the chrome block's builders in settings/Spells_Header.lua

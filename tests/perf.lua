@@ -5,7 +5,9 @@
 -- DELIBERATELY OUTSIDE THE GREEN GATE. `lua tests/run.lua` does not invoke this and no commit
 -- depends on it. What it asserts is the DETERMINISTIC half — WoW API calls and bytes allocated per
 -- iteration — never wall-clock time, which varies with the machine and the CPU governor and would
--- turn this into a flake generator nobody reads.
+-- turn this into a flake generator nobody reads. The frame-budget checks at the bottom are the one
+-- exception (performance-§13): the kit judges their wall clock against the owner's budgets times its
+-- machine factor, and their deterministic figures against ceilings.
 --
 -- Timings are printed for orientation ONLY. Read them as ratios between scenarios inside one run,
 -- never as absolute numbers to compare across machines.
@@ -419,6 +421,519 @@ if #failures > 0 then
     for _, f in ipairs(failures) do print("  - " .. f) end
 end
 
+-- ── frame budgets (performance-§13, LibKa0s#149) ────────────────────────────────────────────
+--
+-- Every check below goes through the kit's tests/_kit/perf_budget.lua and prints one `budget:` line.
+-- Wall clock (`ms`, the largest iteration) is held to the owner's budgets times the kit's machine
+-- factor: first open 50 ms, a transition or repaint 16 ms, any other frame 16 ms. The deterministic
+-- figures are held strictly to BUDGET_CEIL: bytes allocated (gross, the collector stopped), client
+-- API calls, AceGUI widgets acquired, frames created, and per report the lines it wrote. The AceGUI
+-- is the kit's MOCK, so the ms is the Lua logic alone; the widget counts carry the in-client cost,
+-- and a count that grows is the regression this section exists to catch.
+--
+-- WHAT IS COVERED. KickCD has no window of its own: its HUD is the scenarios above. The library
+-- windows it configures: the debug console, the perf panel, the sim step panel and the skin picker
+-- (`/kcd skin`), first open and re-open each. The settings pages of its own building:
+--   * the Spells page (settings/Spells.lua, a host-built row list) at the default list and at 25
+--     rows: first draw, re-show (the OnHide release means every show rebuilds), an edit (the enable
+--     check, through its 50 ms commit and the CONFIG_CHANGED it fires), a SPELLS_CHANGED while shown
+--     and the add box's Spell/Item kind switch;
+--   * the Units page (settings/Grid.lua + Panel_Render.lua, a host renderer: band, rail, strips):
+--     first draw, re-show, every rail entry, every tab of each entry and the band's unit switch;
+--   * the General page (library-rendered schema, host renderer callback): first draw and every tab.
+-- The About page is the main panel. The report verbs that walk SavedVariables or the schema:
+-- `/kcd diagnostics`, `/kcd list`, `/kcd profile`, `/kcd spells list` and `/kcd debug spells`
+-- (the watched set with its cooldown reads). The mode starts: `/kcd unlock` (the preview) and
+-- every sim scenario's start. Not here: the Profiles page (AceDBOptions' rows, not mocked). Nothing
+-- in the addon is stepped, so there is no B:stepped check.
+--
+-- THE CEILINGS: measured 2026-12-20, one table per kit profile (the Retail Hunter and the Forever
+-- Rogue draw different lists and widgets, so one shared table would let either drift unseen), plus
+-- about 2% rounded up, a count at least one over (a byte ceiling never below 200, so a 0-byte re-show
+-- is not a hair trigger). A count that has to grow moves its row in the same commit, and the commit
+-- says why. The Spells page's 25-row edit and game-event rows are the audit's over-budget rows
+-- (01_AUDIT.md, KickCD fixes 1-3): they pass the kit's factor offline, and their ceilings fall with
+-- the fix.
+--
+-- MOVED BY THE FIXES (step 3 of PL-R-KickCD, 2026-12-20), each with its commit:
+--   * fix 1, an edit patched in place: spellsEditToggle and spellsEditToggle25 build no widget and
+--     no row (65 -> 0 and 239 -> 0 widgets on Retail). The 25-row game event and kind switch rows'
+--     BYTE ceilings rose about 0.6-0.9 MB with no widget, row or API change: the mock AceGUI's
+--     `__created` list (one entry per widget ever made) now crosses a table resize inside those
+--     checks instead of inside the toggle's, a cost of the harness's bookkeeping, not the page's.
+--     Every later fix moves that resize again, so a 25-row byte ceiling can move by up to 1 MB
+--     with its widget, row and API counts still; those counts are the figures that carry.
+--   * fix 2, the rows apart from the chrome: spellsListChange (new: a move through the bus, as a
+--     drop or `/kcd spells` sends it) rebuilds the rows under a band that stays (63 -> 54 widgets
+--     on Retail's default list), and spellsKindSwitch redraws the band alone (63 -> 9 widgets, 6
+--     -> 0 rows; 234 -> 9 widgets at 25 rows).
+--   * fix 3, the glyphs in place: spellsGameEvent and spellsGameEvent25 now run the page's 50 ms
+--     glyph refresh inside the check, and it builds nothing (65 -> 0 and 239 -> 0 widgets); what
+--     is left is the HUD's own SPELLS_CHANGED work. The other Spells rows' bytes moved by a few KB
+--     (one glyph record a row).
+--   * fix 4, a hide keeps the tree: spellsReshow and spellsReshow25 build nothing (65 -> 0 and 239
+--     -> 0 widgets, about 4 and 16 ms -> under 0.1 ms). spellsDirtyShow (new) is the show that
+--     still renders whole, after a list change made while the page was hidden. The 25-row list
+--     now grows with the CONFIG_CHANGED a real write sends, and one show draws it before the 25-row
+--     checks, so the HUD's 25 new icon frames are made there rather than in spellsEditToggle25
+--     (frames 194 -> 0).
+--   * fix 5, the open timer: each timed Spells refresh reads the clock (2 or 3 more API calls), and
+--     reportDiagnostics gained the timing section's line and, on its first run, the long-frame
+--     watch's one frame (made the first time logging goes on in a session).
+--   * IDLE (performance-§13, X-7 / X-8): the first-run skin picker waits for the idle queue, so the
+--     boot no longer builds its window in OnEnable's frame, and skinPickerFirstOpen is now the
+--     window's true first build (85 KB, 25 API calls, 0 frames -> about 359 KB, 360 calls, 19
+--     frames); with the descriptor's `skinPickerWarm = "idle"` its faces are already loaded (544 KB
+--     without the warm). The budget section runs the idle jobs first, as a session has by the time
+--     a player opens anything. A few small rows moved by tens of bytes.
+
+local BUDGET_CEIL = {
+    retail = {
+        debugConsoleFirstOpen           = { bytes = 150800, api = 92, widgets = 0, frames = 17 },
+        debugConsoleReopen              = { bytes = 1100, api = 4, widgets = 0, frames = 0 },
+        perfPanelFirstOpen              = { bytes = 168300, api = 110, widgets = 0, frames = 14 },
+        perfPanelReopen                 = { bytes = 8000, api = 4, widgets = 0, frames = 0 },
+        simPanelFirstOpen               = { bytes = 614200, api = 275, widgets = 0, frames = 46 },
+        simPanelReopen                  = { bytes = 31500, api = 4, widgets = 0, frames = 0 },
+        skinPickerFirstOpen             = { bytes = 365900, api = 368, widgets = 6, frames = 20 },
+        skinPickerReopen                = { bytes = 121300, api = 280, widgets = 6, frames = 0 },
+        aboutPageFirstOpen              = { bytes = 294700, api = 4, widgets = 30, frames = 0 },
+        generalPageFirstOpen            = { bytes = 328900, api = 9, widgets = 23, frames = 7 },
+        generalTabSimulator             = { bytes = 67800, api = 2, widgets = 4, frames = 0 },
+        generalTabWindow                = { bytes = 124600, api = 10, widgets = 8, frames = 0 },
+        generalTabAppearance            = { bytes = 510500, api = 2, widgets = 49, frames = 0 },
+        generalTabMastercontrols        = { bytes = 229400, api = 2, widgets = 21, frames = 0 },
+        unitsPageFirstOpen              = { bytes = 449300, api = 13, widgets = 31, frames = 11 },
+        unitsPageReshow                 = { bytes = 800, api = 2, widgets = 0, frames = 0 },
+        unitsIconsTabAppearance         = { bytes = 511800, api = 6, widgets = 35, frames = 0 },
+        unitsIconsTabAnnotations        = { bytes = 461200, api = 6, widgets = 44, frames = 0 },
+        unitsIconsTabReadyglow          = { bytes = 643800, api = 2, widgets = 63, frames = 0 },
+        unitsIconsTabSizeandlayout      = { bytes = 486700, api = 2, widgets = 29, frames = 0 },
+        unitsCastbarTabSizeandposition  = { bytes = 377000, api = 2, widgets = 34, frames = 0 },
+        unitsCastbarTabText             = { bytes = 540600, api = 6, widgets = 50, frames = 0 },
+        unitsCastbarTabInterruptible    = { bytes = 572400, api = 8, widgets = 56, frames = 0 },
+        unitsCastbarTabNoninterruptible = { bytes = 656000, api = 8, widgets = 56, frames = 0 },
+        unitsCastbarTabGeneral          = { bytes = 173200, api = 2, widgets = 13, frames = 0 },
+        unitsLabelTabPlacement          = { bytes = 293200, api = 2, widgets = 27, frames = 0 },
+        unitsLabelTabFont               = { bytes = 579500, api = 6, widgets = 22, frames = 0 },
+        unitsLabelTabGeneral            = { bytes = 97700, api = 2, widgets = 7, frames = 0 },
+        unitsRailCastbar                = { bytes = 508100, api = 3, widgets = 13, frames = 0 },
+        unitsRailLabel                  = { bytes = 98800, api = 3, widgets = 7, frames = 0 },
+        unitsRailIcons                  = { bytes = 320800, api = 3, widgets = 29, frames = 0 },
+        unitsBandSwitch                 = { bytes = 97100, api = 2, widgets = 6, frames = 0 },
+        spellsFirstOpen                 = { bytes = 1079100, api = 129, widgets = 67, frames = 17, rows = 7 },
+        spellsReshow                    = { bytes = 800, api = 2, widgets = 0, frames = 0, rows = 0 },
+        spellsEditToggle                = { bytes = 99900, api = 579, widgets = 0, frames = 0, rows = 0 },
+        spellsGameEvent                 = { bytes = 90400, api = 528, widgets = 0, frames = 0, rows = 0 },
+        spellsListChange                = { bytes = 867800, api = 571, widgets = 56, frames = 0, rows = 7 },
+        spellsDirtyShow                 = { bytes = 897900, api = 49, widgets = 65, frames = 0, rows = 7 },
+        spellsDirtyShow25               = { bytes = 3332100, api = 146, widgets = 239, frames = 0, rows = 26 },
+        spellsKindSwitch                = { bytes = 126500, api = 17, widgets = 10, frames = 0, rows = 0 },
+        spellsReshow25                  = { bytes = 800, api = 2, widgets = 0, frames = 0, rows = 0 },
+        spellsEditToggle25              = { bytes = 280700, api = 1789, widgets = 0, frames = 0, rows = 0 },
+        spellsGameEvent25               = { bytes = 277200, api = 1794, widgets = 0, frames = 0, rows = 0 },
+        spellsListChange25              = { bytes = 3495900, api = 1914, widgets = 230, frames = 0, rows = 26 },
+        spellsKindSwitch25              = { bytes = 123600, api = 17, widgets = 10, frames = 0, rows = 0 },
+        reportDiagnostics               = { bytes = 212900, api = 129, widgets = 0, frames = 2, lines = 85 },
+        reportList                      = { bytes = 238600, api = 0, widgets = 0, frames = 0, lines = 353 },
+        reportProfile                   = { bytes = 1900, api = 0, widgets = 0, frames = 0, lines = 4 },
+        reportSpellsList                = { bytes = 8900, api = 21, widgets = 0, frames = 0, lines = 9 },
+        reportDebugSpells               = { bytes = 9700, api = 21, widgets = 0, frames = 0, lines = 9 },
+        unlockStart                     = { bytes = 34500, api = 255, widgets = 0, frames = 0 },
+        simStartPull                    = { bytes = 265600, api = 822, widgets = 0, frames = 3 },
+        simStartBoss                    = { bytes = 279300, api = 830, widgets = 0, frames = 3 },
+        simStartMiss                    = { bytes = 227900, api = 793, widgets = 0, frames = 0 },
+        simStartLeave                   = { bytes = 203300, api = 769, widgets = 0, frames = 0 },
+        simStartItem                    = { bytes = 215400, api = 784, widgets = 0, frames = 0 },
+    },
+    forever = {
+        debugConsoleFirstOpen           = { bytes = 146100, api = 94, widgets = 0, frames = 17 },
+        debugConsoleReopen              = { bytes = 1100, api = 4, widgets = 0, frames = 0 },
+        perfPanelFirstOpen              = { bytes = 161000, api = 112, widgets = 0, frames = 14 },
+        perfPanelReopen                 = { bytes = 8000, api = 4, widgets = 0, frames = 0 },
+        simPanelFirstOpen               = { bytes = 591600, api = 293, widgets = 0, frames = 46 },
+        simPanelReopen                  = { bytes = 31500, api = 4, widgets = 0, frames = 0 },
+        skinPickerFirstOpen             = { bytes = 354300, api = 383, widgets = 6, frames = 20 },
+        skinPickerReopen                = { bytes = 119700, api = 293, widgets = 6, frames = 0 },
+        aboutPageFirstOpen              = { bytes = 294700, api = 4, widgets = 30, frames = 0 },
+        generalPageFirstOpen            = { bytes = 328900, api = 9, widgets = 23, frames = 7 },
+        generalTabSimulator             = { bytes = 67800, api = 2, widgets = 4, frames = 0 },
+        generalTabWindow                = { bytes = 124600, api = 10, widgets = 8, frames = 0 },
+        generalTabAppearance            = { bytes = 510500, api = 2, widgets = 49, frames = 0 },
+        generalTabMastercontrols        = { bytes = 229400, api = 2, widgets = 21, frames = 0 },
+        unitsPageFirstOpen              = { bytes = 449300, api = 13, widgets = 31, frames = 11 },
+        unitsPageReshow                 = { bytes = 800, api = 2, widgets = 0, frames = 0 },
+        unitsIconsTabAppearance         = { bytes = 511800, api = 6, widgets = 35, frames = 0 },
+        unitsIconsTabAnnotations        = { bytes = 461200, api = 6, widgets = 44, frames = 0 },
+        unitsIconsTabReadyglow          = { bytes = 643800, api = 2, widgets = 63, frames = 0 },
+        unitsIconsTabSizeandlayout      = { bytes = 486700, api = 2, widgets = 29, frames = 0 },
+        unitsCastbarTabSizeandposition  = { bytes = 377000, api = 2, widgets = 34, frames = 0 },
+        unitsCastbarTabText             = { bytes = 540600, api = 6, widgets = 50, frames = 0 },
+        unitsCastbarTabInterruptible    = { bytes = 572400, api = 8, widgets = 56, frames = 0 },
+        unitsCastbarTabNoninterruptible = { bytes = 656000, api = 8, widgets = 56, frames = 0 },
+        unitsCastbarTabGeneral          = { bytes = 173200, api = 2, widgets = 13, frames = 0 },
+        unitsLabelTabPlacement          = { bytes = 293200, api = 2, widgets = 27, frames = 0 },
+        unitsLabelTabFont               = { bytes = 579500, api = 6, widgets = 22, frames = 0 },
+        unitsLabelTabGeneral            = { bytes = 97700, api = 2, widgets = 7, frames = 0 },
+        unitsRailCastbar                = { bytes = 508100, api = 3, widgets = 13, frames = 0 },
+        unitsRailLabel                  = { bytes = 98800, api = 3, widgets = 7, frames = 0 },
+        unitsRailIcons                  = { bytes = 320800, api = 3, widgets = 29, frames = 0 },
+        unitsBandSwitch                 = { bytes = 97100, api = 2, widgets = 6, frames = 0 },
+        spellsFirstOpen                 = { bytes = 917600, api = 114, widgets = 58, frames = 15, rows = 6 },
+        spellsReshow                    = { bytes = 800, api = 2, widgets = 0, frames = 0, rows = 0 },
+        spellsEditToggle                = { bytes = 69800, api = 428, widgets = 0, frames = 0, rows = 0 },
+        spellsGameEvent                 = { bytes = 67700, api = 429, widgets = 0, frames = 0, rows = 0 },
+        spellsListChange                = { bytes = 712800, api = 468, widgets = 46, frames = 0, rows = 6 },
+        spellsDirtyShow                 = { bytes = 757800, api = 62, widgets = 56, frames = 0, rows = 6 },
+        spellsDirtyShow25               = { bytes = 3327100, api = 266, widgets = 239, frames = 0, rows = 26 },
+        spellsKindSwitch                = { bytes = 112100, api = 13, widgets = 10, frames = 0, rows = 0 },
+        spellsReshow25                  = { bytes = 800, api = 2, widgets = 0, frames = 0, rows = 0 },
+        spellsEditToggle25              = { bytes = 108600, api = 851, widgets = 0, frames = 0, rows = 0 },
+        spellsGameEvent25               = { bytes = 114500, api = 980, widgets = 0, frames = 0, rows = 0 },
+        spellsListChange25              = { bytes = 3333200, api = 1100, widgets = 230, frames = 0, rows = 26 },
+        spellsKindSwitch25              = { bytes = 109200, api = 13, widgets = 10, frames = 0, rows = 0 },
+        reportDiagnostics               = { bytes = 161700, api = 126, widgets = 0, frames = 2, lines = 81 },
+        reportList                      = { bytes = 238600, api = 0, widgets = 0, frames = 0, lines = 353 },
+        reportProfile                   = { bytes = 1900, api = 0, widgets = 0, frames = 0, lines = 4 },
+        reportSpellsList                = { bytes = 8200, api = 19, widgets = 0, frames = 0, lines = 8 },
+        reportDebugSpells               = { bytes = 6700, api = 15, widgets = 0, frames = 0, lines = 6 },
+        unlockStart                     = { bytes = 32900, api = 269, widgets = 0, frames = 0 },
+        simStartPull                    = { bytes = 277200, api = 771, widgets = 0, frames = 13 },
+        simStartBoss                    = { bytes = 238300, api = 751, widgets = 0, frames = 2 },
+        simStartMiss                    = { bytes = 208200, api = 730, widgets = 0, frames = 0 },
+        simStartLeave                   = { bytes = 183600, api = 705, widgets = 0, frames = 0 },
+        simStartItem                    = { bytes = 195700, api = 721, widgets = 0, frames = 0 },
+    },
+}
+
+local PB = dofile(root .. "/tests/_kit/perf_budget.lua")
+local budgetOver
+do
+    local AceGUI = mocks.LibStub("AceGUI-3.0", true)
+    local H = NS.Settings.Helpers
+    local SpellsPanel = NS.Settings.SpellsPanel
+
+    -- Chat lines, for the verbs that print to chat, and to keep every verb quiet.
+    local chatLines = 0
+    local cf = mocks.DEFAULT_CHAT_FRAME
+    local savedAdd = rawget(cf, "AddMessage")
+    cf.AddMessage = function() chatLines = chatLines + 1 end
+    -- Report lines: every line a `D:Report` body writes, counted on the way.
+    local reportLines = 0
+    do
+        local D = NS.DebugLog
+        local real = D.Report
+        D.Report = function(self, cat, title, fn, ...)
+            return real(self, cat, title, function(out, ...)
+                return fn(function(line, ...) reportLines = reportLines + 1; return out(line, ...) end, ...)
+            end, ...)
+        end
+    end
+
+    -- Client API calls only: a Lua builtin the world publishes (the Forever profile's secret-aware
+    -- `type`) is set aside while the counter wraps, so it is not counted as a client call.
+    local api
+    do
+        local builtins = {}
+        for k, v in pairs(mocks) do
+            if type(k) == "string" and type(v) == "function" and rawget(_G, k) ~= nil then builtins[k] = v end
+        end
+        for k in pairs(builtins) do mocks[k] = nil end
+        api = PB.countCalls(mocks)
+        for k, v in pairs(builtins) do mocks[k] = v end
+    end
+    local B = PB.new{ counters = {
+        api     = api.count,
+        widgets = function() return #AceGUI.__created end,
+        frames  = function() return #mocks.__frames end,
+    } }
+    local function spec(name, t)
+        t = t or {}
+        t.ceilings = assert(BUDGET_CEIL[CLIENT][name], "no ceiling for budget check " .. name)
+        return t
+    end
+    local function slash(line) NS:OnSlashCommand(line) end
+    local function nextFrame() mocks.__fireTimers() end
+
+    -- THE IDLE MOMENT HAS PASSED (performance-§13). In a session the idle queue's jobs run a few
+    -- seconds after the world entry, long before a player opens anything: the font preload and the
+    -- skin picker's face warm (settings/OptionsSetup.lua's `fontPreload` / `skinPickerWarm`), run
+    -- here to the end so no check pays for them or finds their steps in its own frames. The
+    -- first-run picker's job (core/KickCD.lua) is forgotten unrun: the picker window is then built
+    -- by skinPickerFirstOpen below, the first `/kcd skin` on a profile that has seen it.
+    do
+        local Stepper = mocks.LibStub("LibKa0s-Stepper-1.0", true)
+        if Stepper and Stepper.RunIdle then
+            Stepper.RunIdle("LibKa0s-Options.fonts")
+            Stepper.RunIdle("LibKa0s-Options.skinPicker")
+            for _ = 1, 200 do
+                if #mocks.__timers() == 0 then break end
+                nextFrame()
+            end
+            Stepper.__resetIdle()
+        end
+    end
+
+    -- ── the library windows this addon configures ──
+    B:open("debugConsoleFirstOpen", function() NS.DebugLog:Show() end, spec("debugConsoleFirstOpen"))
+    NS.DebugLog:Hide()
+    B:frame("debugConsoleReopen", function() NS.DebugLog:Show() end,
+        spec("debugConsoleReopen", { iters = 10, setup = function() NS.DebugLog:Hide() end }))
+    NS.DebugLog:Hide()
+
+    B:open("perfPanelFirstOpen", function() NS.Perf.ShowPanel() end, spec("perfPanelFirstOpen"))
+    NS.Perf.HidePanel()
+    B:frame("perfPanelReopen", function() NS.Perf.ShowPanel() end,
+        spec("perfPanelReopen", { iters = 10, setup = function() NS.Perf.HidePanel() end }))
+    NS.Perf.HidePanel()
+
+    B:open("simPanelFirstOpen", function() NS.Sim:ShowPanel() end, spec("simPanelFirstOpen"))
+    NS.Sim:HidePanel()
+    B:frame("simPanelReopen", function() NS.Sim:ShowPanel() end,
+        spec("simPanelReopen", { iters = 10, setup = function() NS.Sim:HidePanel() end }))
+    NS.Sim:HidePanel()
+
+    B:open("skinPickerFirstOpen", function() NS.RunSkinVerb() end, spec("skinPickerFirstOpen"))
+    NS.HideSkinPicker()
+    B:frame("skinPickerReopen", function() NS.RunSkinVerb() end,
+        spec("skinPickerReopen", { iters = 10, setup = function() NS.HideSkinPicker() end }))
+    NS.HideSkinPicker()
+
+    -- ── the settings pages ──
+    -- The mock's Show and Hide run OnShow and OnHide on a real transition, as the client's do. The
+    -- Settings frame stays up, so a hide is a tab-away, not a full close.
+    local function show(panel) panel:Show() end
+    local function hide(panel) panel:Hide() end
+    local function pageCtx(pageKey)
+        for _, c in ipairs(H.__panels()) do
+            if c.pageKey == pageKey then return c end
+        end
+    end
+    local function tabButtons(ctx)
+        local out = {}
+        for _, f in ipairs(ctx.__tabKids or {}) do
+            if f:GetObjectType() == "Button" then out[#out + 1] = f end
+        end
+        return out
+    end
+    -- Each tab of the strip from tab 1, and tab 1 from tab 2; ends on tab 1. A check is named by the
+    -- tab's key, read off the ctx after a click on it.
+    local function eachTab(prefix, ctx)
+        local n = #tabButtons(ctx)
+        local function click(i) return function() tabButtons(ctx)[i]:_run("OnClick") end end
+        local keys = {}
+        for i = 1, n do
+            click(i)()
+            keys[i] = prefix .. tostring(ctx.activeTab):gsub("%W", "")
+        end
+        click(1)()
+        for i = 2, n do
+            B:transition(keys[i], click(i), spec(keys[i], { iters = 10, setup = click(1) }))
+        end
+        if n >= 2 then
+            B:transition(keys[1], click(1), spec(keys[1], { iters = 10, setup = click(2) }))
+            click(1)()
+        end
+    end
+
+    if mocks.SettingsPanel then mocks.SettingsPanel:Show() end
+    for _, c in ipairs(H.__panels()) do c.panel:Hide() end
+    local mainPanel
+    for _, c in ipairs(H.__panels()) do
+        if c.pageKey == nil then mainPanel = c.panel; break end
+    end
+    if mainPanel then
+        B:open("aboutPageFirstOpen", function() show(mainPanel) end, spec("aboutPageFirstOpen"))
+        hide(mainPanel)
+    end
+
+    local general = pageCtx("general").panel
+    B:open("generalPageFirstOpen", function() show(general) end, spec("generalPageFirstOpen"))
+    eachTab("generalTab", pageCtx("general"))
+    hide(general)
+
+    -- The Units page: the Unit band, the rail (Icons, Cast bar, Text label) and each entry's strip.
+    local units = pageCtx("grid").panel
+    B:open("unitsPageFirstOpen", function() show(units) end, spec("unitsPageFirstOpen"))
+    hide(units)
+    B:repaint("unitsPageReshow", function() show(units) end,
+        spec("unitsPageReshow", { iters = 10, setup = function() hide(units) end }))
+    do
+        local ctx = pageCtx("grid")
+        local function rail(i) return function() ctx.__railKids[i]:_run("OnClick") end end
+        local railNames = { "unitsRailIcons", "unitsRailCastbar", "unitsRailLabel" }
+        for i = 1, #ctx.__railKids do
+            rail(i)()
+            eachTab("units" .. tostring(ctx.activeSection):gsub("^%l", string.upper) .. "Tab", ctx)
+        end
+        for i = 2, #ctx.__railKids do
+            B:transition(railNames[i], rail(i), spec(railNames[i], { iters = 10, setup = rail(1) }))
+        end
+        B:transition(railNames[1], rail(1), spec(railNames[1], { iters = 10, setup = rail(2) }))
+        -- The band's unit switch: the shared selection moved, every shown page redrawn.
+        local function viewUnit(u) return function()
+            H.SetViewedUnit(u)
+            H.RefreshAllPanels()
+        end end
+        B:transition("unitsBandSwitch", viewUnit("focus"),
+            spec("unitsBandSwitch", { iters = 10, setup = viewUnit("target") }))
+        viewUnit("target")()
+    end
+    hide(units)
+
+    -- The Spells page, at the player's default list and at 25 rows.
+    local spells = pageCtx("spells").panel
+    local function spellsRows()
+        local class, specID = SpellsPanel:GetSelection()
+        local list = NS.Database:GetSpellList(class, specID)
+        return list and #list or 0
+    end
+    -- Rows built: every Spells.BuildRow call (settings/Spells_Rows.lua), read at call time by the page.
+    local rowsBuilt = 0
+    do
+        local real = SpellsPanel.BuildRow
+        SpellsPanel.BuildRow = function(...) rowsBuilt = rowsBuilt + 1; return real(...) end
+    end
+    -- The last enable check the page built: a toggle of it is the edit a player makes most.
+    local function lastCheck()
+        for i = #AceGUI.__created, 1, -1 do
+            local w = AceGUI.__created[i]
+            if w.type == "CheckBox" and not w.__released then return w end
+        end
+    end
+    local function spellsSet(suffix)
+        local rows = { rows = function() return rowsBuilt end }
+        if suffix == "" then
+            B:open("spellsFirstOpen", function() show(spells) end, spec("spellsFirstOpen", { counters = rows }))
+            hide(spells)
+        end
+        -- A re-show with nothing changed meanwhile: the kept tree (fix 4).
+        B:repaint("spellsReshow" .. suffix, function() show(spells) end,
+            spec("spellsReshow" .. suffix, { iters = 10, counters = rows, setup = function() hide(spells) end }))
+        -- A show after a list change made while the page was hidden (a move through the bus, as
+        -- `/kcd spells` sends it): the page is dirty and the library renders it whole.
+        B:transition("spellsDirtyShow" .. suffix, function() show(spells) end,
+            spec("spellsDirtyShow" .. suffix, { iters = 10, counters = rows, setup = function()
+                hide(spells)
+                local class, specID = SpellsPanel:GetSelection()
+                NS.Database:MoveSpell(class, specID, 1, 2)
+                H.FireConfigChanged("spells")
+            end }))
+        -- The enable toggle: the write, the 50 ms commit, CONFIG_CHANGED and everything it reaches.
+        local on = false
+        B:transition("spellsEditToggle" .. suffix, function()
+            on = not on
+            lastCheck():__fire("OnValueChanged", on)
+            nextFrame()
+        end, spec("spellsEditToggle" .. suffix, { iters = 10, counters = rows }))
+        lastCheck():__fire("OnValueChanged", true); nextFrame()
+        -- A SPELLS_CHANGED while the page is shown, with the page's 50 ms glyph refresh it arms
+        -- (fix 3) run inside the check, so the work it deferred is counted.
+        B:frame("spellsGameEvent" .. suffix, function()
+            mocks.__fireEvent("SPELLS_CHANGED")
+            nextFrame()
+        end, spec("spellsGameEvent" .. suffix, { iters = 10, counters = rows }))
+        -- A list change through the bus: a move, as a drop or `/kcd spells` sends it (the write,
+        -- CONFIG_CHANGED "spells" and everything it reaches, the HUD's re-read included).
+        B:transition("spellsListChange" .. suffix, function()
+            local class, specID = SpellsPanel:GetSelection()
+            NS.Database:MoveSpell(class, specID, 1, 2)
+            H.FireConfigChanged("spells")
+        end, spec("spellsListChange" .. suffix, { iters = 10, counters = rows }))
+        -- The add box's kind switch, Spell to Item and back.
+        local deps = SpellsPanel.__headerDeps
+        local kind = "spell"
+        B:transition("spellsKindSwitch" .. suffix, function()
+            kind = (kind == "spell") and "item" or "spell"
+            deps.setAddKind(kind)
+            SpellsPanel:RefreshBand()   -- what the Type dropdown's OnValueChanged calls
+        end, spec("spellsKindSwitch" .. suffix, { iters = 10, counters = rows }))
+        deps.setAddKind("spell"); SpellsPanel:RefreshBand()
+        hide(spells)
+    end
+    -- The first open seeds the selection to the player (freshOpen); the panel is shown to measure.
+    spellsSet("")
+    local defaultRows = spellsRows()
+    do
+        local class, specID = SpellsPanel:GetSelection()
+        local id = 900000
+        while spellsRows() < 25 do
+            id = id + 1
+            NS.Database:AddSpell(class, specID, id)
+        end
+        -- As a write announces itself; the hidden page is now dirty, and one show renders it at 25
+        -- rows (the row frames' pool growing with it) before the 25-row checks measure.
+        H.FireConfigChanged("spells")
+        nextFrame()
+        show(spells); hide(spells)
+    end
+    spellsSet("25")
+    do
+        local class, specID = SpellsPanel:GetSelection()
+        local list = NS.Database:GetSpellList(class, specID)
+        for i = #list, defaultRows + 1, -1 do table.remove(list, i) end
+        -- The HUD back on the default list, as a write's CONFIG_CHANGED puts it.
+        H.FireConfigChanged("spells")
+        nextFrame()
+    end
+
+    -- ── report verbs ──
+    -- Each into an emptied console, so every iteration is the same report. `lines` is what it wrote.
+    local function lines() return reportLines + chatLines end
+    local function reportCheck(name, line)
+        B:frame(name, function() slash(line) end, spec(name, { iters = 10,
+            setup = function() NS.DebugLog:Clear() end, counters = { lines = lines } }))
+        NS.DebugLog:Hide()
+    end
+    -- The diagnostics report writes through the console directly (D:RunDiagnostics answers its lines).
+    local diagLines = 0
+    B:frame("reportDiagnostics", function()
+        diagLines = diagLines + (NS.DebugLog:RunDiagnostics() or 0)
+    end, spec("reportDiagnostics", { iters = 10, setup = function() NS.DebugLog:Clear() end,
+        counters = { lines = function() return diagLines end } }))
+    NS.DebugLog:Hide()
+    -- The report turns logging on (diagnosticsEnablesLogging); the checks after it run with it off.
+    NS.DebugLog:SetEnabled(false)
+    reportCheck("reportList", "list")
+    reportCheck("reportProfile", "profile")
+    do
+        local class, specID = SpellsPanel:GetSelection()
+        reportCheck("reportSpellsList", ("spells list %s %s"):format(class, tostring(specID)))
+    end
+    reportCheck("reportDebugSpells", "debug spells")
+
+    -- ── mode starts (performance-§13: test and sim starts are transitions) ──
+    -- The preview: `/kcd unlock` draws the drag strips and the sample icons.
+    B:transition("unlockStart", function() slash("unlock") end, spec("unlockStart", {
+        iters = 10, setup = function() slash("lock") end }))
+    slash("lock")
+    -- Each sim scenario's start: the timeline built, the stored spells resolved, the panel up.
+    -- This runner's world has no C_DurationUtil, and the simulator refuses a client that cannot build
+    -- a duration, so the sim suites' own fake (tests/sim_support.lua's newDuration) stands in. The
+    -- `item` scenario steps the list's first item row, so a Healthstone row is added for the starts
+    -- and taken out after.
+    local SimSupport = dofile(root .. "/tests/sim_support.lua")
+    local savedDurations = mocks.C_DurationUtil
+    mocks.C_DurationUtil = { CreateDuration = function() return SimSupport.newDuration(mocks) end }
+    local class, specID = SpellsPanel:GetSelection()
+    local itemKey = NS.Items.Key(5512)
+    NS.Database:AddSpell(class, specID, itemKey)
+    for _, name in ipairs(NS.SimHost.SCENARIOS.names) do
+        local check = "simStart" .. name:gsub("^%l", string.upper)
+        B:transition(check, function() slash("sim start " .. name) end, spec(check, {
+            iters = 10, setup = function() slash("sim stop"); NS.Sim:HidePanel() end }))
+        -- A refused start would measure a chat line: the check is only evidence if the session ran.
+        assert(NS.Sim:IsActive(), "sim start " .. name .. " did not start a session")
+        slash("sim stop"); NS.Sim:HidePanel()
+    end
+    NS.Database:RemoveSpell(class, specID, itemKey)
+    mocks.C_DurationUtil = savedDurations
+
+    cf.AddMessage = savedAdd
+    api.restore()
+    budgetOver = B:finish(true)
+end
+
 -- ── record ──────────────────────────────────────────────────────────────────────────────────
 
 if opts.out then
@@ -468,4 +983,4 @@ if opts.out then
     print("wrote " .. opts.out)
 end
 
-os.exit(#failures == 0 and 0 or 1)
+os.exit((#failures == 0 and budgetOver == 0) and 0 or 1)

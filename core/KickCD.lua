@@ -89,6 +89,23 @@ function NS:OnInitialize()
     self:RegisterChatCommand("kcd",    "OnSlashCommand")
 end
 
+-- THE FIRST-RUN SKIN PICKER WAITS FOR IDLE (performance-§13, *Never stacked on the login,
+-- world-entry or regen frame*; the 2026-12-19 perf run's S-2). OnEnable runs in PLAYER_LOGIN's
+-- frame, which every addon's own setup already fills, and the picker builds a window and unlocks the
+-- HUD as its preview: no player action asked for it. LibKa0s-Stepper-1.0's idle queue runs it
+-- IDLE_DELAY (5) seconds after PLAYER_ENTERING_WORLD, out of combat, once a session; the job asks
+-- NS.MaybeShowSkinPicker(true) then, which re-reads the profile and the stand-down, and only ever
+-- shows: on a seen profile it leaves a picker the player opened since alone. A profile event
+-- (core/Database.lua) is the player's own act and still asks at once, and so does `/kcd skin`.
+-- Without the library the picker is asked in OnEnable's frame, as before.
+NS.FIRST_RUN_IDLE_KEY = "KickCD.firstRunPicker"
+local function queueFirstRunPicker()
+    if not NS.MaybeShowSkinPicker then return end
+    local Stepper = LibStub and LibStub("LibKa0s-Stepper-1.0", true)
+    if not (Stepper and Stepper.WhenIdle) then return NS.MaybeShowSkinPicker() end
+    Stepper.WhenIdle(NS.FIRST_RUN_IDLE_KEY, function() NS.MaybeShowSkinPicker(true) end)
+end
+
 function NS:OnEnable()
     -- Modules register themselves via NewModule(...) and AceAddon
     -- auto-enables them.
@@ -124,10 +141,11 @@ function NS:OnEnable()
     if NS.RefreshEnabledHold then NS.RefreshEnabledHold() end
 
     -- The first-run skin picker (core/SkinSetup.lua), once per session, on a profile that has not
-    -- closed it (owner ruling O3). After the panel is registered, so its gear has the General page
-    -- to open, and after the hold above, so a disabled addon brings up no window; the stored skin
-    -- was applied in OnInitialize. In combat it holds for PLAYER_REGEN_ENABLED.
-    if NS.MaybeShowSkinPicker then NS.MaybeShowSkinPicker() end
+    -- closed it (owner ruling O3), queued for the idle moment (queueFirstRunPicker, above). After the
+    -- panel is registered, so its gear has the General page to open; the job reads the hold when it
+    -- runs, so a disabled addon brings up no window; the stored skin was applied in OnInitialize. In
+    -- combat it holds to the frame after PLAYER_REGEN_ENABLED.
+    queueFirstRunPicker()
 end
 
 -- ---------------------------------------------------------------------------

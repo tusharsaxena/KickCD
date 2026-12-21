@@ -435,6 +435,11 @@ local RESIDUE = {
     {"settings/Spells.lua", "Editing %s/%s \226\137\160 player %s/%s; skipping cooldown-manager gate.", "DIAGNOSTIC"},
     {"settings/Spells.lua", "Editing %s/%s \226\137\160 player %s/%s; skipping known-spell gate.", "DIAGNOSTIC"},
     {"settings/Spells.lua", "AceGUI not loaded", "NOT YET ROUTED"},
+    -- The open timer's labels (NS.TimeOpen): the [TIMING] line in the debug console and the
+    -- diagnostics report's timing section, both English like every console line.
+    {"settings/Spells.lua", "Spells page", "DIAGNOSTIC"},
+    {"settings/Spells.lua", "Spells band", "DIAGNOSTIC"},
+    {"settings/Spells.lua", "Spells rows", "DIAGNOSTIC"},
     -- The Cooldown Manager diagnostic and refusal moved to core/SpellInput.lua
     -- (KICKCD-R-05), out of this scan's settings/ surface with the rest of the
     -- `/kcd` command output.
