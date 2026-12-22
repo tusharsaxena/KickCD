@@ -1708,12 +1708,13 @@ Total.
 - kit reach: a rebuild hands the previous header widgets back through AceGUI:Release
 - the Add type tooltip names `/kcd sim start item`, the scenario that shows an item (TS-7)
 
-### test_settings_spells_grid.lua (7)
+### test_settings_spells_grid.lua (8)
 
 - the list renders through H.RenderGrid into the page's scroll, as one holder item with no gap
 - the holder is the scroll's one child, exactly as tall as the pooled rows
 - the pool binds one row per entry, in list order, a ROW_HEIGHT stride apart
 - a list change rebinds the rows in place, building only what the list grew by (#161)
+- a rebound row shows its new entry exactly as a freshly built row would (#161)
 - a full render lays the same pool under the new holder and builds the rows' widgets afresh
 - with no ReorderPool the rows still draw, one group per entry
 - an empty list renders the guidance label as the grid's one item
@@ -2588,7 +2589,7 @@ Total.
 | test_settings_log.lua | 20 |
 | test_settings_spells.lua | 4 |
 | test_settings_spells_editor.lua | 43 |
-| test_settings_spells_grid.lua | 7 |
+| test_settings_spells_grid.lua | 8 |
 | test_spells_page_perf.lua | 28 |
 | test_spell_registry.lua | 30 |
 | test_refuse_in_combat.lua | 6 |
@@ -2637,4 +2638,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2115** |
+| **Total** | **2116** |
