@@ -125,6 +125,23 @@ test("a list change rebinds the rows in place, building only what the list grew 
     assertTrue(built > 0 and built <= 9, "one row's widgets and no more; got " .. built)
 end)
 
+test("a full render lays the same pool under the new holder and builds the rows' widgets afresh", function()
+    -- red under: a new ReorderPool each render (a row frame, a handle and a box a row, every time),
+    -- or a kept row group that would carry the previous skin's paint
+    local inst, p = editorInstance()
+    p:RefreshRows()
+    local rl = p.Reorder()
+    local built = rl:Stats().built
+    local groupsBefore = p.LiveRows()
+    p:RefreshRows()
+    assertTrue(p.Reorder() == rl, "the same pool")
+    assertEqual(rl:Stats().built, built, "no row frame made")
+    local groups = p.LiveRows()
+    assertEqual(#groups, #activeList(inst), "every row drawn")
+    assertTrue(groups[1] ~= groupsBefore[1], "with widgets built for this render")
+    assertTrue(groupsBefore[1].__released, "and the last render's given back")
+end)
+
 test("with no ReorderPool the rows still draw, one group per entry", function()
     -- red under: a page that draws nothing when the library's pool is missing (an older Widgets)
     local inst, p = editorInstance()
