@@ -95,6 +95,46 @@ function NS.RegisterEventList(target, list)
     end
 end
 
+-- THE ICON CROP SEAM (IR-R-KickCD; LibKa0s Core 22.3.1 CoreIcon 1 and Widgets 35, the owner's R10
+-- and R11 of 2026-12-21; skinning-§11, anti-pattern #140). Game icon art -- a spell or item icon by
+-- fileID or an Interface\Icons\ path -- is cropped by the library's ICON_CROP (0.08) through these
+-- four names and never through a constant typed here or at a call site. Defined ABOVE the branch so
+-- both arms publish them (tests/test_surface_parity.lua compares the whole namespace). The library
+-- is read at CALL time for Widgets, which loads after Core. With no Core, or a Core older than
+-- v1.138.0, the fallback is the documented one: feature-detect and crop 0.08 (LibKa0s
+-- docs/api/README.md, "Icon art: the rule").
+--
+--   NS.ICON_CROP          the crop, 0.08.
+--   NS.CropIcon(tex, z)   SetTexCoord inset z a side (ICON_CROP by default).
+--   NS.IconFloor(z)       a player's zoom floored at ICON_CROP at draw time; nothing saved moves.
+--   NS.IconText(icon, n)  inline |T markup cropped exactly 8..92 of 100 (W.IconText).
+local hasIconApi = lib and type(lib.ICON_CROP) == "number" and type(lib.CropIcon) == "function"
+    and type(lib.IconFloor) == "function"
+NS.ICON_CROP = hasIconApi and lib.ICON_CROP or 0.08
+
+function NS.IconFloor(z)
+    if hasIconApi then return lib.IconFloor(z) end
+    if type(z) ~= "number" or z ~= z then return NS.ICON_CROP end
+    return math.max(z, NS.ICON_CROP)
+end
+
+function NS.CropIcon(tex, z)
+    if hasIconApi then return lib.CropIcon(tex, z) end
+    if type(tex) ~= "table" or type(tex.SetTexCoord) ~= "function" then return false end
+    z = type(z) == "number" and z or NS.ICON_CROP
+    tex:SetTexCoord(z, 1 - z, z, 1 - z)
+    return true
+end
+
+function NS.IconText(icon, size)
+    local W = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
+    if W and type(W.IconText) == "function" then return W.IconText(icon, size) end
+    if icon == nil then return "" end
+    size = tonumber(size) or 0
+    local lo = math.floor(NS.ICON_CROP * 100 + 0.5)
+    return ("|T%s:%d:%d:0:0:100:100:%d:%d:%d:%d|t"):format(tostring(icon), size, size, lo, 100 - lo, lo, 100 - lo)
+end
+
 if not lib then
     -- A missing vendored lib must degrade, not error at load. Silence is not an
     -- option the way it is for a diagnostics harness: ~20 call sites across

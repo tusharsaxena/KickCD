@@ -37,15 +37,10 @@ local function spellsCtx(inst)
     end
 end
 
---- The rows on the page now: the scroll's children that hold the eight row widgets.
+--- The rows on the page now, top to bottom: the eight-widget group of each shown pooled row
+--- (LibKa0s#161: the rows are ReorderPool's, each carrying the group buildRow makes).
 local function liveRows(inst)
-    local rows = {}
-    local scroll = spellsCtx(inst).scroll
-    for _, w in ipairs(scroll and scroll.children or {}) do
-        local kids = w.children
-        if kids and #kids == 8 and kids[3].type == "InteractiveLabel" then rows[#rows + 1] = w end
-    end
-    return rows
+    return inst.NS.Settings.SpellsPanel.LiveRows()
 end
 
 --- AceGUI widgets acquired while fn runs.
@@ -106,13 +101,23 @@ test("a remove in the same commit window as a toggle still rebuilds the rows (fi
     local list = activeList(inst)
     local before = #list
     local rows = liveRows(inst)
-    local built = widgetsDuring(inst, function()
+    -- The rows' own render, timed as "Spells rows": since LibKa0s#161 it rebinds the pooled rows in
+    -- place and builds no widget, so it is counted rather than the widgets.
+    local NS, renders = inst.NS, 0
+    local realTime = NS.TimeOpen
+    NS.TimeOpen = function(label, ...)
+        if label == "Spells rows" or label == "Spells page" then renders = renders + 1 end
+        return realTime(label, ...)
+    end
+    local ok, err = pcall(function()
         rows[1].children[4]:__fire("OnValueChanged", false)
         rows[2].children[8]:__fire("OnClick")
         inst.mocks.__flushTimers()
     end)
+    NS.TimeOpen = realTime
+    if not ok then error(err, 0) end
     assertEqual(#list, before - 1, "the remove landed")
-    assertTrue(built > 0, "the rows were rebuilt for the shorter list")
+    assertEqual(renders, 1, "the rows were drawn again for the shorter list")
     assertEqual(#liveRows(inst), before - 1, "and show the shorter list")
 end)
 
@@ -130,7 +135,7 @@ local function chromeBuilds(inst, fn)
     return n
 end
 
-test("a remove rebuilds the rows and leaves the band and the strip up (fix 2)", function()
+test("a remove redraws the rows and leaves the band and the strip up (fix 2)", function()
     -- red under: the CONFIG_CHANGED subscriber's full RefreshRows (the band, the add box and the
     -- strip rebuilt for a list change).
     local inst = editorInstance()
@@ -167,7 +172,7 @@ test("an add through the box keeps the box it was typed into (fix 2)", function(
     assertEqual(#liveRows(inst), before + 1, "and the new row is drawn")
 end)
 
-test("a slash write while the page is shown rebuilds the rows only (fix 2)", function()
+test("a slash write while the page is shown redraws the rows only (fix 2)", function()
     local inst = editorInstance()
     local class, spec = inst.NS.Settings.SpellsPanel:GetSelection()
     local before = #activeList(inst)

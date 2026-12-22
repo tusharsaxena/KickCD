@@ -299,6 +299,26 @@ end
 function FRAME_METHODS.CreateLine(self) return createRegion(self, "Line", nil) end
 function FRAME_METHODS.CreateMaskTexture(self) return createRegion(self, "MaskTexture", nil) end
 
+-- ── Texture coordinates ─────────────────────────────────────────────────────
+--
+-- RECORDED, as the client answers them (IR-R-KickCD): the icon crop moved onto the library
+-- (NS.CropIcon, NS.IconFloor), and a PascalCase no-op answered "what crop did the cast bar's icon
+-- and the grid's icon get?" with the frame itself. The four-argument form (left, right, top,
+-- bottom) is stored as the eight corner values UL, LL, UR, LR that GetTexCoord returns.
+local FULL_COORDS = { 0, 0, 0, 1, 1, 0, 1, 1 }
+-- One table per region, refilled: the budget checks in tests/perf.lua measure bytes, and a table
+-- per call would be the harness's cost billed to the addon's crop.
+function FRAME_METHODS.SetTexCoord(self, a1, a2, a3, a4, a5, a6, a7, a8)
+    local c = self.__texCoord
+    if not c then c = {}; self.__texCoord = c end
+    if a5 == nil then
+        c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8] = a1, a3, a1, a4, a2, a3, a2, a4
+    else
+        c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8] = a1, a2, a3, a4, a5, a6, a7, a8
+    end
+end
+function FRAME_METHODS.GetTexCoord(self) return unpack(self.__texCoord or FULL_COORDS) end
+
 -- ── Enabled / saturation ────────────────────────────────────────────────────
 --
 -- Both are RECORDED rather than swallowed. A control the page deliberately makes

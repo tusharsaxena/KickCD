@@ -394,7 +394,7 @@ local function spyEdge(fn)
     if not ok then error(err, 0) end
 end
 
-test("icon rule: a row's spell icon is cropped 0.07 a side through SetImage, panel skinned or not", function()
+test("icon rule: a row's spell icon is cropped the library's 0.08 a side through SetImage, panel skinned or not", function()
     -- red under: icon:SetImage(art) with no texcoords, the Blizzard art's rough edge left showing
     for _, ignorePanel in ipairs({ true, false }) do
         onSkin("ka0s", ignorePanel, function()
@@ -403,7 +403,9 @@ test("icon rule: a row's spell icon is cropped 0.07 a side through SetImage, pan
             for _, w in ipairs(rows) do
                 local c = w.__coords
                 assertEqual(#c, 4, "four texcoords")
-                assertEqual(c[1], 0.07); assertEqual(c[2], 0.93); assertEqual(c[3], 0.07); assertEqual(c[4], 0.93)
+                local z = NS.ICON_CROP
+                assertEqual(z, 0.08, "the library's crop (R10), never a host constant")
+                assertEqual(c[1], z); assertEqual(c[2], 1 - z); assertEqual(c[3], z); assertEqual(c[4], 1 - z)
             end
         end)
     end
@@ -453,7 +455,7 @@ test("icon rule: with the settings panel left the client's the spell icon takes 
     end)
 end)
 
-test("icon rule: the spec picker's inline spec and class icons are cropped 5..59 of 64", function()
+test("icon rule: the spec picker's inline spec and class icons are cropped 8..92 of 100 (W.IconText)", function()
     -- red under: |T<icon>:16:16:0:0|t, the full art with its rough edge
     local function specLabels()
         for _, w in ipairs(spellsWidgets()) do
@@ -464,7 +466,7 @@ test("icon rule: the spec picker's inline spec and class icons are cropped 5..59
     assertTrue(type(list) == "table" and next(list) ~= nil, "the spec picker carries entries")
     local cropped = 0
     for _, label in pairs(list) do
-        if label:find("|T12345:16:16:0:0:64:64:5:59:5:59|t", 1, true) then cropped = cropped + 1 end
+        if label:find("|T12345:16:16:0:0:100:100:8:92:8:92|t", 1, true) then cropped = cropped + 1 end
         assertTrue(label:find(":16:16:0:0|t", 1, true) == nil, "no uncropped icon markup: " .. label)
     end
     -- The harness knows the specs of a few classes only; a spec it has no art for draws no icon.
@@ -476,7 +478,7 @@ test("icon rule: the spec picker's inline spec and class icons are cropped 5..59
     mocks.CreateAtlasMarkup = atlas
     if not ok then error(got, 0) end
     for _, label in pairs(got) do
-        assertTrue(label:find("^|TInterface\\Icons\\ClassIcon_%a+:16:16:0:0:64:64:5:59:5:59|t") ~= nil,
+        assertTrue(label:find("^|TInterface\\Icons\\ClassIcon_%a+:16:16:0:0:100:100:8:92:8:92|t") ~= nil,
             "the fallback class icon is cropped: " .. label)
     end
 end)

@@ -11,8 +11,8 @@
 --   * the rows in the library's own scroll (H.EnsureScroll), which anchors
 --     itself under whatever band the two above reserved.
 --
--- The rows DRAG (LibKa0s-Widgets-1.0's ReorderList, options-ui-§18). The paired
--- up/down arrows that used to sit on each row are gone, and so is the row
+-- The rows DRAG (LibKa0s-Widgets-1.0's pooled ReorderPool, options-ui-§18,
+-- LibKa0s#161). The paired up/down arrows that used to sit on each row are gone, and so is the row
 -- background: the library owns the handle, the bounded box, the ghost, the
 -- insertion line and the index arithmetic.
 --
@@ -94,10 +94,14 @@ local ctx              -- the H.CreatePanel context (panel + body + cursor + ...
 local panel            -- ctx.panel — the canvas Frame
 local body             -- ctx.body — frame below the unified header
 local container        -- the library's AceGUI ScrollFrame (ctx.scroll)
--- The drag-reorder controller for the CURRENT render. One per render, never one
--- per list: it holds the rows of the pass that built it (libs/LibKa0s/Widgets.lua),
--- and a repaint builds a new one.
+-- The rows' pooled reorder list (LibKa0s-Widgets' ReorderPool, LibKa0s#161), made once a session.
+-- A list change rebinds its rows in place (renderList); a full render gives the rows' widgets back
+-- and lays the same pool (its row frames, handles and boxes) under the new holder, where the next
+-- bind builds the widgets afresh in the skin of the moment. `poolHolder` is the scroll's wide row
+-- that carries its frame while it is drawn, `poolList` the list its rows are bound to.
 local reorder
+local poolHolder
+local poolList
 local fallbackLabel    -- shown when AceGUI isn't available
 local selectedClass
 local selectedSpec
@@ -583,23 +587,36 @@ end
 -- The paired up/down arrow buttons that used to live here are gone
 -- (options-ui-§18, anti-pattern #75): two clicks per position, no feedback about
 -- where an item is going, and a different set of arrows drawn in every addon
--- that had them. The list drags now, through LibKa0s-Widgets-1.0's ReorderList,
+-- that had them. The list drags now, through LibKa0s-Widgets-1.0's ReorderPool,
 -- and a finished drag is one Database:MoveSpell -- a splice to the index, not a
 -- run of swaps (the reasoning sits on the verb).
 
---- Stop any drag in flight and give every pooled handle and row box back.
+--- Put the pooled list away: stop any drag in flight, give each row's AceGUI group back, and take
+--- the list's frame off the holder, hidden. The pool itself (row frames, handles, boxes) is kept
+--- for the next render (fillRows).
 ---
 --- CALLED AT THE TOP OF THE RENDER, before the first widget is created -- not
---- merely before the list is rebuilt (options-ui-§18). Handles and boxes are
---- pooled and parented to the host's row frames, and those frames go back into
---- AceGUI's pool the moment releaseAceGUITree runs. A Cancel after that point
---- reclaims a handle from a widget that by then belongs to something else, which
---- is the single most common way an adoption of this widget goes wrong.
+--- merely before the list is rebuilt (options-ui-§18). The pool's frame is parented to the
+--- holder's, an AceGUI frame that goes back into AceGUI's pool the moment releaseAceGUITree runs;
+--- left there, the rows would ride it into whatever widget takes that frame next.
 local function cancelReorder()
-    if reorder then
-        reorder:Cancel()
-        reorder = nil
-    end
+    if not reorder then return end
+    reorder:Cancel()
+    for _, row in ipairs(reorder.frames or {}) do Spells.DropPoolRow(row) end
+    reorder.frame:Hide()
+    reorder.frame:SetParent(nil)
+    poolHolder, poolList = nil, nil
+end
+
+--- Lay the kept pool under a new holder's frame, as the constructor anchors it.
+local function adoptPool(parent)
+    local f = reorder.frame
+    f:SetParent(parent)
+    f:ClearAllPoints()
+    f:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, 0)
+    f:SetPoint("TOPRIGHT", parent, "TOPRIGHT", 0, 0)
+    f:Show()
+    reorder:Refresh()
 end
 
 
@@ -702,33 +719,32 @@ local function emptyListItem(AceGUI)
     end }
 end
 
--- One wide item per entry. The row is built INTO the group RenderGrid hands `make`, so that group
--- is the row: the one child the scroll's List layout stacks, exactly ROW_HEIGHT tall, and the
--- frame the reorder controller is handed. Each built group is noted in `built` because the
--- controller can only take it AFTER RenderGrid has added it to the scroll -- the handle and the
--- box are parented to the row frame, which has no parent of its own until then. A row that cannot
--- be built answers false, and the grid releases its group rather than leaving a blank slot.
-local function spellItems(AceGUI, list, built)
+-- One wide item per entry, for the install with no ReorderPool (an older or missing
+-- LibKa0s-Widgets): the row is built INTO the group RenderGrid hands `make`, and the list does not
+-- drag. A row that cannot be built answers false, and the grid releases its group rather than
+-- leaving a blank slot.
+local function spellItems(AceGUI, list)
     local items = {}
     for i = 1, #list do
         items[i] = { wide = true, path = "spells[" .. i .. "]", make = function(_, into)
-            if not Spells.BuildRow(AceGUI, list, i, into) then return false end
-            built[#built + 1] = { group = into, index = i }
-            return true
+            return Spells.BuildRow(AceGUI, list, i, into) ~= nil
         end }
     end
     return items
 end
 
-local function newReorder()
-    local W = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
-    if not (W and W.ReorderList) then return nil end
-    return W.ReorderList{
+-- THE POOLED LIST (LibKa0s#161, IR-R-KickCD). The library owns one row frame a data row, a
+-- ROW_HEIGHT apart, each with its handle and box, made once; settings/Spells_Rows.lua's
+-- Spells.BindPoolRow builds a row's widgets on its first bind and rebinds them on every later one.
+local function newReorder(W, AceGUI, parent)
+    return W.ReorderPool(parent, {
         -- The skin owner (skinning-§1): the drag ghost and drop line wear KickCD's skin.
         owner         = addonName,
-        -- Uniform rows, so the stride IS the row height: AceGUI's List layout stacks children
-        -- with no gap of its own, and RenderGrid is called with `gap = false` so it adds none.
+        -- Uniform rows, so the stride IS the row height.
         stride        = Spells.ROW_HEIGHT,
+        rowHeight     = Spells.ROW_HEIGHT,
+        count         = function() return poolList and #poolList or 0 end,
+        bind          = function(row, index) return Spells.BindPoolRow(AceGUI, row, poolList, index) end,
         -- No `boundary`: one flat priority list, with no section a drag must not cross.
         handleIcon    = NS.Icon and NS.Icon("segment") or nil,
         handleTooltip = L["Drag to reorder"],
@@ -740,14 +756,12 @@ local function newReorder()
         debug = function(fmt, ...)
             if NS.State and NS.State.debug then NS.Debug("Spells", fmt, ...) end
         end,
-    }
+    })
 end
 
---- Paint the rows through H.RenderGrid, and hand each one to the reorder controller.
----
---- `gap = false` because the stride is arithmetic: RenderGrid's default spacer after every row
---- would put each drop target 8px further off per row (KickCD#10). RenderGrid does not lay out;
---- renderRows calls container:DoLayout() after this returns.
+--- Paint the rows: one wide RenderGrid item, the holder, carrying the pooled list's frame at the
+--- list's height. `gap = false`, as before (KickCD#10). RenderGrid does not lay out; renderRows
+--- calls container:DoLayout() after this returns.
 ---
 --- WITHOUT LibKa0s-Widgets there is no handle and no row box, and the list is
 --- not reorderable. That is an accepted cosmetic degradation (options-ui-§18)
@@ -763,15 +777,21 @@ local function fillRows(AceGUI, scroll, list)
         return
     end
 
-    reorder = newReorder()
-    local built = {}
-    H.RenderGrid(ctx, spellItems(AceGUI, list, built), scroll, { gap = false })
-    if not reorder then return end
-    for _, b in ipairs(built) do
-        local id = NS.Items.EntryKey(list[b.index])
-        reorder:AddRow(b.group.frame, { ghostText = getSpellName(id) or ("#" .. tostring(id)) })
+    local W = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
+    if not (W and W.ReorderPool) then
+        H.RenderGrid(ctx, spellItems(AceGUI, list), scroll, { gap = false })
+        return
     end
-    reorder:Finish(scroll.content or scroll.frame)
+    H.RenderGrid(ctx, { { wide = true, path = "spells.list", make = function(_, into)
+        -- The holder sizes to the list, not to children of its own (it has none).
+        if into.SetAutoAdjustHeight then into:SetAutoAdjustHeight(false) end
+        poolList = list
+        local parent = into.content or into.frame
+        if reorder then adoptPool(parent) else reorder = newReorder(W, AceGUI, parent) end
+        into:SetHeight(reorder:Height())
+        poolHolder = into
+        return true
+    end } }, scroll, { gap = false })
 end
 
 --- The band and the strip: everything above the rows.
@@ -849,15 +869,30 @@ end
 
 --- THE ROWS ALONE (the 2026-12-19 perf run, 01_AUDIT.md KickCD fix 2). An add, a remove, a move, a
 --- reset, a slash write or a profile change moves the list and nothing above it: the band names the
---- selection and the add kind, the strip names the list, and neither changed. So the scroll's
---- children are drained and drawn again, and the band (two dropdowns and the library's add box) and
---- the strip stay up. Before, every such change rebuilt them too, at about 2 ms and 12 widgets of
+--- selection and the add kind, the strip names the list, and neither changed. So only the rows are
+--- redrawn -- rebound in place through the kept pool (LibKa0s#161) when it can be, drained and drawn
+--- again otherwise -- and the band (two dropdowns and the library's add box) and the strip stay up. Before, every such change rebuilt them too, at about 2 ms and 12 widgets of
 --- chrome a time offline, and the add box the player had just typed into was replaced.
 ---
---- The same order as renderRows: the reorder controller is canceled before the drain (options-ui-§18).
+--- On the fallback path (no pool yet, or a list going to or from empty), the same order as
+--- renderRows: the reorder controller is canceled before the drain (options-ui-§18).
 local function renderList()
     local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
     if not AceGUI then return showAceGUIMissing() end
+    -- THE POOL REBINDS (LibKa0s#161): a list that still has rows is bound into the rows already
+    -- made, in place, and the pool grows only past its longest list. Nothing is drained or built
+    -- unless the list goes to or from empty, or there is no pool.
+    local list = getActiveList()
+    if reorder and poolHolder and container and list and #list > 0 then
+        Spells.ForgetNames()
+        knownStale = false
+        NS.SpellRanks.Invalidate()
+        poolList = list
+        reorder:Refresh()
+        poolHolder:SetHeight(reorder:Height())
+        if container.DoLayout then container:DoLayout() end
+        return
+    end
     cancelReorder()
     local H = NS.Settings and NS.Settings.Helpers
     Spells.ForgetRowState()
@@ -869,6 +904,28 @@ local function renderList()
     fillRows(AceGUI, container, getActiveList())
     if container.DoLayout then container:DoLayout() end
 end
+
+--- The rows on the page now, top to bottom: each shown pooled row's AceGUI group (the same group
+--- buildRow makes), or the scroll's row groups on an install with no pool. Published for the
+--- headless suites and the perf runner; nothing in the addon reads it.
+function Spells.LiveRows()
+    local rows = {}
+    if reorder and poolHolder then
+        for i = 1, reorder.count or 0 do
+            local f = reorder.frames[i]
+            if f and f.__kcdGroup then rows[#rows + 1] = f.__kcdGroup end
+        end
+        return rows
+    end
+    for _, w in ipairs(container and container.children or {}) do
+        local kids = w.children
+        if kids and #kids == 8 then rows[#rows + 1] = w end
+    end
+    return rows
+end
+
+--- The pooled reorder list, for the headless suites (nil on an install with no pool).
+function Spells.Reorder() return reorder end
 
 -- The re-entrancy guard is reset by the pcall, not by each exit of the body: a
 -- raise mid-render would otherwise leave it set and every later refresh would
@@ -982,7 +1039,9 @@ local function ensurePanel()
         -- Distinguish "user closed the entire Settings UI" from "user switched to another tab":
         -- SettingsPanel:IsShown() is false in the first case, true in the second.
         local fullClose = not (SettingsPanel and SettingsPanel:IsShown())
-        if (reorder and reorder.dragging) or (NS.IsDown and NS.IsDown()) then
+        -- IsDragging() is the documented read of a drag in flight (LibKa0s WidgetsReorder 8, #161);
+        -- `.dragging` is the engine's internal alias.
+        if (reorder and reorder:IsDragging()) or (NS.IsDown and NS.IsDown()) then
             -- Ahead of releaseAceGUITree for the same reason it is ahead of it in RefreshRows: a
             -- release hands every row frame back to AceGUI's pool, and a handle still parented to one
             -- goes with it (options-ui-§18).

@@ -123,8 +123,10 @@ add{
     subgroup = L["Size"],
     path  = "units."..unit..".icons.zoom", type = "number",
     label = L["Icon zoom"],
-    desc = L["Crop the inner area of each icon (0 = no crop, 0.25 = aggressive crop to remove the Blizzard border)."],
-    default = 0.10, min = 0.0, max = 0.25, step = 0.01, fmt = "%.2f",
+    desc = L["Crop the inner area of each icon (0.08 = the standard crop that trims the Blizzard border, 0.25 = aggressive crop)."],
+    -- The minimum is the library's ICON_CROP (0.08): game icon art never draws looser (the owner's
+    -- R11), and IconGrid_Render floors a stored lower value at draw time, so 0..0.07 did nothing.
+    default = 0.10, min = NS.ICON_CROP, max = 0.25, step = 0.01, fmt = "%.2f",
 }
 
 add{

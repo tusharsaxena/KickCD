@@ -186,12 +186,12 @@ end))
 -- ── the owner handed to the library's factories ──────────────────────────────────────────────
 
 test("Skin seam: every LibKa0s-Widgets factory call names the owner", function()
-    -- red under: a new DragHandle / TestStrip / ReorderList built unowned, which the library paints
+    -- red under: a new DragHandle / TestStrip / ReorderPool built unowned, which the library paints
     -- in no addon's skin. A source scan: the descriptor's first lines carry `owner = addonName`.
     local SITES = {
         { "modules/Castbar_Handle.lua", "KW%.DragHandle%(" },
         { "modules/IconGrid_Handle.lua", "KW%.DragHandle%(" },
-        { "settings/Spells.lua", "W%.ReorderList%s*{" },
+        { "settings/Spells.lua", "W%.ReorderPool%(" },
         { "modules/Sim.lua", "Lib:New%(" },
     }
     for _, site in ipairs(SITES) do

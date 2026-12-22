@@ -300,7 +300,9 @@ function Castbar:EnsureFrame(inst)
 
     -- Icon texture (square; height matches the bar).
     frame.icon = frame:CreateTexture(nil, "ARTWORK")
-    frame.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)  -- crop the Blizzard border
+    -- Cropped by the library's ICON_CROP (0.08), the Blizzard border trimmed (skinning-§11). Set
+    -- once: SetTexture leaves texcoords alone, so every spell icon Castbar.lua sets keeps it.
+    NS.CropIcon(frame.icon)
 
     -- Spell name + remaining time on the overlay frame (above the bars).
     -- Color is per-state and curve-evaluated on a single FontString —

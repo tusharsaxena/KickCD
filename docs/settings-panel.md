@@ -340,11 +340,11 @@ Spells and Profiles share the unified header but render custom bodies:
 
   1. the spec picker and the **Add spell** button in a page-wide **chrome block** (`H.PageHeader`, `options-ui-§14`). Both apply to every tab — choosing what the page edits, and creating a new one — so neither may sit in the scroll, where a tab click would clear it away. The block asks `layout = "List"` (LibKa0s v1.130.0, OptionsHeader minor 2) and draws into the AceGUI group the library parents to the band, shows, re-flows and releases one render late: the picker's row, a 6 px spacer, then the add box `H.IdInput` builds. The picker shares its row (a Flow `SimpleGroup`) with the add box's **Add type** dropdown, *Spell* or *Item* (KickCD#5): two labeled dropdowns are one height, so they line up and the band stays two rows. *Item* re-renders the page with the box on the library's `kind = "item"` (the bags as suggestions, the item tooltip), labeled **Add an item**; it adds an `{ itemID }` row through `Database:AddSpell("item:N")`, refusing in chat an id the game does not have. The Type is session state, never stored, and every open starts on *Spell*;
   2. a **one-tab strip** under it (`H.TabStrip`, `options-ui-§13`), labeled *Spell list*. Drawn directly rather than through `RenderTabbedSchema`, because there are no rows to partition;
-  3. the rows in the library's own scroll (`H.EnsureScroll`), which anchors itself under whatever band the two above reserved. They are drawn through `H.RenderGrid(ctx, items, scroll, { gap = false })` (KickCD#10, LibKa0s v1.66.0's `parent` and `opts.gap`): one wide item per entry, built *into* the full-width group the grid hands it, so a row that cannot be built is released by the grid's per-item guard instead of leaving a blank slot. An empty list is the grid's one item too, the *No spells tracked* label. RenderGrid does not lay out; `renderRows` calls `container:DoLayout()` after it returns.
+  3. the rows in the library's own scroll (`H.EnsureScroll`), which anchors itself under whatever band the two above reserved. They are drawn through `H.RenderGrid(ctx, items, scroll, { gap = false })` (KickCD#10, LibKa0s v1.66.0's `parent` and `opts.gap`): one wide item, the **holder**, which carries the pooled reorder list's frame at the list's height (below; LibKa0s#161). An empty list is the grid's one item too, the *No spells tracked* label. With no `ReorderPool` (an older `LibKa0s-Widgets`) the grid takes one wide item per entry, built *into* the group the grid hands it, and the list does not drag. RenderGrid does not lay out; `renderRows` calls `container:DoLayout()` after it returns.
 
   The chrome block is drawn **before** the strip: the strip's own band reservation reads `ctx.__bannerHeight`, and the other way round it would not know about it. The header `Defaults` button opens the existing `KICKCD_RESET_SPELLS` StaticPopup, which resets only the currently selected class+spec; the library refuses the press in combat, and the popup's Yes asks `H.RefuseInCombat` again.
 
-  **The rows drag** (`LibKa0s-Widgets-1.0`'s `ReorderList`, `options-ui-§18`) — see below.
+  **The rows drag** (`LibKa0s-Widgets-1.0`'s `ReorderPool`, `options-ui-§18`, LibKa0s#161) — see below.
 
   **What each change redraws** (the 2026-12-19 perf run, Ka0sAddonsCommonTasks
   `docs/2026-12-19-PERF_LOADS_WINDOWS/`, performance-§13). The page draws only what moved:
@@ -352,8 +352,10 @@ Spells and Profiles share the unified header but render custom bodies:
   - *An enable check or a category pick* patches its row in place: the write goes through the
     in-place commit (`commitInPlace`), whose `CONFIG_CHANGED` carries `inPlace = true`, and the page's
     own subscriber skips it. Nothing is rebuilt.
-  - *A list change* (add, remove, a drop, a reset, a spec pick) rebuilds the rows only
-    (`Spells:RefreshList`): the band and the strip stay.
+  - *A list change* (add, remove, a drop, a reset, a slash write) redraws the rows only
+    (`Spells:RefreshList`): the band and the strip stay, and the pooled rows are rebound in place,
+    building nothing unless the list grew past the pool (LibKa0s#161). A spec pick renders the
+    whole page, since the band names the selection.
   - *The add box's Type pick* redraws the band only (`Spells:RefreshBand`), never the rows.
   - *A spellbook event*, or a bag or equipment event (an item row's *carried* mark), while the page
     is up repaints the known glyphs in place, once a 50 ms burst (`Spells.RefreshGlyphs`); while it
@@ -366,8 +368,8 @@ Spells and Profiles share the unified header but render custom bodies:
     is stale, and, in place, the name of an item row whose name was still loading
     (`Spells.NameRows`). A show the library just rendered owes none of these. In combat the band
     waits for a show out of combat, as the library's own structural renders do; the glyphs and the
-    names are set in place and are not held. The tree is released only when a drag is held at the hide (the controller's
-    `dragging` field) or the addon stands down. A full close still re-seeds the selection to the
+    names are set in place and are not held. The tree is released only when a drag is held at the hide (the list's
+    `IsDragging()`, LibKa0s#161) or the addon stands down. A full close still re-seeds the selection to the
     player's class and spec, and marks the page dirty only if that moved it.
 
   Each render runs under the debug log's open timer (`NS.TimeOpen`): *Spells page* (the full draw,
@@ -380,15 +382,18 @@ The order of a spell list *is* the setting — it is the priority order the icon
 
 The paired up/down **arrow buttons are gone** (anti-pattern #75): two clicks per position, no feedback about where an item is going, and a different set of arrows drawn in every addon that had them. So is this page's row background: **the library owns the chrome** — the hamburger handle in a fixed 30px gutter at the row's far left, the row's bounded box (fill `1,1,1,0.06`, 1px edge `1,1,1,0.12`), the ghost that follows the cursor, the gold insertion line and the index arithmetic. Drawing our own box under the library's would stack two fills.
 
-The row's **contents** are still entirely ours, and the only change to `buildRow` is a leading spacer sized from `W.ROW_BOX.HANDLE_W` — read off the library, never restated — so nothing sits under the handle.
+The row's **contents** are still entirely ours: each pooled row carries the AceGUI Flow group `Spells.BuildRow` makes, whose leading spacer is sized from `W.ROW_BOX.HANDLE_W` — read off the library, never restated — so nothing sits under the handle.
 
-Three things about the adoption are load-bearing:
+**The list is LibKa0s-Widgets' `ReorderPool`** (LibKa0s#161, IR-R-KickCD; it replaced `ReorderList`). The library owns one row frame a data row, a `ROW_HEIGHT` stride apart, each with its handle and box, made once a session; `Spells.BindPoolRow` builds a row's group on its first bind and rebinds its widgets in place on every later one. The builders' closures read the row's *current* entry (a proxy over `row.__kcdEntry`), so a click, a hover or the enable box acts on what the row shows now, and Remove reads `row.index` at click time. The group is never a child of an AceGUI container; the page gives it back when it puts the pool away.
 
-* **Rows are a uniform height** (`ROW_HEIGHT = 28`, and the list's `stride` is the same number). The drop position is arithmetic on the stride, not a hit test, so a list of unequal rows drops in the wrong place. That is why the grid is called with **`gap = false`**: its default `ROW_VSPACER` after every row would put each drop target 8px further off per row. The frame each row hands the controller is the grid's group, the one child the scroll's List layout stacks, and `reorder:AddRow` runs only **after** `RenderGrid` returns, because the grid adds that group to the scroll after `make` and the handle and box are parented to it. `tests/test_settings_spells_grid.lua` pins all of it: the call shape, no spacer between rows, the controller's frames in list order at exactly `ROW_HEIGHT`, the released unbuilt row and the empty-list label.
-* **`onMove(from, to)` is a splice to an index, one write.** It calls `Database:MoveSpell`, which does `table.insert(list, to, table.remove(list, from))`, then calls `commitSoon` once. The page never writes the list itself: `Database` is the spell lists' one writer (`architecture-§5`). Expressed as a run of adjacent swaps — which is what the arrows did, correctly, for one step — a four-position move would be four mutations and four re-renders, each pulling the page out from under a gesture that is still finishing.
-* **The controller is canceled at the TOP of the render**, before the first widget is created — not merely before the list is rebuilt. Handles and boxes are pooled and parented to the row frames, and `releaseAceGUITree` hands those frames straight back to AceGUI; a `Cancel` after that point reclaims a handle from whatever widget took the frame next. This is a shipped-bug lesson, it is the most common way an adoption of this widget goes wrong, and `tests/test_settings_spells_editor.lua` asserts the cancel/clear ORDER rather than the fact of the cancel.
+Four things about the adoption are load-bearing:
 
-There is **one** controller here — one flat list with no section a drag must not cross — so no `boundary` is passed. Without `LibKa0s-Widgets` there is no handle and no box and the list is not reorderable; that is an accepted cosmetic degradation and the arrows are deliberately not re-added as a fallback.
+* **Rows are a uniform height** (`ROW_HEIGHT = 28`, the pool's `stride` and `rowHeight`). The drop position is arithmetic on the stride, not a hit test. The holder is the grid's one wide item, called with **`gap = false`**, its auto-height off and its height set from `rl:Height()` after every bind. `tests/test_settings_spells_grid.lua` pins it: the one holder at the pool's height, one bound row per entry in list order, a list change that builds nothing while the length holds, the kept pool across a full render, the per-entry rows with no pool and the empty-list label.
+* **`onMove(from, to)` is a splice to an index, one write.** It calls `Database:MoveSpell`, which does `table.insert(list, to, table.remove(list, from))`, then calls `commitSoon` once. The page never writes the list itself: `Database` is the spell lists' one writer (`architecture-§5`).
+* **A list change rebinds; a full render rebuilds the widgets on the kept pool.** `renderList` binds the new list into the rows already made. A full render (a spec pick, a skin switch, a dirty show) gives every row's group back to AceGUI and lays the same pool under the new holder, where the next bind builds the widgets in the skin of the moment.
+* **The pool is put away at the TOP of the render**, before the first widget is created. Its frame is parented to the holder's, an AceGUI frame `releaseAceGUITree` hands straight back to AceGUI, so the page cancels any drag, gives the rows' groups back and takes the pool's frame off the holder first. `tests/test_settings_spells_editor.lua` asserts the cancel/clear ORDER.
+
+There is **one** list here — one flat list with no section a drag must not cross — so no `boundary` is passed. Without `LibKa0s-Widgets` (or with one older than v1.138.0) there is no handle and no box and the list is not reorderable; that is an accepted cosmetic degradation and the arrows are deliberately not re-added as a fallback.
 
 ## Widget primitives (canvas mode)
 

@@ -709,17 +709,14 @@ test("a reorder drag never writes a row frame's OnUpdate", function()
     -- on the HOST's row frame -- a pooled AceGUI frame -- wiped whatever was
     -- there. Characterization: green on v1.56.0.
     local inst, p = editorInstance()
-    local W = inst.mocks.LibStub("LibKa0s-Widgets-1.0", true)
-    local realReorder, ctl = W.ReorderList, nil
-    W.ReorderList = function(opts) ctl = realReorder(opts); return ctl end
     local rows = rebuildRows(inst, p)
-    W.ReorderList = realReorder
-    assertTrue(ctl ~= nil and ctl.rows[1] and ctl.rows[1].handle ~= nil,
-        "the page built a controller and a handle on row 1")
+    local ctl = p.Reorder()
+    assertTrue(ctl ~= nil and ctl.frames[1] and ctl.frames[1].handle ~= nil,
+        "the page built a pooled list and a handle on row 1")
     inst.mocks.GetCursorPosition = function() return 0, 300 end
-    local handle = ctl.rows[1].handle
+    local handle = ctl.frames[1].handle
     handle:GetScript("OnMouseDown")(handle)
-    assertTrue(ctl.dragging ~= nil, "the drag started")
+    assertTrue((ctl:IsDragging()), "the drag started (IsDragging, the documented read; LibKa0s#161)")
     for i, row in ipairs(rows) do
         assertNil(row.frame:GetScript("OnUpdate"), "row " .. i .. "'s frame carries an OnUpdate")
     end
@@ -751,14 +748,15 @@ test("RefreshRows builds the chrome block, then the rows, in that order", functi
     assertEqual(types[5], "SimpleGroup", "then the gap under them")
     assertEqual(types[6], "SimpleGroup", "then the row O.IdInput builds")
     assertEqual(types[7], "EditBox", "whose first child is the box itself")
-    -- Counted from the fifth SimpleGroup on: the first four are the band group, the picker row,
-    -- the spacer and the IdInput row, none of which is a list row. `rebuildRows` tells them apart
-    -- properly; this case is about ORDER, so it counts positionally and says why the offset is four.
+    -- Counted from the sixth SimpleGroup on: the first four are the band group, the picker row,
+    -- the spacer and the IdInput row, and the fifth is the holder that carries the pooled list
+    -- (LibKa0s#161), none of which is a list row. `rebuildRows` tells them apart properly; this
+    -- case is about ORDER, so it counts positionally and says why the offset is five.
     local groups = 0
     for _, ty in ipairs(types) do
         if ty == "SimpleGroup" then groups = groups + 1 end
     end
-    assertEqual(groups - 4, #list, "one row group per list entry, after the band's four")
+    assertEqual(groups - 5, #list, "one row group per list entry, after the band's four and the holder")
 end)
 
 test("the page draws its strip, and the rows land in the LIBRARY's scroll", function()
@@ -802,14 +800,19 @@ end)
 
 -- ── one render per commit, and a guard a raise cannot latch (KICKCD-R-08) ────
 
---- Count H.RenderGrid calls -- one per render of the rows -- while fn runs. Not H.PageHeader: a
---- list change rebuilds the rows under a band that stays up (the 2026-12-19 perf run's fix 2).
+--- Count the page's timed renders -- the whole page ("Spells page") or the rows alone ("Spells
+--- rows") -- while fn runs. Not H.RenderGrid: a list change rebinds the pooled rows in place and
+--- draws nothing through the grid (LibKa0s#161), and not H.PageHeader: a list change leaves the
+--- band up (the 2026-12-19 perf run's fix 2).
 local function countRenders(inst, fn)
-    local H = inst.NS.Settings.Helpers
-    local real, n = H.RenderGrid, 0
-    H.RenderGrid = function(...) n = n + 1; return real(...) end
+    local NS = inst.NS
+    local real, n = NS.TimeOpen, 0
+    NS.TimeOpen = function(label, ...)
+        if label == "Spells page" or label == "Spells rows" then n = n + 1 end
+        return real(label, ...)
+    end
     local ok, err = pcall(fn)
-    H.RenderGrid = real
+    NS.TimeOpen = real
     if not ok then error(err, 0) end
     return n
 end
@@ -900,28 +903,25 @@ test("a re-render cancels the reorder controller BEFORE it clears the tree", fun
         if c.pageKey == "spells" then ctx = c end
     end
     local seq = {}
-    local W = inst.mocks.LibStub("LibKa0s-Widgets-1.0", true)
-    local realReorder = W.ReorderList
-    W.ReorderList = function(opts)
-        local ctl = realReorder(opts)
-        local realCancel = ctl.Cancel
-        ctl.Cancel = function(self) seq[#seq + 1] = "cancel"; return realCancel(self) end
-        return ctl
-    end
+    -- The pool is made once a session and kept (LibKa0s#161): its Cancel is wrapped where it stands.
+    p:RefreshRows()
+    local ctl = p.Reorder()
+    local realCancel = ctl.Cancel
+    ctl.Cancel = function(self) seq[#seq + 1] = "cancel"; return realCancel(self) end
     local realClear = inst.NS.Settings.Helpers.ClearScroll
     inst.NS.Settings.Helpers.ClearScroll = function(c)
         if c == ctx then seq[#seq + 1] = "clear" end
         return realClear(c)
     end
 
-    p:RefreshRows()   -- builds a controller whose Cancel we can see
-    p:RefreshRows()   -- ...and cancels it on the way in
+    p:RefreshRows()   -- puts the kept pool away on the way in, then clears
 
-    W.ReorderList = realReorder
     inst.NS.Settings.Helpers.ClearScroll = realClear
-    assertEqual(seq[1], "clear", "the first render only clears; nothing to cancel yet")
-    assertEqual(seq[2], "cancel", "the second render must cancel FIRST")
-    assertEqual(seq[3], "clear", "and clear after")
+    assertEqual(seq[1], "cancel", "the render must cancel FIRST")
+    -- Putting the pool away hides its frame, whose own OnHide cancels again (idempotent); the
+    -- clear comes after every cancel.
+    assertEqual(seq[#seq], "clear", "and clear after")
+    for i = 1, #seq - 1 do assertEqual(seq[i], "cancel", "nothing but the cancels before the clear") end
 end)
 
 test("the selection cascade falls back to the first sorted class the defaults know", function()
@@ -969,21 +969,44 @@ test("a hide that releases the tree cancels the reorder controller too", functio
     for _, ctx in ipairs(inst.NS.Settings.Helpers.__panels()) do ctx.panel:Show() end
     p:RefreshRows()
     local canceled = 0
-    local W = inst.mocks.LibStub("LibKa0s-Widgets-1.0", true)
-    local realReorder = W.ReorderList
-    W.ReorderList = function(opts)
-        local ctl = realReorder(opts)
-        local realCancel = ctl.Cancel
-        ctl.Cancel = function(self) canceled = canceled + 1; return realCancel(self) end
-        return ctl
-    end
-    p:RefreshRows()          -- build a controller we can watch
-    W.ReorderList = realReorder
+    -- The pool is made once a session and kept (LibKa0s#161): its Cancel is wrapped where it stands.
+    p:RefreshRows()
+    local ctl = p.Reorder()
+    local realCancel = ctl.Cancel
+    ctl.Cancel = function(self) canceled = canceled + 1; return realCancel(self) end
+    p:RefreshRows()          -- build a pooled list we can watch
+    local rl = p.Reorder()
 
     for _, c in ipairs(inst.NS.Settings.Helpers.__panels()) do
         if c.pageKey == "spells" then c.panel:Hide() end
     end
-    assertEqual(canceled, 1, "the hide must reclaim the handles and boxes")
+    assertTrue(canceled >= 1, "the hide must put the drag away")
+    assertTrue(rl.frame:GetParent() == nil, "the pool's frame taken off the holder AceGUI takes back")
+    assertEqual(#p.LiveRows(), 0, "and its rows' widgets given back")
+    for _, row in ipairs(rl.frames) do assertTrue(row.__kcdGroup == nil, "no row keeps a group") end
+end)
+
+test("a hide with a drag in flight releases the tree, read through IsDragging() (LibKa0s#161)", function()
+    -- red under: OnHide reading the controller's undocumented `.dragging` field, which a later
+    -- library minor may rename; IsDragging() is the documented read (WidgetsReorder 8)
+    local inst, p = editorInstance()
+    p:RefreshRows()
+    local canceled = 0
+    -- The pool is made once a session and kept (LibKa0s#161): its Cancel is wrapped where it stands.
+    p:RefreshRows()
+    local ctl = p.Reorder()
+    local realCancel = ctl.Cancel
+    ctl.Cancel = function(self) canceled = canceled + 1; return realCancel(self) end
+    p:RefreshRows()
+    assertTrue(ctl ~= nil, "the render built a pooled list")
+    -- A drag in flight as the documented read reports it, with the internal alias absent.
+    ctl.IsDragging = function() return true, 1 end
+    ctl.dragging = nil
+    for _, c in ipairs(inst.NS.Settings.Helpers.__panels()) do
+        if c.pageKey == "spells" then c.panel:Hide() end
+    end
+    assertTrue(canceled >= 1, "the hide put the drag away")
+    assertTrue(ctl.frame:GetParent() == nil, "and released the tree, the pool's frame off it")
 end)
 
 -- ── kit reach: AceGUI:Release (#21) ─────────────────────────────────────────

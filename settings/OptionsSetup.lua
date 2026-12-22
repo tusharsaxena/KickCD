@@ -435,6 +435,10 @@ if not lib then
         -- Both are reached only from a rendered tabbed page, which never exists here, so the same inert
         -- no-op applies.
         "ViewSwitch", "ForgetTabs",
+        -- KeepProbe, new at LibKa0s v1.138.0 (Options 43, OptionsTabbed 5): a kept tab's own probe,
+        -- registered only while a tabbed page renders, which never happens here, so the same inert
+        -- no-op applies.
+        "KeepProbe",
     }) do
         Helpers[name] = function() end
     end

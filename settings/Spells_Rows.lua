@@ -127,14 +127,15 @@ end
 -- included, so the sequence of calls at the bottom is the layout.
 
 -- THE ICON RULE (R5-ICON of Ka0sAddonsCommonTasks docs/2026-11-03-SMOKE_ROUND5; LibKa0s
--- docs/api/README.md, "Icon art: the rule"). A spell icon on a settings page is cropped 0.07 a side
+-- docs/api/README.md, "Icon art: the rule"). A spell icon on a settings page is cropped by the
+-- library's ICON_CROP (0.08, the owner's R10 of 2026-12-21, which replaced R5-ICON's 0.07) a side
 -- and edged 1 px in the skin's icon.outline. The crop rides in SetImage's own texcoords, which
 -- AceGUI's Icon resets to 0..1 on its next SetImage, so the pooled widget needs no undo. The edge is
 -- NOT recorded on `icon.image`: AceGUI pools that Texture across every addon and never hides it, so
 -- an edge there would outlive the row. It hangs on a plain frame of this file's own, laid over the
 -- image while the row is drawn and handed back on the widget's release, as LibKa0s's O.IdList does.
 -- Only while the settings pages wear the skin: under "Ignore settings panel" the page stays stock.
-local SPELL_ICON_CROP = { 0.07, 0.93, 0.07, 0.93 }
+local SPELL_ICON_CROP = { NS.ICON_CROP, 1 - NS.ICON_CROP, NS.ICON_CROP, 1 - NS.ICON_CROP }
 local SPELL_ICON_EDGE = { fromSkin = true, zoom = false }
 local iconEdges = {}
 
@@ -331,8 +332,10 @@ end
 function Spells.RefreshGlyphs()
     local changed = 0
     for _, rec in ipairs(glyphs) do
-        local known = Spells.RowKnown(rec.entry)
-        if known ~= rec.known then
+        -- A pooled row past the list's end is hidden and holds no entry (row.index nil).
+        local live = not rec.row or rec.row.index ~= nil
+        local known = live and Spells.RowKnown(rec.entry)
+        if live and known ~= rec.known then
             rec.known = known
             rec.widget:SetImage(known and SPELL_KNOWN_ICON or SPELL_NOT_KNOWN_ICON)
             Spells.StatusGlyphMark(rec.widget, known, true)
@@ -408,34 +411,36 @@ local function removeTint()
     return { r, g, b }
 end
 
-local function rowRemoveButton(AceGUI, list, index)
+-- `keyAtClick` answers the id of the row the button stands on, read at click time.
+local function rowRemoveButton(AceGUI, keyAtClick)
     local mark = NS.Icon and NS.Icon("close")
     return makeRowIconBtn(AceGUI, {
         image   = mark,
         atlas   = not mark and "transmog-icon-remove" or nil,
         tint    = mark and removeTint() or nil,
         tooltip = L["Remove"],
-        -- By the spellID the row showed, read at click time. `index` is only
-        -- valid until the next rebuild, so a stale click past the end of a list
-        -- that has since shrunk reads nil and removes nothing.
+        -- By the spellID the row showed, read at click time. The row's index is
+        -- only valid until the list moves, so a stale click past the end of a
+        -- list that has since shrunk reads nil and removes nothing.
         onClick = function()
-            local removedId = list[index] and keyOf(list[index])
+            local removedId = keyAtClick()
             if writer("RemoveSpell", removedId) then commitSoon() end
         end,
     })
 end
 
 -- Every row in this list is the SAME height, and that is a requirement rather
--- than a tidy coincidence: ReorderList computes the drop position as arithmetic
+-- than a tidy coincidence: ReorderPool computes the drop position as arithmetic
 -- on the stride, never as a hit test, so a list of unequal rows drops in the
 -- wrong place (options-ui-§18).
 local ROW_HEIGHT = 28
 
 --- Build row `index` of `list`, into `into` when given (KickCD#10: the full-width Flow group
---- H.RenderGrid hands a wide item, which is then the one group the scroll's List layout stacks
---- and the frame the reorder controller is handed), or into a group of its own otherwise. Nil
---- when the entry is gone.
-local function buildRow(AceGUI, list, index, into)
+--- H.RenderGrid hands a wide item, which is then the one group the scroll's List layout stacks),
+--- or into a group of its own otherwise (a pooled row's, Spells.BindPoolRow). Nil when the entry is
+--- gone. `keyAtClick`, when given, answers the Remove button's id at click time; by default it is
+--- `list[index]`'s.
+local function buildRow(AceGUI, list, index, into, keyAtClick)
     local entry = list[index]
     if not entry then return end
 
@@ -458,9 +463,114 @@ local function buildRow(AceGUI, list, index, into)
     row:AddChild(rowKnownGlyph(AceGUI, entry))
     row:AddChild(rowSpacer(AceGUI, 14))
     row:AddChild(rowCategoryDropdown(AceGUI, entry))
-    row:AddChild(rowRemoveButton(AceGUI, list, index))
+    row:AddChild(rowRemoveButton(AceGUI, keyAtClick or function()
+        return list[index] and keyOf(list[index])
+    end))
 
     return row
 end
 Spells.BuildRow   = buildRow
 Spells.ROW_HEIGHT = ROW_HEIGHT
+
+-- ---------------------------------------------------------------------------
+-- The pooled rows (LibKa0s#161, IR-R-KickCD)
+-- ---------------------------------------------------------------------------
+--
+-- The list draws through LibKa0s-Widgets' ReorderPool: the library owns one row frame a data row,
+-- with its handle and box, made once and bound again on every repaint. Each pooled row carries one
+-- of the Flow groups buildRow makes -- the same AceGUI widgets, skinned by NS.SkinPaintAce through
+-- Spells.Acquire, so the rows look as they did -- built on the row's FIRST bind and rebound in place
+-- on every later one (rebindRow). A list change (an add, a remove, a drop, a spec pick, a reset)
+-- is therefore a rebind, not a rebuild: no widget is made unless the list grew past the pool.
+--
+-- The builders' closures read the row's CURRENT entry, through a proxy (poolEntry), so a click, a
+-- hover or the enable box always acts on what the row shows now. The group is never a child of an
+-- AceGUI container: settings/Spells.lua releases it when it drops the pool (Spells.DropPoolRow).
+
+--- An entry stand-in whose fields read the row's current entry.
+local function poolEntry(row)
+    return setmetatable({}, { __index = function(_, k)
+        local e = row.__kcdEntry
+        return e and e[k]
+    end })
+end
+
+--- The width the Flow group needs to hold its children on one line: their widths, read back.
+local function rowContentWidth(group)
+    local w = 0
+    for _, kid in ipairs(group.children or {}) do
+        w = w + ((kid.frame and kid.frame.width) or kid.width or 0)
+    end
+    return w + 8
+end
+
+--- Dress a pooled row's widgets for `entry`, in place. Nothing is built.
+local function rebindRow(row, entry)
+    local kids = row.__kcdGroup.children
+    local icon, label, check, glyph, dd = kids[2], kids[3], kids[4], kids[5], kids[7]
+    local key = keyOf(entry)
+    icon:SetImage(getSpellIcon(key) or 134400, unpack(SPELL_ICON_CROP))
+    if icon.image and icon.image.SetDesaturated then icon.image:SetDesaturated(entry.enabled == false) end
+    local name = getSpellName(key)
+    if not name and type(entry.itemID) == "number" then unnamed[#unnamed + 1] = { label = label, key = key } end
+    label:SetText(name or ("#" .. tostring(key)))
+    check:SetValue(entry.enabled ~= false)
+    local rec = row.__kcdGlyph
+    local known = Spells.RowKnown(entry)
+    if rec and known ~= rec.known then
+        rec.known = known
+        glyph:SetImage(known and SPELL_KNOWN_ICON or SPELL_NOT_KNOWN_ICON)
+        Spells.StatusGlyphMark(glyph, known, true)
+    end
+    dd:SetValue(entry.category or "other")
+end
+
+--- ReorderPool's `bind` for the Spells list: row `index` of `list`. The first bind of a pooled row
+--- builds its group (through Spells.BuildRow, which tests/perf.lua counts); every later one rebinds
+--- it. Answers the row's spec: the drag ghost's text.
+function Spells.BindPoolRow(AceGUI, row, list, index)
+    local entry = list and list[index]
+    row.__kcdEntry, row.__kcdList = entry, list
+    if not entry then return nil end
+    local group = row.__kcdGroup
+    if group then
+        rebindRow(row, entry)
+    else
+        local before = #glyphs
+        group = Spells.BuildRow(AceGUI, { poolEntry(row) }, 1, nil, function()
+            local l, i = row.__kcdList, row.index
+            return l and i and l[i] and keyOf(l[i])
+        end)
+        if not group then return nil end
+        row.__kcdGroup = group
+        if #glyphs > before then
+            row.__kcdGlyph = glyphs[#glyphs]
+            row.__kcdGlyph.row = row
+        end
+        group:SetFullWidth(false)
+        group:SetWidth(rowContentWidth(group))
+        local f = group.frame
+        f:SetParent(row)
+        f:ClearAllPoints()
+        f:SetPoint("TOPLEFT", row, "TOPLEFT", 0, 0)
+        f:Show()
+        if group.DoLayout then group:DoLayout() end
+        -- The group's first child is the gutter spacer, an empty Label that takes no mouse, so the
+        -- library's handle on the row's left edge stays the one control there.
+    end
+    local key = keyOf(entry)
+    return { ghostText = getSpellName(key) or ("#" .. tostring(key)) }
+end
+
+--- Give a pooled row's group back to AceGUI (the pool is being dropped).
+function Spells.DropPoolRow(row)
+    local group = row.__kcdGroup
+    row.__kcdGroup, row.__kcdGlyph, row.__kcdEntry, row.__kcdList = nil, nil, nil, nil
+    if group then group:Release() end
+end
+
+--- Forget the unnamed item rows before a rebind names them again. The glyph records stay with the
+--- pooled rows they belong to.
+function Spells.ForgetNames()
+    if #unnamed > 0 then unnamed = {} end
+end

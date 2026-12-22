@@ -999,3 +999,12 @@ test("a focus grid announcement never touches the target bar's cache", function(
     assertTrue(rawequal(inst.lastGridLayout.primaryIcon, btnA), "the target's icon survives")
     assertTrue(rawequal(inst.lastGridLayout.gridFrame, grid), "the target's grid survives")
 end)
+
+test("the cast bar's spell icon is cropped at the library's 0.08, through the library", function()
+    -- red under: frame.icon left uncropped, the Blizzard art's rough edge showing
+    local NS, _, Castbar = enabled()
+    local frame = Castbar:EnsureFrame(Castbar:GetInstance("target"))
+    local l, t, _, _, r, _, _, b = frame.icon:GetTexCoord()
+    assertEqual(l, NS.ICON_CROP); assertEqual(t, NS.ICON_CROP)
+    assertEqual(r, 1 - NS.ICON_CROP); assertEqual(b, 1 - NS.ICON_CROP)
+end)

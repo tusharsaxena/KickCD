@@ -568,3 +568,67 @@ test("CoreSetup: nothing reaches the close-button seam around the wrapper", func
     end
     assertEqual(table.concat(offenders, " | "), "")
 end)
+
+-- ── the icon crop seam (IR-R-KickCD; LibKa0s Core 22.3.1 CoreIcon 1, the owner's R10/R11) ─────────
+
+test("NS.ICON_CROP is the library's crop, 0.08", function()
+    -- red under: a host constant of its own (0.07 on the settings rows before IR-R-KickCD)
+    local Core = mocks.LibStub("LibKa0s-Core-1.0")
+    assertEqual(NS.ICON_CROP, Core.ICON_CROP)
+    assertEqual(NS.ICON_CROP, 0.08)
+end)
+
+test("NS.IconFloor floors a player's zoom at the crop and lets a tighter one stand", function()
+    -- red under: the IconGrid drawing a stored 0.05 (or 0) as it is, with the art's rough edge
+    assertEqual(NS.IconFloor(0.05), 0.08, "a looser zoom draws at the crop")
+    assertEqual(NS.IconFloor(0), 0.08, "0 = no crop draws at the crop")
+    assertEqual(NS.IconFloor(0.10), 0.10, "a tighter zoom stands")
+    assertEqual(NS.IconFloor(nil), 0.08, "no setting draws at the crop")
+end)
+
+test("NS.CropIcon crops a Texture ICON_CROP a side, or z when given", function()
+    local tex = mocks.CreateFrame("Frame"):CreateTexture(nil, "ARTWORK")
+    NS.CropIcon(tex)
+    local l, _, _, _, r, _, _, b = tex:GetTexCoord()
+    assertEqual(l, 0.08); assertEqual(r, 0.92); assertEqual(b, 0.92)
+    NS.CropIcon(tex, 0.10)
+    l = tex:GetTexCoord()
+    assertEqual(l, 0.10)
+end)
+
+test("the degraded arm publishes the same icon seam, floored at 0.08", function()
+    -- red under: a seam published on the live arm only (a nil call on a half-vendored install)
+    local degraded = T.load(true, false, nil, { libFiles = {} })
+    local D = degraded.NS
+    assertEqual(D.ICON_CROP, 0.08)
+    assertEqual(D.IconFloor(0.05), 0.08)
+    assertEqual(D.IconFloor(0.10), 0.10)
+    local tex = degraded.mocks.CreateFrame("Frame"):CreateTexture(nil, "ARTWORK")
+    D.CropIcon(tex)
+    local l, _, _, _, r = tex:GetTexCoord()
+    assertEqual(l, 0.08); assertEqual(r, 0.92)
+    assertEqual(D.IconText(12345, 16), "|T12345:16:16:0:0:100:100:8:92:8:92|t")
+end)
+
+test("NS.IconText is the library's inline markup, cropped 8..92 of 100", function()
+    assertEqual(NS.IconText(12345, 16), "|T12345:16:16:0:0:100:100:8:92:8:92|t")
+    assertEqual(NS.IconText(nil, 16), "")
+end)
+
+test("no addon file crops game icon art with a hand-written constant (anti-pattern #140)", function()
+    -- red under: SetTexCoord(0.08, ...) typed by hand, a 0.07 table fed to SetImage, |T 5:59 markup
+    local offenders = {}
+    for _, rel in ipairs(T.tocFiles) do
+        local fh = rel ~= "core/CoreSetup.lua" and io.open(T.root .. "/" .. rel, "r")
+        if fh then
+            local src = fh:read("*a"); fh:close()
+            for line in src:gmatch("[^\r\n]+") do
+                if not line:match("^%s*%-%-") and (line:find("SetTexCoord%(%s*0%.%d")
+                    or line:find(":64:64:5:59", 1, true) or line:find("{%s*0%.0%d+%s*,%s*0%.9%d+")) then
+                    offenders[#offenders + 1] = rel .. ": " .. line:match("^%s*(.-)%s*$")
+                end
+            end
+        end
+    end
+    assertEqual(table.concat(offenders, " | "), "")
+end)
