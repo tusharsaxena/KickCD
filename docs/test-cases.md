@@ -26,7 +26,7 @@ Total.
 - a zero-arg burst after an args burst does not leak the old args
 - NewUnitCastFilter arms its filter frame for the named unit
 
-### test_coresetup.lua (29)
+### test_coresetup.lua (35)
 
 - the harness loads the vendored LibKa0s majors, so the suite is not measuring a stub
 - the runner FEEDS the derived library list, and it is not empty
@@ -57,6 +57,12 @@ Total.
 - no seam re-spells the cause in its own words
 - CoreSetup: the close button is the library's, told which addon folder is asking
 - CoreSetup: nothing reaches the close-button seam around the wrapper
+- NS.ICON_CROP is the library's crop, 0.08
+- NS.IconFloor floors a player's zoom at the crop and lets a tighter one stand
+- NS.CropIcon crops a Texture ICON_CROP a side, or z when given
+- the degraded arm publishes the same icon seam, floored at 0.08
+- NS.IconText is the library's inline markup, cropped 8..92 of 100
+- no addon file crops game icon art with a hand-written constant (anti-pattern #140)
 
 ### test_mediasetup.lua (11)
 
@@ -1024,7 +1030,7 @@ Total.
 - a pass with no truncation clears the dedup key so a later overflow warns again
 - the warning names ?/? when the player's class cannot be read
 
-### test_icongrid_apply.lua (14)
+### test_icongrid_apply.lua (15)
 
 - Icon:Apply skips glow work when no plain state field moved
 - Icon:Apply arms the swipe ONLY on state work, not per payload
@@ -1040,6 +1046,7 @@ Total.
 - the ready glow's class color is the player's, and a toggle restarts it
 - toggling the cooldown tint's companion rebuilds the alpha/tint curves
 - master scale and master alpha reach the grid frame
+- the icon zoom is floored at the library's crop at draw time, a tighter zoom standing
 
 ### test_icongrid_visibility.lua (23)
 
@@ -1365,7 +1372,7 @@ Total.
 - AutoSizeLong matches on-screen extents for frames at different scales
 - AutoSizeLong accounts for scale INHERITED from a parent frame
 
-### test_castbar_frame.lua (61)
+### test_castbar_frame.lua (62)
 
 - EnsureFrame builds the full widget stack once and reuses it
 - EnsureFrame creates BOTH state bars and both backgrounds
@@ -1428,6 +1435,7 @@ Total.
 - the strip refuses a drag in PRIMARY mode and persists nothing
 - an empty grid announcement drops the cached primary icon and anchors to the grid frame
 - a focus grid announcement never touches the target bar's cache
+- the cast bar's spell icon is cropped at the library's 0.08, through the library
 
 ### test_fade.lua (15)
 
@@ -1654,7 +1662,7 @@ Total.
 - Spells editor spec change also tracks a class it can render
 - Spells editor exposes specs in Blizzard's order, not numeric order
 
-### test_settings_spells_editor.lua (42)
+### test_settings_spells_editor.lua (43)
 
 - the Add-spell popup appends a validated spell to the selected list
 - input the spell DB does not resolve is refused and nothing is added
@@ -1696,15 +1704,18 @@ Total.
 - the selection cascade falls back to the first sorted class the defaults know
 - a stale remove click after a rebuild cannot run off the end of the list
 - a hide that releases the tree cancels the reorder controller too
+- a hide with a drag in flight releases the tree, read through IsDragging() (LibKa0s#161)
 - kit reach: a rebuild hands the previous header widgets back through AceGUI:Release
 - the Add type tooltip names `/kcd sim start item`, the scenario that shows an item (TS-7)
 
-### test_settings_spells_grid.lua (5)
+### test_settings_spells_grid.lua (7)
 
-- the list renders through H.RenderGrid into the page's scroll with no gap
-- the scroll holds exactly one group per entry, with no spacer between rows
-- the reorder controller is handed the stacked groups, in list order, each ROW_HEIGHT tall
-- a row that cannot be built leaves no blank group behind
+- the list renders through H.RenderGrid into the page's scroll, as one holder item with no gap
+- the holder is the scroll's one child, exactly as tall as the pooled rows
+- the pool binds one row per entry, in list order, a ROW_HEIGHT stride apart
+- a list change rebinds the rows in place, building only what the list grew by (#161)
+- a full render lays the same pool under the new holder and builds the rows' widgets afresh
+- with no ReorderPool the rows still draw, one group per entry
 - an empty list renders the guidance label as the grid's one item
 
 ### test_spells_page_perf.lua (28)
@@ -1712,9 +1723,9 @@ Total.
 - an enable toggle commits without rebuilding the page (fix 1)
 - a category change commits without rebuilding the page (fix 1)
 - a remove in the same commit window as a toggle still rebuilds the rows (fix 1)
-- a remove rebuilds the rows and leaves the band and the strip up (fix 2)
+- a remove redraws the rows and leaves the band and the strip up (fix 2)
 - an add through the box keeps the box it was typed into (fix 2)
-- a slash write while the page is shown rebuilds the rows only (fix 2)
+- a slash write while the page is shown redraws the rows only (fix 2)
 - the add box's Spell/Item switch redraws the band and keeps the rows (fix 2)
 - a class or spec pick still rebuilds the whole page (fix 2)
 - a SPELLS_CHANGED burst updates the glyphs in place and builds nothing (fix 3)
@@ -1884,10 +1895,10 @@ Total.
 - skin settings: the host copy carries every token the settings pages read
 - skin settings: with Ignore settings panel on, the page's tokens stay Ka0s Default's
 - skin settings: the AceGUI-missing label is on the settings panel, so Ignore settings panel leaves it stock
-- icon rule: a row's spell icon is cropped 0.07 a side through SetImage, panel skinned or not
+- icon rule: a row's spell icon is cropped the library's 0.08 a side through SetImage, panel skinned or not
 - icon rule: on a skinned panel the spell icon is edged in icon.outline on KickCD's own frame
 - icon rule: with the settings panel left the client's the spell icon takes no edge
-- icon rule: the spec picker's inline spec and class icons are cropped 5..59 of 64
+- icon rule: the spec picker's inline spec and class icons are cropped 8..92 of 100 (W.IconText)
 
 ### test_skin_hud.lua (18)
 
@@ -2499,7 +2510,7 @@ Total.
 | Suite | Cases |
 |-------|------:|
 | test_util.lua | 15 |
-| test_coresetup.lua | 29 |
+| test_coresetup.lua | 35 |
 | test_mediasetup.lua | 11 |
 | test_envsetup.lua | 6 |
 | test_util_anchor.lua | 37 |
@@ -2548,7 +2559,7 @@ Total.
 | test_reports.lua | 9 |
 | test_icongrid_layout.lua | 8 |
 | test_icongrid_layout_pass.lua | 9 |
-| test_icongrid_apply.lua | 14 |
+| test_icongrid_apply.lua | 15 |
 | test_icongrid_visibility.lua | 23 |
 | test_icongrid_render.lua | 46 |
 | test_layers.lua | 14 |
@@ -2565,7 +2576,7 @@ Total.
 | test_unitlabel_apply.lua | 28 |
 | test_castbar.lua | 8 |
 | test_castbar_helpers.lua | 33 |
-| test_castbar_frame.lua | 61 |
+| test_castbar_frame.lua | 62 |
 | test_fade.lua | 15 |
 | test_castbar_skin.lua | 49 |
 | test_castbar_debug.lua | 19 |
@@ -2576,8 +2587,8 @@ Total.
 | test_items.lua | 25 |
 | test_settings_log.lua | 20 |
 | test_settings_spells.lua | 4 |
-| test_settings_spells_editor.lua | 42 |
-| test_settings_spells_grid.lua | 5 |
+| test_settings_spells_editor.lua | 43 |
+| test_settings_spells_grid.lua | 7 |
 | test_spells_page_perf.lua | 28 |
 | test_spell_registry.lua | 30 |
 | test_refuse_in_combat.lua | 6 |
@@ -2626,4 +2637,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2104** |
+| **Total** | **2115** |
