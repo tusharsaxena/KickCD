@@ -719,7 +719,7 @@ test("a reorder drag never writes a row frame's OnUpdate", function()
     inst.mocks.GetCursorPosition = function() return 0, 300 end
     local handle = ctl.rows[1].handle
     handle:GetScript("OnMouseDown")(handle)
-    assertTrue(ctl.dragging ~= nil, "the drag started")
+    assertTrue((ctl:IsDragging()), "the drag started (IsDragging, the documented read; LibKa0s#161)")
     for i, row in ipairs(rows) do
         assertNil(row.frame:GetScript("OnUpdate"), "row " .. i .. "'s frame carries an OnUpdate")
     end
@@ -984,6 +984,32 @@ test("a hide that releases the tree cancels the reorder controller too", functio
         if c.pageKey == "spells" then c.panel:Hide() end
     end
     assertEqual(canceled, 1, "the hide must reclaim the handles and boxes")
+end)
+
+test("a hide with a drag in flight releases the tree, read through IsDragging() (LibKa0s#161)", function()
+    -- red under: OnHide reading the controller's undocumented `.dragging` field, which a later
+    -- library minor may rename; IsDragging() is the documented read (WidgetsReorder 8)
+    local inst, p = editorInstance()
+    p:RefreshRows()
+    local canceled, ctl = 0, nil
+    local W = inst.mocks.LibStub("LibKa0s-Widgets-1.0", true)
+    local realReorder = W.ReorderList
+    W.ReorderList = function(opts)
+        ctl = realReorder(opts)
+        local realCancel = ctl.Cancel
+        ctl.Cancel = function(self) canceled = canceled + 1; return realCancel(self) end
+        return ctl
+    end
+    p:RefreshRows()
+    W.ReorderList = realReorder
+    assertTrue(ctl ~= nil, "the render built a controller")
+    -- A drag in flight as the documented read reports it, with the internal alias absent.
+    ctl.IsDragging = function() return true, 1 end
+    ctl.dragging = nil
+    for _, c in ipairs(inst.NS.Settings.Helpers.__panels()) do
+        if c.pageKey == "spells" then c.panel:Hide() end
+    end
+    assertEqual(canceled, 1, "the hide put the drag away and released the tree")
 end)
 
 -- ── kit reach: AceGUI:Release (#21) ─────────────────────────────────────────

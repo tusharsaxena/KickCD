@@ -178,10 +178,9 @@ does not offer today; recorded as a follow-up for the library rather than built 
 in-game `[TIMING]` lines *Spells rows* and *Spells page* (`/kcd debug on`) and the diagnostics
 report's `timing` section give the client's own figure.
 
-**A kept tree reads one library field.** A hide releases the Spells tree only while a drag is held,
-read from `ReorderList`'s `dragging` field, which the library does not document. If a later
-minor renames it, the hide keeps a tree mid-drag; the cancel at the next render still puts the
-drag away. Recorded for the library follow-up above.
+**A kept tree reads the documented drag state.** A hide releases the Spells tree only while a drag
+is held, read through the controller's `IsDragging()` (LibKa0s WidgetsReorder 8, LibKa0s#161,
+adopted by IR-R-KickCD), the documented read that replaced the undocumented `dragging` field.
 
 ### Login, world entry and regen (performance-§13)
 

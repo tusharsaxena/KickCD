@@ -982,7 +982,9 @@ local function ensurePanel()
         -- Distinguish "user closed the entire Settings UI" from "user switched to another tab":
         -- SettingsPanel:IsShown() is false in the first case, true in the second.
         local fullClose = not (SettingsPanel and SettingsPanel:IsShown())
-        if (reorder and reorder.dragging) or (NS.IsDown and NS.IsDown()) then
+        -- IsDragging() is the documented read of a drag in flight (LibKa0s WidgetsReorder 8, #161);
+        -- `.dragging` is the engine's internal alias.
+        if (reorder and reorder:IsDragging()) or (NS.IsDown and NS.IsDown()) then
             -- Ahead of releaseAceGUITree for the same reason it is ahead of it in RefreshRows: a
             -- release hands every row frame back to AceGUI's pool, and a handle still parented to one
             -- goes with it (options-ui-§18).
