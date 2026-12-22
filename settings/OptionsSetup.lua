@@ -439,6 +439,10 @@ if not lib then
         -- registered only while a tabbed page renders, which never happens here, so the same inert
         -- no-op applies.
         "KeepProbe",
+        -- KeepOwn and KeepDefer, new at LibKa0s v1.139.0 (OptionsTabbed 6): a kept tab body's own
+        -- objects and a later fill. Both are reached only while a tabbed page renders, which never
+        -- happens here, so the same inert no-op applies.
+        "KeepOwn", "KeepDefer",
     }) do
         Helpers[name] = function() end
     end
