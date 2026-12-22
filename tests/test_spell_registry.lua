@@ -84,15 +84,11 @@ end
 
 --- Rebuild the Spells page and hand back the `onMove` it gave the reorder
 --- controller -- the callback a finished drag calls.
-local function panelOnMove(inst, p)
-    local W = inst.mocks.LibStub("LibKa0s-Widgets-1.0", true)
-    local real = W.ReorderList
-    local onMove
-    W.ReorderList = function(opts) onMove = opts.onMove; return real(opts) end
-    local ok, err = pcall(p.RefreshRows, p)
-    W.ReorderList = real
-    if not ok then error(err, 0) end
-    return onMove
+local function panelOnMove(_, p)
+    -- The pool is made once a session and kept (LibKa0s#161), so its onMove is read off it.
+    p:RefreshRows()
+    local rl = p.Reorder()
+    return rl and rl.opts.onMove
 end
 
 local function mangle(l)

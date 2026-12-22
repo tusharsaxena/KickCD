@@ -168,15 +168,18 @@ Retail profile (Forever alike), widgets acquired and the largest iteration's ms 
 | spellsDirtyShow / 25 rows (new) | (every show was this) | 63, 3.8 ms / 234, 16.3 ms |
 | skinPickerFirstOpen | built in OnEnable's frame at login | 359 KB, 19 frames, on `/kcd skin` or the idle job; faces pre-warmed |
 
-**Not met: a 25-row list change, and a show after one.** A list change (add, remove, drop, reset,
-spec pick) still rebuilds every row: about 0.45 ms and 9 widgets a row offline, 18 ms at 25 rows,
-and a show of a page whose list changed while hidden costs the same, about 16 ms. A real client
-is slower than this runner, so a 25-row list may go past the owner's 16 ms there. The default lists
-are 5 to 7 rows (about 4 to 7 ms). Closing it needs the rows rebound in place on a list change (a
-pooled row per entry, or a virtual list the reorder controller can drive), which `ReorderList`
-does not offer today; recorded as a follow-up for the library rather than built here. The
-in-game `[TIMING]` lines *Spells rows* and *Spells page* (`/kcd debug on`) and the diagnostics
-report's `timing` section give the client's own figure.
+**Met since LibKa0s#161: a 25-row list change.** The rows sit on LibKa0s-Widgets' `ReorderPool`
+(IR-R-KickCD): the library owns one row frame a data row, with its handle and box, made once a
+session, and each row carries the AceGUI group `Spells.BuildRow` makes, built on the row's first
+bind. A list change (add, remove, drop, reset, a slash write) rebinds the rows in place and builds
+nothing unless the list grew past the pool: `spellsListChange25` went from 225 widgets and about
+18 ms offline to 0 widgets and about 8 ms, most of it the HUD's own re-read of the list, and
+`tests/perf.lua`'s `spellsPool25` asserts a 25-row list change makes no pooled row and binds 25.
+A full render (a spec pick, a skin switch, a show of a page dirtied while hidden) still builds
+the rows' widgets afresh in the skin of the moment, on the kept pool's frames: about 16 ms at 25
+rows offline, under the 50 ms open budget for the first show and at the 16 ms transition budget
+for a dirty show. The in-game `[TIMING]` lines *Spells rows* and *Spells page* (`/kcd debug on`)
+and the diagnostics report's `timing` section give the client's own figure.
 
 **A kept tree reads the documented drag state.** A hide releases the Spells tree only while a drag
 is held, read through the controller's `IsDragging()` (LibKa0s WidgetsReorder 8, LibKa0s#161,

@@ -498,6 +498,14 @@ end
 --     2-5 on Forever, with no byte, frame, widget or row count moved; their API ceilings are re-set
 --     by the rule above. (The mock's SetTexCoord now records the crop in one table per region, so
 --     the harness bills no bytes to it.)
+--   * THE POOLED REORDER LIST (IR-R-KickCD, LibKa0s#161, 2026-12-22): the Spells rows sit on
+--     LibKa0s-Widgets' ReorderPool, made once a session and kept; a list change rebinds the rows in
+--     place. spellsListChange builds no widget and no row (54 -> 0 widgets on Retail's default
+--     list, 225 -> 0 at 25 rows; 18 -> about 8 ms at 25 rows, most of it now the HUD's re-read),
+--     and its byte ceilings fall with it (867,800 -> 96,800; 3,495,900 -> 294,700). The first open
+--     makes the pool (6 frames and 6 API calls more on Retail, 5 on Forever). simStartBoss's byte
+--     ceiling rose 2% with no count moved. spellsPool25 (below the 25-row checks) asserts the
+--     pool's own figures: a 25-row list change makes no pooled row and binds every row once.
 
 local BUDGET_CEIL = {
     retail = {
@@ -533,18 +541,18 @@ local BUDGET_CEIL = {
         unitsRailLabel                  = { bytes = 98800, api = 3, widgets = 7, frames = 0 },
         unitsRailIcons                  = { bytes = 320800, api = 3, widgets = 29, frames = 0 },
         unitsBandSwitch                 = { bytes = 97100, api = 2, widgets = 6, frames = 0 },
-        spellsFirstOpen                 = { bytes = 1079100, api = 129, widgets = 67, frames = 17, rows = 7 },
+        spellsFirstOpen                 = { bytes = 1079100, api = 138, widgets = 67, frames = 24, rows = 7 },
         spellsReshow                    = { bytes = 800, api = 2, widgets = 0, frames = 0, rows = 0 },
         spellsEditToggle                = { bytes = 99900, api = 603, widgets = 0, frames = 0, rows = 0 },
         spellsGameEvent                 = { bytes = 90400, api = 552, widgets = 0, frames = 0, rows = 0 },
-        spellsListChange                = { bytes = 867800, api = 595, widgets = 56, frames = 0, rows = 7 },
+        spellsListChange                = { bytes = 96800, api = 595, widgets = 0, frames = 0, rows = 0 },
         spellsDirtyShow                 = { bytes = 897900, api = 49, widgets = 65, frames = 0, rows = 7 },
         spellsDirtyShow25               = { bytes = 3332100, api = 146, widgets = 239, frames = 0, rows = 26 },
         spellsKindSwitch                = { bytes = 126500, api = 17, widgets = 10, frames = 0, rows = 0 },
         spellsReshow25                  = { bytes = 800, api = 2, widgets = 0, frames = 0, rows = 0 },
         spellsEditToggle25              = { bytes = 280700, api = 1891, widgets = 0, frames = 0, rows = 0 },
         spellsGameEvent25               = { bytes = 277200, api = 1896, widgets = 0, frames = 0, rows = 0 },
-        spellsListChange25              = { bytes = 3495900, api = 2016, widgets = 230, frames = 0, rows = 26 },
+        spellsListChange25              = { bytes = 294700, api = 2016, widgets = 0, frames = 0, rows = 0 },
         spellsKindSwitch25              = { bytes = 123600, api = 17, widgets = 10, frames = 0, rows = 0 },
         reportDiagnostics               = { bytes = 212900, api = 129, widgets = 0, frames = 2, lines = 85 },
         reportList                      = { bytes = 238600, api = 0, widgets = 0, frames = 0, lines = 353 },
@@ -553,7 +561,7 @@ local BUDGET_CEIL = {
         reportDebugSpells               = { bytes = 9700, api = 21, widgets = 0, frames = 0, lines = 9 },
         unlockStart                     = { bytes = 34500, api = 255, widgets = 0, frames = 0 },
         simStartPull                    = { bytes = 265600, api = 853, widgets = 0, frames = 3 },
-        simStartBoss                    = { bytes = 279300, api = 861, widgets = 0, frames = 3 },
+        simStartBoss                    = { bytes = 287100, api = 861, widgets = 0, frames = 3 },
         simStartMiss                    = { bytes = 227900, api = 825, widgets = 0, frames = 0 },
         simStartLeave                   = { bytes = 203300, api = 800, widgets = 0, frames = 0 },
         simStartItem                    = { bytes = 215400, api = 815, widgets = 0, frames = 0 },
@@ -591,18 +599,18 @@ local BUDGET_CEIL = {
         unitsRailLabel                  = { bytes = 98800, api = 3, widgets = 7, frames = 0 },
         unitsRailIcons                  = { bytes = 320800, api = 3, widgets = 29, frames = 0 },
         unitsBandSwitch                 = { bytes = 97100, api = 2, widgets = 6, frames = 0 },
-        spellsFirstOpen                 = { bytes = 917600, api = 114, widgets = 58, frames = 15, rows = 6 },
+        spellsFirstOpen                 = { bytes = 917600, api = 122, widgets = 58, frames = 21, rows = 6 },
         spellsReshow                    = { bytes = 800, api = 2, widgets = 0, frames = 0, rows = 0 },
         spellsEditToggle                = { bytes = 69800, api = 428, widgets = 0, frames = 0, rows = 0 },
         spellsGameEvent                 = { bytes = 67700, api = 441, widgets = 0, frames = 0, rows = 0 },
-        spellsListChange                = { bytes = 712800, api = 480, widgets = 46, frames = 0, rows = 6 },
+        spellsListChange                = { bytes = 73700, api = 480, widgets = 0, frames = 0, rows = 0 },
         spellsDirtyShow                 = { bytes = 757800, api = 62, widgets = 56, frames = 0, rows = 6 },
         spellsDirtyShow25               = { bytes = 3327100, api = 266, widgets = 239, frames = 0, rows = 26 },
         spellsKindSwitch                = { bytes = 112100, api = 13, widgets = 10, frames = 0, rows = 0 },
         spellsReshow25                  = { bytes = 800, api = 2, widgets = 0, frames = 0, rows = 0 },
         spellsEditToggle25              = { bytes = 108600, api = 851, widgets = 0, frames = 0, rows = 0 },
         spellsGameEvent25               = { bytes = 114500, api = 980, widgets = 0, frames = 0, rows = 0 },
-        spellsListChange25              = { bytes = 3333200, api = 1100, widgets = 230, frames = 0, rows = 26 },
+        spellsListChange25              = { bytes = 134200, api = 1100, widgets = 0, frames = 0, rows = 0 },
         spellsKindSwitch25              = { bytes = 109200, api = 13, widgets = 10, frames = 0, rows = 0 },
         reportDiagnostics               = { bytes = 161700, api = 126, widgets = 0, frames = 2, lines = 81 },
         reportList                      = { bytes = 238600, api = 0, widgets = 0, frames = 0, lines = 353 },
@@ -880,6 +888,24 @@ do
         show(spells); hide(spells)
     end
     spellsSet("25")
+    -- THE POOL HOLDS (LibKa0s#161, the library's migration step 7): a 25-row repaint through a list
+    -- change makes no pooled row and binds every row once.
+    do
+        show(spells)
+        local rl = assert(SpellsPanel.Reorder(), "the Spells page drew no pooled list")
+        local before = rl:Stats()
+        local class, specID = SpellsPanel:GetSelection()
+        NS.Database:MoveSpell(class, specID, 1, 2)
+        H.FireConfigChanged("spells")
+        nextFrame()
+        local after = rl:Stats()
+        assert_(after.built == before.built, ("a 25-row list change made %d pooled rows")
+            :format(after.built - before.built))
+        assert_(after.binds - before.binds == spellsRows(), ("a 25-row list change bound %d rows, not %d")
+            :format(after.binds - before.binds, spellsRows()))
+        print(("spellsPool25: built %d, a list change binds %d, builds 0"):format(after.built, spellsRows()))
+        hide(spells)
+    end
     do
         local class, specID = SpellsPanel:GetSelection()
         local list = NS.Database:GetSpellList(class, specID)
