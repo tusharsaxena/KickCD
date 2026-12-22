@@ -490,6 +490,14 @@ end
 --     debugConsoleFirstOpen measures 93 API calls on Retail and 95 on Forever, over the 92 and 94
 --     ceilings, and generalTabSimulator 68,909 bytes on both, over 67,800, with every frame,
 --     widget and row count unchanged. Ceilings re-set by the rule above (94 and 96 calls, 70,300).
+--   * ICON CROP THROUGH THE LIBRARY (IR-R-KickCD, 2026-12-22): Icon:ApplyAppearance crops through
+--     NS.CropIcon(icon, NS.IconFloor(zoom)), the library's CropIcon and IconFloor, and each reads its
+--     zoom through the library's secret guard (one issecretvalue call), so every icon a relayout
+--     touches costs two counted client calls it did not before. The Spells rows that relayout the
+--     HUD (edit, game event, list change) and every sim start rose by 2-64 API calls on Retail and
+--     2-5 on Forever, with no byte, frame, widget or row count moved; their API ceilings are re-set
+--     by the rule above. (The mock's SetTexCoord now records the crop in one table per region, so
+--     the harness bills no bytes to it.)
 
 local BUDGET_CEIL = {
     retail = {
@@ -527,16 +535,16 @@ local BUDGET_CEIL = {
         unitsBandSwitch                 = { bytes = 97100, api = 2, widgets = 6, frames = 0 },
         spellsFirstOpen                 = { bytes = 1079100, api = 129, widgets = 67, frames = 17, rows = 7 },
         spellsReshow                    = { bytes = 800, api = 2, widgets = 0, frames = 0, rows = 0 },
-        spellsEditToggle                = { bytes = 99900, api = 579, widgets = 0, frames = 0, rows = 0 },
-        spellsGameEvent                 = { bytes = 90400, api = 528, widgets = 0, frames = 0, rows = 0 },
-        spellsListChange                = { bytes = 867800, api = 571, widgets = 56, frames = 0, rows = 7 },
+        spellsEditToggle                = { bytes = 99900, api = 603, widgets = 0, frames = 0, rows = 0 },
+        spellsGameEvent                 = { bytes = 90400, api = 552, widgets = 0, frames = 0, rows = 0 },
+        spellsListChange                = { bytes = 867800, api = 595, widgets = 56, frames = 0, rows = 7 },
         spellsDirtyShow                 = { bytes = 897900, api = 49, widgets = 65, frames = 0, rows = 7 },
         spellsDirtyShow25               = { bytes = 3332100, api = 146, widgets = 239, frames = 0, rows = 26 },
         spellsKindSwitch                = { bytes = 126500, api = 17, widgets = 10, frames = 0, rows = 0 },
         spellsReshow25                  = { bytes = 800, api = 2, widgets = 0, frames = 0, rows = 0 },
-        spellsEditToggle25              = { bytes = 280700, api = 1789, widgets = 0, frames = 0, rows = 0 },
-        spellsGameEvent25               = { bytes = 277200, api = 1794, widgets = 0, frames = 0, rows = 0 },
-        spellsListChange25              = { bytes = 3495900, api = 1914, widgets = 230, frames = 0, rows = 26 },
+        spellsEditToggle25              = { bytes = 280700, api = 1891, widgets = 0, frames = 0, rows = 0 },
+        spellsGameEvent25               = { bytes = 277200, api = 1896, widgets = 0, frames = 0, rows = 0 },
+        spellsListChange25              = { bytes = 3495900, api = 2016, widgets = 230, frames = 0, rows = 26 },
         spellsKindSwitch25              = { bytes = 123600, api = 17, widgets = 10, frames = 0, rows = 0 },
         reportDiagnostics               = { bytes = 212900, api = 129, widgets = 0, frames = 2, lines = 85 },
         reportList                      = { bytes = 238600, api = 0, widgets = 0, frames = 0, lines = 353 },
@@ -544,11 +552,11 @@ local BUDGET_CEIL = {
         reportSpellsList                = { bytes = 8900, api = 21, widgets = 0, frames = 0, lines = 9 },
         reportDebugSpells               = { bytes = 9700, api = 21, widgets = 0, frames = 0, lines = 9 },
         unlockStart                     = { bytes = 34500, api = 255, widgets = 0, frames = 0 },
-        simStartPull                    = { bytes = 265600, api = 822, widgets = 0, frames = 3 },
-        simStartBoss                    = { bytes = 279300, api = 830, widgets = 0, frames = 3 },
-        simStartMiss                    = { bytes = 227900, api = 793, widgets = 0, frames = 0 },
-        simStartLeave                   = { bytes = 203300, api = 769, widgets = 0, frames = 0 },
-        simStartItem                    = { bytes = 215400, api = 784, widgets = 0, frames = 0 },
+        simStartPull                    = { bytes = 265600, api = 853, widgets = 0, frames = 3 },
+        simStartBoss                    = { bytes = 279300, api = 861, widgets = 0, frames = 3 },
+        simStartMiss                    = { bytes = 227900, api = 825, widgets = 0, frames = 0 },
+        simStartLeave                   = { bytes = 203300, api = 800, widgets = 0, frames = 0 },
+        simStartItem                    = { bytes = 215400, api = 815, widgets = 0, frames = 0 },
     },
     forever = {
         debugConsoleFirstOpen           = { bytes = 146100, api = 96, widgets = 0, frames = 17 },
@@ -586,8 +594,8 @@ local BUDGET_CEIL = {
         spellsFirstOpen                 = { bytes = 917600, api = 114, widgets = 58, frames = 15, rows = 6 },
         spellsReshow                    = { bytes = 800, api = 2, widgets = 0, frames = 0, rows = 0 },
         spellsEditToggle                = { bytes = 69800, api = 428, widgets = 0, frames = 0, rows = 0 },
-        spellsGameEvent                 = { bytes = 67700, api = 429, widgets = 0, frames = 0, rows = 0 },
-        spellsListChange                = { bytes = 712800, api = 468, widgets = 46, frames = 0, rows = 6 },
+        spellsGameEvent                 = { bytes = 67700, api = 441, widgets = 0, frames = 0, rows = 0 },
+        spellsListChange                = { bytes = 712800, api = 480, widgets = 46, frames = 0, rows = 6 },
         spellsDirtyShow                 = { bytes = 757800, api = 62, widgets = 56, frames = 0, rows = 6 },
         spellsDirtyShow25               = { bytes = 3327100, api = 266, widgets = 239, frames = 0, rows = 26 },
         spellsKindSwitch                = { bytes = 112100, api = 13, widgets = 10, frames = 0, rows = 0 },
@@ -602,11 +610,11 @@ local BUDGET_CEIL = {
         reportSpellsList                = { bytes = 8200, api = 19, widgets = 0, frames = 0, lines = 8 },
         reportDebugSpells               = { bytes = 6700, api = 15, widgets = 0, frames = 0, lines = 6 },
         unlockStart                     = { bytes = 32900, api = 269, widgets = 0, frames = 0 },
-        simStartPull                    = { bytes = 277200, api = 771, widgets = 0, frames = 13 },
-        simStartBoss                    = { bytes = 238300, api = 751, widgets = 0, frames = 2 },
-        simStartMiss                    = { bytes = 208200, api = 730, widgets = 0, frames = 0 },
-        simStartLeave                   = { bytes = 183600, api = 705, widgets = 0, frames = 0 },
-        simStartItem                    = { bytes = 195700, api = 721, widgets = 0, frames = 0 },
+        simStartPull                    = { bytes = 277200, api = 790, widgets = 0, frames = 13 },
+        simStartBoss                    = { bytes = 238300, api = 771, widgets = 0, frames = 2 },
+        simStartMiss                    = { bytes = 208200, api = 749, widgets = 0, frames = 0 },
+        simStartLeave                   = { bytes = 183600, api = 725, widgets = 0, frames = 0 },
+        simStartItem                    = { bytes = 195700, api = 740, widgets = 0, frames = 0 },
     },
 }
 

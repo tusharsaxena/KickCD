@@ -294,3 +294,19 @@ test("master scale and master alpha reach the grid frame", function()
     assertEqual(grid:GetScale(), 1.4, "master scale must reach the grid")
     assertEqual(grid:GetAlpha(), 0.35, "master alpha must reach the grid")
 end)
+
+test("the icon zoom is floored at the library's crop at draw time, a tighter zoom standing", function()
+    -- red under: `local z = cfg.zoom or 0.08` with no floor, which drew a stored 0.05 (or the
+    -- slider's old 0) with the art's rough edge showing (the owner's R11; LibKa0s Core.IconFloor)
+    local inst, icon, cfg = classyIcon("target")
+    icon.icon = inst.mocks.CreateFrame("Frame"):CreateTexture(nil, "ARTWORK")
+    cfg.borderShow = false
+    for _, case in ipairs({ { 0.05, 0.08 }, { 0, 0.08 }, { 0.10, 0.10 }, { 0.2, 0.2 } }) do
+        cfg.zoom = case[1]
+        icon:ApplyAppearance(cfg)
+        local l, _, _, _, r = icon.icon:GetTexCoord()
+        assertEqual(l, case[2], "stored " .. case[1] .. " draws at " .. case[2])
+        assertEqual(r, 1 - case[2])
+    end
+    assertEqual(inst.NS.db.profile.units.target.icons.zoom, 0.2, "nothing saved is rewritten")
+end)

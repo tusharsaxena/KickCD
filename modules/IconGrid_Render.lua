@@ -902,10 +902,11 @@ end
 -- Apply zoom (icon TexCoord crop) and border (visibility / color /
 -- thickness). Called from Layout() so any /kcd set or panel change
 -- takes effect on the next layout pass without a full rebuild.
+-- The zoom is floored at the library's ICON_CROP (0.08) at draw time (the owner's R11): a stored
+-- value below it draws at 0.08, a tighter one (the 0.10 default) stands, nothing saved is rewritten.
 function Icon:ApplyAppearance(cfg)
     cfg = cfg or NS.Units.Icons(self.unit or "target")
-    local z = cfg.zoom or 0.08
-    self.icon:SetTexCoord(z, 1 - z, z, 1 - z)
+    NS.CropIcon(self.icon, NS.IconFloor(cfg.zoom))
 
     local show = cfg.borderShow and true or false
     if show then

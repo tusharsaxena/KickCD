@@ -753,8 +753,8 @@ L["Horizontal pixel shift on top of the anchor (positive = right, negative = lef
 L["Vertical pixel shift on top of the anchor (positive = up, negative = down)."] =
     "Vertical pixel shift on top of the anchor (positive = up, negative = down)."
 L["Icon zoom"]                   = "Icon zoom"
-L["Crop the inner area of each icon (0 = no crop, 0.25 = aggressive crop to remove the Blizzard border)."] =
-    "Crop the inner area of each icon (0 = no crop, 0.25 = aggressive crop to remove the Blizzard border)."
+L["Crop the inner area of each icon (0.08 = the standard crop that trims the Blizzard border, 0.25 = aggressive crop)."] =
+    "Crop the inner area of each icon (0.08 = the standard crop that trims the Blizzard border, 0.25 = aggressive crop)."
 L["Show border"]                 = "Show border"
 L["Draw a thin border around each icon."] =
     "Draw a thin border around each icon."

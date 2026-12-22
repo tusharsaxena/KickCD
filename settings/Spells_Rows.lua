@@ -127,14 +127,15 @@ end
 -- included, so the sequence of calls at the bottom is the layout.
 
 -- THE ICON RULE (R5-ICON of Ka0sAddonsCommonTasks docs/2026-11-03-SMOKE_ROUND5; LibKa0s
--- docs/api/README.md, "Icon art: the rule"). A spell icon on a settings page is cropped 0.07 a side
+-- docs/api/README.md, "Icon art: the rule"). A spell icon on a settings page is cropped by the
+-- library's ICON_CROP (0.08, the owner's R10 of 2026-12-21, which replaced R5-ICON's 0.07) a side
 -- and edged 1 px in the skin's icon.outline. The crop rides in SetImage's own texcoords, which
 -- AceGUI's Icon resets to 0..1 on its next SetImage, so the pooled widget needs no undo. The edge is
 -- NOT recorded on `icon.image`: AceGUI pools that Texture across every addon and never hides it, so
 -- an edge there would outlive the row. It hangs on a plain frame of this file's own, laid over the
 -- image while the row is drawn and handed back on the widget's release, as LibKa0s's O.IdList does.
 -- Only while the settings pages wear the skin: under "Ignore settings panel" the page stays stock.
-local SPELL_ICON_CROP = { 0.07, 0.93, 0.07, 0.93 }
+local SPELL_ICON_CROP = { NS.ICON_CROP, 1 - NS.ICON_CROP, NS.ICON_CROP, 1 - NS.ICON_CROP }
 local SPELL_ICON_EDGE = { fromSkin = true, zoom = false }
 local iconEdges = {}
 
