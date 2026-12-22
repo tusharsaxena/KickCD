@@ -430,7 +430,7 @@ local function rowRemoveButton(AceGUI, keyAtClick)
 end
 
 -- Every row in this list is the SAME height, and that is a requirement rather
--- than a tidy coincidence: ReorderList computes the drop position as arithmetic
+-- than a tidy coincidence: ReorderPool computes the drop position as arithmetic
 -- on the stride, never as a hit test, so a list of unequal rows drops in the
 -- wrong place (options-ui-§18).
 local ROW_HEIGHT = 28

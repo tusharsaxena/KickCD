@@ -11,8 +11,8 @@
 --   * the rows in the library's own scroll (H.EnsureScroll), which anchors
 --     itself under whatever band the two above reserved.
 --
--- The rows DRAG (LibKa0s-Widgets-1.0's ReorderList, options-ui-§18). The paired
--- up/down arrows that used to sit on each row are gone, and so is the row
+-- The rows DRAG (LibKa0s-Widgets-1.0's pooled ReorderPool, options-ui-§18,
+-- LibKa0s#161). The paired up/down arrows that used to sit on each row are gone, and so is the row
 -- background: the library owns the handle, the bounded box, the ghost, the
 -- insertion line and the index arithmetic.
 --
@@ -587,7 +587,7 @@ end
 -- The paired up/down arrow buttons that used to live here are gone
 -- (options-ui-§18, anti-pattern #75): two clicks per position, no feedback about
 -- where an item is going, and a different set of arrows drawn in every addon
--- that had them. The list drags now, through LibKa0s-Widgets-1.0's ReorderList,
+-- that had them. The list drags now, through LibKa0s-Widgets-1.0's ReorderPool,
 -- and a finished drag is one Database:MoveSpell -- a splice to the index, not a
 -- run of swaps (the reasoning sits on the verb).
 
@@ -869,12 +869,13 @@ end
 
 --- THE ROWS ALONE (the 2026-12-19 perf run, 01_AUDIT.md KickCD fix 2). An add, a remove, a move, a
 --- reset, a slash write or a profile change moves the list and nothing above it: the band names the
---- selection and the add kind, the strip names the list, and neither changed. So the scroll's
---- children are drained and drawn again, and the band (two dropdowns and the library's add box) and
---- the strip stay up. Before, every such change rebuilt them too, at about 2 ms and 12 widgets of
+--- selection and the add kind, the strip names the list, and neither changed. So only the rows are
+--- redrawn -- rebound in place through the kept pool (LibKa0s#161) when it can be, drained and drawn
+--- again otherwise -- and the band (two dropdowns and the library's add box) and the strip stay up. Before, every such change rebuilt them too, at about 2 ms and 12 widgets of
 --- chrome a time offline, and the add box the player had just typed into was replaced.
 ---
---- The same order as renderRows: the reorder controller is canceled before the drain (options-ui-§18).
+--- On the fallback path (no pool yet, or a list going to or from empty), the same order as
+--- renderRows: the reorder controller is canceled before the drain (options-ui-§18).
 local function renderList()
     local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
     if not AceGUI then return showAceGUIMissing() end

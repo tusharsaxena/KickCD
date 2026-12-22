@@ -125,6 +125,50 @@ test("a list change rebinds the rows in place, building only what the list grew 
     assertTrue(built > 0 and built <= 9, "one row's widgets and no more; got " .. built)
 end)
 
+--- What row group `g` shows: its icon art, name, enable box and category (buildRow's children 2,
+--- 3, 4 and 7).
+local function shown(g)
+    local k = g.children
+    return table.concat({
+        tostring(k[2].image and k[2].image[1]), tostring(k[3].text),
+        tostring(k[4].value), tostring(k[7].value),
+    }, " | ")
+end
+
+test("a rebound row shows its new entry exactly as a freshly built row would (#161)", function()
+    -- red under: a rebindRow that moves __kcdEntry but leaves the icon, the name, the enable box or
+    -- the category of the entry the row showed before (the review of IR-R-KickCD)
+    local inst, p = editorInstance()
+    local list = activeList(inst)
+    assertTrue(#list >= 3, "the fixture lists at least three spells")
+    list[1].enabled = false
+    list[1].category, list[2].category, list[3].category = "interrupt", "defensive", "other"
+    -- The mock answers one texture for every spell; give each its own, so the icon is checked too.
+    local deps = assert(p.__rowDeps, "the rows' deps table")
+    local realIcon = deps.getSpellIcon
+    deps.getSpellIcon = function(id) return "icon:" .. tostring(id) end
+    local ok, err = pcall(function()
+        p:RefreshRows()
+        local before = {}
+        for i, g in ipairs(p.LiveRows()) do before[i] = shown(g) end
+        -- Reverse the list: every row is rebound to another entry, in place.
+        for i = 1, math.floor(#list / 2) do list[i], list[#list + 1 - i] = list[#list + 1 - i], list[i] end
+        local g = inst.mocks.__aceGUI
+        local mark = #g.__created
+        p:RefreshList()
+        assertEqual(#g.__created - mark, 0, "the reverse rebinds; nothing is built")
+        local rebound = {}
+        for i, grp in ipairs(p.LiveRows()) do rebound[i] = shown(grp) end
+        assertTrue(rebound[1] ~= before[1], "row 1 changed what it shows: " .. rebound[1])
+        p:RefreshRows()
+        for i, grp in ipairs(p.LiveRows()) do
+            assertEqual(rebound[i], shown(grp), "row " .. i .. " shows what a fresh build shows")
+        end
+    end)
+    deps.getSpellIcon = realIcon
+    if not ok then error(err, 0) end
+end)
+
 test("a full render lays the same pool under the new holder and builds the rows' widgets afresh", function()
     -- red under: a new ReorderPool each render (a row frame, a handle and a box a row, every time),
     -- or a kept row group that would carry the previous skin's paint
