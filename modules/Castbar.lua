@@ -753,8 +753,11 @@ end
 --- SC-9: the cast's own end (STOP, FAILED, INTERRUPTED, CHANNEL_STOP). With a hold above 0 the
 --- bar stays, frozen where the cast ended, for that long, then Stop runs; a new cast (Start) or
 --- any other Stop (a target change, a stand-down) cancels the hold by dropping its token. At 0,
---- and while unlocked or stood down, it is Stop, as before.
+--- and while unlocked or stood down, it is Stop, as before. The client ends an interrupted or
+--- failed cast with a pair of end events (INTERRUPTED or FAILED, and STOP, in either order), so a
+--- bar already held ignores the pair's second: only Start or another Stop drops the hold (PBR-KC-1).
 function Castbar:EndCast(inst)
+    if inst.holdToken ~= nil then return end
     local hold = inst.current and inst.frame and holdSeconds(cfg(inst)) or 0
     local locked = NS.db and NS.db.profile and NS.db.profile.locked ~= false
     if hold <= 0 or not locked or (NS.IsDown and NS.IsDown()) or not _G.C_Timer then

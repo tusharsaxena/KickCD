@@ -52,20 +52,6 @@ local function cfgOf(icon)
     return icon.cfg or NS.Units.Icons(icon.unit or "target")
 end
 
---- Paint the time-varying half of an icon from duration handle `h`. The same
---- call paints Apply's first frame and every tick after it. Never touches the
---- swipe.
----
---- 12.0 secret values: nothing here holds a getter's result in a Lua local or
---- compares it. The curve results go straight into SetAlphaFromBoolean /
---- SetVertexColor, and :GetRemainingDuration() is passed as an ARGUMENT to
---- FontString:SetFormattedText, which formats it C-side. We cannot choose the
---- format conditionally (no comparison on remaining is legal), so it is a single
---- fixed "%.1f".
--- @param h      DurationObject  a fresh handle
--- @param isFull boolean         branch 1: the body alpha / tint curves apply too.
---   Branch 2 (charge recharge) leaves the body at its ready visuals, because the
---   spell IS castable.
 --- Write a (possibly secret) curve alpha onto one region: SetAlphaFromBoolean takes a secret alpha
 --- C-side; a client without it takes the plain SetAlpha.
 local function writeDim(region, alpha)
@@ -94,6 +80,20 @@ function IconGrid.ResetArtAlpha(icon)
     icon._artDimmed = nil
 end
 
+--- Paint the time-varying half of an icon from duration handle `h`. The same
+--- call paints Apply's first frame and every tick after it. Never touches the
+--- swipe.
+---
+--- 12.0 secret values: nothing here holds a getter's result in a Lua local or
+--- compares it. The curve results go straight into SetAlphaFromBoolean /
+--- SetVertexColor, and :GetRemainingDuration() is passed as an ARGUMENT to
+--- FontString:SetFormattedText, which formats it C-side. We cannot choose the
+--- format conditionally (no comparison on remaining is legal), so it is a single
+--- fixed "%.1f".
+-- @param h      DurationObject  a fresh handle
+-- @param isFull boolean         branch 1: the body alpha / tint curves apply too.
+--   Branch 2 (charge recharge) leaves the body at its ready visuals, because the
+--   spell IS castable.
 function Icon:_PaintCooldown(h, isFull)
     if isFull then
         local curves = curvesFor(self.unit)

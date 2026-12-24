@@ -203,3 +203,43 @@ test("Refresh closes its spellPoll bracket once and a stateEmit bracket per emit
     assertEqual(count["spellPoll>nil"], 1, "one pass, one closing note")
     assertEqual(notes[#notes], "spellPoll>nil", "and it closes last")
 end)
+
+-- PBR-KC-6: an item's carried count (SC-31) costs nothing while no unit draws counts, travels in
+-- the payload while one does, and is read with one client call per poll.
+
+test("an item's state reads the carried count with one GetItemCount call", function()
+    local inst, Cooldowns = harness(false)
+    local calls = 0
+    inst.NS.Compat.IsEquippedItem = function() return false end
+    inst.NS.Compat.GetItemCount = function() calls = calls + 1; return 3 end
+    inst.NS.Compat.GetItemCooldown = function() return 0, 0, 1 end
+    local state = inst.NS.Items.State("item:5512")
+    assertEqual(state.count, 3)
+    assertEqual(calls, 1, "Owned and Count share the one read")
+    assertTrue(Cooldowns ~= nil)
+end)
+
+test("with Show item count off, a moved count emits nothing and the record follows it in place", function()
+    local _, Cooldowns, emits = harness(false)
+    local rec = { spellID = "item:5512", ready = true, isActive = false, count = 3 }
+    Cooldowns.watched = { ["item:5512"] = rec }
+    Cooldowns.PollSpell = function() return { spellID = "item:5512", ready = true, isActive = false, count = 2 } end
+    Cooldowns:Refresh()
+    assertEqual(#emits, 0, "no unit draws counts, so no repaint")
+    assertTrue(Cooldowns.watched["item:5512"] == rec, "the record is kept")
+    assertEqual(rec.count, 2, "and carries the current count for a later seed")
+    assertTrue(not Cooldowns.StateChanged({ count = 3, ready = true, isActive = false },
+        { count = 2, ready = true, isActive = false }), "StateChanged ignores the count while off")
+end)
+
+test("with Show item count on, a moved count emits and the payload carries it", function()
+    local inst, Cooldowns, emits = harness(false)
+    local Store = inst.NS.Settings.Store
+    Store.Set("units.target.icons.showItemCount", true)
+    Cooldowns.watched = { ["item:5512"] = { spellID = "item:5512", ready = true, isActive = false, count = 3 } }
+    Cooldowns.PollSpell = function() return { spellID = "item:5512", ready = true, isActive = false, count = 2 } end
+    Cooldowns:Refresh()
+    Store.Set("units.target.icons.showItemCount", false)
+    assertEqual(#emits, 1)
+    assertEqual(emits[1].count, 2, "the badge's count travels with the state")
+end)

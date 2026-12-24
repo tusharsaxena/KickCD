@@ -742,7 +742,7 @@ local function applyGcdSuppressionAlpha(icon, cdObject)
 end
 
 -- Apply a Ka0s_KickCD_SpellState payload to this icon. Payload shape:
---   { spellID, ready, isActive, cdObject, chargeCdObject, charges }
+--   { spellID, ready, isActive, cdObject, chargeCdObject, charges, count }
 --
 -- Three branches:
 --   1. cdObject non-nil — full spell-level cooldown (real CD or

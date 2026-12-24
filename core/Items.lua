@@ -74,6 +74,18 @@ function Items.Owned(itemID)
     return count > 0
 end
 
+--- Items.Owned and Items.Count from ONE GetItemCount (PBR-KC-6): the state poll wants both, and a
+--- second client call per listed item per poll is cost on a combat-event path.
+-- @param itemID number
+-- @return boolean, number|nil  owned, and the plain count (nil when secret or unreadable)
+function Items.OwnedCount(itemID)
+    local Compat = NS.Compat
+    local count = Compat.GetItemCount(itemID)
+    if Compat.IsSecret(count) or type(count) ~= "number" then count = nil end
+    if Compat.IsEquippedItem(itemID) then return true, count end
+    return count ~= nil and count > 0, count
+end
+
 --- How many of the item the player carries, as a plain number, or nil (SC-31's badge draws nothing
 --- then). A secret count reads as none, as Items.Owned refuses one. Read on the state path (a poll),
 --- never per tick.
@@ -129,12 +141,15 @@ end
 
 --- The state record Cooldowns watches for an item key, or nil when the player does not have it.
 -- Same shape as a spell's: an item has no charges and no recharge. `count` is the carried count
--- (Items.Count), which the badge draws only while Show item count is on (SC-31).
+-- (Items.OwnedCount, the one read), which the badge draws only while Show item count is on
+-- (SC-31); Cooldowns compares it only then (PBR-KC-6).
 -- @param key string  an item key
 -- @return table|nil
 function Items.State(key)
     local itemID = Items.IDOf(key)
-    if not (itemID and Items.Owned(itemID)) then return nil end
+    if not itemID then return nil end
+    local owned, count = Items.OwnedCount(itemID)
+    if not owned then return nil end
     local active, handle = Items.Cooldown(itemID)
     return {
         spellID        = key,
@@ -143,7 +158,7 @@ function Items.State(key)
         cdObject       = handle,
         chargeCdObject = nil,
         charges        = nil,
-        count          = Items.Count(itemID),
+        count          = count,
     }
 end
 

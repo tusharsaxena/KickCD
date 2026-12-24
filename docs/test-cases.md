@@ -1123,7 +1123,7 @@ Total.
 - an icon shows no tooltip while the tooltip option is off
 - no HUD file anchors a tooltip at the cursor or a corner, nor hooks the strips' placement
 
-### test_settings_coverage.lua (34)
+### test_settings_coverage.lua (37)
 
 - SC-1 cooldown text offset: the default anchors CENTER 0, 0 as before
 - SC-1 cooldown text offset: a set offset reaches SetPoint
@@ -1147,6 +1147,9 @@ Total.
 - SC-9 hold: the default hides the bar the moment the cast ends, as before
 - SC-9 hold: a set hold keeps the bar for that long, then hides it; a new cast cancels it
 - SC-9 hold: /kcd set clamps to 0..3
+- SC-9 hold: UNIT_SPELLCAST_INTERRUPTED then UNIT_SPELLCAST_STOP keeps the one hold
+- SC-9 hold: UNIT_SPELLCAST_STOP then UNIT_SPELLCAST_INTERRUPTED keeps the one hold
+- SC-9 hold: UNIT_SPELLCAST_FAILED then UNIT_SPELLCAST_STOP keeps the one hold
 - SC-26 scale and opacity: the defaults leave the bar at scale 1 and alpha 1 as before
 - SC-26 scale and opacity: a set scale reaches SetScale and a set opacity the resting alpha
 - SC-26 scale and opacity: /kcd set clamps to the rows' ranges
@@ -1628,7 +1631,7 @@ Total.
 - Cooldowns.MasterEnabled is false only for an explicit false
 - module readers answer what NS.MasterEnabled answers
 
-### test_cooldowns_refresh.lua (10)
+### test_cooldowns_refresh.lua (13)
 
 - Refresh does nothing while the master enable is off
 - Refresh does nothing before the first Rebuild
@@ -1640,6 +1643,9 @@ Total.
 - an unchanged record keeps its GCD attribution only while a GCD runs
 - a changed record is stamped with whose doing its transition was
 - Refresh closes its spellPoll bracket once and a stateEmit bracket per emit
+- an item's state reads the carried count with one GetItemCount call
+- with Show item count off, a moved count emits nothing and the record follows it in place
+- with Show item count on, a moved count emits and the payload carries it
 
 ### test_items.lua (25)
 
@@ -2600,7 +2606,7 @@ Total.
 | test_icongrid_apply.lua | 15 |
 | test_icongrid_visibility.lua | 23 |
 | test_icongrid_render.lua | 46 |
-| test_settings_coverage.lua | 34 |
+| test_settings_coverage.lua | 37 |
 | test_layers.lua | 14 |
 | test_icongrid_curves.lua | 13 |
 | test_icongrid_curve_link.lua | 6 |
@@ -2622,7 +2628,7 @@ Total.
 | test_debug_secrets.lua | 8 |
 | test_cooldowns.lua | 22 |
 | test_cooldowns_gates.lua | 23 |
-| test_cooldowns_refresh.lua | 10 |
+| test_cooldowns_refresh.lua | 13 |
 | test_items.lua | 25 |
 | test_settings_log.lua | 20 |
 | test_settings_spells.lua | 4 |
@@ -2676,4 +2682,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2150** |
+| **Total** | **2156** |

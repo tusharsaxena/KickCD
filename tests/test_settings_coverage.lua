@@ -182,8 +182,12 @@ test("SC-31 item count: a secret count reads as none, a moved count is a state c
     local Cooldowns = NS:GetModule("Cooldowns")
     local a = { spellID = "item:5512", ready = true, isActive = false, count = 3 }
     local b = { spellID = "item:5512", ready = true, isActive = false, count = 2 }
-    assertTrue(Cooldowns.StateChanged(a, b), "a moved count emits")
-    assertFalse(Cooldowns.StateChanged(a, a), "an unchanged count does not")
+    with({ [P .. "showItemCount"] = true }, function()
+        assertTrue(Cooldowns.StateChanged(a, b), "a moved count emits while a unit draws counts")
+        assertFalse(Cooldowns.StateChanged(a, a), "an unchanged count does not")
+    end)
+    -- PBR-KC-6: with Show item count off no unit draws the count, so a moved one is no change.
+    assertFalse(Cooldowns.StateChanged(a, b), "a moved count is no state change while off")
 end)
 
 -- ── SC-2: the charges badge's font ──────────────────────────────────────────
@@ -323,6 +327,42 @@ test("SC-9 hold: /kcd set clamps to 0..3", function()
         assertEqual(CB.HoldSeconds({ holdAfterEnd = 7 }), 3, "a hand edit holds at most 3 s")
     end)
 end)
+
+-- PBR-KC-1: the client ends an interrupted or failed cast with a PAIR of end events
+-- (INTERRUPTED or FAILED, and STOP, in either order). The second must not cancel the hold the
+-- first armed, or the cases the hold exists for are never held.
+for _, pair in ipairs({
+    { "UNIT_SPELLCAST_INTERRUPTED", "UNIT_SPELLCAST_STOP" },
+    { "UNIT_SPELLCAST_STOP", "UNIT_SPELLCAST_INTERRUPTED" },
+    { "UNIT_SPELLCAST_FAILED", "UNIT_SPELLCAST_STOP" },
+}) do
+    test("SC-9 hold: " .. pair[1] .. " then " .. pair[2] .. " keeps the one hold", function()
+        -- red under: EndCast reaching Stop for the pair's second event (inst.current already nil)
+        local orig, armed = mocks.C_Timer.After, {}
+        mocks.C_Timer.After = function(d, fn) armed[#armed + 1] = { d = d, fn = fn } end
+        local realStop = CB.Stop
+        local ok, err = pcall(function()
+            with({ [B .. "holdAfterEnd"] = 1.5 }, function()
+                local bar = castingBar()
+                clearCast()
+                local stops = 0
+                CB.Stop = function(self, i) stops = stops + 1; return realStop(self, i) end
+                CB:OnCastStop(pair[1], "target")
+                CB:OnCastStop(pair[2], "target")
+                assertEqual(stops, 0, "the second end event leaves the held bar alone")
+                assertEqual(#armed, 1, "one timer armed")
+                assertTrue(bar.holdToken ~= nil, "the hold is still live")
+                armed[1].fn()
+                assertEqual(stops, 1, "the hold's own end stops the bar")
+                CB.Stop = realStop
+                CB:Stop(bar)
+            end)
+        end)
+        CB.Stop = realStop
+        mocks.C_Timer.After = orig
+        if not ok then error(err, 0) end
+    end)
+end
 
 test("SC-26 scale and opacity: the defaults leave the bar at scale 1 and alpha 1 as before", function()
     local bar = castingBar()

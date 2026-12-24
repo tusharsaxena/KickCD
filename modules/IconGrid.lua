@@ -873,7 +873,7 @@ end
 
 function IconGrid:OnSpellState(_evt, payload)
     -- Payload contract per docs/message-bus.md:
-    --   { spellID, ready, isActive, cdObject, chargeCdObject, charges, rebuild }
+    --   { spellID, ready, isActive, cdObject, chargeCdObject, charges, count, rebuild }
     -- The player's cooldown state applies to every live unit's icon for
     -- that spell, so fan out to each enabled instance's active pool. We
     -- only update icons currently in the active pool — Cooldowns may watch
