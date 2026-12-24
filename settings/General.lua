@@ -306,8 +306,9 @@ add{
 -- directly before Window (options-ui-§30), so it is declared after the Simulator row and before the
 -- fade rows. One strata for every HUD display, because the cast bar's band is placed over the
 -- grid's and the label over both (frame-layering-§3): a strata per display could put a grid over
--- its own cast bar. The tooltip is the host's sentence, then the library's strata tooltip over the
--- row's own values (options-ui-§16 *A strata row*), then the default. Section `general`: the grid's
+-- its own cast bar. The tooltip is the library's strata tooltip over the row's own values (what it
+-- changes, options-ui-§16 *A strata row*), then the host's side-effect sentence, then the default
+-- (options-ui-§32's order, PBR-KC-3). Section `general`: the grid's
 -- ApplyGeneral and the bar's general branch re-apply it (NS.Util.HudStrata).
 local STRATA_TEXT = { BACKGROUND = L["Background"], LOW = L["Low"], MEDIUM = L["Medium"], HIGH = L["High"] }
 local STRATA_VALUES = {}
@@ -317,8 +318,8 @@ add{
     panel    = "general", section = "general", group = L["Advanced"],
     path     = "general.strata", type = "string",
     label    = L["Frame strata"],
-    desc     = L["Sets the icon grids, cast bars and labels together."]
-        .. (strataTip ~= "" and (" " .. strataTip) or "") .. " " .. L["Default: Medium."],
+    desc     = (strataTip ~= "" and (strataTip .. " ") or "")
+        .. L["Sets the icon grids, cast bars and labels together."] .. " " .. L["Default: Medium."],
     default  = NS.DEFAULT_PROFILE.general.strata,
     values   = STRATA_VALUES,
     sorting  = NS.Const.LAYERS.STRATA.CHOICES,

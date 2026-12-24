@@ -499,3 +499,37 @@ test("SC-6 frame strata: /kcd set refuses a strata outside BACKGROUND..HIGH, a h
     assertEqual(NS.Util.HudStrata(NS.Const.LAYERS.STRATA.HUD), "MEDIUM")
     NS.db.profile.general.strata = "MEDIUM"
 end)
+
+-- ── Review fixes to new rows' tooltips (PBR-KC-2, -3, -4; options-ui-§21, §32, §33) ──────────
+
+local function descOf(path) return Store.FindRow(path).desc end
+
+test("PBR-KC-2 Unit visibility's tooltip names General visibility and the General page > Master controls", function()
+    assertEqual(descOf("units.target.visibility"),
+        "When this unit's displays (its icon grid, cast bar and label) are shown. Same as General visibility "
+        .. "follows General visibility on the General page > Master controls. Enable KickCD still wins. "
+        .. "Default: Same as General visibility.")
+end)
+
+test("PBR-KC-3 Frame strata's tooltip reads what it changes, then the side effect, then the default", function()
+    local H = NS.Settings.Helpers
+    local tip = H.StrataTooltip and H.StrataTooltip(NS.Const.LAYERS.STRATA.CHOICES) or ""
+    local want = "Sets the icon grids, cast bars and labels together. Default: Medium."
+    if tip ~= "" then want = tip .. " " .. want end
+    assertEqual(descOf("general.strata"), want)
+end)
+
+test("PBR-KC-3 Cast bar scale and the hold use the glossary pattern and the label's unit", function()
+    -- Both rows carry the dependent row's 'Needs ...' tail after the default (options-ui-§32 item 5).
+    local scale = "Scales this unit's cast bar. Master scale does not reach the cast bar. Default: 1.0."
+    assertEqual(descOf(B .. "scale"):sub(1, #scale), scale)
+    assertTrue(descOf(B .. "holdAfterEnd"):find("is interrupted. A new cast replaces it at once, and a target or "
+        .. "focus change still hides it at once. Default: 0 seconds.", 1, true) ~= nil)
+end)
+
+test("PBR-KC-4 the charges anchor tooltip says the offsets are not mirrored", function()
+    assertEqual(descOf(P .. "chargesAnchor"),
+        "The point of the icon the charges badge is pinned to. The two offsets measure from it and are "
+        .. "not mirrored, so the default -2, 2 is an inset only at Bottom right: at another point, set "
+        .. "them to suit. Default: Bottom right. Needs Show charges.")
+end)

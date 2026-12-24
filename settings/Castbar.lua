@@ -218,7 +218,7 @@ addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["General"],
     path  = "units."..unit..".castbar.holdAfterEnd", type = "number",
     label = L["Hold after a cast ends (seconds, 0 = hide at once)"],
-    desc = L["How long the bar stays, frozen where it stopped, after a cast finishes, fails or is interrupted. A new cast replaces it at once, and a target or focus change still hides it at once. Default: 0 (hide at once)."],
+    desc = L["How long the bar stays, frozen where it stopped, after a cast finishes, fails or is interrupted. A new cast replaces it at once, and a target or focus change still hides it at once. Default: 0 seconds."],
     default = 0, min = 0, max = 3, step = 0.1, fmt = "%.1f s",
 }
 
@@ -297,7 +297,7 @@ addDep{
     subgroup = L["Size"],
     path  = "units."..unit..".castbar.scale", type = "number",
     label = L["Cast bar scale"],
-    desc = L["Scale of this unit's cast bar. Master scale does not reach the cast bar. Default: 1.0."],
+    desc = L["Scales this unit's cast bar. Master scale does not reach the cast bar. Default: 1.0."],
     default = 1, min = 0.5, max = 2, step = 0.05, fmt = "%.2f",
     startsLine = true,
 }

@@ -1123,7 +1123,7 @@ Total.
 - an icon shows no tooltip while the tooltip option is off
 - no HUD file anchors a tooltip at the cursor or a corner, nor hooks the strips' placement
 
-### test_settings_coverage.lua (37)
+### test_settings_coverage.lua (41)
 
 - SC-1 cooldown text offset: the default anchors CENTER 0, 0 as before
 - SC-1 cooldown text offset: a set offset reaches SetPoint
@@ -1162,6 +1162,10 @@ Total.
 - SC-6 frame strata: the default draws every HUD display in MEDIUM, as before
 - SC-6 frame strata: a set strata reaches the grids and the cast bars, their band order kept
 - SC-6 frame strata: /kcd set refuses a strata outside BACKGROUND..HIGH, a hand edit reads MEDIUM
+- PBR-KC-2 Unit visibility's tooltip names General visibility and the General page > Master controls
+- PBR-KC-3 Frame strata's tooltip reads what it changes, then the side effect, then the default
+- PBR-KC-3 Cast bar scale and the hold use the glossary pattern and the label's unit
+- PBR-KC-4 the charges anchor tooltip says the offsets are not mirrored
 
 ### test_layers.lua (14)
 
@@ -2606,7 +2610,7 @@ Total.
 | test_icongrid_apply.lua | 15 |
 | test_icongrid_visibility.lua | 23 |
 | test_icongrid_render.lua | 46 |
-| test_settings_coverage.lua | 37 |
+| test_settings_coverage.lua | 41 |
 | test_layers.lua | 14 |
 | test_icongrid_curves.lua | 13 |
 | test_icongrid_curve_link.lua | 6 |
@@ -2682,4 +2686,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2156** |
+| **Total** | **2160** |

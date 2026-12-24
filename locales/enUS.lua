@@ -521,8 +521,8 @@ L["When the tracked unit is casting an interruptible spell"] =
 L["Visibility"]                  = "Visibility"
 L["Unit visibility"]             = "Unit visibility"
 L["Same as General visibility"]  = "Same as General visibility"
-L["When this unit's displays (its icon grid, cast bar and label) are shown. Same as General visibility follows General > Master controls. Enable KickCD still wins. Default: Same as General visibility."] =
-    "When this unit's displays (its icon grid, cast bar and label) are shown. Same as General visibility follows General > Master controls. Enable KickCD still wins. Default: Same as General visibility."
+L["When this unit's displays (its icon grid, cast bar and label) are shown. Same as General visibility follows General visibility on the General page > Master controls. Enable KickCD still wins. Default: Same as General visibility."] =
+    "When this unit's displays (its icon grid, cast bar and label) are shown. Same as General visibility follows General visibility on the General page > Master controls. Enable KickCD still wins. Default: Same as General visibility."
 
 -- Icons tab — section headers
 L["Size and layout"]             = "Size and layout"
@@ -576,8 +576,8 @@ L["Show item count"]             = "Show item count"
 L["Show how many of the item you carry in the charges badge, on an item's icon. Default: off. Needs Show charges."] =
     "Show how many of the item you carry in the charges badge, on an item's icon. Default: off. Needs Show charges."
 L["Charges anchor point"]        = "Charges anchor point"
-L["The point of the icon the charges badge is pinned to. The two offsets measure from it. Default: Bottom right. Needs Show charges."] =
-    "The point of the icon the charges badge is pinned to. The two offsets measure from it. Default: Bottom right. Needs Show charges."
+L["The point of the icon the charges badge is pinned to. The two offsets measure from it and are not mirrored, so the default -2, 2 is an inset only at Bottom right: at another point, set them to suit. Default: Bottom right. Needs Show charges."] =
+    "The point of the icon the charges badge is pinned to. The two offsets measure from it and are not mirrored, so the default -2, 2 is an inset only at Bottom right: at another point, set them to suit. Default: Bottom right. Needs Show charges."
 L["Charges font"]                = "Charges font"
 L["Show cooldown text"]          = "Show cooldown text"
 L["Cooldown text"]               = "Cooldown text"
@@ -893,8 +893,8 @@ L["Cast bar height in pixels. Overridden by Auto-size to icon grid while the bar
     "Cast bar height in pixels. Overridden by Auto-size to icon grid while the bar is vertical."
 -- SC-26 (settings-coverage/2026-12-24)
 L["Cast bar scale"]              = "Cast bar scale"
-L["Scale of this unit's cast bar. Master scale does not reach the cast bar. Default: 1.0."] =
-    "Scale of this unit's cast bar. Master scale does not reach the cast bar. Default: 1.0."
+L["Scales this unit's cast bar. Master scale does not reach the cast bar. Default: 1.0."] =
+    "Scales this unit's cast bar. Master scale does not reach the cast bar. Default: 1.0."
 L["Cast bar opacity"]            = "Cast bar opacity"
 L["Opacity of this unit's whole cast bar. The interruptible and non-interruptible states keep their own Bar opacity inside it. Default: 100%."] =
     "Opacity of this unit's whole cast bar. The interruptible and non-interruptible states keep their own Bar opacity inside it. Default: 100%."
@@ -909,8 +909,8 @@ L["Render the leading-edge spark on the bar."] =
     "Render the leading-edge spark on the bar."
 -- SC-9 (settings-coverage/2026-12-24)
 L["Hold after a cast ends (seconds, 0 = hide at once)"] = "Hold after a cast ends (seconds, 0 = hide at once)"
-L["How long the bar stays, frozen where it stopped, after a cast finishes, fails or is interrupted. A new cast replaces it at once, and a target or focus change still hides it at once. Default: 0 (hide at once)."] =
-    "How long the bar stays, frozen where it stopped, after a cast finishes, fails or is interrupted. A new cast replaces it at once, and a target or focus change still hides it at once. Default: 0 (hide at once)."
+L["How long the bar stays, frozen where it stopped, after a cast finishes, fails or is interrupted. A new cast replaces it at once, and a target or focus change still hides it at once. Default: 0 seconds."] =
+    "How long the bar stays, frozen where it stopped, after a cast finishes, fails or is interrupted. A new cast replaces it at once, and a target or focus change still hides it at once. Default: 0 seconds."
 L["Spell name"]                  = "Spell name"
 L["Show spell name"]             = "Show spell name"
 L["Display the cast spell's name on the bar. Its color is set for each cast state, under Spell name on the Interruptible and Non-interruptible tabs."] =
