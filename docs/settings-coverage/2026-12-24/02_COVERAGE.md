@@ -54,6 +54,9 @@ names the token after it.
 | G39 | HUD frame levels inside the strata | `core/Constants.lua` `LAYERS.LEVEL` | 1 / 21 / 25 / 40 | geometry | — SC-18 |
 | G40 | Countdown ticker interval | `modules/IconGrid_Ticker.lua:225` | 0.1 s | behavior | — SC-12 (hot) |
 | G41 | GCD threshold | `core/Constants.lua` `GCD_UPPER` | 1.6 s | behavior | — SC-13 (hot) |
+| G42 | Countdown and charges text opacity | `modules/IconGrid_Render.lua:356`, `:365` to `:386`; `modules/IconGrid_Ticker.lua:75` to `:80` | follows the body (25% at the default *Cooldown opacity*) | size | — SC-27 (hot: the body alpha is written per tick) |
+| G43 | Charge recharge look | `modules/IconGrid_Render.lua:815` to `:820`; `modules/IconGrid_Ticker.lua:66` to `:67` | swipe and countdown over a ready, untinted body | what shows | — SC-28 |
+| G44 | Item stack count | `core/Items.lua:133` | never drawn | what shows | — SC-31 |
 
 ## 3.2 Icon tooltip
 
@@ -92,6 +95,10 @@ names the token after it.
 | C22 | Background (per state) | `modules/Castbar_Skin.lua:431` | skin | look | R:u.castbar.<state>.bgColor, T:bar.bg |
 | C23 | Border (per state) | `modules/Castbar_Skin.lua:91` | on, skin, 2 px | look/size | R:u.castbar.<state>.borderShow/borderTexture/borderSize/borderColor, T:icon.border |
 | C24 | Hide the moment a cast ends | `modules/Castbar.lua:726` | 0 s hold | behavior | — SC-9 |
+| C25 | Cast bar scale | `modules/Castbar_Frame.lua:234` to `:235` | 1.0 (on `UIParent`; *Master scale* reaches the grid only) | size | — SC-26 |
+| C26 | Cast bar whole-bar opacity | `modules/Castbar_Frame.lua:364`, `modules/Castbar.lua:286`, `:783` | 1.0 (*Master alpha* reaches the grid only) | size | — SC-26 |
+| C27 | Fill direction (casts fill, channels drain) | `modules/Castbar.lua:486` to `:492`, `:560` to `:566` | fill / drain | what shows | — SC-29 (hot: `OnUpdate`) |
+| C28 | Spell icon size capped at the bar's thickness | `modules/Castbar_Skin.lua:272` to `:275` | thickness (24 at default) | size | — SC-32 (C7's row reaches the size up to the cap; above it the slider does nothing) |
 
 ## 3.4 Text label (per unit)
 
@@ -122,6 +129,7 @@ names the token after it.
 | B12 | Minimap button | LibDBIcon | shown | behavior | R:global.minimap.shown |
 | B13 | Debug console | LibKa0s `DebugLog` | hidden | behavior | R:state.debugConsole (session) |
 | B14 | Grid truncation warning | `modules/IconGrid.lua:496` | one line per class/spec/cap | what shows | — SC-19 |
+| B15 | Items not carried or equipped left out | `modules/IconGrid.lua:285`, `core/Items.lua:72` to `:74` | always | behavior | — SC-30 (B8 / SC-20 cover spells only) |
 
 ## 3.6 Library surfaces and chrome
 
@@ -147,8 +155,9 @@ names the token after it.
 
 ## Totals
 
-**101** matrix rows: 41 icon grid, 4 tooltip, 24 cast bar, 6 label, 14 behavior, 7 library and chrome,
-5 Spells page. The three per-unit surfaces count once and exist twice, for Target and Focus. 01_INVENTORY.md
+**109** matrix rows: 44 icon grid, 4 tooltip, 28 cast bar, 6 label, 15 behavior, 7 library and chrome,
+5 Spells page (eight rows, G42 to G44, C25 to C28 and B15, added by the completeness check, CC-KC-1 to
+CC-KC-6). The three per-unit surfaces count once and exist twice, for Target and Focus. 01_INVENTORY.md
 lists some elements in finer pieces (a look and a size apart) that this matrix holds as one row.
 
 | Mark | Rows | Notes |
@@ -159,9 +168,9 @@ lists some elements in finer pieces (a look and a size apart) that this matrix h
 | `K` (skin allow row only) | 2 | X7, P5 (G15 and C19 count as `R` and carry a `K` row as well) |
 | `F` (register) | 0 | no register exists yet |
 | `/` (slash only) | 0 | every `/kcd set` path also has a row |
-| `—` (gap) | **26** | 25 gap items, SC-1 to SC-25; SC-5 covers two cells (G9 and C5) |
+| `—` (gap) | **34** | 32 gap items, SC-1 to SC-32; SC-5 covers two cells (G9 and C5), SC-26 two (C25 and C26) |
 | `n/a` | 7 | G19, G37, T4, C11, X5, X6, P4 |
-| **Total** | **101** | 60 + 1 + 5 + 2 + 0 + 0 + 26 + 7 |
+| **Total** | **109** | 60 + 1 + 5 + 2 + 0 + 0 + 34 + 7 |
 
 **Per client.** Every row exists on both Retail and WoW Forever. Two read differently: G27 (the countdown
 format) is a Retail client limit, because the remaining time is a secret value there that only C-side
@@ -169,18 +178,19 @@ formatting may touch; on Forever the value is plain but the same single format i
 draw alike. C14 (the cast time format) is not secret-bound for the choice of format string, on either
 client. No row is `n/a` on one client only.
 
-**Coverage now:** 68 of 101 rows (67%) are reached by a row, a token, a library spec or an allow row;
-26 cells (25 items) are gaps; 7 are not applicable. Of the 25 gap items, 03_GAP_LIST.md recommends 6 to
-build, 3 for later and 16 for the register. Ruled as recommended, coverage after Phase 2 would be 91 of
-101 covered or registered, with the 3 *later* items carried to the next bundle.
+**Coverage now:** 68 of 109 rows (62%) are reached by a row, a token, a library spec or an allow row;
+34 cells (32 items) are gaps; 7 are not applicable. Of the 32 gap items, 03_GAP_LIST.md recommends 8 to
+build, 4 for later and 20 for the register. Ruled as recommended, coverage after Phase 2 would be 98 of
+109 covered or registered (68 + 10 built cells + 20 register rows), with the 4 *later* items carried to the
+next bundle.
 
 ## 1.5 The standards check
 
 | Rule | State | Evidence |
 |---|---|---|
 | options-ui-§25, look through the skin | **compliant.** Every look literal is a token read or a `K` row. The one look with no row, the charges badge (G31), follows `hud.font`, `hud.text`, `hud.shadow` and the Font outline. No per-addon look row duplicates a token: each look row is a composed picker or swatch behind its `<key>FromSkin` companion. | `tests/skin_facts.lua` (16 rows); `core/SkinSetup.lua:685` (`kc.glow`) |
-| options-ui-§25, size, position, what shows are rows | **gaps.** Countdown position (G26), charges size and corner (G32, G30), swipe on/off (G17), cast time format (C14), typed positions (G9, C5), strata (G38). | 03_GAP_LIST.md P2 and P3 rows |
-| options-ui-§25, behavior knobs are settings | **gaps, mostly register.** GCD threshold, ticker interval, tooltip-while-locked, uncastable spells, unlocked preview, truncation warning, cast-end hold, per-unit visibility. | SC-8, SC-9, SC-12, SC-13, SC-19 to SC-22 |
+| options-ui-§25, size, position, what shows are rows | **gaps.** Countdown position (G26), charges size and corner (G32, G30), swipe on/off (G17), cast time format (C14), typed positions (G9, C5), strata (G38), cast bar scale and opacity (C25, C26), countdown text opacity (G42), item stack count (G44). | 03_GAP_LIST.md P2 and P3 rows |
+| options-ui-§25, behavior knobs are settings | **gaps, mostly register.** GCD threshold, ticker interval, tooltip-while-locked, uncastable spells, items not carried, unlocked preview, truncation warning, cast-end hold, per-unit visibility, charge recharge look, channel fill direction, spell icon size cap. | SC-8, SC-9, SC-12, SC-13, SC-19 to SC-22, SC-28 to SC-30, SC-32 |
 | options-ui-§25, the carve-out | applied to the Spells page only (P1 to P3) and to the cast bar's text inset (C15). The HUD displays are not complex windows: their own sizes, positions, scale, opacity and fonts are rows, as the carve-out requires. | SC-16, SC-23 to SC-25 |
 | options-ui-§27, the register | **missing.** `docs/settings-panel.md` has no `## Fixed by design` section. It is owed from this bundle's rulings (Phase 2 writes it). | `grep -n "Fixed by design" docs/settings-panel.md` returns nothing |
 | options-ui-§25, the library first | **one upstream item** (U-1, the tooltip placement has no host spec field) and the library chrome X1 to X4 left to the LibKa0s pilot run. | 03_GAP_LIST.md *Upstream items* |

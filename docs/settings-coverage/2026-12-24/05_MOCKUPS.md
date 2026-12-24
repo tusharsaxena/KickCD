@@ -35,14 +35,15 @@ range. Rows not shown are unchanged. Labels are the proposed ones (03_GAP_LIST.m
 12 is drawn here as a stand-in, not a claim. The composer's exact row order and companion placement are its
 own; the sketch shows the set.
 
-## Units > Icons > Appearance > States (SC-4)
+## Units > Icons > Appearance > States (SC-4, SC-27)
 
 ```
  States
  Ready opacity    [1.00]------o         | Cooldown opacity   [0.25]--o-------
  Cooldown tint    [####]                | [ ] Use class color
  [x] Suppress GCD swipe and text        | [x] Show cooldown swipe               [NEW] SC-4
-                                                                     (section: 5 -> 6 rows)
+ [x] Dim text with the icon             |                                       [NEW] SC-27
+                                                                     (section: 5 -> 7 rows)
 ```
 
 ## Units > Icons > Size and layout (SC-5)
@@ -60,12 +61,14 @@ own; the sketch shows the set.
                                        (tab: 2 -> 3 sections; Focus shows 260 for Y)
 ```
 
-## Units > Cast bar > Size and position (SC-5)
+## Units > Cast bar > Size and position (SC-5, SC-26)
 
 ```
  Size
  [x] Auto-size to icon grid             |
  Cast bar width (px) [250]              | Cast bar height (px) [24]
+ Cast bar scale    [1.00]----o----      | Cast bar opacity   [100%]--------o    [NEW] SC-26
+                                                                     (section: 3 -> 5 rows)
  Position
  Anchor mode       [Free (drag to move) v]
  X position (px)   [ 0 ]                | Y position (px)    [ 120 ]            [NEW] SC-5, Free only
@@ -136,6 +139,28 @@ second row, or SC-6 takes the fallback place (a *Layer* subsection on Cast bar >
  |\\\\    |  swipe sector drawn,      |        |  no sector; the icon still dims to
  |\\\\ 9.8|  icon dimmed and tinted   |   9.8  |  *Cooldown opacity*, tints and counts
  |\\\\    |                           |        |
+ +--------+                           +--------+
+```
+
+### SC-26, cast bar scale and opacity (a 250 x 24 bar)
+
+```
+ scale 0.5, 100%          default 1.0, 100%            scale 2.0, 100%
+ [=====  Poly 2.1/3.0]    [=========  Polymorph  2.1 / 3.0]    [==================  Polymorph   2.1 / 3.0 ...]
+ (125 x 12 on screen)                                  (500 x 48 on screen)
+
+ opacity 0%: the bar draws nothing (the row's floor); 50%: half-transparent; 100% (default): as today.
+ A non-interruptible cast still hides the bar at every opacity (the mask's "false" arm stays 0).
+```
+
+### SC-27, dim text with the icon (Cooldown opacity 0.25)
+
+```
+ on (default)                         off
+ +--------+                           +--------+
+ |\\    |  icon and countdown       |\\    |  icon at 25%, countdown at
+ |\\ 9.8|  both at 25%              |\\ 9.8|  full strength
+ |\\    |                           |\\    |
  +--------+                           +--------+
 ```
 

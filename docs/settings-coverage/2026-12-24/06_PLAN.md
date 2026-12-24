@@ -33,6 +33,13 @@ recommended" in one answer. Once the rulings are in, 01 to 05 freeze and only th
 | SC-23 | P3 | Spells page row height | fixed | pending | |
 | SC-24 | P3 | Spells page column widths | fixed | pending | |
 | SC-25 | P3 | Spells page header heights | fixed | pending | |
+| SC-26 | P2 | Cast bar scale and opacity (own rows) | build | pending | CC-KC-1; own rows, not Master (defaults keep today) |
+| SC-27 | P2 | Dim text with the icon | build | pending | CC-KC-2; touches the ticker's alpha write |
+| SC-28 | P3 | Charge recharge look | fixed | pending | CC-KC-3; SC-4's swipe toggle covers it |
+| SC-29 | P3 | Cast bar fill direction | fixed | pending | CC-KC-4 |
+| SC-30 | P3 | Items not carried left out | fixed | pending | CC-KC-5 |
+| SC-31 | P3 | Item stack count | later | pending | CC-KC-5 |
+| SC-32 | P3 | Spell icon size cap | fixed | pending | CC-KC-6; slider range to the panel review |
 
 ## Questions beside the list
 
@@ -41,6 +48,10 @@ recommended" in one answer. Once the rulings are in, 01 to 05 freeze and only th
    openly in Phase 2, or record a `## Documented deviations` row?
 2. **SC-6 placement.** A new General > *Advanced* tab (through `/dev-copilot:wow-settings-rework`), or the
    fallback *Layer* subsection on Units > Cast bar > Size and position?
+3. **Completeness check (2026-12-24).** SC-26 to SC-32 were added before any ruling, from CC-KC-1 to CC-KC-6,
+   each verified at its cited lines. Two side findings ride along for `/dev-copilot:wow-settings-review`:
+   the GCD tooltip's "remaining" wording (the code keys off the total) and the spell icon size slider's range
+   past its cap (03_GAP_LIST.md side findings 6 and 7).
 
 ## Ledger
 

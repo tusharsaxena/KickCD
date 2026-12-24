@@ -22,6 +22,10 @@ Status: **Phase 1, rulings owed.** Run `PIL-COV-KC` of Ka0sAddonsCommonTasks
 - **Documented deviations read:** the `options-ui-§15` row (General visibility's own value list) bears
   on SC-8; the `architecture-§5` row (spell-list `enabled` and `category` have no schema row) is why the
   Spells page counts as covered by its own custom body.
+- **Completeness check (2026-12-24, before rulings):** a completeness critic read this bundle against the
+  code and found six misses, CC-KC-1 to CC-KC-6. Each was verified at the cited lines and folded in: the
+  rows marked *(CC)* below, matrix rows G42 to G44, C25 to C28 and B15, and gaps SC-26 to SC-32. One side
+  finding came with them (the GCD tooltip, §1.4 item 7).
 
 Per-unit surfaces (icon grid, cast bar, text label) exist once for Target and once for Focus, with the same
 rows at `units.target.*` and `units.focus.*` (Focus mirrors Target while *Link to Target* is on). The
@@ -57,6 +61,9 @@ library spec tables the code passes. Grouped per element:
 | Secondary rows, columns, growth, offset | `modules/IconGrid_Layout.lua` | 2, 3, down_right, 0/0 | profile | size, position |
 | Grid position | `core/Util.lua:63` | CENTER 0, 120 (Target), 0, 260 (Focus) | profile `units.<u>.anchors.icons`, set by drag | position |
 | Grid scale and opacity | `modules/IconGrid.lua:556`, `:559` | 1.0, 1.0 | profile `scale`, `alpha` (Master) | size |
+| *(CC)* Countdown and charges text opacity | `modules/IconGrid_Render.lua:356`, `:365` to `:386`; `modules/IconGrid_Ticker.lua:75` to `:80` | follows the icon body: the text layer is a plain child of the button, so it takes the button's *Ready* / *Cooldown opacity* (25% text on a cooling icon at the default 0.25) | derived from profile `icons.cooldownAlpha` | size (opacity) |
+| *(CC)* Charge recharge look | `modules/IconGrid_Render.lua:815` to `:820`; `modules/IconGrid_Ticker.lua:66` to `:67` | swipe and countdown drawn over a body kept at *Ready opacity* and untinted (the spell is castable) | literal branch (body from profile `icons.readyAlpha`) | what shows |
+| *(CC)* Item stack count | `core/Items.lua:133` | never drawn: an item's state carries `charges = nil`, so the badge stays hidden on a healthstone or potion | literal | what shows |
 | Icon zoom (crop) | `modules/IconGrid_Render.lua:909` | 0.10, floored at 0.08 | profile `icons.zoom` | look/size |
 | Ready and cooldown opacity | `modules/IconGrid_Render.lua:208` curves | 1.0, 0.25 | profile | size (opacity) |
 | Cooldown tint | `modules/IconGrid_Render.lua:240` | 1, 0.4, 0.4 | profile, meaning color (K row) | look |
@@ -83,10 +90,14 @@ library spec tables the code passes. Grouped per element:
 | Icon tooltip placement | `modules/IconGrid_Render.lua:115` | beside the display, else above the icon | LibKa0s `Tooltip.PlaceOr` | position |
 | Icon tooltip content | `modules/IconGrid_Render.lua:423` | the client's spell or item tooltip | client | what shows |
 | Cast bar width, height, auto-size | `modules/Castbar_Skin.lua:254` | 250, 24, auto on | profile | size |
+| *(CC)* Cast bar scale | `modules/Castbar_Frame.lua:234` to `:235` | 1.0: parented to `UIParent`, never `SetScale`d; *Master scale* reaches the grid only (`modules/IconGrid.lua:556`; tooltip `locales/enUS.lua:468`) | literal | size |
+| *(CC)* Cast bar whole-bar opacity | `modules/Castbar_Frame.lua:364`, `modules/Castbar.lua:286`, `:783` | 1.0: the fader's resting alpha, the visibility mask's multiplier and the preview's `SetAlpha(1)`; *Master alpha* reaches the grid only (`modules/IconGrid.lua:559`; tooltip `locales/enUS.lua:471`) | literal | size (opacity) |
+| *(CC)* Cast bar fill direction | `modules/Castbar.lua:486` to `:492`, `:560` to `:566` | casts fill 0 to total, channels drain total to 0; the unlocked preview (`:775` to `:778`) shows a still half bar | literal | what shows |
 | Cast bar anchoring (mode, points, offsets) | `modules/Castbar_Frame.lua:161` | PRIMARY, BOTTOM_LEFT/TOP_LEFT, 0, -1 | profile | position |
 | Cast bar free position | `core/Util.lua:63` | CENTER 0, 120 / 0, 260 | profile `anchors.castbar`, set by drag | position |
 | Cast bar orientation and growth | `modules/Castbar_Skin.lua` | HORIZONTAL, RIGHT | profile | position |
 | Cast bar spell icon size and side | `modules/Castbar_Skin.lua:286` | 24, OFF | profile | size/what shows |
+| *(CC)* Cast bar spell icon size cap | `modules/Castbar_Skin.lua:272` to `:275` | capped at the bar's thickness (24 at default height), while the slider runs 0 to 60 (`settings/Castbar.lua:366`); the row's tooltip says so | literal | size |
 | Cast bar spell icon crop | `modules/Castbar_Frame.lua:305` | 0.08 (library crop) | literal through `NS.CropIcon` | look |
 | Spark show | `modules/Castbar_Skin.lua:303` | on | profile `castbar.showSpark` | what shows |
 | Spark size | `modules/Castbar_Skin.lua:314` | bar thickness + 6 by 20 px | literal | size |
@@ -126,6 +137,7 @@ the simulator's scripted scenarios and the diagnostics dumps dropped.
 | Lock | `core/KickCD.lua` | off | | drag, preview, tooltip | *Lock frame* |
 | Tracked spells, order, enable, category | `db.profile.spells` | the seeds | list | grid content | Spells page (custom body) |
 | Uncastable spells left out | `modules/IconGrid.lua:373` | always | | grid content | none |
+| *(CC)* Items not carried or equipped left out | `modules/IconGrid.lua:285`, `core/Items.lua:72` to `:74` | always (count 0 and not equipped hides the icon) | | grid content | none |
 | GCD threshold | `core/Constants.lua` `GCD_UPPER` | 1.6 | seconds | curves (`hot`: ticker) | none |
 | Countdown ticker interval | `modules/IconGrid_Ticker.lua:225` | 0.1 | seconds | countdown, alpha, tint (`hot`) | none |
 | Unlocked view ignores visibility | `modules/IconGrid_Visibility.lua` | always | | preview | none (preview-mode) |
@@ -157,6 +169,22 @@ for the panel review (`/dev-copilot:wow-settings-review`), not findings:
    `self.db.profile` per tick. No finding.
 6. **Scope.** Every row is profile-scoped except the composed session rows (`state.debugConsole`, `state.sim`)
    and the global `global.minimap.shown`, each with its standard-given reason. No finding.
+7. **The GCD tooltip contradicts the code** (completeness check). *Suppress GCD swipe and text*'s tooltip
+   (`locales/enUS.lua:544`) says it hides the swipe and text "during the global cooldown period (1.6 seconds
+   remaining or less)". The code keys off the cooldown's **total** length (`evaluateByTotal`,
+   `modules/IconGrid_Render.lua:716`; the curves at `:194` to `:197` and `:234` to `:237`): a cooldown whose
+   total is 1.6 s or less is hidden from start to end, and a real cooldown's last 1.6 s is not hidden. The
+   *remaining* reading is true only on a client without `EvaluateTotalDuration`, where the code falls back
+   to remaining (`:720`). A wording fix for the panel review, not a coverage gap.
+   Beside it: *Master scale* and *Master opacity* show the composer's tooltips, "the whole addon's display"
+   (`libs/LibKa0s/OptionsComposeMaster.lua:202`, `:208`), but reach the grid only; the cast bar follows
+   neither (SC-26). The grid-only locale strings at `locales/enUS.lua:468`, `:471` are not what the panel
+   draws.
+8. **Spell icon size slider runs past its cap** (completeness check, CC-KC-6). *Icon size (px)* offers 0 to
+   60 (`settings/Castbar.lua:366`), but the drawn size stops at the bar's thickness
+   (`modules/Castbar_Skin.lua:272` to `:275`), so at the default 24 px height 25 to 60 change nothing. The
+   tooltip states the cap. For the panel review: a max that follows *Cast bar height (px)* (or width, when
+   vertical), or a readout that shows the drawn size.
 
 ## 1.6 The baseline
 
