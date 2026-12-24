@@ -214,6 +214,9 @@ units[unit] = {
     anchors = {
         icons   = { point, relativePoint, x, y },  -- vs UIParent
         castbar = { point, relativePoint, x, y },  -- cast bar in FREE anchor mode
+        -- SC-5 (settings-coverage/2026-12-24): x and y are schema rows too
+        -- (X / Y position (px), -2000..2000), defaulting to the shipped anchor
+        -- (0, 120 Target / 260 Focus); a drag still writes the whole snapshot.
     },
     icons = {
         -- Sizing
@@ -309,7 +312,14 @@ units[unit] = {
     castbar = {
         enabled,                                -- sub-module enable (master + unit enable still win)
         width, height, iconSize, iconPosition,  -- "LEFT" | "RIGHT" | "OFF"
+        scale,                                  -- SC-26: the bar's own scale, 0.5-2, default 1
+        alpha,                                  -- SC-26: its resting opacity, 0-1, default 1;
+                                                --   the interruptible mask's "true" arm
         showSpark, showName, showTime,
+        holdAfterEnd,                           -- SC-9: seconds held after the cast's own end,
+                                                --   0-3, default 0 (hide at once)
+        timeFormat,                             -- SC-3: "remaining_total" (default, 2.1 / 3.0)
+                                                --   | "remaining" (2.1); cached per cast
         -- The composed font block (options-ui-§16). fontShadow, textColor and
         -- useClassColorText arrived with it; textColor governs the CAST TIME
         -- text (the spell name's color is per-state, below) and is labeled

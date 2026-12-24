@@ -92,6 +92,25 @@ overturn:
   extra anchor calls at the default.
 - **C-5 (perf).** Offline scenarios past their ceilings were re-baselined openly, per ruling 1, with the
   reason in `tests/perf.lua`'s record and in the commit.
+- **C-6 (SC-3).** The format is cached on the cast record beside *Show cast time*
+  (`Castbar.CacheCastConfig`), at the cast's start, on a pushback and on a config change mid-cast; the
+  per-frame `OnUpdate` reads the plain flag. The unlocked preview reads `0.0` under *Remaining*. The
+  existing *Show cast time* tooltip still says "remaining / total"; it is left for the settings review.
+- **C-7 (SC-9).** On Cast bar > General after *Show spark*, 0 to 3 s, step 0.1. It holds only after the
+  cast's own end event (`Castbar:EndCast` from `OnCastStop`); the bar freezes where it stopped (the
+  `OnUpdate` is removed, the alpha left as the cast's mask set it). Any other stop (a target change, a
+  stand-down, a config change that re-evaluates) and a new cast cancel it by dropping the hold's token.
+  No hold while unlocked, so the drag preview behaves as before.
+- **C-8 (SC-26).** Set in `Castbar:Reskin` before the structure pass; the opacity is cached on the frame
+  (`kcdAlpha`) as the fader's resting alpha (now a function, as the grid's) and the mask's *true* arm.
+  The preview shows the bar at the set opacity.
+- **C-9 (SC-5).** The grid's rows are `alwaysPerUnit` (the anchors are per unit), which makes the Icons
+  strip live on a linked Focus, as Text label's is; two layout cases were updated for it. Their section
+  is `general`, the one IconGrid re-anchors on. The free cast bar's rows are **not** `alwaysPerUnit`:
+  their `shownWhen` reads the unit's own Anchor mode, which a linked Focus does not use, so they are not
+  drawn there (a drag still moves a linked Focus's free bar). A drop and *Reset position* now refresh an
+  open page so the sliders follow. The Units page's Defaults on Icons now also puts the grid's position back
+  (and on Cast bar the free bar's); its tooltip already says it restores every tab of the entry.
 
 ## Ledger
 
@@ -106,3 +125,7 @@ subject, because a commit cannot carry its own hash; `git log --grep '^PIL-BLD-K
 | SC-7 | done | same |
 | SC-27 | done | same |
 | SC-31 | done | same |
+| SC-3 | done | PIL-BLD-KC: cast bar and position settings (SC-3, SC-5, SC-9, SC-26) |
+| SC-5 | done | same |
+| SC-9 | done | same |
+| SC-26 | done | same |

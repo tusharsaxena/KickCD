@@ -87,6 +87,9 @@ end
 local function saveAnchor(inst, frame)
     if NS.db and NS.db.profile then
         NS.Units.SetAnchor(inst.unit, "castbar", NS.Util.SaveAnchor(frame))
+        -- SC-5: an open page's X/Y position rows read the anchor, so they follow the drop.
+        local Hs = NS.Settings and NS.Settings.Helpers
+        if Hs and Hs.RefreshScalars then Hs.RefreshScalars() end
     end
     -- A drop is a move, which fires no script: the strip decides its side again (PS-KC).
     if Castbar.PlaceHandle then Castbar.PlaceHandle(inst) end
@@ -357,11 +360,12 @@ function Castbar:EnsureFrame(inst)
     inst.onUpdateScript = function() onUpdate(inst) end
 
     frame:Hide()
-    -- The fade (core/FadeSetup.lua, LibKa0s#98): one fader per bar, resting at 1, writing its alpha
+    -- The fade (core/FadeSetup.lua, LibKa0s#98): one fader per bar, resting at the bar's opacity (SC-26, 1 by default), writing its alpha
     -- through the interruptible mask at each step (ApplyVisibilityMask's `alpha`). The frame
     -- carries it too, so the mask's other callers can tell a fade is under way.
     inst.fader = NS.Fade.Attach(frame, {
-        alpha    = 1,
+        -- SC-26: the bar's resting opacity (Castbar:Reskin caches it), 1 by default.
+        alpha    = function() return frame.kcdAlpha or 1 end,
         setAlpha = function(a) Castbar.ApplyVisibilityMask(frame, inst.unit, a) end,
     })
     frame.kcdFader = inst.fader

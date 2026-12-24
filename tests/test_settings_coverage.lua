@@ -212,3 +212,178 @@ test("SC-2 charges font: /kcd set clamps the size to the composer's range", func
         assertEqual(Store.Get(P .. "chargesSize"), Store.FindRow(P .. "chargesSize").max)
     end)
 end)
+
+-- ── The cast bar (SC-3, SC-9, SC-26) and the typed positions (SC-5) ────────
+
+local CB = NS:GetModule("Castbar")
+local B = "units.target.castbar."
+
+--- A hostile Target casting Polymorph, 1.0 s into a 3.0 s cast, on the shared instance; returns
+--- the Target bar with the cast started through the real Reevaluate.
+local function castingBar()
+    local p = NS.db.profile
+    p.locked, p.visibility, p.enabled = true, "always", true
+    mocks.UnitExists = function() return true end
+    mocks.UnitIsDead = function() return false end
+    mocks.UnitCanAttack = function() return true end
+    mocks.UnitCastingInfo = function()
+        return "Polymorph", "d", "tex", 1, 4, false, "cast-1", false, 118
+    end
+    mocks.UnitCastingDuration = function()
+        return {
+            GetTotalDuration     = function() return 3 end,
+            GetElapsedDuration   = function() return 1 end,
+            GetRemainingDuration = function() return 2 end,
+        }
+    end
+    local bar = CB:GetInstance("target")
+    CB:Reevaluate(bar)
+    assertTrue(bar.current ~= nil, "fixture: the cast started")
+    return bar
+end
+
+local function clearCast()
+    mocks.UnitCastingInfo = function() return nil end
+    mocks.UnitChannelInfo = function() return nil end
+end
+
+test("SC-3 cast time format: the default reads remaining / total as before", function()
+    local bar = castingBar()
+    bar.onUpdateScript()
+    assertEqual(bar.frame.timeText:GetText(), "2.0 / 3.0")
+    clearCast(); CB:Stop(bar)
+end)
+
+test("SC-3 cast time format: Remaining reaches the per-frame text through the cast's cache", function()
+    -- red under: the "%.1f / %.1f" literal kept in onUpdate
+    with({ [B .. "timeFormat"] = "remaining" }, function()
+        local bar = castingBar()
+        bar.onUpdateScript()
+        assertEqual(bar.frame.timeText:GetText(), "2.0")
+        -- OnUpdate reads the cast record, not the profile: a raw profile write does not reach it...
+        NS.db.profile.units.target.castbar.timeFormat = "remaining_total"
+        bar.onUpdateScript()
+        assertEqual(bar.frame.timeText:GetText(), "2.0", "the hot path reads no profile table")
+        -- ...and a write through the seam (the row, /kcd set) refreshes the cache mid-cast.
+        Store.Set(B .. "timeFormat", "remaining_total")
+        CB:OnConfigChanged(nil, { section = "castbar" })
+        bar.onUpdateScript()
+        assertEqual(bar.frame.timeText:GetText(), "2.0 / 3.0")
+        clearCast(); CB:Stop(bar)
+    end)
+end)
+
+test("SC-3 cast time format: /kcd set refuses a value outside the two entries", function()
+    runVerb("set " .. B .. "timeFormat elapsed")
+    assertEqual(Store.Get(B .. "timeFormat"), "remaining_total")
+end)
+
+test("SC-9 hold: the default hides the bar the moment the cast ends, as before", function()
+    local bar = castingBar()
+    clearCast()
+    CB:OnCastStop("UNIT_SPELLCAST_STOP", "target")
+    assertEqual(bar.current, nil)
+    assertEqual(bar.holdToken, nil, "no hold at 0")
+end)
+
+test("SC-9 hold: a set hold keeps the bar for that long, then hides it; a new cast cancels it", function()
+    -- red under: OnCastStop calling Stop directly
+    local orig, armed = mocks.C_Timer.After, {}
+    mocks.C_Timer.After = function(d, fn) armed[#armed + 1] = { d = d, fn = fn } end
+    local ok, err = pcall(function()
+        with({ [B .. "holdAfterEnd"] = 1.5 }, function()
+            local bar = castingBar()
+            clearCast()
+            local stops, realStop = 0, CB.Stop
+            CB.Stop = function(self, i) stops = stops + 1; return realStop(self, i) end
+            CB:OnCastStop("UNIT_SPELLCAST_INTERRUPTED", "target")
+            assertEqual(stops, 0, "the bar holds rather than stopping")
+            assertEqual(#armed, 1); assertEqual(armed[1].d, 1.5)
+            assertTrue(bar.holdToken ~= nil)
+            armed[1].fn()
+            assertEqual(stops, 1, "the hold's end stops the bar")
+            -- A cast starting inside a hold drops the hold, so its timer does nothing.
+            castingBar(); clearCast()
+            CB:OnCastStop("UNIT_SPELLCAST_STOP", "target")
+            castingBar()
+            armed[2].fn()
+            assertTrue(bar.current ~= nil, "the stale hold left the new cast alone")
+            CB.Stop = realStop
+            clearCast(); CB:Stop(bar)
+        end)
+    end)
+    mocks.C_Timer.After = orig
+    if not ok then error(err, 0) end
+end)
+
+test("SC-9 hold: /kcd set clamps to 0..3", function()
+    with({ [B .. "holdAfterEnd"] = 0 }, function()
+        runVerb("set " .. B .. "holdAfterEnd 9")
+        assertEqual(Store.Get(B .. "holdAfterEnd"), 3)
+        assertEqual(CB.HoldSeconds({ holdAfterEnd = 7 }), 3, "a hand edit holds at most 3 s")
+    end)
+end)
+
+test("SC-26 scale and opacity: the defaults leave the bar at scale 1 and alpha 1 as before", function()
+    local bar = castingBar()
+    assertEqual(bar.frame:GetScale(), 1)
+    assertEqual(bar.frame.kcdAlpha, 1)
+    assertEqual(bar.frame.__alpha, 1)
+    clearCast(); CB:Stop(bar)
+end)
+
+test("SC-26 scale and opacity: a set scale reaches SetScale and a set opacity the resting alpha", function()
+    -- red under: no SetScale or kcdAlpha in Castbar:Reskin
+    with({ [B .. "scale"] = 1.5, [B .. "alpha"] = 0.5 }, function()
+        CB:OnConfigChanged(nil, { section = "castbar" })
+        local bar = castingBar()
+        assertEqual(bar.frame:GetScale(), 1.5)
+        assertEqual(bar.frame.kcdAlpha, 0.5)
+        assertEqual(bar.frame.__alpha, 0.5, "the mask writes the bar's opacity, not 1")
+        clearCast(); CB:Stop(bar)
+    end)
+    CB:OnConfigChanged(nil, { section = "castbar" })
+end)
+
+test("SC-26 scale and opacity: /kcd set clamps to the rows' ranges", function()
+    with({ [B .. "scale"] = 1, [B .. "alpha"] = 1 }, function()
+        runVerb("set " .. B .. "scale 5")
+        assertEqual(Store.Get(B .. "scale"), 2)
+        runVerb("set " .. B .. "alpha 3")
+        assertEqual(Store.Get(B .. "alpha"), 1)
+    end)
+end)
+
+test("SC-5 position: the rows read the stored anchors, defaults 0, 120 / 260 as shipped", function()
+    assertEqual(Store.FindRow("units.target.anchors.icons.y").default, 120)
+    assertEqual(Store.FindRow("units.focus.anchors.icons.y").default, 260)
+    assertEqual(Store.FindRow("units.target.anchors.castbar.x").default, 0)
+    assertEqual(Store.Get("units.target.anchors.icons.y"), NS.db.profile.units.target.anchors.icons.y)
+    assertTrue(Store.FindRow("units.focus.anchors.icons.x").alwaysPerUnit, "per unit while linked")
+end)
+
+test("SC-5 position: a typed X reaches the grid's SetPoint and a drag writes the key the row reads", function()
+    -- red under: no row at units.<u>.anchors.icons.x, or a row on a section IconGrid does not re-anchor on
+    local ok, err = pcall(function()
+        NS.Settings.Helpers.SetAndRefresh("units.target.anchors.icons.x", 200)
+        local grid = IconGrid:GetInstance("target").grid
+        local _, _, _, x = grid:GetPoint(1)
+        assertEqual(x, 200)
+        grid:ClearAllPoints()
+        grid:SetPoint("CENTER", mocks.UIParent, "CENTER", -50, 40)
+        IconGrid._OnDragStop(IconGrid:GetInstance("target"), grid)
+        assertEqual(Store.Get("units.target.anchors.icons.x"), -50)
+        assertEqual(Store.Get("units.target.anchors.icons.y"), 40)
+    end)
+    NS.Settings.Helpers.ResetIconPosition()
+    if not ok then error(err, 0) end
+end)
+
+test("SC-5 position: the free cast bar's rows show only while Anchor mode is Free", function()
+    local row = Store.FindRow("units.target.anchors.castbar.x")
+    assertEqual(row.shownWhen.path, "units.target.castbar.anchorMode")
+    assertEqual(row.shownWhen.equals, "FREE")
+    runVerb("set units.target.anchors.castbar.x 99999")
+    assertEqual(Store.Get("units.target.anchors.castbar.x"), 2000)
+    Store.Set("units.target.anchors.castbar.x", 0)
+end)

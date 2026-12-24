@@ -259,7 +259,12 @@ bounds hold on `/kcd set` (and a hand-edited SavedVariable draws clamped), and t
 draw or the decision it names. For the icon grid: the countdown's offsets and the badge's anchor
 point at `SetPoint`, the swipe at `SetDrawSwipe` (stubbed per icon, since the frame mock does not
 record it), the text dim on the art rather than the button, the item count on the badge with a
-secret count read as none, and the badge's font size read from `NumberFontNormal` at load.
+secret count read as none, and the badge's font size read from `NumberFontNormal` at load. For
+the cast bar: the time format at the per-frame text and read from the cast's cache rather than the
+profile (a seam write refreshes it mid-cast), the hold armed at the cast's own end and canceled by a
+new cast (with `C_Timer.After` captured, not run), and the scale and opacity at `SetScale` and the
+mask's alpha. For the positions: the rows' per-unit defaults, a typed X at the grid's `SetPoint`, a
+drag writing the keys the rows read, and the free cast bar's rows shown only while Free.
 
 Tracked items (KickCD#5, `core/Items.lua`) have one suite, `tests/test_items.lua`. On a client
 whose `C_Item` it reshapes per case, it pins the `"item:N"` key helpers, the item readers' client

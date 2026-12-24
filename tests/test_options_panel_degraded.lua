@@ -254,7 +254,9 @@ test("a linked Focus page draws the full strip and only the link note, plus its 
                 local buttons = (ctx.__tabLayout or {}).buttons or {}
                 assertTrue(groups > 0, page .. ": sanity, the page has schema groups")
                 assertEqual(#buttons, groups, page .. ": one tab per schema group")
-                local live = page == "label"
+                -- Icons is live too since SC-5 (settings-coverage/2026-12-24): its Size and layout
+                -- tab holds the grid's X/Y position, alwaysPerUnit.
+                local live = page ~= "castbar"
                 for i, b in ipairs(buttons) do
                     local dim = false
                     for _, r in ipairs(b.__regions or {}) do
@@ -284,8 +286,10 @@ test("a linked Focus page draws the full strip and only the link note, plus its 
                 end
                 walk(ctx.scroll)
                 assertEqual(links, 1, page .. ": exactly one link note")
-                -- The page opens on its first tab: Text label > General holds Label text.
-                assertEqual(widgets, live and 1 or 0,
+                -- The page opens on its first tab: Text label > General holds Label text, Icons >
+                -- Size and layout the two position sliders.
+                local want = ({ label = 1, icons = 2, castbar = 0 })[page]
+                assertEqual(widgets, want,
                     page .. ": only the first tab's alwaysPerUnit rows on a linked page")
             end
         end)

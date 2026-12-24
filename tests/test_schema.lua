@@ -282,15 +282,17 @@ end)
 -- rows (O.FadeRows, LibKa0s#98) sit between them. The 2026-12-24 settings coverage run
 -- (PIL-BLD-KC) added Appearance's Show cooldown swipe and Dim text with the icon (SC-4, SC-27), and
 -- Annotations' two countdown offsets (SC-1), Show item count and Charges anchor point (SC-31, SC-7)
--- and the charges badge's composed font block under its own Charges font heading (SC-2, nine rows).
+-- and the charges badge's composed font block under its own Charges font heading (SC-2, nine rows);
+-- Size and layout its Position subsection (SC-5); Cast bar General its hold (SC-9), Size and
+-- position the bar's scale, opacity and free X/Y position (SC-26, SC-5), Text its format (SC-3).
 local STRIP = {
     general = { { "Master controls", 8 }, { "Units", 3 }, { "Simulator", 1 }, { "Window", 3 }, { "Appearance", 8 } },
     icons   = {
-        { "Size and layout", 10 }, { "Appearance", 14 }, { "Annotations", 27 },
+        { "Size and layout", 12 }, { "Appearance", 14 }, { "Annotations", 27 },
         { "Ready glow", 36 },
     },
     castbar = {
-        { "General", 4 }, { "Size and position", 10 }, { "Text", 18 },
+        { "General", 5 }, { "Size and position", 14 }, { "Text", 19 },
         { "Interruptible", 18 }, { "Non-interruptible", 18 },
     },
     label   = { { "General", 2 }, { "Placement", 8 }, { "Font", 9 } },
@@ -308,7 +310,7 @@ local STRIP_FILTER = { general = nil, icons = "target", castbar = "target", labe
 -- block headed Bar instead of Fill.
 local SUBSECTIONS = {
     icons = {
-        ["Size and layout"] = { "Size", "Secondary block" },
+        ["Size and layout"] = { "Size", "Secondary block", "Position" },
         ["Appearance"]      = { "States", "Border" },
         ["Annotations"]     = { "Cooldown text", "Charges", "Charges font", "Tooltip" },
     },

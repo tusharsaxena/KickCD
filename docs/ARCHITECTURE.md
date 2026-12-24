@@ -258,13 +258,15 @@ With LibKa0s absent, `/kcd` still answers through the degradation stub in `setti
 
 Each entry's `enabled` and `category` fields are player preferences, not membership, so the writer's closed list does not cover them. They stay bespoke controls with no schema row: the Spells page's row checkbox and category dropdown, `/kcd spells enable|disable|category`, and the re-enable when a spell already listed is added again. Every one of those writes goes through `Database` (`SetSpellEnabled`, `SetSpellCategory`, `AddSpell`). That is a ratified `architecture-§5` deviation, recorded with its re-check trigger in [Documented deviations](#documented-deviations).
 
-**Named non-setting state: the frame anchors (`architecture-§5`).** Each unit's icon-grid and cast-bar screen position is geometry that only a drag determines. No control sets it and no row addresses it, so it is named state rather than a setting. Naming it here is the compliance, and it carries no register row.
+**Named non-setting state: the frame anchors' points (`architecture-§5`).** Each unit's icon-grid and cast-bar screen position is geometry a drag determines. Since the 2026-12-24 settings coverage run (SC-5) its `x` and `y` are also schema rows (*X position (px)*, *Y position (px)* on Icons > Size and layout and, while the bar is Free, Cast bar > Size and position), written through the seam like any setting. The `point` and `relativePoint` a drag snapshots have no row, so they stay named state. Naming it here is the compliance, and it carries no register row.
 
 - **Storage key.** `db.profile.units.<unit>.anchors.icons` and `.anchors.castbar`, each a `{ point, relativePoint, x, y }` snapshot relative to `UIParent` (`Util.SaveAnchor`). It is kept per unit and never link-resolved.
 - **Owner.** `core/Units.lua` (`NS.Units`). `Units.SetAnchor(unit, which, a)` writes it and `Units.Anchor(unit, which)` reads it.
 - **Writers, with the act that reaches each.**
   - `Units.SetAnchor`, from the icon grid's drag-stop (`modules/IconGrid.lua` `onDragStop`, `"icons"`) and the cast bar's drag-stop (`modules/Castbar_Frame.lua` `onDragStop` → `saveAnchor`, `"castbar"`; the bar only drags in `FREE` anchor mode).
   - `Helpers.ResetIconPosition` (`settings/Panel_Render.lua`), from Master controls → *Reset position* (`settings/General.lua`) and `/kcd resetposition` (`core/KickCD.lua`). It writes every unit's `anchors.icons` (`NS.Units.LIST`) directly rather than through `Units`, putting back each unit's `DEFAULT_PROFILE` coordinate; cast-bar anchors are left alone. A reset to the shipped default chooses nothing, so this is a listed writer and not a finding.
+
+  - The schema seam, for `x` and `y` only, from the four SC-5 position rows and `/kcd set`.
 
   No other runtime code writes an anchor. Two paths also touch the anchors and are not writers the naming has to list. The load pass, `Database:FoldLegacyUnits`, merges a legacy top-level `anchors` table into `units.target.anchors`. The profile reset behind `/kcd resetall` and Profiles → Reset Profile replaces the profile wholesale.
 

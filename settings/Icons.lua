@@ -197,6 +197,29 @@ add{
     default = 0, min = -100, max = 100, step = 1, fmt = "%d px",
 }
 
+-- Size and layout > Position (SC-5, settings-coverage/2026-12-24): the grid's typed position, at
+-- the anchor a drag writes (units.<u>.anchors.icons, per unit and never link-resolved, so the rows
+-- are alwaysPerUnit and a linked Focus still draws them). Section "general": IconGrid's general
+-- branch re-anchors every grid from its own anchor, as a drag's announce does.
+local gridAnchor = NS.DEFAULT_PROFILE.units[unit].anchors.icons
+add{
+    panel = "icons", section = "general", unit = unit, group = L["Size and layout"],
+    subgroup = L["Position"], alwaysPerUnit = true,
+    path  = "units."..unit..".anchors.icons.x", type = "number",
+    label = L["X position (px)"],
+    desc = L["Where the icon grid sits, in pixels from its anchor point on the screen (positive = right). Dragging the grid sets it too, and Reset position puts it back. Default: %d px."]:format(gridAnchor.x),
+    default = gridAnchor.x, min = -2000, max = 2000, step = 1, fmt = "%d px",
+    startsLine = true,
+}
+add{
+    panel = "icons", section = "general", unit = unit, group = L["Size and layout"],
+    subgroup = L["Position"], alwaysPerUnit = true,
+    path  = "units."..unit..".anchors.icons.y", type = "number",
+    label = L["Y position (px)"],
+    desc = L["Where the icon grid sits, in pixels from its anchor point on the screen (positive = up). Dragging the grid sets it too, and Reset position puts it back. Default: %d px."]:format(gridAnchor.y),
+    default = gridAnchor.y, min = -2000, max = 2000, step = 1, fmt = "%d px",
+}
+
 -- Appearance -----------------------------------------------------------
 -- ONE TAB since item 020 (KIC-L12): Visual states and Border were two five-row
 -- tabs about how one icon looks. Two subjects, two headings (options-ui-§7):

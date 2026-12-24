@@ -494,6 +494,22 @@ function Castbar:ReskinColors(inst)
         self.StateConfig(c, "uninterruptible", self.UNINT_FALLBACK))
 end
 
+--- SC-26's two numbers, clamped to their rows' ranges; anything else reads as the default 1.
+local function clampScale(v)
+    v = tonumber(v)
+    if not v then return 1 end
+    if v < 0.5 then return 0.5 end
+    if v > 2 then return 2 end
+    return v
+end
+local function clampAlpha(v)
+    v = tonumber(v)
+    if not v then return 1 end
+    if v < 0 then return 0 end
+    if v > 1 then return 1 end
+    return v
+end
+
 function Castbar:Reskin(inst, force)
     local frame = inst.frame
     if not frame then return end
@@ -501,6 +517,17 @@ function Castbar:Reskin(inst, force)
 
     local intCfg   = self.StateConfig(c, "interruptible",   self.INT_FALLBACK)
     local unintCfg = self.StateConfig(c, "uninterruptible", self.UNINT_FALLBACK)
+
+    -- SC-26 (settings-coverage/2026-12-24): the bar's own scale, set before the structure pass so
+    -- auto-size measures at it, and its resting opacity, cached on the frame for the fader and the
+    -- interruptible mask (Castbar.lua). 1 and 1 by default: the bar as it always drew.
+    local scale, alpha = clampScale(c.scale), clampAlpha(c.alpha)
+    if frame.kcdScale ~= scale then
+        frame:SetScale(scale)
+        frame.kcdScale = scale
+    end
+    local alphaMoved = frame.kcdAlpha ~= nil and frame.kcdAlpha ~= alpha
+    frame.kcdAlpha = alpha
 
     ReskinStructure(inst, c, intCfg, unintCfg, force)
     ReskinColors(inst, intCfg, unintCfg)
@@ -511,6 +538,8 @@ function Castbar:Reskin(inst, force)
     -- Apply the secret-bool-driven alpha + name color now so a config
     -- change that arrives mid-cast picks up the new per-state values.
     self:ApplyState(inst)
+    -- A moved opacity on a bar already up re-applies its mask (the fader, if a fade runs).
+    if alphaMoved and frame:IsShown() then self.ApplyVisibilityMask(frame, inst.unit) end
 
     -- Per-cast texture / name re-paint is the responsibility of
     -- Castbar:RenderCast. OnConfigChanged calls RenderCast(current)

@@ -516,6 +516,15 @@ end
 --     (293,200 -> 428,300) and five Retail Spells rows (by 2-3%) take the byte shift the mock
 --     AceGUI's `__created` list makes when its table resize lands in another check (fix 1 above).
 --     Each ceiling is the highest of three runs per client, re-set by the rule above.
+--   * SETTINGS COVERAGE, CAST BAR AND POSITIONS (PIL-BLD-KC, 2026-12-24, same ruling): Icons > Size
+--     and layout gained the grid's X/Y position (SC-5), alwaysPerUnit, so the Icons strip on a
+--     linked Focus is live and draws those two rows (unitsIconsTabSizeandlayout and unitsRailIcons
+--     29 -> 36, unitsPageFirstOpen 31 -> 38, unitsBandSwitch 6 -> 13 widgets, the switch landing on
+--     a linked Focus). Cast bar > Size and position gained scale and opacity (SC-26; the free X/Y
+--     rows are hidden while Anchored), 34 -> 38 widgets; Text the format (SC-3), 50 -> 53;
+--     General the hold (SC-9). reportList lists 16 more paths (377 -> 393 lines). Byte ceilings
+--     moved with them, and with no count moved on Cast bar General, Icons Ready glow and Annotations
+--     and Label Placement, by the mock AceGUI's table-resize shift (fix 1 above).
 
 local BUDGET_CEIL = {
     retail = {
@@ -533,24 +542,24 @@ local BUDGET_CEIL = {
         generalTabWindow                = { bytes = 124600, api = 10, widgets = 8, frames = 0 },
         generalTabAppearance            = { bytes = 510500, api = 2, widgets = 49, frames = 0 },
         generalTabMastercontrols        = { bytes = 229400, api = 2, widgets = 21, frames = 0 },
-        unitsPageFirstOpen              = { bytes = 449300, api = 13, widgets = 31, frames = 11 },
+        unitsPageFirstOpen              = { bytes = 517800, api = 13, widgets = 38, frames = 11 },
         unitsPageReshow                 = { bytes = 800, api = 2, widgets = 0, frames = 0 },
         unitsIconsTabAppearance         = { bytes = 511800, api = 6, widgets = 39, frames = 0 },
-        unitsIconsTabAnnotations        = { bytes = 755600, api = 10, widgets = 74, frames = 0 },
-        unitsIconsTabReadyglow          = { bytes = 643800, api = 2, widgets = 63, frames = 0 },
-        unitsIconsTabSizeandlayout      = { bytes = 486700, api = 2, widgets = 29, frames = 0 },
-        unitsCastbarTabSizeandposition  = { bytes = 377000, api = 2, widgets = 34, frames = 0 },
-        unitsCastbarTabText             = { bytes = 540600, api = 6, widgets = 50, frames = 0 },
+        unitsIconsTabAnnotations        = { bytes = 795200, api = 10, widgets = 74, frames = 0 },
+        unitsIconsTabReadyglow          = { bytes = 812500, api = 2, widgets = 63, frames = 0 },
+        unitsIconsTabSizeandlayout      = { bytes = 486700, api = 2, widgets = 36, frames = 0 },
+        unitsCastbarTabSizeandposition  = { bytes = 416500, api = 2, widgets = 38, frames = 0 },
+        unitsCastbarTabText             = { bytes = 570900, api = 6, widgets = 53, frames = 0 },
         unitsCastbarTabInterruptible    = { bytes = 657300, api = 8, widgets = 56, frames = 0 },
         unitsCastbarTabNoninterruptible = { bytes = 656000, api = 8, widgets = 56, frames = 0 },
-        unitsCastbarTabGeneral          = { bytes = 173200, api = 2, widgets = 13, frames = 0 },
-        unitsLabelTabPlacement          = { bytes = 428300, api = 2, widgets = 27, frames = 0 },
+        unitsCastbarTabGeneral          = { bytes = 518800, api = 2, widgets = 13, frames = 0 },
+        unitsLabelTabPlacement          = { bytes = 628800, api = 2, widgets = 27, frames = 0 },
         unitsLabelTabFont               = { bytes = 579500, api = 6, widgets = 22, frames = 0 },
         unitsLabelTabGeneral            = { bytes = 97700, api = 2, widgets = 7, frames = 0 },
         unitsRailCastbar                = { bytes = 508100, api = 3, widgets = 13, frames = 0 },
         unitsRailLabel                  = { bytes = 98800, api = 3, widgets = 7, frames = 0 },
-        unitsRailIcons                  = { bytes = 320800, api = 3, widgets = 29, frames = 0 },
-        unitsBandSwitch                 = { bytes = 97100, api = 2, widgets = 6, frames = 0 },
+        unitsRailIcons                  = { bytes = 387800, api = 3, widgets = 36, frames = 0 },
+        unitsBandSwitch                 = { bytes = 164400, api = 2, widgets = 13, frames = 0 },
         spellsFirstOpen                 = { bytes = 1079100, api = 138, widgets = 67, frames = 24, rows = 7 },
         spellsReshow                    = { bytes = 800, api = 2, widgets = 0, frames = 0, rows = 0 },
         spellsEditToggle                = { bytes = 102400, api = 603, widgets = 0, frames = 0, rows = 0 },
@@ -565,7 +574,7 @@ local BUDGET_CEIL = {
         spellsListChange25              = { bytes = 304500, api = 2016, widgets = 0, frames = 0, rows = 0 },
         spellsKindSwitch25              = { bytes = 123600, api = 17, widgets = 10, frames = 0, rows = 0 },
         reportDiagnostics               = { bytes = 212900, api = 129, widgets = 0, frames = 2, lines = 85 },
-        reportList                      = { bytes = 254400, api = 0, widgets = 0, frames = 0, lines = 377 },
+        reportList                      = { bytes = 263100, api = 0, widgets = 0, frames = 0, lines = 393 },
         reportProfile                   = { bytes = 1900, api = 0, widgets = 0, frames = 0, lines = 4 },
         reportSpellsList                = { bytes = 8900, api = 21, widgets = 0, frames = 0, lines = 9 },
         reportDebugSpells               = { bytes = 9700, api = 21, widgets = 0, frames = 0, lines = 9 },
@@ -591,24 +600,24 @@ local BUDGET_CEIL = {
         generalTabWindow                = { bytes = 124600, api = 10, widgets = 8, frames = 0 },
         generalTabAppearance            = { bytes = 510500, api = 2, widgets = 49, frames = 0 },
         generalTabMastercontrols        = { bytes = 229400, api = 2, widgets = 21, frames = 0 },
-        unitsPageFirstOpen              = { bytes = 449300, api = 13, widgets = 31, frames = 11 },
+        unitsPageFirstOpen              = { bytes = 517800, api = 13, widgets = 38, frames = 11 },
         unitsPageReshow                 = { bytes = 800, api = 2, widgets = 0, frames = 0 },
         unitsIconsTabAppearance         = { bytes = 511800, api = 6, widgets = 39, frames = 0 },
-        unitsIconsTabAnnotations        = { bytes = 755600, api = 10, widgets = 74, frames = 0 },
-        unitsIconsTabReadyglow          = { bytes = 643800, api = 2, widgets = 63, frames = 0 },
-        unitsIconsTabSizeandlayout      = { bytes = 486700, api = 2, widgets = 29, frames = 0 },
-        unitsCastbarTabSizeandposition  = { bytes = 377000, api = 2, widgets = 34, frames = 0 },
-        unitsCastbarTabText             = { bytes = 540600, api = 6, widgets = 50, frames = 0 },
+        unitsIconsTabAnnotations        = { bytes = 795200, api = 10, widgets = 74, frames = 0 },
+        unitsIconsTabReadyglow          = { bytes = 812500, api = 2, widgets = 63, frames = 0 },
+        unitsIconsTabSizeandlayout      = { bytes = 486700, api = 2, widgets = 36, frames = 0 },
+        unitsCastbarTabSizeandposition  = { bytes = 416500, api = 2, widgets = 38, frames = 0 },
+        unitsCastbarTabText             = { bytes = 570900, api = 6, widgets = 53, frames = 0 },
         unitsCastbarTabInterruptible    = { bytes = 657300, api = 8, widgets = 56, frames = 0 },
         unitsCastbarTabNoninterruptible = { bytes = 656000, api = 8, widgets = 56, frames = 0 },
-        unitsCastbarTabGeneral          = { bytes = 173200, api = 2, widgets = 13, frames = 0 },
-        unitsLabelTabPlacement          = { bytes = 428300, api = 2, widgets = 27, frames = 0 },
+        unitsCastbarTabGeneral          = { bytes = 518800, api = 2, widgets = 13, frames = 0 },
+        unitsLabelTabPlacement          = { bytes = 628800, api = 2, widgets = 27, frames = 0 },
         unitsLabelTabFont               = { bytes = 579500, api = 6, widgets = 22, frames = 0 },
         unitsLabelTabGeneral            = { bytes = 97700, api = 2, widgets = 7, frames = 0 },
         unitsRailCastbar                = { bytes = 508100, api = 3, widgets = 13, frames = 0 },
         unitsRailLabel                  = { bytes = 98800, api = 3, widgets = 7, frames = 0 },
-        unitsRailIcons                  = { bytes = 320800, api = 3, widgets = 29, frames = 0 },
-        unitsBandSwitch                 = { bytes = 97100, api = 2, widgets = 6, frames = 0 },
+        unitsRailIcons                  = { bytes = 387800, api = 3, widgets = 36, frames = 0 },
+        unitsBandSwitch                 = { bytes = 164400, api = 2, widgets = 13, frames = 0 },
         spellsFirstOpen                 = { bytes = 917600, api = 122, widgets = 58, frames = 21, rows = 6 },
         spellsReshow                    = { bytes = 800, api = 2, widgets = 0, frames = 0, rows = 0 },
         spellsEditToggle                = { bytes = 69800, api = 428, widgets = 0, frames = 0, rows = 0 },
@@ -623,7 +632,7 @@ local BUDGET_CEIL = {
         spellsListChange25              = { bytes = 134200, api = 1100, widgets = 0, frames = 0, rows = 0 },
         spellsKindSwitch25              = { bytes = 109200, api = 13, widgets = 10, frames = 0, rows = 0 },
         reportDiagnostics               = { bytes = 161700, api = 126, widgets = 0, frames = 2, lines = 81 },
-        reportList                      = { bytes = 254400, api = 0, widgets = 0, frames = 0, lines = 377 },
+        reportList                      = { bytes = 263100, api = 0, widgets = 0, frames = 0, lines = 393 },
         reportProfile                   = { bytes = 1900, api = 0, widgets = 0, frames = 0, lines = 4 },
         reportSpellsList                = { bytes = 8200, api = 19, widgets = 0, frames = 0, lines = 8 },
         reportDebugSpells               = { bytes = 6700, api = 15, widgets = 0, frames = 0, lines = 6 },

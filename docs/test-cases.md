@@ -1123,7 +1123,7 @@ Total.
 - an icon shows no tooltip while the tooltip option is off
 - no HUD file anchors a tooltip at the cursor or a corner, nor hooks the strips' placement
 
-### test_settings_coverage.lua (16)
+### test_settings_coverage.lua (28)
 
 - SC-1 cooldown text offset: the default anchors CENTER 0, 0 as before
 - SC-1 cooldown text offset: a set offset reaches SetPoint
@@ -1141,6 +1141,18 @@ Total.
 - SC-2 charges font: the default is NumberFontNormal's size, on the skin's face as before
 - SC-2 charges font: a set size with the face companion off reaches the badge
 - SC-2 charges font: /kcd set clamps the size to the composer's range
+- SC-3 cast time format: the default reads remaining / total as before
+- SC-3 cast time format: Remaining reaches the per-frame text through the cast's cache
+- SC-3 cast time format: /kcd set refuses a value outside the two entries
+- SC-9 hold: the default hides the bar the moment the cast ends, as before
+- SC-9 hold: a set hold keeps the bar for that long, then hides it; a new cast cancels it
+- SC-9 hold: /kcd set clamps to 0..3
+- SC-26 scale and opacity: the defaults leave the bar at scale 1 and alpha 1 as before
+- SC-26 scale and opacity: a set scale reaches SetScale and a set opacity the resting alpha
+- SC-26 scale and opacity: /kcd set clamps to the rows' ranges
+- SC-5 position: the rows read the stored anchors, defaults 0, 120 / 260 as shipped
+- SC-5 position: a typed X reaches the grid's SetPoint and a drag writes the key the row reads
+- SC-5 position: the free cast bar's rows show only while Anchor mode is Free
 
 ### test_layers.lua (14)
 
@@ -2582,7 +2594,7 @@ Total.
 | test_icongrid_apply.lua | 15 |
 | test_icongrid_visibility.lua | 23 |
 | test_icongrid_render.lua | 46 |
-| test_settings_coverage.lua | 16 |
+| test_settings_coverage.lua | 28 |
 | test_layers.lua | 14 |
 | test_icongrid_curves.lua | 13 |
 | test_icongrid_curve_link.lua | 6 |
@@ -2658,4 +2670,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2132** |
+| **Total** | **2144** |

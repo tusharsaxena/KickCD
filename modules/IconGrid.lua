@@ -574,6 +574,9 @@ local function onDragStop(inst, frame)
     frame:StopMovingOrSizing()
     if NS.db and NS.db.profile then
         NS.Units.SetAnchor(inst.unit, "icons", NS.Util.SaveAnchor(frame))
+        -- SC-5: an open page's X/Y position rows read the anchor, so they follow the drop.
+        local Hs = NS.Settings and NS.Settings.Helpers
+        if Hs and Hs.RefreshScalars then Hs.RefreshScalars() end
     end
     -- A drop is a move, which fires no script, and with no place.onDrop the library does not
     -- re-place after one either: the strip decides its side again (PS-KC).

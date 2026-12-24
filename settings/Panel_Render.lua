@@ -524,6 +524,8 @@ function Helpers.ResetIconPosition()
     -- general branch re-anchors each enabled grid from its own
     -- units.<unit>.anchors.icons.
     if moved then Helpers.FireConfigChanged("general") end
+    -- SC-5: the Icons entry's X/Y position rows read these anchors, so an open page follows.
+    if moved and Helpers.RefreshScalars then Helpers.RefreshScalars() end
 end
 
 -- (Helpers.ResetAllPositions is gone. It put every unit's icon-grid and

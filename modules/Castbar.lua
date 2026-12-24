@@ -283,7 +283,8 @@ end
 local function ApplyVisibilityMask(barFrame, unit, alpha)
     if not barFrame then return end
     if alpha == nil and Fade.Fading(barFrame.kcdFader) then return end
-    alpha = alpha or 1
+    -- SC-26: the bar's resting opacity (Castbar:Reskin caches it on the frame), 1 by default.
+    alpha = alpha or barFrame.kcdAlpha or 1
     local profile = NS.db and NS.db.profile
     local unlocked = profile and profile.locked == false
     local mode = (profile and profile.visibility) or "always"
@@ -566,8 +567,14 @@ function onUpdate(inst)
     end
 
     if current.showTime then
-        frame.timeText:SetFormattedText(
-            "%.1f / %.1f", d:GetRemainingDuration(), d:GetTotalDuration())
+        -- SC-3: the format is chosen from the cached plain flag, never from the (possibly
+        -- secret) durations, which go straight to the C side either way.
+        if current.timeRemaining then
+            frame.timeText:SetFormattedText("%.1f", d:GetRemainingDuration())
+        else
+            frame.timeText:SetFormattedText(
+                "%.1f / %.1f", d:GetRemainingDuration(), d:GetTotalDuration())
+        end
     end
     -- The spark's position is driven by Blizzard reanchoring the
     -- interruptible bar's inner status texture; nothing to do here.
@@ -691,7 +698,28 @@ local function logCastOutcome(inst, outcome)
     end
 end
 
+--- Cache the cast's per-frame config on its record, so onUpdate reads no profile table: whether
+--- the time shows (CR-10) and, SC-3, whether it reads remaining alone. Called at Start, on a
+--- pushback re-query and on a config change mid-cast (Castbar_Events.lua), and a profile switch
+--- reaches it through Reevaluate -> Start.
+local function cacheCastConfig(inst)
+    local current = inst.current
+    if not current then return end
+    local c = cfg(inst)
+    current.showTime = (c.showTime ~= false)
+    current.timeRemaining = (c.timeFormat == "remaining")
+end
+
+--- SC-9: the seconds a bar holds after its cast's own end, clamped to the row's 0..3.
+local function holdSeconds(c)
+    local s = tonumber(c and c.holdAfterEnd)
+    if not s or s <= 0 then return 0 end
+    if s > 3 then return 3 end
+    return s
+end
+
 function Castbar:Start(inst, rec)
+    inst.holdToken = nil   -- SC-9: a new cast replaces a held bar at once
     if not rec then return self:Stop(inst) end
     if not rec.duration then
         -- No CastingDuration object available — pre-12.0 client, or the API
@@ -701,10 +729,10 @@ function Castbar:Start(inst, rec)
     end
     self:EnsureFrame(inst)
     inst.current = rec
-    -- Cache showTime on the cast record so onUpdate doesn't have to hit
+    -- Cache showTime (and SC-3's format) on the cast record so onUpdate doesn't have to hit
     -- the cfg() table every frame. Refreshed on Ka0s_KickCD_ConfigChanged via
     -- OnConfigChanged when the section is "castbar".
-    inst.current.showTime = (cfg(inst).showTime ~= false)
+    cacheCastConfig(inst)
 
     -- CR-17: cast start no longer re-skins the bar. Reskin runs only on
     -- config flips / grid layout / profile change — the structural setup
@@ -723,7 +751,27 @@ function Castbar:Start(inst, rec)
     end
 end
 
+--- SC-9: the cast's own end (STOP, FAILED, INTERRUPTED, CHANNEL_STOP). With a hold above 0 the
+--- bar stays, frozen where the cast ended, for that long, then Stop runs; a new cast (Start) or
+--- any other Stop (a target change, a stand-down) cancels the hold by dropping its token. At 0,
+--- and while unlocked or stood down, it is Stop, as before.
+function Castbar:EndCast(inst)
+    local hold = inst.current and inst.frame and holdSeconds(cfg(inst)) or 0
+    local locked = NS.db and NS.db.profile and NS.db.profile.locked ~= false
+    if hold <= 0 or not locked or (NS.IsDown and NS.IsDown()) or not _G.C_Timer then
+        return self:Stop(inst)
+    end
+    inst.current = nil
+    inst.frame:SetScript("OnUpdate", nil)
+    local token = {}
+    inst.holdToken = token
+    _G.C_Timer.After(hold, function()
+        if inst.holdToken == token then self:Stop(inst) end
+    end)
+end
+
 function Castbar:Stop(inst)
+    inst.holdToken = nil
     inst.current = nil
     local frame = inst.frame
     if not frame then return end
@@ -764,7 +812,7 @@ function Castbar:ShowPreview(inst)
         frame.nameText:SetText("")
     end
     if c.showTime ~= false then
-        frame.timeText:SetText("0.0 / 0.0")
+        frame.timeText:SetText(c.timeFormat == "remaining" and "0.0" or "0.0 / 0.0")
     else
         frame.timeText:SetText("")
     end
@@ -780,7 +828,7 @@ function Castbar:ShowPreview(inst)
     -- the fader (LibKa0s#98): it fades in, and while a fade runs the fader
     -- owns the alpha, so the plain write is only for a bar no fade is moving.
     Fade.Show(inst.fader, frame)
-    if not Fade.Fading(inst.fader) then frame:SetAlpha(1) end
+    if not Fade.Fading(inst.fader) then frame:SetAlpha(frame.kcdAlpha or 1) end
 end
 
 function Castbar:Reevaluate(inst)
@@ -995,6 +1043,8 @@ Castbar.Cfg                 = cfg
 Castbar.ForEachEnabled      = forEachEnabled
 Castbar.IsVisible           = isVisible
 Castbar.ApplyVisibilityMask = ApplyVisibilityMask
+Castbar.CacheCastConfig     = cacheCastConfig
+Castbar.HoldSeconds         = holdSeconds
 Castbar.HideBar             = hideBar
 
 -- For modules/Castbar_Frame.lua (#24): the primary-icon resolver ApplyAnchor

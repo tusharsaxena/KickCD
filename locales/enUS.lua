@@ -847,6 +847,17 @@ L["Horizontal pixel offset between the cast bar's anchor point and the icon's an
     "Horizontal pixel offset between the cast bar's anchor point and the icon's anchor point (positive = right)."
 L["Vertical pixel offset between the cast bar's anchor point and the icon's anchor point (positive = up)."] =
     "Vertical pixel offset between the cast bar's anchor point and the icon's anchor point (positive = up)."
+-- SC-5 (settings-coverage/2026-12-24)
+L["X position (px)"]             = "X position (px)"
+L["Y position (px)"]             = "Y position (px)"
+L["Where the icon grid sits, in pixels from its anchor point on the screen (positive = right). Dragging the grid sets it too, and Reset position puts it back. Default: %d px."] =
+    "Where the icon grid sits, in pixels from its anchor point on the screen (positive = right). Dragging the grid sets it too, and Reset position puts it back. Default: %d px."
+L["Where the icon grid sits, in pixels from its anchor point on the screen (positive = up). Dragging the grid sets it too, and Reset position puts it back. Default: %d px."] =
+    "Where the icon grid sits, in pixels from its anchor point on the screen (positive = up). Dragging the grid sets it too, and Reset position puts it back. Default: %d px."
+L["Where the cast bar sits while Anchor mode is Free, in pixels from its anchor point on the screen (positive = right). Dragging the bar sets it too. Default: %d px."] =
+    "Where the cast bar sits while Anchor mode is Free, in pixels from its anchor point on the screen (positive = right). Dragging the bar sets it too. Default: %d px."
+L["Where the cast bar sits while Anchor mode is Free, in pixels from its anchor point on the screen (positive = up). Dragging the bar sets it too. Default: %d px."] =
+    "Where the cast bar sits while Anchor mode is Free, in pixels from its anchor point on the screen (positive = up). Dragging the bar sets it too. Default: %d px."
 L["Orientation"]                 = "Orientation"
 L["Horizontal: bar stretches across width. Vertical: bar runs up/down."] =
     "Horizontal: bar stretches across width. Vertical: bar runs up/down."
@@ -865,6 +876,13 @@ L["Cast bar width in pixels. Overridden by Auto-size to icon grid while the bar 
 L["Cast bar height (px)"]        = "Cast bar height (px)"
 L["Cast bar height in pixels. Overridden by Auto-size to icon grid while the bar is vertical."] =
     "Cast bar height in pixels. Overridden by Auto-size to icon grid while the bar is vertical."
+-- SC-26 (settings-coverage/2026-12-24)
+L["Cast bar scale"]              = "Cast bar scale"
+L["Scale of this unit's cast bar. Master scale does not reach the cast bar. Default: 1.0."] =
+    "Scale of this unit's cast bar. Master scale does not reach the cast bar. Default: 1.0."
+L["Cast bar opacity"]            = "Cast bar opacity"
+L["Opacity of this unit's whole cast bar. The interruptible and non-interruptible states keep their own Bar opacity inside it. Default: 100%."] =
+    "Opacity of this unit's whole cast bar. The interruptible and non-interruptible states keep their own Bar opacity inside it. Default: 100%."
 L["Icon position"]               = "Icon position"
 L["Where to place the spell icon, or hide it entirely. Off hides the icon; so does Icon size 0."] =
     "Where to place the spell icon, or hide it entirely. Off hides the icon; so does Icon size 0."
@@ -874,6 +892,10 @@ L["Spell icon size in pixels (0 hides the icon). Capped at the bar's short axis 
 L["Show spark"]                  = "Show spark"
 L["Render the leading-edge spark on the bar."] =
     "Render the leading-edge spark on the bar."
+-- SC-9 (settings-coverage/2026-12-24)
+L["Hold after a cast ends (seconds, 0 = hide at once)"] = "Hold after a cast ends (seconds, 0 = hide at once)"
+L["How long the bar stays, frozen where it stopped, after a cast finishes, fails or is interrupted. A new cast replaces it at once, and a target or focus change still hides it at once. Default: 0 (hide at once)."] =
+    "How long the bar stays, frozen where it stopped, after a cast finishes, fails or is interrupted. A new cast replaces it at once, and a target or focus change still hides it at once. Default: 0 (hide at once)."
 L["Spell name"]                  = "Spell name"
 L["Show spell name"]             = "Show spell name"
 L["Display the cast spell's name on the bar. Its color is set for each cast state, under Spell name on the Interruptible and Non-interruptible tabs."] =
@@ -884,6 +906,12 @@ L["Cast time"]                   = "Cast time"
 L["Show cast time"]              = "Show cast time"
 L["Display the remaining / total cast time on the bar."] =
     "Display the remaining / total cast time on the bar."
+-- SC-3 (settings-coverage/2026-12-24)
+L["Cast time format"]            = "Cast time format"
+L["What the cast time shows. Default: Remaining / total. Needs Show cast time."] =
+    "What the cast time shows. Default: Remaining / total. Needs Show cast time."
+L["Remaining / total (2.1 / 3.0)"] = "Remaining / total (2.1 / 3.0)"
+L["Remaining (2.1)"]             = "Remaining (2.1)"
 L["Where to anchor the remaining-time text relative to the bar."] =
     "Where to anchor the remaining-time text relative to the bar."
 L["Spell name color"]            = "Spell name color"

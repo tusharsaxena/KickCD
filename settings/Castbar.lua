@@ -213,6 +213,14 @@ addDep{
     desc = L["Render the leading-edge spark on the bar."],
     default = true,
 }
+-- SC-9 (settings-coverage/2026-12-24): read once at the cast's end (Castbar:EndCast), never per frame.
+addDep{
+    panel = "castbar", section = "castbar", unit = unit, group = L["General"],
+    path  = "units."..unit..".castbar.holdAfterEnd", type = "number",
+    label = L["Hold after a cast ends (seconds, 0 = hide at once)"],
+    desc = L["How long the bar stays, frozen where it stopped, after a cast finishes, fails or is interrupted. A new cast replaces it at once, and a target or focus change still hides it at once. Default: 0 (hide at once)."],
+    default = 0, min = 0, max = 3, step = 0.1, fmt = "%.1f s",
+}
 
 
 -- Position ------------------------------------------------------------
@@ -237,9 +245,11 @@ local POSITION_ANCHOR_VALUES_ORDER = H.AnchorOrder()
 -- Layout produces:
 --     Size        [Auto-size to icon grid]                     (solo)
 --                 [Cast bar width (px)]    | [Cast bar height (px)]
+--                 [Cast bar scale]         | [Cast bar opacity]      (SC-26)
 --     Position    [Anchor mode]                                (solo)
 --                 [Anchor on primary icon] | [Anchor on cast bar]
 --                 [X offset (px)]          | [Y offset (px)]
+--                 [X position (px)]        | [Y position (px)]       (SC-5, Free only)
 --     Spell icon  [Icon position]          | [Icon size (px)]
 --
 -- Item 020 put Auto-size directly above the two sliders it overrides (KIC-L16;
@@ -280,6 +290,24 @@ addDep{
     label = L["Cast bar height (px)"],
     desc = L["Cast bar height in pixels. Overridden by Auto-size to icon grid while the bar is vertical."],
     default = 24, min = 10, max = 60, step = 1, fmt = "%d px",
+}
+-- SC-26 (settings-coverage/2026-12-24): set on config by Castbar:Reskin, never read per frame.
+addDep{
+    panel = "castbar", section = "castbar", unit = unit, group = L["Size and position"],
+    subgroup = L["Size"],
+    path  = "units."..unit..".castbar.scale", type = "number",
+    label = L["Cast bar scale"],
+    desc = L["Scale of this unit's cast bar. Master scale does not reach the cast bar. Default: 1.0."],
+    default = 1, min = 0.5, max = 2, step = 0.05, fmt = "%.2f",
+    startsLine = true,
+}
+addDep{
+    panel = "castbar", section = "castbar", unit = unit, group = L["Size and position"],
+    subgroup = L["Size"],
+    path  = "units."..unit..".castbar.alpha", type = "number",
+    label = L["Cast bar opacity"],
+    desc = L["Opacity of this unit's whole cast bar. The interruptible and non-interruptible states keep their own Bar opacity inside it. Default: 100%."],
+    default = 1, min = 0, max = 1, step = 0.05, isPercent = true,
 }
 -- The anchor rows are the group Anchor mode picks (options-ui-§22, LibKa0s#67):
 -- Free uses none of them, so they drop from the page while the bar is Free.
@@ -337,6 +365,30 @@ addDep{
     -- positive is up, as for every other Y offset but the icon block's.
     desc = L["Vertical pixel offset between the cast bar's anchor point and the icon's anchor point (positive = up)."],
     default = -1, min = -200, max = 200, step = 1, fmt = "%d px",
+}
+-- SC-5 (settings-coverage/2026-12-24): the free bar's typed position, at the anchor a drag writes
+-- (units.<u>.anchors.castbar, per unit, never link-resolved). Shown only while the bar is Free,
+-- the one mode that reads it, and not drawn on a linked Focus, whose live Anchor mode is Target's.
+local free = { path = "units." .. unit .. ".castbar.anchorMode", equals = "FREE" }
+local barAnchor = NS.DEFAULT_PROFILE.units[unit].anchors.castbar
+addDep{
+    panel = "castbar", section = "castbar", unit = unit, group = L["Size and position"],
+    subgroup = L["Position"],
+    shownWhen = free,
+    path  = "units."..unit..".anchors.castbar.x", type = "number",
+    label = L["X position (px)"],
+    desc = L["Where the cast bar sits while Anchor mode is Free, in pixels from its anchor point on the screen (positive = right). Dragging the bar sets it too. Default: %d px."]:format(barAnchor.x),
+    default = barAnchor.x, min = -2000, max = 2000, step = 1, fmt = "%d px",
+    startsLine = true,
+}
+addDep{
+    panel = "castbar", section = "castbar", unit = unit, group = L["Size and position"],
+    subgroup = L["Position"],
+    shownWhen = free,
+    path  = "units."..unit..".anchors.castbar.y", type = "number",
+    label = L["Y position (px)"],
+    desc = L["Where the cast bar sits while Anchor mode is Free, in pixels from its anchor point on the screen (positive = up). Dragging the bar sets it too. Default: %d px."]:format(barAnchor.y),
+    default = barAnchor.y, min = -2000, max = 2000, step = 1, fmt = "%d px",
 }
 
 -- Size and position > Spell icon ----------------------------------------
@@ -473,6 +525,22 @@ addDep{
     label = L["Show cast time"],
     desc = L["Display the remaining / total cast time on the bar."],
     default = true,
+}
+-- SC-3 (settings-coverage/2026-12-24): cached on the cast record (Castbar.CacheCastConfig), so
+-- the per-frame OnUpdate reads a plain flag, never this row.
+addDep{
+    panel = "castbar", section = "castbar", unit = unit, group = L["Text"],
+    subgroup = L["Cast time"],
+    path  = "units."..unit..".castbar.timeFormat", type = "string",
+    label = L["Cast time format"],
+    desc = L["What the cast time shows. Default: Remaining / total. Needs Show cast time."],
+    default = "remaining_total",
+    values  = {
+        remaining_total = L["Remaining / total (2.1 / 3.0)"],
+        remaining       = L["Remaining (2.1)"],
+    },
+    sorting = { "remaining_total", "remaining" },
+    disabledIf = function() return Store.Get("units." .. unit .. ".castbar.showTime") == false end,
 }
 addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["Text"],
