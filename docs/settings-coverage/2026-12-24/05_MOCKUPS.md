@@ -171,3 +171,113 @@ second row, or SC-6 takes the fallback place (a *Layer* subsection on Cast bar >
  under most of   under      where it draws today    over the action bars and most
  the UI          unit frames                        unit frames; under dialogs
 ```
+
+## Added with the rulings (2026-12-24)
+
+The sketches the proposal lacked, written before anything was built (the run lead's instruction): the four
+items ruled in from *later* (SC-7, SC-8, SC-9, SC-31) and the General > *Advanced* tab SC-6 opens. Each new
+row's default is today's (options-ui-§26).
+
+### Units > Icons > Annotations, with SC-7 and SC-31 (supersedes the Charges block above)
+
+SC-2's composed block, SC-7 and SC-31 together would put 14 rows under one *Charges* heading, past the
+12-row ceiling (options-ui-§34). The block takes its own subsection, *Charges font*, the way the countdown's
+font sits under *Cooldown text*; the tab goes from 3 to 4 sections.
+
+```
+ Cooldown text                                       (as above, with SC-1: 12 rows)
+ Charges
+ [x] Show charges                       |
+ [ ] Show item count                    | Charges anchor point [Bottom right v]   [NEW] SC-31, SC-7
+ Charges X offset (px) [ -2 ]           | Charges Y offset (px) [ 2 ]
+                                                                     (section: 3 -> 5 rows)
+ Charges font                                                                  [NEW] SC-2
+ Font            [Ka0s Prototype v]     | Font size          [ 13* ]---o----
+ Font color      [####]                 | [ ] Use class color
+ Font flags      [From skin v]          | [ ] Font shadow
+ [x] Use the skin's font                | [x] Use the skin's color
+ [x] Use the skin's shadow              |
+                                                                     (section: 9 rows)
+ Tooltip
+ [ ] Show tooltip on hover              |
+```
+
+*Charges anchor point* offers the nine points of the icon (Top left, Top, Top right, Left, Center, Right,
+Bottom left, Bottom, Bottom right). The two offsets keep their stored values and measure from the chosen
+point, so their tooltips say "from its anchor point" rather than "from the bottom-right corner". *Show item
+count* needs *Show charges* (grayed while it is off): an item has no charges, so the badge shows the
+carried count instead, for an item icon only.
+
+### SC-7, the charges badge at three anchor points (offsets at their defaults, -2 and 2)
+
+```
+ Top left                 Bottom right (default)     Center
+ +--------+               +--------+                 +--------+
+ |2       |  (offsets     |        |                 |        |
+ |        |   still -2,2: |        |                 |   2    |
+ |        |   2 px in     |        |                 |        |
+ +--------+   from left   +-------2+                 +--------+
+              and up)
+```
+
+### SC-31, item count (a healthstone icon, 3 carried)
+
+```
+ Show item count off (default)   on
+ +--------+                      +--------+
+ |        |                      |        |
+ |  (no   |                      |        |
+ |  badge)|                      |       3|   drawn by the charges badge, its font and anchor
+ +--------+                      +--------+
+```
+
+### Units > Cast bar > General, with SC-9
+
+```
+ [x] Enable cast bar                    |
+ Orientation       [Horizontal v]       | Growth direction   [Right v]
+ [x] Show spark                         | Hold after a cast ends (seconds, 0 = hide at once) [0.0]-o----   [NEW] SC-9
+                                                                     (tab: 4 -> 5 rows)
+```
+
+Range 0 to 3 seconds, step 0.1. At 0 the bar hides the moment the cast ends, as today. Above 0 the bar
+stays, frozen where the cast ended, for that long after the cast's own end (stop, interrupt, failure), then
+hides; a new cast replaces it at once. A target or focus change still hides it at once.
+
+```
+ hold 0 (default)                       hold 1.0
+ cast ends -> [                     ]   cast ends -> [=====  Polymorph  0.0 / 3.0] for 1.0 s -> hidden
+             (hidden at once)
+```
+
+### Units > Icons, with SC-8: a new first tab, *Visibility* (`rework`)
+
+```
+ [ Visibility | Size and layout | Appearance | Annotations | Ready glow ]   <- strip, Visibility [NEW]
+
+ Unit visibility   [Same as General visibility v]   |                              [NEW] SC-8
+```
+
+Entries: *Same as General visibility* (the default, so both units follow General > Master controls >
+*General visibility* exactly as today), then General visibility's own four, *Always*, *In combat*, *When
+the tracked unit is casting* and *When the tracked unit is casting an interruptible spell*. The row is per
+unit even while Focus is linked to Target (like the label text and the positions), so a linked Focus still
+shows it. It reaches the unit's icon grid, cast bar and label, and its tooltip says so. Stored at the new
+key `units.<unit>.visibility`, additive, no migration.
+
+```
+ General visibility = When ... casting an interruptible spell
+ Target: Same as General visibility  ->  shows on an interruptible target cast (today)
+ Focus:  Always                      ->  focus grid always shown; target unchanged
+```
+
+### General > Advanced, a new tab (SC-6, `rework`; supersedes the sketch above)
+
+```
+ [ Master controls | Simulator | Advanced | Window | Skin ]   <- strip, Advanced [NEW] before Window
+
+ Frame strata      [Medium v]           |                                       [NEW] SC-6
+```
+
+One row, accepted by the owner as a one-row tab for now. The page's Defaults tooltip names the tab. KickCD's
+General page has no Keybindings tab, so the strip ends at *Skin*.
