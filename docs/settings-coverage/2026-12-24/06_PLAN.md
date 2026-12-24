@@ -73,9 +73,36 @@ at the end of `docs/settings-panel.md`, options-ui-§27). The answers to the que
    the GCD tooltip's "remaining" wording (the code keys off the total) and the spell icon size slider's range
    past its cap (03_GAP_LIST.md side findings 6 and 7).
 
+## Claude's calls (Phase 2)
+
+Calls the rulings left open, each taken the conservative way (defaults keep today), for the owner to
+overturn:
+
+- **C-1 (SC-2).** The charges badge's font block goes under a new *Charges font* subsection on
+  Annotations, because Charges would otherwise hold fourteen rows (options-ui-§34). The tab goes from three
+  sections to four, and no existing row moves.
+- **C-2 (SC-7).** The badge's two offsets keep their stored values and are now measured from the chosen
+  point. Their tooltips say "from its anchor point" instead of "from the bottom-right corner". At the
+  default point nothing moves.
+- **C-3 (SC-31).** *Show item count* needs *Show charges* (the badge it draws in). The count is read
+  secret-safe (`Items.Count`: a secret count reads as none). A count that moves with no other state change
+  is re-polled on `BAG_UPDATE_DELAYED` only while some unit has the toggle on, so a profile with it off does
+  no new work.
+- **C-4 (SC-1, perf).** The countdown is re-anchored only when its offsets move, so a relayout costs no
+  extra anchor calls at the default.
+- **C-5 (perf).** Offline scenarios past their ceilings were re-baselined openly, per ruling 1, with the
+  reason in `tests/perf.lua`'s record and in the commit.
+
 ## Ledger
 
-Filled in Phase 2, one row per approved item (Status, Commit).
+Filled in Phase 2, one row per approved item (Status, Commit). The Commit column names the commit's
+subject, because a commit cannot carry its own hash; `git log --grep '^PIL-BLD-KC'` lists them.
 
 | ID | Status | Commit |
 |---|---|---|
+| SC-1 | done | PIL-BLD-KC: icon settings (SC-1, SC-2, SC-4, SC-7, SC-27, SC-31) |
+| SC-2 | done | same |
+| SC-4 | done | same |
+| SC-7 | done | same |
+| SC-27 | done | same |
+| SC-31 | done | same |

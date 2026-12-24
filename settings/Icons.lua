@@ -9,11 +9,18 @@
 -- its group already owns: a row filed after the array has left that group
 -- prints the tab a second time further down.
 --
--- The border block, the annotation font block and all three color swatches are
--- COMPOSED (libs/LibKa0s/OptionsCompose.lua), not written out: options-ui-§16
+-- The border block, both annotation font blocks (the countdown's and, since the
+-- 2026-12-24 settings coverage run's SC-2, the charges badge's under its own Charges
+-- font heading) and every color swatch are COMPOSED (libs/LibKa0s/OptionsCompose.lua), not written out: options-ui-§16
 -- and options-ui-§17 make the row set, its order and the class-color companion the
 -- collection's rather than this page's. H.AddComposed stamps the host's own
 -- `panel` / `section` / `unit` onto what comes back and appends it in place.
+--
+-- The 2026-12-24 settings coverage run (docs/settings-coverage/2026-12-24/) added, each at a new
+-- path whose default is what the grid drew before: Show cooldown swipe and Dim text with the icon
+-- (Appearance > States; SC-4, SC-27), the countdown's X and Y offsets (Annotations > Cooldown text;
+-- SC-1), Show item count and Charges anchor point (Annotations > Charges; SC-31, SC-7) and the
+-- Charges font block (SC-2).
 
 local _, NS = ...
 local L      = NS.L
@@ -60,6 +67,13 @@ local STAMP  = { panel = "icons", section = "icons", unit = unit }
 -- tokens (older saved profiles).
 local ANCHOR_VALUES = H.AnchorValues()
 local ANCHOR_VALUES_ORDER = H.AnchorOrder()
+
+-- The charges badge's nine anchor points (SC-7), in core/Constants.lua's order.
+local CHARGES_ANCHOR_LABELS = {
+    TOPLEFT = L["Top left"], TOP = L["Top"], TOPRIGHT = L["Top right"],
+    LEFT = L["Left"], CENTER = L["Center"], RIGHT = L["Right"],
+    BOTTOMLEFT = L["Bottom left"], BOTTOM = L["Bottom"], BOTTOMRIGHT = L["Bottom right"],
+}
 
 local GROW_VALUES = {
     ["right_down"] = L["First right then down"],
@@ -235,6 +249,25 @@ add{
     desc = L["Hide the cooldown swipe and countdown text during the global cooldown period (1.6 seconds remaining or less). The icon body still returns to its ready opacity and tint regardless of this setting."],
     default = true,
 }
+-- SC-4 and SC-27 (settings-coverage/2026-12-24): how a cooldown looks, so beside the rows above.
+-- Both default to what the icon drew before they existed (options-ui-§26). Read on the config pass
+-- (Icon:ApplyTextConfig), never per tick: the ticker reads the icon's cached `_dimArt`.
+add{
+    panel = "icons", section = "icons", unit = unit, group = L["Appearance"],
+    subgroup = L["States"],
+    path  = "units."..unit..".icons.showCooldownSwipe", type = "bool",
+    label = L["Show cooldown swipe"],
+    desc = L["Show the radial swipe over an icon while its spell is on cooldown or recharging. While it is off, the cooldown opacity, tint and text still show the cooldown. Default: on."],
+    default = true,
+}
+add{
+    panel = "icons", section = "icons", unit = unit, group = L["Appearance"],
+    subgroup = L["States"],
+    path  = "units."..unit..".icons.dimTextWithIcon", type = "bool",
+    label = L["Dim text with the icon"],
+    desc = L["Dim the countdown and the charges number along with the icon while its spell is on cooldown. Off: the text stays at full opacity over a dimmed icon. Default: on."],
+    default = true,
+}
 
 -- Appearance > Border ---------------------------------------------------
 -- The canonical border block (options-ui-§16), composed. Four mandated rows,
@@ -333,6 +366,29 @@ H.AddComposed(H.FontGroup{
     classColor = { source = "player" },
 }, STAMP)
 
+-- SC-1 (settings-coverage/2026-12-24): where the countdown sits on the icon. It was the literal
+-- CENTER 0, 0; the defaults are exactly that (options-ui-§26), and Icon:ApplyTextConfig clamps a
+-- hand-edited value to the slider's range as it does the charges offsets.
+local function cooldownTextOff() return Store.Get(PREFIX .. "showCooldownText") == false end
+add{
+    panel = "icons", section = "icons", unit = unit, group = L["Annotations"],
+    subgroup = L["Cooldown text"],
+    path  = PREFIX .. "cooldownTextOffsetX", type = "number",
+    label = L["Cooldown text X offset (px)"],
+    desc = L["Horizontal offset of the countdown from the icon's center, in pixels (positive = right). Default: 0 px. Needs Show cooldown text."],
+    default = 0, min = -32, max = 32, step = 1, fmt = "%d px",
+    startsLine = true, disabledIf = cooldownTextOff,
+}
+add{
+    panel = "icons", section = "icons", unit = unit, group = L["Annotations"],
+    subgroup = L["Cooldown text"],
+    path  = PREFIX .. "cooldownTextOffsetY", type = "number",
+    label = L["Cooldown text Y offset (px)"],
+    desc = L["Vertical offset of the countdown from the icon's center, in pixels (positive = up). Default: 0 px. Needs Show cooldown text."],
+    default = 0, min = -32, max = 32, step = 1, fmt = "%d px",
+    disabledIf = cooldownTextOff,
+}
+
 -- The charges badge's inset from the icon's bottom-right corner. Promoted out
 -- of modules/IconGrid_Render.lua, where it was the hardcoded
 -- `SetPoint("BOTTOMRIGHT", btn, "BOTTOMRIGHT", -2, 2)` and nothing else. The
@@ -353,22 +409,77 @@ add{
     default = true,
     solo    = true,
 }
+-- SC-31 and SC-7 (settings-coverage/2026-12-24). The item count is drawn BY the badge, so it needs
+-- Show charges; the anchor point is the badge's corner, which the two offsets below measure from.
+-- Both default to what the badge drew before (options-ui-§26): no count, bottom right.
+local function chargesOff() return Store.Get(PREFIX .. "showCharges") == false end
+add{
+    panel = "icons", section = "icons", unit = unit, group = L["Annotations"],
+    subgroup = L["Charges"],
+    path  = PREFIX .. "showItemCount", type = "bool",
+    label = L["Show item count"],
+    desc = L["Show how many of the item you carry in the charges badge, on an item's icon. Default: off. Needs Show charges."],
+    default = false,
+    startsLine = true, disabledIf = chargesOff,
+}
+add{
+    panel = "icons", section = "icons", unit = unit, group = L["Annotations"],
+    subgroup = L["Charges"],
+    path  = PREFIX .. "chargesAnchor", type = "string",
+    label = L["Charges anchor point"],
+    desc = L["The point of the icon the charges badge is pinned to. The two offsets measure from it. Default: Bottom right. Needs Show charges."],
+    default = "BOTTOMRIGHT",
+    values = CHARGES_ANCHOR_LABELS, sorting = NS.Const.CHARGES_ANCHORS,
+    disabledIf = chargesOff,
+}
 add{
     panel = "icons", section = "icons", unit = unit, group = L["Annotations"],
     subgroup = L["Charges"],
     path  = "units."..unit..".icons.chargesOffsetX", type = "number",
     label = L["Charges X offset (px)"],
-    desc = L["Horizontal pixel shift of the charges badge from the icon's bottom-right corner (positive = right)."],
+    desc = L["Horizontal pixel shift of the charges badge from its anchor point (positive = right)."],
     default = -2, min = -32, max = 32, step = 1, fmt = "%d px",
+    startsLine = true,
 }
 add{
     panel = "icons", section = "icons", unit = unit, group = L["Annotations"],
     subgroup = L["Charges"],
     path  = "units."..unit..".icons.chargesOffsetY", type = "number",
     label = L["Charges Y offset (px)"],
-    desc = L["Vertical pixel shift of the charges badge from the icon's bottom-right corner (positive = up)."],
+    desc = L["Vertical pixel shift of the charges badge from its anchor point (positive = up)."],
     default = 2, min = -32, max = 32, step = 1, fmt = "%d px",
 }
+-- SC-2 (settings-coverage/2026-12-24): the badge's composed font block, under its own heading so
+-- neither Charges heading passes options-ui-§34's 12 rows. options-ui-§16 makes a font setting the
+-- whole block, and every companion starts on, so the badge keeps following the skin's face, color,
+-- shadow and Font outline as before; the size defaults to NumberFontNormal's at load
+-- (NS.CHARGES_FONT_SIZE, defaults/Profile.lua), the size it drew at.
+H.AddComposed(H.FontGroup{
+    prefix = PREFIX, page = "icons", group = L["Annotations"],
+    subgroup = L["Charges font"],
+    keys = {
+        font              = "chargesFont",
+        fontSize          = "chargesSize",
+        fontColor         = "chargesColor",
+        useClassColorFont = "useClassColorCharges",
+        fontFlags         = "chargesFlags",
+        fontShadow        = "chargesShadow",
+    },
+    fromSkin = true,
+    extra = {
+        SkinRow(PREFIX .. "chargesColorFromSkin", L["Use the skin's color"], L["Font color"]),
+        SkinRow(PREFIX .. "chargesShadowFromSkin", L["Use the skin's shadow"], L["Font shadow"]),
+    },
+    flagsFromSkin = true,
+    needs = L["Show charges"],
+    defaults = {
+        fontSize   = NS.CHARGES_FONT_SIZE,
+        fontColor  = { r = 1, g = 1, b = 1, a = 1 },
+        fontShadow = false,
+        fontFromSkin = true,
+    },
+    classColor = { source = "player" },
+}, STAMP)
 -- Interaction rather than something drawn on the icon, so its own heading
 -- rather than a pairing with the cooldown text's switch (KIC-L14).
 add{

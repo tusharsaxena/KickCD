@@ -74,6 +74,17 @@ function Items.Owned(itemID)
     return count > 0
 end
 
+--- How many of the item the player carries, as a plain number, or nil (SC-31's badge draws nothing
+--- then). A secret count reads as none, as Items.Owned refuses one. Read on the state path (a poll),
+--- never per tick.
+-- @param itemID number
+-- @return number|nil
+function Items.Count(itemID)
+    local count = NS.Compat.GetItemCount(itemID)
+    if NS.Compat.IsSecret(count) or type(count) ~= "number" then return nil end
+    return count
+end
+
 --- Which listed items the player has, as one string, or nil when the list holds no item. The bag
 --- and equipment handlers compare it with the last one they saw, so a loot burst that changes no
 --- listed item's possession rebuilds nothing.
@@ -117,7 +128,8 @@ function Items.Cooldown(itemID)
 end
 
 --- The state record Cooldowns watches for an item key, or nil when the player does not have it.
--- Same shape as a spell's: an item has no charges and no recharge.
+-- Same shape as a spell's: an item has no charges and no recharge. `count` is the carried count
+-- (Items.Count), which the badge draws only while Show item count is on (SC-31).
 -- @param key string  an item key
 -- @return table|nil
 function Items.State(key)
@@ -131,6 +143,7 @@ function Items.State(key)
         cdObject       = handle,
         chargeCdObject = nil,
         charges        = nil,
+        count          = Items.Count(itemID),
     }
 end
 

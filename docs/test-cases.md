@@ -1123,6 +1123,25 @@ Total.
 - an icon shows no tooltip while the tooltip option is off
 - no HUD file anchors a tooltip at the cursor or a corner, nor hooks the strips' placement
 
+### test_settings_coverage.lua (16)
+
+- SC-1 cooldown text offset: the default anchors CENTER 0, 0 as before
+- SC-1 cooldown text offset: a set offset reaches SetPoint
+- SC-1 cooldown text offset: /kcd set clamps to -32..32 and a hand edit draws clamped
+- SC-7 charges anchor: the default pins BOTTOMRIGHT -2, 2 as before
+- SC-7 charges anchor: a set point reaches SetPoint, the offsets measured from it
+- SC-7 charges anchor: /kcd set refuses a token outside the nine, a hand edit falls back
+- SC-4 cooldown swipe: the default draws the swipe as before
+- SC-4 cooldown swipe: off turns the swipe off on the pooled frame
+- SC-27 text dim: the default dims the button, which carries the text, as before
+- SC-27 text dim: off writes the dim to the art and leaves the button, and the text, opaque
+- SC-31 item count: off by default, the badge stays hidden on an item as before
+- SC-31 item count: on, the badge draws the count
+- SC-31 item count: a secret count reads as none, a moved count is a state change
+- SC-2 charges font: the default is NumberFontNormal's size, on the skin's face as before
+- SC-2 charges font: a set size with the face companion off reaches the badge
+- SC-2 charges font: /kcd set clamps the size to the composer's range
+
 ### test_layers.lua (14)
 
 - LAYERS names the HUD strata once, as MEDIUM
@@ -2563,6 +2582,7 @@ Total.
 | test_icongrid_apply.lua | 15 |
 | test_icongrid_visibility.lua | 23 |
 | test_icongrid_render.lua | 46 |
+| test_settings_coverage.lua | 16 |
 | test_layers.lua | 14 |
 | test_icongrid_curves.lua | 13 |
 | test_icongrid_curve_link.lua | 6 |
@@ -2638,4 +2658,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2116** |
+| **Total** | **2132** |

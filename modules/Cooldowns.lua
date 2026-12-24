@@ -315,6 +315,9 @@ end
 --- way, because a log line per poll would flood the console.
 local function StateChanged(prev, next_)
     if MaterialChange(prev, next_) then return true end
+    -- An item's carried count (SC-31): plain or nil, never secret (core/Items.lua's Count), so a
+    -- compare is legal; the badge repaints when it moves.
+    if prev.count ~= next_.count then return true end
     local a, b = prev.charges, next_.charges
     if a ~= nil and NS.Compat.IsSecret(a) then return true end
     if b ~= nil and NS.Compat.IsSecret(b) then return true end
@@ -738,7 +741,12 @@ function Cooldowns:OnItemsChanged()
     local class, spec = ResolveClassSpec()
     local list = class and spec and NS.Database and NS.Database:GetSpellList(class, spec)
     local sig = NS.Items.OwnedSignature(list)
-    if sig == self._itemSig then return end
+    if sig == self._itemSig then
+        -- Possession unchanged, but a count may have moved (a potion looted or used). Only while a
+        -- unit draws counts (SC-31): one coalesced poll, whose StateChanged emits a moved count.
+        if sig and NS.Units.AnyItemCount() and self._refreshCoalesced then self._refreshCoalesced() end
+        return
+    end
     -- Recorded even when nil (no item listed, or no spec yet): a stale signature kept across a spec
     -- whose list has no item would match the first possession change back on this one (KC-REV).
     self._itemSig = sig

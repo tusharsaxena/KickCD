@@ -252,6 +252,15 @@ run instant fades too, apart from two live-fade blocks: `tests/test_sim_e2e.lua`
 `tests/test_sim_checkbox.lua` case (TS-4: the Sim mode box reads unticked, and the open page
 repaints, the moment `/kcd sim panel` closes the idle panel, while its frame still fades out). What the fade looks like in the client is [smoke-tests.md](smoke-tests.md)'s FADE checks.
 
+The settings the 2026-12-24 coverage run built (docs/settings-coverage/2026-12-24/, PIL-BLD-KC) have
+one suite, `tests/test_settings_coverage.lua`. Per item it pins the three things options-ui-§28 asks
+of a new setting: the default draws or acts exactly as the code did before the setting existed, the
+bounds hold on `/kcd set` (and a hand-edited SavedVariable draws clamped), and the value reaches the
+draw or the decision it names. For the icon grid: the countdown's offsets and the badge's anchor
+point at `SetPoint`, the swipe at `SetDrawSwipe` (stubbed per icon, since the frame mock does not
+record it), the text dim on the art rather than the button, the item count on the badge with a
+secret count read as none, and the badge's font size read from `NumberFontNormal` at load.
+
 Tracked items (KickCD#5, `core/Items.lua`) have one suite, `tests/test_items.lua`. On a client
 whose `C_Item` it reshapes per case, it pins the `"item:N"` key helpers, the item readers' client
 ladder, the spell-list writer storing and finding item rows by key, the cooldown poll, the grid

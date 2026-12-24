@@ -806,6 +806,14 @@ end
 --- of body alpha / tint, suppression alpha and text is painted by
 --- StartCooldownTick with the same call a tick makes.
 local function renderFullCooldown(icon, state)
+    -- *Dim text with the icon* off (SC-27): the curve's alpha goes onto the art each tick
+    -- (Icon:_PaintCooldown), so the button, which carries the text, stands at full opacity; on, the
+    -- art is put back and the button takes the curve as before. A state change, never a tick.
+    if icon._dimArt then
+        icon:SetAlpha(1)
+    elseif icon._artDimmed then
+        IconGrid.ResetArtAlpha(icon)
+    end
     armCooldown(icon, state.cdObject, 1)
 end
 
@@ -814,6 +822,7 @@ end
 --- visuals (no alpha dim, no tint shift). state.ready stays true
 --- so the glow trigger keeps firing as configured.
 local function renderChargeRecharge(icon, state, cfg)
+    if icon._artDimmed then IconGrid.ResetArtAlpha(icon) end
     icon:SetAlpha(cfg.readyAlpha or 1.0)
     icon.icon:SetVertexColor(1, 1, 1)
     armCooldown(icon, state.chargeCdObject, 2)
@@ -821,6 +830,7 @@ end
 
 --- Branch 3: no active cooldown of any kind. Plain ready visuals.
 local function renderIdle(icon, cfg)
+    if icon._artDimmed then IconGrid.ResetArtAlpha(icon) end
     icon:SetAlpha(cfg.readyAlpha or 1.0)
     icon.icon:SetVertexColor(1, 1, 1)
     icon.cooldown:Hide()
@@ -839,6 +849,9 @@ end
 --- erroring; same pattern as the cooldown text overlay).
 local function renderChargesBadge(icon, cfg, state)
     local c = state and state.charges
+    -- An item's carried count (SC-31), only while Show item count is on: an item has no charges, and
+    -- core/Items.lua's State carries a plain count (a secret one reads as none).
+    if c == nil and cfg.showItemCount and state then c = state.count end
     if cfg.showCharges and c then
         icon.chargesText:SetFormattedText("%d", c)
         icon.chargesText:Show()
@@ -969,33 +982,65 @@ end
 --- number face. Nothing is fetched then, so no LibSharedMedia default can stand in for it.
 ---
 --- The shadow is the skin's `hud.shadow` (SD-SK-KC.1, cause D6), through S.HudFont as the countdown's
---- is: a raw SetFont kept the template's shadow under every skin, where Ka0s Default states none. The
---- badge has no shadow row, so its stored shadow is false and the companion is always on.
-local chargesOpts = { shadow = false, shadowFromSkin = true }
+--- is: a raw SetFont kept the template's shadow under every skin, where Ka0s Default states none.
+---
+--- SC-2 (settings-coverage/2026-12-24): the badge has the composed font block now
+--- (settings/Icons.lua, Charges font), every companion defaulting on. With the companions on it draws
+--- exactly as before: the face resolves with NO stored pick (so Ignore fonts and a skin with no face
+--- still keep the template's), the size is the stored one, defaulting to the template's, and the
+--- color is the skin's HUD text color, a skin with no answer leaving the template's. A companion
+--- turned off draws the player's pick instead. Read on the config pass, never per tick.
+local chargesOpts = {}
 
-local function applyChargesFont(icon, LSM)
-    local fobj = _G.NumberFontNormal
-    if not (fobj and fobj.GetFont and icon.chargesText and icon.chargesText.SetFont) then return end
-    local base, size = fobj:GetFont()
-    local key = NS.SkinResolve("hud.font", nil, true)
-    local face = key and LSM and LSM.Fetch and LSM:Fetch("font", key, true)
-    if face or base then
-        chargesOpts.face = face or base
-        chargesOpts.size = NS.SkinHudSize(size or 14, true)
-        chargesOpts.flags = NS.SkinFontFlags(nil)
-        NS.Skin.HudFont(icon.chargesText, chargesOpts)
+local function chargesFace(cfg, LSM, base)
+    local key
+    if cfg.chargesFontFromSkin ~= false then
+        key = NS.SkinResolve("hud.font", nil, true)
+    else
+        key = cfg.chargesFont
     end
-    -- The badge's color (cause D2). It has no row, as its face has none, so it simply follows; no
-    -- answer, with no skin to read, leaves the template's.
-    local r, g, b, a = NS.Skin.HudTextColor()
-    if r and icon.chargesText.SetTextColor then icon.chargesText:SetTextColor(r, g, b, a) end
+    return (key and LSM and LSM.Fetch and LSM:Fetch("font", key, true)) or base
 end
 
---- Re-anchor the charges badge from this unit's configured inset.
+local function applyChargesFont(icon, LSM, cfg)
+    local fobj = _G.NumberFontNormal
+    if not (fobj and fobj.GetFont and icon.chargesText and icon.chargesText.SetFont) then return end
+    local base = fobj:GetFont()
+    local face = chargesFace(cfg, LSM, base)
+    if face then
+        local fromSkin = cfg.chargesFontFromSkin ~= false
+        chargesOpts.face = face
+        chargesOpts.size = NS.SkinHudSize(cfg.chargesSize or NS.CHARGES_FONT_SIZE or 14, fromSkin)
+        chargesOpts.flags = NS.SkinFontFlags(cfg.chargesFlags)
+        chargesOpts.shadow = cfg.chargesShadow == true
+        chargesOpts.shadowFromSkin = cfg.chargesShadowFromSkin ~= false
+        NS.Skin.HudFont(icon.chargesText, chargesOpts)
+    end
+    if not icon.chargesText.SetTextColor then return end
+    if cfg.chargesColorFromSkin ~= false and not cfg.useClassColorCharges then
+        -- As before (cause D2): the skin's HUD text color; no answer leaves the template's.
+        local r, g, b, a = NS.Skin.HudTextColor()
+        if r then icon.chargesText:SetTextColor(r, g, b, a) end
+        return
+    end
+    -- Player-scoped, as the countdown's color: the badge counts the player's own charges.
+    icon.chargesText:SetTextColor(NS.SkinHudColor(cfg.chargesColor, cfg.useClassColorCharges, nil,
+        cfg.chargesColorFromSkin, "HudTextColor"))
+end
+
+--- The badge's anchor point (SC-7): a stored token from core/Constants.lua's nine, else the bottom
+--- right corner it always sat in.
+local function chargesAnchor(v)
+    if NS.Const.CHARGES_ANCHOR_SET[v] then return v end
+    return "BOTTOMRIGHT"
+end
+
+--- Re-anchor the charges badge from this unit's configured point and inset.
 function Icon:ApplyChargesAnchor(cfg)
     cfg = cfg or NS.Units.Icons(self.unit or "target")
+    local point = chargesAnchor(cfg and cfg.chargesAnchor)
     self.chargesText:ClearAllPoints()
-    self.chargesText:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT",
+    self.chargesText:SetPoint(point, self, point,
         chargesOffset(cfg and cfg.chargesOffsetX, -2),
         chargesOffset(cfg and cfg.chargesOffsetY, 2))
 end
@@ -1013,6 +1058,25 @@ function Icon:ApplyTextConfig(cfg)
     -- re-applied by the one CONFIG_CHANGED pass that reaches this function.
     self:ApplyChargesAnchor(cfg)
 
+    -- SC-1: the countdown's place, CENTER 0, 0 by default as it was built; clamped like the badge's.
+    -- Re-anchored only when the offsets moved: a relayout re-runs this for every icon, and the
+    -- anchor it set at build time (CreateIconWidget) is already CENTER 0, 0.
+    local tx = chargesOffset(cfg.cooldownTextOffsetX, 0)
+    local ty = chargesOffset(cfg.cooldownTextOffsetY, 0)
+    if tx ~= (self._cdTextX or 0) or ty ~= (self._cdTextY or 0) then
+        self.cooldownText:ClearAllPoints()
+        self.cooldownText:SetPoint("CENTER", self, "CENTER", tx, ty)
+        self._cdTextX, self._cdTextY = tx, ty
+    end
+
+    -- SC-4: the radial swipe, drawn unless the player turned it off. A property of the pooled frame,
+    -- set here on every config pass and on every Layout that re-applies this icon.
+    if self.cooldown.SetDrawSwipe then self.cooldown:SetDrawSwipe(cfg.showCooldownSwipe ~= false) end
+
+    -- SC-27: where the ticker writes the cooldown dim, resolved once here so the tick reads a field
+    -- (options-ui-§29). True: onto the art, the text at full opacity.
+    self._dimArt = cfg.dimTextWithIcon == false
+
     local mediaFont = nil
     local LSM = LibStub and LibStub("LibSharedMedia-3.0", true)
     if LSM then
@@ -1021,7 +1085,7 @@ function Icon:ApplyTextConfig(cfg)
         mediaFont = LSM:Fetch("font", NS.SkinResolve("hud.font", cfg.cooldownTextFont,
             cfg.cooldownTextFontFromSkin) or "")
     end
-    applyChargesFont(self, LSM)
+    applyChargesFont(self, LSM, cfg)
     local fontPath = mediaFont
     if not fontPath then
         fontPath = self.cooldownText:GetFont()
@@ -1090,6 +1154,7 @@ IconGrid.PlainStateMoved  = plainStateMoved
 IconGrid.EvaluateByTotal         = evaluateByTotal
 IconGrid.ApplyGcdSuppressionAlpha = applyGcdSuppressionAlpha
 IconGrid.FetchBorderTexture = fetchBorderTexture
+IconGrid.ChargesAnchor      = chargesAnchor
 -- The icon tooltip's display group and placement (AD-92-KC).
 IconGrid.TipGroup     = tipGroup
 IconGrid.PlaceIconTip = placeIconTip

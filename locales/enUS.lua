@@ -543,16 +543,38 @@ L["Suppress GCD swipe and text"] = "Suppress GCD swipe and text"
 -- no test can see.
 L["Hide the cooldown swipe and countdown text during the global cooldown period (1.6 seconds remaining or less). The icon body still returns to its ready opacity and tint regardless of this setting."] =
     "Hide the cooldown swipe and countdown text during the global cooldown period (1.6 seconds remaining or less). The icon body still returns to its ready opacity and tint regardless of this setting."
+-- SC-4 and SC-27 (settings-coverage/2026-12-24)
+L["Show cooldown swipe"]         = "Show cooldown swipe"
+L["Show the radial swipe over an icon while its spell is on cooldown or recharging. While it is off, the cooldown opacity, tint and text still show the cooldown. Default: on."] =
+    "Show the radial swipe over an icon while its spell is on cooldown or recharging. While it is off, the cooldown opacity, tint and text still show the cooldown. Default: on."
+L["Dim text with the icon"]      = "Dim text with the icon"
+L["Dim the countdown and the charges number along with the icon while its spell is on cooldown. Off: the text stays at full opacity over a dimmed icon. Default: on."] =
+    "Dim the countdown and the charges number along with the icon while its spell is on cooldown. Off: the text stays at full opacity over a dimmed icon. Default: on."
 L["Charges X offset (px)"]       = "Charges X offset (px)"
-L["Horizontal pixel shift of the charges badge from the icon's bottom-right corner (positive = right)."] =
-    "Horizontal pixel shift of the charges badge from the icon's bottom-right corner (positive = right)."
+L["Horizontal pixel shift of the charges badge from its anchor point (positive = right)."] =
+    "Horizontal pixel shift of the charges badge from its anchor point (positive = right)."
 L["Charges Y offset (px)"]       = "Charges Y offset (px)"
-L["Vertical pixel shift of the charges badge from the icon's bottom-right corner (positive = up)."] =
-    "Vertical pixel shift of the charges badge from the icon's bottom-right corner (positive = up)."
+L["Vertical pixel shift of the charges badge from its anchor point (positive = up)."] =
+    "Vertical pixel shift of the charges badge from its anchor point (positive = up)."
+-- SC-31, SC-7 and SC-2 (settings-coverage/2026-12-24)
+L["Show item count"]             = "Show item count"
+L["Show how many of the item you carry in the charges badge, on an item's icon. Default: off. Needs Show charges."] =
+    "Show how many of the item you carry in the charges badge, on an item's icon. Default: off. Needs Show charges."
+L["Charges anchor point"]        = "Charges anchor point"
+L["The point of the icon the charges badge is pinned to. The two offsets measure from it. Default: Bottom right. Needs Show charges."] =
+    "The point of the icon the charges badge is pinned to. The two offsets measure from it. Default: Bottom right. Needs Show charges."
+L["Charges font"]                = "Charges font"
 L["Show cooldown text"]          = "Show cooldown text"
 L["Cooldown text"]               = "Cooldown text"
 L["Render numeric seconds remaining on each icon."] =
     "Render numeric seconds remaining on each icon."
+-- SC-1 (settings-coverage/2026-12-24)
+L["Cooldown text X offset (px)"] = "Cooldown text X offset (px)"
+L["Horizontal offset of the countdown from the icon's center, in pixels (positive = right). Default: 0 px. Needs Show cooldown text."] =
+    "Horizontal offset of the countdown from the icon's center, in pixels (positive = right). Default: 0 px. Needs Show cooldown text."
+L["Cooldown text Y offset (px)"] = "Cooldown text Y offset (px)"
+L["Vertical offset of the countdown from the icon's center, in pixels (positive = up). Default: 0 px. Needs Show cooldown text."] =
+    "Vertical offset of the countdown from the icon's center, in pixels (positive = up). Default: 0 px. Needs Show cooldown text."
 L["Font"]                        = "Font"
 L["Font for the cooldown text overlay."] =
     "Font for the cooldown text overlay."

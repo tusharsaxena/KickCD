@@ -279,11 +279,14 @@ end)
 -- media block: Icons > Appearance and Annotations one each, Cast bar > Text one, each state two
 -- (the bar texture's and the border's), Text label > Font one. Simulator precedes Appearance, so Skin
 -- is the strip's last tab (skinning-§3; settings rework 2026-12-09, D1). The Window tab's three fade
--- rows (O.FadeRows, LibKa0s#98) sit between them.
+-- rows (O.FadeRows, LibKa0s#98) sit between them. The 2026-12-24 settings coverage run
+-- (PIL-BLD-KC) added Appearance's Show cooldown swipe and Dim text with the icon (SC-4, SC-27), and
+-- Annotations' two countdown offsets (SC-1), Show item count and Charges anchor point (SC-31, SC-7)
+-- and the charges badge's composed font block under its own Charges font heading (SC-2, nine rows).
 local STRIP = {
     general = { { "Master controls", 8 }, { "Units", 3 }, { "Simulator", 1 }, { "Window", 3 }, { "Appearance", 8 } },
     icons   = {
-        { "Size and layout", 10 }, { "Appearance", 12 }, { "Annotations", 14 },
+        { "Size and layout", 10 }, { "Appearance", 14 }, { "Annotations", 27 },
         { "Ready glow", 36 },
     },
     castbar = {
@@ -307,7 +310,7 @@ local SUBSECTIONS = {
     icons = {
         ["Size and layout"] = { "Size", "Secondary block" },
         ["Appearance"]      = { "States", "Border" },
-        ["Annotations"]     = { "Cooldown text", "Charges", "Tooltip" },
+        ["Annotations"]     = { "Cooldown text", "Charges", "Charges font", "Tooltip" },
     },
     castbar = {
         ["Size and position"] = { "Size", "Position", "Spell icon" },
@@ -527,7 +530,7 @@ test("every color row is followed IMMEDIATELY by its class-color companion", fun
             pairs_ = pairs_ + 1
         end
     end
-    assertEqual(pairs_, 30, "15 swatches per unit, on two units")
+    assertEqual(pairs_, 32, "16 swatches per unit, on two units")
 end)
 
 test("no color row anywhere carries `disabledIf`", function()
@@ -582,7 +585,7 @@ test("each color pair declares WHICH class it means, on both halves", function()
             seen[def.panel] = seen[def.panel] + 1
         end
     end
-    assertEqual(seen.icons, 10, "5 player-scoped icon swatches per unit")
+    assertEqual(seen.icons, 12, "6 player-scoped icon swatches per unit")
     assertEqual(seen.castbar, 18, "9 unit-scoped cast-bar swatches per unit")
     assertEqual(seen.label, 2, "1 unit-scoped label swatch per unit")
 end)

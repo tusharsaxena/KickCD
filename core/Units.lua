@@ -54,6 +54,16 @@ function Units.Castbar(unit)
     return (c and c.castbar) or {}
 end
 
+--- Does any enabled unit draw an item's carried count (SC-31, Show item count)? The bag handler
+--- (modules/Cooldowns.lua) asks before polling for a moved count, so a player who never turned it
+--- on pays nothing on a loot burst.
+function Units.AnyItemCount()
+    for _, u in ipairs(Units.LIST) do
+        if Units.IsEnabled(u) and Units.Icons(u).showItemCount then return true end
+    end
+    return false
+end
+
 function Units.Anchor(unit, which)
     local c = Units.Config(unit)
     return c and c.anchors and c.anchors[which]

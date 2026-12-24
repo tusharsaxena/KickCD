@@ -506,6 +506,16 @@ end
 --     makes the pool (6 frames and 6 API calls more on Retail, 5 on Forever). simStartBoss's byte
 --     ceiling rose 2% with no count moved. spellsPool25 (below the 25-row checks) asserts the
 --     pool's own figures: a 25-row list change makes no pooled row and binds every row once.
+--   * SETTINGS COVERAGE, ICONS (PIL-BLD-KC, 2026-12-24; the owner's ruling to re-baseline openly,
+--     docs/settings-coverage/2026-12-24/06_PLAN.md): Icons gained 15 rows a unit (SC-1, SC-2, SC-4,
+--     SC-7, SC-27, SC-31). unitsIconsTabAppearance draws two more checkboxes (35 -> 39 widgets) and
+--     unitsIconsTabAnnotations the offsets, item count, anchor point and the nine-row Charges font
+--     block (44 -> 74 widgets, 6 -> 10 API calls, 461,200 -> 755,600 bytes). reportList lists the
+--     30 new paths (353 -> 377 lines, 238,600 -> 254,400 bytes). With no widget, row or API count
+--     moved, unitsCastbarTabInterruptible (572,400 -> 657,300) and unitsLabelTabPlacement
+--     (293,200 -> 428,300) and five Retail Spells rows (by 2-3%) take the byte shift the mock
+--     AceGUI's `__created` list makes when its table resize lands in another check (fix 1 above).
+--     Each ceiling is the highest of three runs per client, re-set by the rule above.
 
 local BUDGET_CEIL = {
     retail = {
@@ -525,16 +535,16 @@ local BUDGET_CEIL = {
         generalTabMastercontrols        = { bytes = 229400, api = 2, widgets = 21, frames = 0 },
         unitsPageFirstOpen              = { bytes = 449300, api = 13, widgets = 31, frames = 11 },
         unitsPageReshow                 = { bytes = 800, api = 2, widgets = 0, frames = 0 },
-        unitsIconsTabAppearance         = { bytes = 511800, api = 6, widgets = 35, frames = 0 },
-        unitsIconsTabAnnotations        = { bytes = 461200, api = 6, widgets = 44, frames = 0 },
+        unitsIconsTabAppearance         = { bytes = 511800, api = 6, widgets = 39, frames = 0 },
+        unitsIconsTabAnnotations        = { bytes = 755600, api = 10, widgets = 74, frames = 0 },
         unitsIconsTabReadyglow          = { bytes = 643800, api = 2, widgets = 63, frames = 0 },
         unitsIconsTabSizeandlayout      = { bytes = 486700, api = 2, widgets = 29, frames = 0 },
         unitsCastbarTabSizeandposition  = { bytes = 377000, api = 2, widgets = 34, frames = 0 },
         unitsCastbarTabText             = { bytes = 540600, api = 6, widgets = 50, frames = 0 },
-        unitsCastbarTabInterruptible    = { bytes = 572400, api = 8, widgets = 56, frames = 0 },
+        unitsCastbarTabInterruptible    = { bytes = 657300, api = 8, widgets = 56, frames = 0 },
         unitsCastbarTabNoninterruptible = { bytes = 656000, api = 8, widgets = 56, frames = 0 },
         unitsCastbarTabGeneral          = { bytes = 173200, api = 2, widgets = 13, frames = 0 },
-        unitsLabelTabPlacement          = { bytes = 293200, api = 2, widgets = 27, frames = 0 },
+        unitsLabelTabPlacement          = { bytes = 428300, api = 2, widgets = 27, frames = 0 },
         unitsLabelTabFont               = { bytes = 579500, api = 6, widgets = 22, frames = 0 },
         unitsLabelTabGeneral            = { bytes = 97700, api = 2, widgets = 7, frames = 0 },
         unitsRailCastbar                = { bytes = 508100, api = 3, widgets = 13, frames = 0 },
@@ -543,19 +553,19 @@ local BUDGET_CEIL = {
         unitsBandSwitch                 = { bytes = 97100, api = 2, widgets = 6, frames = 0 },
         spellsFirstOpen                 = { bytes = 1079100, api = 138, widgets = 67, frames = 24, rows = 7 },
         spellsReshow                    = { bytes = 800, api = 2, widgets = 0, frames = 0, rows = 0 },
-        spellsEditToggle                = { bytes = 99900, api = 603, widgets = 0, frames = 0, rows = 0 },
+        spellsEditToggle                = { bytes = 102400, api = 603, widgets = 0, frames = 0, rows = 0 },
         spellsGameEvent                 = { bytes = 90400, api = 552, widgets = 0, frames = 0, rows = 0 },
-        spellsListChange                = { bytes = 96800, api = 595, widgets = 0, frames = 0, rows = 0 },
+        spellsListChange                = { bytes = 99200, api = 595, widgets = 0, frames = 0, rows = 0 },
         spellsDirtyShow                 = { bytes = 897900, api = 49, widgets = 65, frames = 0, rows = 7 },
         spellsDirtyShow25               = { bytes = 3332100, api = 146, widgets = 239, frames = 0, rows = 26 },
         spellsKindSwitch                = { bytes = 126500, api = 17, widgets = 10, frames = 0, rows = 0 },
         spellsReshow25                  = { bytes = 800, api = 2, widgets = 0, frames = 0, rows = 0 },
-        spellsEditToggle25              = { bytes = 280700, api = 1891, widgets = 0, frames = 0, rows = 0 },
-        spellsGameEvent25               = { bytes = 277200, api = 1896, widgets = 0, frames = 0, rows = 0 },
-        spellsListChange25              = { bytes = 294700, api = 2016, widgets = 0, frames = 0, rows = 0 },
+        spellsEditToggle25              = { bytes = 288100, api = 1891, widgets = 0, frames = 0, rows = 0 },
+        spellsGameEvent25               = { bytes = 284500, api = 1896, widgets = 0, frames = 0, rows = 0 },
+        spellsListChange25              = { bytes = 304500, api = 2016, widgets = 0, frames = 0, rows = 0 },
         spellsKindSwitch25              = { bytes = 123600, api = 17, widgets = 10, frames = 0, rows = 0 },
         reportDiagnostics               = { bytes = 212900, api = 129, widgets = 0, frames = 2, lines = 85 },
-        reportList                      = { bytes = 238600, api = 0, widgets = 0, frames = 0, lines = 353 },
+        reportList                      = { bytes = 254400, api = 0, widgets = 0, frames = 0, lines = 377 },
         reportProfile                   = { bytes = 1900, api = 0, widgets = 0, frames = 0, lines = 4 },
         reportSpellsList                = { bytes = 8900, api = 21, widgets = 0, frames = 0, lines = 9 },
         reportDebugSpells               = { bytes = 9700, api = 21, widgets = 0, frames = 0, lines = 9 },
@@ -583,16 +593,16 @@ local BUDGET_CEIL = {
         generalTabMastercontrols        = { bytes = 229400, api = 2, widgets = 21, frames = 0 },
         unitsPageFirstOpen              = { bytes = 449300, api = 13, widgets = 31, frames = 11 },
         unitsPageReshow                 = { bytes = 800, api = 2, widgets = 0, frames = 0 },
-        unitsIconsTabAppearance         = { bytes = 511800, api = 6, widgets = 35, frames = 0 },
-        unitsIconsTabAnnotations        = { bytes = 461200, api = 6, widgets = 44, frames = 0 },
+        unitsIconsTabAppearance         = { bytes = 511800, api = 6, widgets = 39, frames = 0 },
+        unitsIconsTabAnnotations        = { bytes = 755600, api = 10, widgets = 74, frames = 0 },
         unitsIconsTabReadyglow          = { bytes = 643800, api = 2, widgets = 63, frames = 0 },
         unitsIconsTabSizeandlayout      = { bytes = 486700, api = 2, widgets = 29, frames = 0 },
         unitsCastbarTabSizeandposition  = { bytes = 377000, api = 2, widgets = 34, frames = 0 },
         unitsCastbarTabText             = { bytes = 540600, api = 6, widgets = 50, frames = 0 },
-        unitsCastbarTabInterruptible    = { bytes = 572400, api = 8, widgets = 56, frames = 0 },
+        unitsCastbarTabInterruptible    = { bytes = 657300, api = 8, widgets = 56, frames = 0 },
         unitsCastbarTabNoninterruptible = { bytes = 656000, api = 8, widgets = 56, frames = 0 },
         unitsCastbarTabGeneral          = { bytes = 173200, api = 2, widgets = 13, frames = 0 },
-        unitsLabelTabPlacement          = { bytes = 293200, api = 2, widgets = 27, frames = 0 },
+        unitsLabelTabPlacement          = { bytes = 428300, api = 2, widgets = 27, frames = 0 },
         unitsLabelTabFont               = { bytes = 579500, api = 6, widgets = 22, frames = 0 },
         unitsLabelTabGeneral            = { bytes = 97700, api = 2, widgets = 7, frames = 0 },
         unitsRailCastbar                = { bytes = 508100, api = 3, widgets = 13, frames = 0 },
@@ -613,7 +623,7 @@ local BUDGET_CEIL = {
         spellsListChange25              = { bytes = 134200, api = 1100, widgets = 0, frames = 0, rows = 0 },
         spellsKindSwitch25              = { bytes = 109200, api = 13, widgets = 10, frames = 0, rows = 0 },
         reportDiagnostics               = { bytes = 161700, api = 126, widgets = 0, frames = 2, lines = 81 },
-        reportList                      = { bytes = 238600, api = 0, widgets = 0, frames = 0, lines = 353 },
+        reportList                      = { bytes = 254400, api = 0, widgets = 0, frames = 0, lines = 377 },
         reportProfile                   = { bytes = 1900, api = 0, widgets = 0, frames = 0, lines = 4 },
         reportSpellsList                = { bytes = 8200, api = 19, widgets = 0, frames = 0, lines = 8 },
         reportDebugSpells               = { bytes = 6700, api = 15, widgets = 0, frames = 0, lines = 6 },

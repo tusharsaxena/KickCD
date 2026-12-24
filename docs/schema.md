@@ -234,14 +234,19 @@ units[unit] = {
         -- feeds the CURVE, so it is part of curveSignature -- see options-ui-§17.
         readyAlpha, cooldownAlpha, cooldownTint, useClassColorCooldownTint,
         suppressGCDSwipe,
+        showCooldownSwipe,       -- SC-4 (settings-coverage/2026-12-24): the radial
+                                 -- swipe on cooldown and recharge; default true
+        dimTextWithIcon,         -- SC-27: true dims the whole button (its text with
+                                 -- it), as before; false writes the dim to the art
+                                 -- and border only; default true
         -- Border. The composed block (options-ui-§16); borderTexture keeps its
         -- shipped name while the composer calls that leaf `borderStyle`.
         borderShow, borderTexture, borderColor, useClassColorBorder, borderSize,
         borderTextureFromSkin,   -- "Use the skin's border": style AND thickness
                                  -- follow the skin's icon family (see the v5 -> v6
                                  -- migration below); default true
-        -- Annotations. chargesOffsetX/Y are the charges badge's inset from the
-        -- icon's bottom-right corner, in pixels (positive X = right, positive
+        -- Annotations. chargesOffsetX/Y are the charges badge's inset from its
+        -- anchor point (bottom-right by default, SC-7), in pixels (positive X = right, positive
         -- Y = up). They WERE the hardcoded `-2, 2` in modules/IconGrid_Render's
         -- SetPoint call; the defaults are those exact numbers, so an untouched
         -- profile draws the badge exactly where it always did, and the render
@@ -255,7 +260,25 @@ units[unit] = {
         cooldownTextFontFromSkin,  -- "Use the skin's font" (hud.font); default true
         cooldownTextColorFromSkin, -- "Use the skin's color" (hud.text); default true
         cooldownTextShadowFromSkin, -- "Use the skin's shadow" (hud.shadow); default true
+        cooldownTextOffsetX, cooldownTextOffsetY, -- SC-1: the countdown's shift
+                                 -- from the icon's CENTER, px, -32..32 (the render
+                                 -- clamps); defaults 0, 0, where it always sat
         showCharges, chargesOffsetX, chargesOffsetY,
+        -- SC-7: chargesAnchor, the badge's point on the icon, one of the nine
+        -- Const.CHARGES_ANCHORS tokens, default "BOTTOMRIGHT"; the two offsets
+        -- above are measured from it (an unknown token reads as BOTTOMRIGHT).
+        chargesAnchor,
+        showItemCount,           -- SC-31: an item's carried count in the badge
+                                 -- (a secret count reads as none); default false
+        -- SC-2: the badge's composed font block, under its own Charges font
+        -- heading. chargesSize defaults to NS.CHARGES_FONT_SIZE, NumberFontNormal's
+        -- size read at load (14 if the template answers nothing), which is what
+        -- the badge drew from the template before; the face, color and shadow
+        -- follow the skin through their companions, defaults true.
+        chargesFont, chargesSize, chargesColor, useClassColorCharges,
+        chargesFlags,                -- "@skin", as the other HUD flags
+        chargesShadow,
+        chargesFontFromSkin, chargesColorFromSkin, chargesShadowFromSkin,
         -- Per-slot ready glow (LibCustomGlow). Trigger ∈
         --   { never, always, target_casting, target_casting_interruptible }
         -- Type ∈ { button, proc, pixel, autocast }.

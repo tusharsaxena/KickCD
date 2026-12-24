@@ -79,6 +79,21 @@ NS.MSG = Bus and Bus.Catalog(addonName, MSG) or MSG
 Const.GCD_UPPER = 1.6
 
 -- ---------------------------------------------------------------------------
+-- IconGrid: the charges badge's anchor points (SC-7, settings-coverage/2026-12-24)
+-- ---------------------------------------------------------------------------
+
+-- The nine points of an icon the badge may be pinned to, in the dropdown's reading order
+-- (settings/Icons.lua's Charges anchor point). modules/IconGrid_Render.lua takes a stored value
+-- only from this set, so a hand-edited token falls back to BOTTOMRIGHT, where the badge always sat.
+Const.CHARGES_ANCHORS = {
+    "TOPLEFT", "TOP", "TOPRIGHT",
+    "LEFT", "CENTER", "RIGHT",
+    "BOTTOMLEFT", "BOTTOM", "BOTTOMRIGHT",
+}
+Const.CHARGES_ANCHOR_SET = {}
+for _, p in ipairs(Const.CHARGES_ANCHORS) do Const.CHARGES_ANCHOR_SET[p] = true end
+
+-- ---------------------------------------------------------------------------
 -- IconGrid: ready-glow knobs
 -- ---------------------------------------------------------------------------
 

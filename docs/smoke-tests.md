@@ -2566,3 +2566,19 @@ Spells page's rows on the library's pooled reorder list (LibKa0s#161). Run on bo
 | IR-5 | Spells page: hover a row's icon and its name (the spell tooltip), untick its enable box (the icon dims, the HUD drops it), change its category, then click Remove on another row. Each acts on the row it was clicked on, also right after a drag moved that row. `/reload` → all kept. | |
 | IR-6 | Spells page: switch the skin (`/kcd skin`, another skin), then pick another spec and back. The rows, their handles and boxes wear the new skin, with nothing left over from the old one. Start a drag and, holding it, press Escape to close Settings; reopen on Spells: no ghost or gold line is left on screen and the list is as it was. | |
 | IR-7 | `/kcd debug window`, `/kcd perf start`, the sim step panel (`/kcd sim start pull`), then `/kcd skin`: each window's title is centered and shown whole; narrow the debug console as far as it goes: the title slides left and ends in an ellipsis rather than running under the close button (LibKa0s#140). Switch the rail and tabs on the Units page, then the profile: each page comes back at once with its rows (LibKa0s#160). | |
+
+## Settings coverage (2026-12-24)
+
+The settings coverage run (`docs/settings-coverage/2026-12-24/`, PIL-BLD-KC): the settings the owner
+ruled **build**, each at a new path whose default draws exactly what KickCD drew before. Run on both
+clients. Unrun.
+
+| ID | Check | Result |
+|---|---|---|
+| SCOV-1 | Upgrade with an existing profile, then `/kcd unlock` and a sim (`/kcd sim start pull`): the icons, their swipe, the countdown in the middle, the charges number at the bottom right in the same face, size and color, and the dim on cooldown (the number dims with the icon) all look exactly as before the update. | |
+| SCOV-2 | Units → Target → Icons → Annotations → Cooldown text: set **Cooldown text X offset (px)** to 10 and **Y** to -10: the countdown moves right and down on every Target icon at once. Type `/kcd set units.target.icons.cooldownTextOffsetX 99`: it stores 32. Untick **Show cooldown text**: both offsets gray out. Back to 0, 0: centered as before. | |
+| SCOV-3 | Icons → Annotations → Charges: on a charge spell, set **Charges anchor point** to Top left: the number jumps to the top-left corner, with the X/Y offsets now measured from there. Each of the nine points places it where its name says. Back to Bottom right: as before. | |
+| SCOV-4 | Icons → Appearance → States: untick **Show cooldown swipe**: the radial swipe stops on cooldown and recharge, while the cooldown opacity, tint and countdown still show. Tick it: the swipe is back. | |
+| SCOV-5 | Icons → Appearance → States: untick **Dim text with the icon**, then use a tracked spell: the icon art and border dim, the countdown and charges number stay at full opacity. When it comes ready the art is back at full. Tick it: the whole icon dims again, text with it. | |
+| SCOV-6 | List an item you carry several of (`/kcd spells add item:5512` with Healthstones, or a potion stack): with **Show item count** off (the default) no number shows. Tick it (Icons → Annotations → Charges): the badge shows how many you carry, and it follows when you use or loot one. Untick **Show charges**: the row grays out. | |
+| SCOV-7 | Icons → Annotations → Charges font: the block reads the skin's font, size and color by default (unchanged look). Untick **Use the skin's font** and pick another face, set Font size 20, a color and Font shadow: the charges number takes each at once; the countdown is untouched. Switch the skin with the box ticked again: the number follows the skin. `/reload` → kept. | |

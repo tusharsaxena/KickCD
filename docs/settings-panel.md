@@ -24,7 +24,7 @@ A page with exactly **one** section draws a **one-tab** strip. That is the libra
 | Page | Tabs, in strip order (rows per tab) | Rows |
 |---|---|---|
 | **General** | Master controls (8) \| Simulator (1: `sim.stepDelay`, the simulator's step delay, R3-SIM-KC) \| Window (3: the library's `O.FadeRows{ base = "general" }`, LibKa0s#98: *Fade windows and displays*, *Fade-in duration (s)*, *Fade-out duration (s)* at `general.fade` / `fadeIn` / `fadeOut`, the sliders disabled while the fade is off; section `window`) \| Skin (8: the group is the library tab's key, `Appearance`, and every row is `skipRender`, drawn by `O.AppearanceTab`). Skin is last (`skinning-§3`) because the `sim.stepDelay` and fade rows are declared ahead of the skin rows: the host tab takes its group's slot, and the strip follows each group's first row (settings rework 2026-12-09, D1). The `Units` group's 3 rows (two enables and the Focus `link` row) are `skipRender` and drawn by the Units page's band, so they make no tab here (`untabbedSkipRender`) | 23 |
-| **Units > Icons** | Size and layout (10) \| Appearance (12) \| Annotations (14) \| Ready glow (36) | 72 per unit |
+| **Units > Icons** | Size and layout (10) \| Appearance (14) \| Annotations (27) \| Ready glow (36) | 87 per unit |
 | **Units > Cast bar** | General (4) \| Size and position (10) \| Text (18) \| Interruptible (18) \| Non-interruptible (18) | 68 per unit |
 | **Units > Text label** | General (2) \| Placement (8) \| Font (9) | 19 per unit |
 | **Spells** | Spell list (1 tab, hand-drawn — the page has no schema rows) | — |
@@ -54,7 +54,7 @@ Every Cast bar row does nothing while **Enable cast bar** is off, and every Text
 |---|---|
 | Icons > Size and layout | Size · Secondary block |
 | Icons > Appearance | States · Border |
-| Icons > Annotations | Cooldown text · Charges · Tooltip |
+| Icons > Annotations | Cooldown text · Charges · Charges font · Tooltip |
 | Icons > Ready glow | Effect · Button (rotating rays) · Proc (flipbook) · Pixel border · Auto cast sparkles · Offset |
 | Cast bar > Size and position | Size · Position · Spell icon |
 | Cast bar > Text | Spell name · Cast time · Font (both texts) |
@@ -111,7 +111,7 @@ Font, border and bar blocks are **emitted by the library**, never typed out — 
 
 | Composer | Emits | Used by |
 |---|---|---|
-| `H.FontGroup` | Font · Font size · Font color · Use class color · Font flags · Font shadow · *(Use the skin's font)* | Icons > Annotations > Cooldown text, Cast bar > Text > Font (both texts), Text label > Font |
+| `H.FontGroup` | Font · Font size · Font color · Use class color · Font flags · Font shadow · *(Use the skin's font)* | Icons > Annotations > Cooldown text and Charges font, Cast bar > Text > Font (both texts), Text label > Font |
 | `H.BorderGroup` | *(Show border)* · Border style · Border thickness (px) · Border color · Use class color · *(Use the skin's border)* | Icons > Appearance > Border, Cast bar > Interruptible / Non-interruptible |
 | `H.BarGroup` | Bar texture · Bar opacity · Bar color · Use class color · *(Use the skin's texture)* | Cast bar > Interruptible / Non-interruptible (the Non-interruptible *Bar color* tooltip overridden to name `/kcd sim start miss`, TS-2) |
 | `H.ColorPair` | a swatch and its companion, and nothing else | the cooldown tint, the two glow colors, both background swatches, both spell-name swatches |
@@ -479,3 +479,18 @@ Three things follow, and each was a separate call in this helper until this pass
 The slash command `/kcd resetall` shares this same helper — the popup and the CLI cannot diverge. Profiles rows are intentionally skipped (`descriptor.skipRestoreAll`) because the AceDBOptions UI has its own destructive controls and resetting them would delete user data — and the profile **list** is untouched either way: `ResetProfile` empties one profile, it does not remove any.
 
 `Helpers.ResetIconPosition` is the corresponding helper for the "Reset position" button and `/kcd resetposition` — it walks `NS.Units.LIST` and writes each unit's `db.profile.units.<unit>.anchors.icons` from `NS.DEFAULT_PROFILE.units.<unit>.anchors.icons`, so the default coordinates live in one place — literally one: a unit with no default there is skipped, and if the tree is absent altogether it writes nothing and publishes nothing, rather than falling back to a coordinate of its own (the fallback it used to carry disagreed with `defaults/Profile.lua` by 300 px in the opposite direction). It moves the icon grids only; a cast bar set to move freely keeps its `anchors.castbar`, and an anchored bar follows its grid anyway. It fires `Ka0s_KickCD_ConfigChanged { section = "general" }` once, and only that — IconGrid's `general` branch already re-anchors every enabled unit's grid from its own anchor, and firing `icons` would just be a wasted relayout. It writes the anchor directly rather than through `NS.Units.SetAnchor`, the anchors' owner, and [ARCHITECTURE.md](ARCHITECTURE.md#settings-schema) lists it as one of their writers (`architecture-§5` named non-setting state).
+
+## Settings added by the 2026-12-24 coverage run
+
+The settings coverage run (`docs/settings-coverage/2026-12-24/`, PIL-BLD-KC; options-ui-§25 to §30) built the gaps the owner ruled **build**. Every one is at a new path, its default is what the addon drew or did before it existed (options-ui-§26), so nothing changes until a player moves it, and every one applies live. Pinned by `tests/test_settings_coverage.lua`; smoke rows under *Settings coverage (2026-12-24)* in [smoke-tests.md](smoke-tests.md).
+
+| Item | Page → tab → subsection | Row | Path (`units.<u>.`) | Default | Range |
+|---|---|---|---|---|---|
+| SC-4 | Units > Icons → Appearance → States | Show cooldown swipe | `icons.showCooldownSwipe` | on | — |
+| SC-27 | Units > Icons → Appearance → States | Dim text with the icon | `icons.dimTextWithIcon` | on (the whole button dims, its text with it); off dims only the art and border | — |
+| SC-1 | Units > Icons → Annotations → Cooldown text | Cooldown text X offset (px), Cooldown text Y offset (px) | `icons.cooldownTextOffsetX`, `icons.cooldownTextOffsetY` | 0, 0 (the icon's center) | -32 to 32, step 1 |
+| SC-31 | Units > Icons → Annotations → Charges | Show item count | `icons.showItemCount` | off | — |
+| SC-7 | Units > Icons → Annotations → Charges | Charges anchor point | `icons.chargesAnchor` | Bottom right | the nine points (`Const.CHARGES_ANCHORS`); the badge's X and Y offsets are measured from it |
+| SC-2 | Units > Icons → Annotations → Charges font | the composed font block (Font, Font size, Font color, Use class color, Font flags, Font shadow, and the three "Use the skin's ..." companions) | `icons.chargesFont`, `chargesSize`, `chargesColor`, `useClassColorCharges`, `chargesFlags`, `chargesShadow`, `chargesFontFromSkin`, `chargesColorFromSkin`, `chargesShadowFromSkin` | the skin's HUD face, `NumberFontNormal`'s size read at load (`NS.CHARGES_FONT_SIZE`), the skin's text color, flags and shadow | size 6 to 32 |
+
+The Charges font block has its own subsection because Charges would otherwise hold fourteen rows (options-ui-§34). Show item count and the Charges font rows end with *Needs Show charges.* The countdown's offsets end with *Needs Show cooldown text.*

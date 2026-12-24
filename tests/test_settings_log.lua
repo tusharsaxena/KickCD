@@ -159,7 +159,9 @@ end
 -- the rows each one walks. General's 23 include sim.stepDelay (R3-SIM-KC), the session Sim mode row (R6-SIM), the Window tab's three fade rows (LibKa0s#98) and the eight skin.* rows, which the walk passes
 -- over (the seam's resetExempt, settings/SchemaSetup.lua). The three HUD pages count the "Use the
 -- skin's ..." companions: castbar 13 per unit (5 KC-03, 8 FS-KC-FLIP), icons 7 (2, 5), label 3 (1, 2).
-for _, case in ipairs({ { "castbar", 136 }, { "icons", 144 }, { "label", 38 }, { "general", 23 } }) do
+-- The 2026-12-24 settings coverage run (PIL-BLD-KC) added 15 icon rows per unit (SC-1, SC-2, SC-4,
+-- SC-7, SC-27, SC-31).
+for _, case in ipairs({ { "castbar", 136 }, { "icons", 174 }, { "label", 38 }, { "general", 23 } }) do
     local page, rows = case[1], case[2]
     test("the " .. page .. " page's Defaults logs ONE [Set] reset line counting the rows it changed",
     function()
