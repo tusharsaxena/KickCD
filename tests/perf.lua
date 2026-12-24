@@ -531,6 +531,12 @@ end
 --     reportList lists 3 more paths (393 -> 396 lines). With no other count moved, General's first
 --     open, Master controls, Simulator and Skin tabs, Icons Size and layout and both Label tabs take
 --     the mock's table-resize shift in bytes.
+--   * SETTINGS REVIEW, THE SIMULATOR FOLDED INTO ADVANCED (PIL-REV, PF-2, 2026-12-25): the one-row
+--     Simulator tab is gone, so its check (generalTabSimulator) is too, and generalTabAdvanced draws
+--     both rows under two subsection headings (3 -> 12 widgets, 82,800 -> 152,500 bytes). With no
+--     count moved, unitsIconsTabReadyglow (812,500 -> 887,000) and unitsIconsTabVisibility (108,200
+--     -> 275,300) take the mock AceGUI's table-resize shift (fix 1 above). The highest of three runs
+--     per client, identical on both, re-set by the rule above.
 
 local BUDGET_CEIL = {
     retail = {
@@ -544,8 +550,7 @@ local BUDGET_CEIL = {
         skinPickerReopen                = { bytes = 121300, api = 280, widgets = 6, frames = 0 },
         aboutPageFirstOpen              = { bytes = 294700, api = 4, widgets = 30, frames = 0 },
         generalPageFirstOpen            = { bytes = 352400, api = 9, widgets = 23, frames = 7 },
-        generalTabSimulator             = { bytes = 74400, api = 2, widgets = 4, frames = 0 },
-        generalTabAdvanced              = { bytes = 82800, api = 2, widgets = 4, frames = 0 },
+        generalTabAdvanced              = { bytes = 152500, api = 2, widgets = 13, frames = 0 },
         generalTabWindow                = { bytes = 124600, api = 10, widgets = 8, frames = 0 },
         generalTabAppearance            = { bytes = 576000, api = 2, widgets = 49, frames = 0 },
         generalTabMastercontrols        = { bytes = 237800, api = 2, widgets = 21, frames = 0 },
@@ -553,8 +558,8 @@ local BUDGET_CEIL = {
         unitsPageReshow                 = { bytes = 800, api = 2, widgets = 0, frames = 0 },
         unitsIconsTabAppearance         = { bytes = 511800, api = 6, widgets = 39, frames = 0 },
         unitsIconsTabAnnotations        = { bytes = 795200, api = 10, widgets = 74, frames = 0 },
-        unitsIconsTabReadyglow          = { bytes = 812500, api = 2, widgets = 63, frames = 0 },
-        unitsIconsTabVisibility         = { bytes = 108200, api = 2, widgets = 6, frames = 0 },
+        unitsIconsTabReadyglow          = { bytes = 887000, api = 2, widgets = 63, frames = 0 },
+        unitsIconsTabVisibility         = { bytes = 275300, api = 2, widgets = 6, frames = 0 },
         unitsIconsTabSizeandlayout      = { bytes = 510800, api = 2, widgets = 36, frames = 0 },
         unitsCastbarTabSizeandposition  = { bytes = 416500, api = 2, widgets = 38, frames = 0 },
         unitsCastbarTabText             = { bytes = 570900, api = 6, widgets = 53, frames = 0 },
@@ -604,8 +609,7 @@ local BUDGET_CEIL = {
         skinPickerReopen                = { bytes = 119700, api = 293, widgets = 6, frames = 0 },
         aboutPageFirstOpen              = { bytes = 294700, api = 4, widgets = 30, frames = 0 },
         generalPageFirstOpen            = { bytes = 352400, api = 9, widgets = 23, frames = 7 },
-        generalTabSimulator             = { bytes = 74400, api = 2, widgets = 4, frames = 0 },
-        generalTabAdvanced              = { bytes = 82800, api = 2, widgets = 4, frames = 0 },
+        generalTabAdvanced              = { bytes = 152500, api = 2, widgets = 13, frames = 0 },
         generalTabWindow                = { bytes = 124600, api = 10, widgets = 8, frames = 0 },
         generalTabAppearance            = { bytes = 576000, api = 2, widgets = 49, frames = 0 },
         generalTabMastercontrols        = { bytes = 237800, api = 2, widgets = 21, frames = 0 },
@@ -613,8 +617,8 @@ local BUDGET_CEIL = {
         unitsPageReshow                 = { bytes = 800, api = 2, widgets = 0, frames = 0 },
         unitsIconsTabAppearance         = { bytes = 511800, api = 6, widgets = 39, frames = 0 },
         unitsIconsTabAnnotations        = { bytes = 795200, api = 10, widgets = 74, frames = 0 },
-        unitsIconsTabReadyglow          = { bytes = 812500, api = 2, widgets = 63, frames = 0 },
-        unitsIconsTabVisibility         = { bytes = 108200, api = 2, widgets = 6, frames = 0 },
+        unitsIconsTabReadyglow          = { bytes = 887000, api = 2, widgets = 63, frames = 0 },
+        unitsIconsTabVisibility         = { bytes = 275300, api = 2, widgets = 6, frames = 0 },
         unitsIconsTabSizeandlayout      = { bytes = 510800, api = 2, widgets = 36, frames = 0 },
         unitsCastbarTabSizeandposition  = { bytes = 416500, api = 2, widgets = 38, frames = 0 },
         unitsCastbarTabText             = { bytes = 570900, api = 6, widgets = 53, frames = 0 },

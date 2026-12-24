@@ -346,7 +346,7 @@ Total.
 - the link row repaints structurally only when the link actually changes
 - CopyStyling onto an already-unlinked Focus still refreshes the panels once
 
-### test_schema.lua (46)
+### test_schema.lua (47)
 
 - Settings.Schema is assembled from the settings/* files
 - Validate reports 0 errors on the shipped schema
@@ -394,6 +394,7 @@ Total.
 - a tab that mixes kinds of control carries a subgroup on every row
 - a single-subject tab draws NO subsection heading
 - no page draws a hand-rolled heading in place of H.Section
+- General > Advanced draws Displays (Frame strata) then Simulator (the step delay), paths unchanged
 
 ### test_schema_store.lua (10)
 
@@ -1894,7 +1895,7 @@ Total.
 - libs/LibKa0s/Options.lua takes no locale override, so none can be mis-passed
 - OptionsSetup: the Options descriptor is told the FOLDER name, and `info` is declared iff an IdList draws it
 - General's Reset all settings tooltip says it is the same act as Profiles -> Reset Profile
-- the General page's strip reads Master controls, Simulator, Advanced, Window, Skin, with Skin last
+- the General page's strip reads Master controls, Advanced, Window, Skin, with Skin last
 - the panel's schema reader hands back a stored FALSE as false, not nil
 - the landing page is drawn by the library's BuildLandingPage, logo and commands
 - the descriptor queues the font preload and the skin picker's warm on the idle queue
@@ -1906,7 +1907,7 @@ Total.
 - the degraded stub keeps the global reset real
 - the degraded stub opens no panel and says so once
 - the linked-Focus note is plain text naming the band's Link to Target
-- the General page draws Master controls, the Simulator, Advanced, Window and Skin tabs, with no empty Units tab
+- the General page draws Master controls, Advanced, Window and Skin tabs, with no empty Units tab
 - a linked Focus page draws the full strip and only the link note, plus its alwaysPerUnit rows
 - the Units band is one row: picker and enable, plus link and copy for Focus
 - the band's acts carry each row's label and body, and the copy act its own
@@ -2573,7 +2574,7 @@ Total.
 | test_event_routes.lua | 13 |
 | test_locale.lua | 17 |
 | test_units.lua | 26 |
-| test_schema.lua | 46 |
+| test_schema.lua | 47 |
 | test_schema_store.lua | 10 |
 | test_database.lua | 27 |
 | test_color_shape.lua | 28 |
@@ -2686,4 +2687,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2160** |
+| **Total** | **2161** |

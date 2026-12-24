@@ -166,7 +166,7 @@ profile.
 
 `sim.stepDelay` (R3-SIM-KC) is the seconds `/kcd sim` waits between two steps as it plays: 0.5 to 10
 in 0.5 s steps, default 1, the same path, range and default as AbsorbTracker's and DpsRace's. Its row
-is the General page's Simulator tab (`settings/General.lua`), with `modules/Sim.lua`'s validator, so
+is under *Simulator* on the General page's Advanced tab (`settings/General.lua`; its own one-row tab until PF-2 of the 2026-12-25 settings review), with `modules/Sim.lua`'s validator, so
 `/kcd set sim.stepDelay` refuses a value the slider cannot make. `NS.SimHost.DelayAfter` reads it at each
 step, so a change lands from the next one. Its section, `sim`, is one no module reacts to. Adding it
 moved no stored path and needed no step: AceDB merges the declared default into every profile.

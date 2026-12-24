@@ -333,9 +333,12 @@ KickCD (AceAddon)
                         (RegisterGridSection, RenderGridPage).
                         The band's widgets are the library's, from the
                         spec RenderUnitPanel hands H.PageBanner
-    ├── General.lua   — 4 tabs, 23 rows, in strip order Master controls |
-                        Simulator | Window | Skin (Skin last, skinning-§3: the
-                        sim.stepDelay row and the Window tab's three fade rows,
+    ├── General.lua   — 4 tabs, 24 rows, in strip order Master controls |
+                        Advanced | Window | Skin (Skin last, skinning-§3:
+                        Advanced's two rows, Frame strata under Displays and
+                        sim.stepDelay under Simulator (folded in from its own
+                        one-row tab, PF-2 of the 2026-12-25 settings review),
+                        and the Window tab's three fade rows,
                         O.FadeRows{ base = "general" } at general.fade /
                         fadeIn / fadeOut, section "window", LibKa0s#98, are
                         declared ahead of the eight skin rows). Master

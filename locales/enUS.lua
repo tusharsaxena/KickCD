@@ -216,6 +216,8 @@ L["Simulator"] = "Simulator"
 -- SC-6 (settings-coverage/2026-12-24): General > Advanced > Frame strata
 L["Advanced"]                    = "Advanced"
 L["Frame strata"]                = "Frame strata"
+-- PF-2 (settings-review/2026-12-25): Advanced's first subsection, over Frame strata.
+L["Displays"]                    = "Displays"
 L["Low"]                         = "Low"
 L["Medium"]                      = "Medium"
 L["High"]                        = "High"
@@ -1093,8 +1095,8 @@ L["The unit's identity label: what it says, where it sits and its font."] =
     "The unit's identity label: what it says, where it sits and its font."
 L["Restore every tab of the entry selected on the left, for the unit in the band, to its defaults. The other unit keeps its own. The band's Enable this unit and Link to Target are reset by the General page's Defaults."] =
     "Restore every tab of the entry selected on the left, for the unit in the band, to its defaults. The other unit keeps its own. The band's Enable this unit and Link to Target are reset by the General page's Defaults."
-L["Restore the Master controls, Simulator, Advanced and Window tabs to their defaults. It also resets both units' Enable this unit and Focus's Link to Target, which sit in the Units page's band."] =
-    "Restore the Master controls, Simulator, Advanced and Window tabs to their defaults. It also resets both units' Enable this unit and Focus's Link to Target, which sit in the Units page's band."
+L["Restore every General setting on this profile to its default: the Master controls, Advanced and Window tabs, and both units' Enable this unit and Focus's Link to Target, which sit in the Units page's band. The Skin tab and the Minimap button keep theirs."] =
+    "Restore every General setting on this profile to its default: the Master controls, Advanced and Window tabs, and both units' Enable this unit and Focus's Link to Target, which sit in the Units page's band. The Skin tab and the Minimap button keep theirs."
 
 -- The skin (core/SkinSetup.lua, settings/General.lua's Skin tab rows; skinning-§2, §3)
 L["Ka0s skins"]                  = "Ka0s skins"
