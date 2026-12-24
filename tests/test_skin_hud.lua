@@ -103,12 +103,24 @@ test("HUD skin: the icon border follows the ICON family, governing its thickness
     assertEqual(Store.FindRow("units.target.icons.borderSize").disabledIf, companion,
         "the icon family governs the thickness slider")
     -- The cast bar's borders are the icon family too (KC-A1, the owner's ruling), not the bar family,
-    -- whose bar.borderStyle is "None" on Ka0s Default and most skins.
+    -- whose bar.borderStyle is "None" on Ka0s Default and most skins. Read, not compared: since the
+    -- 2026-12-25 settings review (PF-20) Enable cast bar is OR-ed in front (H.GrayWhile), so the
+    -- field is a predicate that still answers the companion while the bar is on.
+    local function dimmed(row)
+        local cond = row.disabledIf
+        if type(cond) == "function" then return cond(row) and true or false end
+        return cond ~= nil and Store.Get(cond) and true or false
+    end
     for _, state in ipairs({ "interruptible", "uninterruptible" }) do
         local cb = "units.target.castbar." .. state .. "."
-        assertEqual(Store.FindRow(cb .. "borderTexture").disabledIf, cb .. "borderTextureFromSkin", state)
-        assertEqual(Store.FindRow(cb .. "borderSize").disabledIf, cb .. "borderTextureFromSkin",
-            state .. ": the icon family governs the cast bar's thickness slider too")
+        local before = Store.Get(cb .. "borderTextureFromSkin")
+        for _, on in ipairs({ true, false }) do
+            Store.Set(cb .. "borderTextureFromSkin", on)
+            assertEqual(dimmed(Store.FindRow(cb .. "borderTexture")), on, state .. " style follows its companion")
+            assertEqual(dimmed(Store.FindRow(cb .. "borderSize")), on,
+                state .. ": the icon family governs the cast bar's thickness slider too")
+        end
+        Store.Set(cb .. "borderTextureFromSkin", before)
     end
 end)
 

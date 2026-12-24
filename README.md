@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-2161%2F2161_passing-green)
+![Tests](https://img.shields.io/badge/Tests-2170%2F2170_passing-green)
 
 ![KickCD: Is this cast worth a kick?](https://media.forgecdn.net/attachments/2385/91/kickcd-showcase-gif.gif)
 

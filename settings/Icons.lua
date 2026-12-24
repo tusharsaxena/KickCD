@@ -35,6 +35,15 @@ local function add(t) Store.AddRows({ t }) end
 -- A color's or a shadow's "Use the skin's ..." row (settings/SchemaSetup.lua), for a block's `extra`.
 local SkinRow = NS.Settings.SkinCompanionRow
 
+-- options-ui-§21's dependent tail on a hand-written row: " Needs <label>." or, with a location,
+-- " Needs <label> (<where>)." The composed blocks take the same words through `needs`; their
+-- `extra` skin companions are the host's rows, so they take it here (OptionsCompose minor 22).
+local function needs(row, label, where)
+    local tail = where and L["Needs %s (%s)."]:format(label, where) or L["Needs %s."]:format(label)
+    row.desc = row.desc .. " " .. tail
+    return row
+end
+
 -- Per-unit row generation ---------------------------------------------
 -- Every row below is built once per unit in NS.Units.LIST (target,
 -- focus): the row's `path` is prefixed with "units.<unit>." and tagged
@@ -385,7 +394,13 @@ add{
 -- settings rather than renames -- cooldownTextColor and cooldownTextShadow --
 -- and they are the reason the block is contiguous and complete rather than the
 -- five rows the screenshot showed.
-H.AddComposed(H.FontGroup{
+--
+-- The block styles the countdown, so it does nothing while Show cooldown text is off: every row
+-- says so (`needs`, and the tail on its skin companions) and grays (H.GrayWhile), the class-color
+-- pair excepted (options-ui-§17, §21, §32; PF-14 of the 2026-12-25 settings review).
+local function cooldownTextOff() return Store.Get(PREFIX .. "showCooldownText") == false end
+H.AddComposed(H.GrayWhile(H.FontGroup{
+    needs  = L["Show cooldown text"],
     prefix = PREFIX, page = "icons", group = L["Annotations"],
     subgroup = L["Cooldown text"],
     keys = {
@@ -400,8 +415,8 @@ H.AddComposed(H.FontGroup{
     -- (hud.font). The color and the shadow have a companion each (FS-KC-FLIP); the size stays stored.
     fromSkin = true,
     extra = {
-        SkinRow(PREFIX .. "cooldownTextColorFromSkin", L["Use the skin's color"], L["Font color"]),
-        SkinRow(PREFIX .. "cooldownTextShadowFromSkin", L["Use the skin's shadow"], L["Font shadow"]),
+        needs(SkinRow(PREFIX .. "cooldownTextColorFromSkin", L["Use the skin's color"], L["Font color"]), L["Show cooldown text"]),
+        needs(SkinRow(PREFIX .. "cooldownTextShadowFromSkin", L["Use the skin's shadow"], L["Font shadow"]), L["Show cooldown text"]),
     },
     -- "From skin" leads Font flags and is its default (flagsFromSkin, LibKa0s v1.82.0, D-07): the
     -- flags then follow the Skin tab's Font outline; a flag the player picks wins.
@@ -413,12 +428,11 @@ H.AddComposed(H.FontGroup{
         fontFromSkin = true,
     },
     classColor = { source = "player" },
-}, STAMP)
+}, cooldownTextOff), STAMP)
 
 -- SC-1 (settings-coverage/2026-12-24): where the countdown sits on the icon. It was the literal
 -- CENTER 0, 0; the defaults are exactly that (options-ui-§26), and Icon:ApplyTextConfig clamps a
 -- hand-edited value to the slider's range as it does the charges offsets.
-local function cooldownTextOff() return Store.Get(PREFIX .. "showCooldownText") == false end
 add{
     panel = "icons", section = "icons", unit = unit, group = L["Annotations"],
     subgroup = L["Cooldown text"],
@@ -486,24 +500,27 @@ add{
     subgroup = L["Charges"],
     path  = "units."..unit..".icons.chargesOffsetX", type = "number",
     label = L["Charges X offset (px)"],
-    desc = L["Horizontal pixel shift of the charges badge from its anchor point (positive = right)."],
+    desc = L["Horizontal offset of the charges badge from its anchor point, in pixels (positive = right). Default: -2 px. Needs Show charges."],
     default = -2, min = -32, max = 32, step = 1, fmt = "%d px",
-    startsLine = true,
+    startsLine = true, disabledIf = chargesOff,
 }
 add{
     panel = "icons", section = "icons", unit = unit, group = L["Annotations"],
     subgroup = L["Charges"],
     path  = "units."..unit..".icons.chargesOffsetY", type = "number",
     label = L["Charges Y offset (px)"],
-    desc = L["Vertical pixel shift of the charges badge from its anchor point (positive = up)."],
+    desc = L["Vertical offset of the charges badge from its anchor point, in pixels (positive = up). Default: 2 px. Needs Show charges."],
     default = 2, min = -32, max = 32, step = 1, fmt = "%d px",
+    disabledIf = chargesOff,
 }
 -- SC-2 (settings-coverage/2026-12-24): the badge's composed font block, under its own heading so
 -- neither Charges heading passes options-ui-§34's 12 rows. options-ui-§16 makes a font setting the
 -- whole block, and every companion starts on, so the badge keeps following the skin's face, color,
 -- shadow and Font outline as before; the size defaults to NumberFontNormal's at load
--- (NS.CHARGES_FONT_SIZE, defaults/Profile.lua), the size it drew at.
-H.AddComposed(H.FontGroup{
+-- (NS.CHARGES_FONT_SIZE, defaults/Profile.lua), the size it drew at. It does nothing while Show
+-- charges is off, so it grays then (H.GrayWhile, the class-color pair excepted), and its skin
+-- companions take the tail the composer gives the rest (PF-15 of the 2026-12-25 settings review).
+H.AddComposed(H.GrayWhile(H.FontGroup{
     prefix = PREFIX, page = "icons", group = L["Annotations"],
     subgroup = L["Charges font"],
     keys = {
@@ -516,8 +533,8 @@ H.AddComposed(H.FontGroup{
     },
     fromSkin = true,
     extra = {
-        SkinRow(PREFIX .. "chargesColorFromSkin", L["Use the skin's color"], L["Font color"]),
-        SkinRow(PREFIX .. "chargesShadowFromSkin", L["Use the skin's shadow"], L["Font shadow"]),
+        needs(SkinRow(PREFIX .. "chargesColorFromSkin", L["Use the skin's color"], L["Font color"]), L["Show charges"]),
+        needs(SkinRow(PREFIX .. "chargesShadowFromSkin", L["Use the skin's shadow"], L["Font shadow"]), L["Show charges"]),
     },
     flagsFromSkin = true,
     needs = L["Show charges"],
@@ -528,16 +545,20 @@ H.AddComposed(H.FontGroup{
         fontFromSkin = true,
     },
     classColor = { source = "player" },
-}, STAMP)
+}, chargesOff), STAMP)
 -- Interaction rather than something drawn on the icon, so its own heading
--- rather than a pairing with the cooldown text's switch (KIC-L14).
+-- rather than a pairing with the cooldown text's switch (KIC-L14). The tooltip shows only while the
+-- frames are locked (unlocked, a press drags), so the row grays while Lock frame is off and names it
+-- (options-ui-§21, §32; PF-16 of the 2026-12-25 settings review).
 add{
     panel = "icons", section = "icons", unit = unit, group = L["Annotations"],
     subgroup = L["Tooltip"],
     path  = "units."..unit..".icons.showTooltip", type = "bool",
     label = L["Show tooltip on hover"],
-    desc = L["Show the in-game spell tooltip when hovering over an icon. Only active while the grid is locked — unlock to drag."],
+    desc = L["Show the spell's tooltip while the pointer is over an icon. Default: off."]
+        .. " " .. L["Needs %s (%s)."]:format(L["Lock frame"], L["the General page > Master controls"]),
     default = false,
+    disabledIf = function() return Store.Get("locked") == false end,
 }
 
 -- Ready glow ---------------------------------------------------------

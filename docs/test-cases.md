@@ -1168,6 +1168,18 @@ Total.
 - PBR-KC-3 Cast bar scale and the hold use the glossary pattern and the label's unit
 - PBR-KC-4 the charges anchor tooltip says the offsets are not mirrored
 
+### test_settings_review.lua (9)
+
+- PF-14: the countdown's font block grays and says Needs Show cooldown text, the pair excepted
+- PF-15: the charges offsets and font block gray while Show charges is off, each with its tail
+- PF-16: Show tooltip on hover grays while the frames are unlocked and names Lock frame
+- PF-20: every Cast bar row but Enable cast bar and the class-color pairs grays while the bar is off
+- PF-21: Cast bar width grays under Auto-size while horizontal, height while vertical
+- PF-23: Icon size grays while Icon position is Off
+- PF-24: each text's anchor, offsets and length gray while its Show row is off, tails in order
+- PF-29: every Text label row but Show label and the class-color pair grays while the label is off
+- PF-29: a linked Focus's Label text follows Target's Show label, as the label itself does
+
 ### test_layers.lua (14)
 
 - LAYERS names the HUD strata once, as MEDIUM
@@ -2612,6 +2624,7 @@ Total.
 | test_icongrid_visibility.lua | 23 |
 | test_icongrid_render.lua | 46 |
 | test_settings_coverage.lua | 41 |
+| test_settings_review.lua | 9 |
 | test_layers.lua | 14 |
 | test_icongrid_curves.lua | 13 |
 | test_icongrid_curve_link.lua | 6 |
@@ -2687,4 +2700,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2161** |
+| **Total** | **2170** |

@@ -269,6 +269,7 @@ local SUITES = {
     "test_icongrid_visibility",
     "test_icongrid_render",
     "test_settings_coverage",
+    "test_settings_review",
     "test_layers",
     "test_icongrid_curves",
     "test_icongrid_curve_link",

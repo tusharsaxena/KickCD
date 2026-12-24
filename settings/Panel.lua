@@ -115,6 +115,46 @@ function Helpers.AddComposed(rows, stamp)
     return rows or {}
 end
 
+--- Gray `row` while `off()` answers true, keeping whatever `disabledIf` it already had.
+---
+--- A dependent row is grayed while its parent is off (options-ui-§32, "It never sits live while
+--- its parent is off"; the 2026-12-25 settings review, PF-14, PF-15, PF-20, PF-21, PF-23, PF-24,
+--- PF-29). A row the library already dims (a picker under its `<key>FromSkin` companion, Font
+--- shadow under its own) keeps that rule: the prior `disabledIf`, a settings path or a predicate
+--- (LibKa0s OptionsWidgets' isDisabled reads both), is OR-ed after the parent's. Composed WORDS
+--- are never touched; graying is the host's separate act (OptionsCompose minor 22).
+---
+--- @param row table           a schema row, hand-written or composed
+--- @param off function        zero-argument predicate: true while the parent is off
+--- @return table row
+function Helpers.DisableWhile(row, off)
+    local prior = row.disabledIf
+    row.disabledIf = function(r)
+        if off() then return true end
+        if type(prior) == "function" then return prior(r) and true or false end
+        if type(prior) == "string" then return NS.Settings.Store.Get(prior) and true or false end
+        return false
+    end
+    return row
+end
+
+--- Gray every row of a composed block while `off()` answers true, but a class-color pair.
+---
+--- Both halves of a pair carry `classColorSource` (OptionsCompose's swatchRow and companionRow),
+--- and neither is ever grayed (options-ui-§17, anti-pattern #74): the swatch is still read for its
+--- opacity, and its tooltip says so in words. Every other row, the block's `extra` skin companions
+--- included, goes through Helpers.DisableWhile.
+---
+--- @param rows table|nil  what a composer returned (nil on the degraded path)
+--- @param off function    zero-argument predicate: true while the block's parent is off
+--- @return table rows
+function Helpers.GrayWhile(rows, off)
+    for _, row in ipairs(rows or {}) do
+        if row.classColorSource == nil then Helpers.DisableWhile(row, off) end
+    end
+    return rows or {}
+end
+
 -- (The host's linear row lookup is gone: Store.FindRow is the path index. So
 -- is the host's own shape check with its panel / section / type enums: the Options
 -- descriptor's `validate` runs Store.Validate, which checks path, type, group,

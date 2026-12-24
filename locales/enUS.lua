@@ -568,11 +568,7 @@ L["Dim text with the icon"]      = "Dim text with the icon"
 L["Dim the countdown and the charges number along with the icon while its spell is on cooldown. Off: the text stays at full opacity over a dimmed icon. Default: on."] =
     "Dim the countdown and the charges number along with the icon while its spell is on cooldown. Off: the text stays at full opacity over a dimmed icon. Default: on."
 L["Charges X offset (px)"]       = "Charges X offset (px)"
-L["Horizontal pixel shift of the charges badge from its anchor point (positive = right)."] =
-    "Horizontal pixel shift of the charges badge from its anchor point (positive = right)."
 L["Charges Y offset (px)"]       = "Charges Y offset (px)"
-L["Vertical pixel shift of the charges badge from its anchor point (positive = up)."] =
-    "Vertical pixel shift of the charges badge from its anchor point (positive = up)."
 -- SC-31, SC-7 and SC-2 (settings-coverage/2026-12-24)
 L["Show item count"]             = "Show item count"
 L["Show how many of the item you carry in the charges badge, on an item's icon. Default: off. Needs Show charges."] =
@@ -787,10 +783,6 @@ L["Horizontal pixel shift applied to the secondary block (positive = right, nega
     "Horizontal pixel shift applied to the secondary block (positive = right, negative = left)."
 L["Vertical pixel shift applied to the secondary block (positive = down, negative = up)."] =
     "Vertical pixel shift applied to the secondary block (positive = down, negative = up)."
-L["Horizontal pixel shift on top of the anchor (positive = right, negative = left)."] =
-    "Horizontal pixel shift on top of the anchor (positive = right, negative = left)."
-L["Vertical pixel shift on top of the anchor (positive = up, negative = down)."] =
-    "Vertical pixel shift on top of the anchor (positive = up, negative = down)."
 L["Icon zoom"]                   = "Icon zoom"
 L["Crop the inner area of each icon (0.08 = the standard crop that trims the Blizzard border, 0.25 = aggressive crop)."] =
     "Crop the inner area of each icon (0.08 = the standard crop that trims the Blizzard border, 0.25 = aggressive crop)."
@@ -810,11 +802,6 @@ L["LibSharedMedia border texture (edge style) used to draw each icon's border."]
     "LibSharedMedia border texture (edge style) used to draw each icon's border."
 L["Show tooltip on hover"]       = "Show tooltip on hover"
 L["Tooltip"]                     = "Tooltip"
-L["Show the in-game spell tooltip when hovering over an icon. Only active while the grid is locked — unlock to drag."] =
-    "Show the in-game spell tooltip when hovering over an icon. Only active while the grid is locked — unlock to drag."
-L["Truncate after (characters)"] = "Truncate after (characters)"
-L["Maximum visible characters in the spell name before replacing the tail with an ellipsis. 0 disables truncation."] =
-    "Maximum visible characters in the spell name before replacing the tail with an ellipsis. 0 disables truncation."
 
 -- 13-anchor labels (used by anchor / icon-position pickers)
 L["Top left"]                    = "Top left"
@@ -844,8 +831,9 @@ L["Needs %s."]                   = "Needs %s."
 L["Needs %s (%s)."]              = "Needs %s (%s)."
 L["Cast bar > General"]          = "Cast bar > General"
 L["Text label > General"]        = "Text label > General"
+-- PF-16 (settings-review/2026-12-25): Show tooltip on hover's location for Lock frame.
+L["the General page > Master controls"] = "the General page > Master controls"
 L["Show this unit's cast bar."]  = "Show this unit's cast bar."
-L["Anchor"]                      = "Anchor"
 L["Anchor mode"]                 = "Anchor mode"
 L["Free (drag to move)"]         = "Free (drag to move)"
 L["Anchored to primary icon"]    = "Anchored to primary icon"
@@ -885,14 +873,8 @@ L["Down"]                        = "Down"
 L["Which side the cast bar fills toward. Options change with Orientation: horizontal gives Right / Left, vertical gives Up / Down."] =
     "Which side the cast bar fills toward. Options change with Orientation: horizontal gives Right / Left, vertical gives Up / Down."
 L["Auto-size to icon grid"]      = "Auto-size to icon grid"
-L["When on, a horizontal bar's width matches the icon grid's width and a vertical bar's height matches the icon grid's height. The orthogonal dimension stays as configured below."] =
-    "When on, a horizontal bar's width matches the icon grid's width and a vertical bar's height matches the icon grid's height. The orthogonal dimension stays as configured below."
 L["Cast bar width (px)"]         = "Cast bar width (px)"
-L["Cast bar width in pixels. Overridden by Auto-size to icon grid while the bar is horizontal."] =
-    "Cast bar width in pixels. Overridden by Auto-size to icon grid while the bar is horizontal."
 L["Cast bar height (px)"]        = "Cast bar height (px)"
-L["Cast bar height in pixels. Overridden by Auto-size to icon grid while the bar is vertical."] =
-    "Cast bar height in pixels. Overridden by Auto-size to icon grid while the bar is vertical."
 -- SC-26 (settings-coverage/2026-12-24)
 L["Cast bar scale"]              = "Cast bar scale"
 L["Scales this unit's cast bar. Master scale does not reach the cast bar. Default: 1.0."] =
@@ -904,8 +886,6 @@ L["Icon position"]               = "Icon position"
 L["Where to place the spell icon, or hide it entirely. Off hides the icon; so does Icon size 0."] =
     "Where to place the spell icon, or hide it entirely. Off hides the icon; so does Icon size 0."
 L["Icon size (px)"]              = "Icon size (px)"
-L["Spell icon size in pixels (0 hides the icon). Capped at the bar's short axis so the icon never overflows it."] =
-    "Spell icon size in pixels (0 hides the icon). Capped at the bar's short axis so the icon never overflows it."
 L["Show spark"]                  = "Show spark"
 L["Render the leading-edge spark on the bar."] =
     "Render the leading-edge spark on the bar."
@@ -915,22 +895,14 @@ L["How long the bar stays, frozen where it stopped, after a cast finishes, fails
     "How long the bar stays, frozen where it stopped, after a cast finishes, fails or is interrupted. A new cast replaces it at once, and a target or focus change still hides it at once. Default: 0 seconds."
 L["Spell name"]                  = "Spell name"
 L["Show spell name"]             = "Show spell name"
-L["Display the cast spell's name on the bar. Its color is set for each cast state, under Spell name on the Interruptible and Non-interruptible tabs."] =
-    "Display the cast spell's name on the bar. Its color is set for each cast state, under Spell name on the Interruptible and Non-interruptible tabs."
-L["Where to anchor the spell name relative to the bar."] =
-    "Where to anchor the spell name relative to the bar."
 L["Cast time"]                   = "Cast time"
 L["Show cast time"]              = "Show cast time"
-L["Display the remaining / total cast time on the bar."] =
-    "Display the remaining / total cast time on the bar."
 -- SC-3 (settings-coverage/2026-12-24)
 L["Cast time format"]            = "Cast time format"
 L["What the cast time shows. Default: Remaining / total. Needs Show cast time."] =
     "What the cast time shows. Default: Remaining / total. Needs Show cast time."
 L["Remaining / total (2.1 / 3.0)"] = "Remaining / total (2.1 / 3.0)"
 L["Remaining (2.1)"]             = "Remaining (2.1)"
-L["Where to anchor the remaining-time text relative to the bar."] =
-    "Where to anchor the remaining-time text relative to the bar."
 L["Spell name color"]            = "Spell name color"
 L["RGBA color of the spell-name text."] =
     "RGBA color of the spell-name text."
@@ -1132,3 +1104,40 @@ L["Choose a skin: open the skin picker"] = "Choose a skin: open the skin picker"
 L["Skin picker seen"]            = "Skin picker seen"
 L["Whether the first-run skin picker was closed on this profile."] =
     "Whether the first-run skin picker was closed on this profile."
+
+-- The 2026-12-25 settings review (docs/settings-review/2026-12-25/, PIL-REV): reworded labels and
+-- tooltips, each with its default sentence and tails (options-ui-§21, §32, §33).
+L["Anchor point"] =
+    "Anchor point"
+L["Height of the cast bar, in pixels. Not read while Auto-size to icon grid is on and the bar is vertical. Default: 24 px."] =
+    "Height of the cast bar, in pixels. Not read while Auto-size to icon grid is on and the bar is vertical. Default: 24 px."
+L["Horizontal offset from the anchor, in pixels (positive = right). Default: 0 px."] =
+    "Horizontal offset from the anchor, in pixels (positive = right). Default: 0 px."
+L["Horizontal offset of the charges badge from its anchor point, in pixels (positive = right). Default: -2 px. Needs Show charges."] =
+    "Horizontal offset of the charges badge from its anchor point, in pixels (positive = right). Default: -2 px. Needs Show charges."
+L["Match the cast bar's length to the icon grid: a horizontal bar takes the grid's width, a vertical bar its height. Cast bar width (px) is not read while this is on and the bar is horizontal; Cast bar height (px) while it is vertical. Default: on."] =
+    "Match the cast bar's length to the icon grid: a horizontal bar takes the grid's width, a vertical bar its height. Cast bar width (px) is not read while this is on and the bar is horizontal; Cast bar height (px) while it is vertical. Default: on."
+L["Maximum characters (0 = no limit)"] =
+    "Maximum characters (0 = no limit)"
+L["Show the cast spell's name on the bar. Its color is set for each cast state, under Spell name on the Interruptible and Non-interruptible tabs. Default: on."] =
+    "Show the cast spell's name on the bar. Its color is set for each cast state, under Spell name on the Interruptible and Non-interruptible tabs. Default: on."
+L["Show the cast time on the bar, in the form Cast time format picks. Default: on."] =
+    "Show the cast time on the bar, in the form Cast time format picks. Default: on."
+L["Show the spell's tooltip while the pointer is over an icon. Default: off."] =
+    "Show the spell's tooltip while the pointer is over an icon. Default: off."
+L["The most characters of the spell name the bar shows before an ellipsis. Default: 0 (no limit)."] =
+    "The most characters of the spell name the bar shows before an ellipsis. Default: 0 (no limit)."
+L["The point of the bar the cast time is pinned to. Default: Center."] =
+    "The point of the bar the cast time is pinned to. Default: Center."
+L["The point of the bar the spell name is pinned to. Default: Center."] =
+    "The point of the bar the spell name is pinned to. Default: Center."
+L["Vertical offset from the anchor, in pixels (positive = up). Default: -20 px."] =
+    "Vertical offset from the anchor, in pixels (positive = up). Default: -20 px."
+L["Vertical offset from the anchor, in pixels (positive = up). Default: 0 px."] =
+    "Vertical offset from the anchor, in pixels (positive = up). Default: 0 px."
+L["Vertical offset of the charges badge from its anchor point, in pixels (positive = up). Default: 2 px. Needs Show charges."] =
+    "Vertical offset of the charges badge from its anchor point, in pixels (positive = up). Default: 2 px. Needs Show charges."
+L["Width and height of the spell icon, in pixels; 0 hides it. Capped at the bar's short axis, so the icon never overflows it. Not read while Icon position is Off. Default: 24 px."] =
+    "Width and height of the spell icon, in pixels; 0 hides it. Capped at the bar's short axis, so the icon never overflows it. Not read while Icon position is Off. Default: 24 px."
+L["Width of the cast bar, in pixels. Not read while Auto-size to icon grid is on and the bar is horizontal. Default: 250 px."] =
+    "Width of the cast bar, in pixels. Not read while Auto-size to icon grid is on and the bar is horizontal. Default: 250 px."

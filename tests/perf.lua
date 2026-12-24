@@ -537,6 +537,10 @@ end
 --     count moved, unitsIconsTabReadyglow (812,500 -> 887,000) and unitsIconsTabVisibility (108,200
 --     -> 275,300) take the mock AceGUI's table-resize shift (fix 1 above). The highest of three runs
 --     per client, identical on both, re-set by the rule above.
+--   * SETTINGS REVIEW, DEPENDENT ROWS GRAYED (PIL-REV, PF-14 to PF-29, 2026-12-25): every dependent
+--     row now carries a `disabledIf` predicate (one closure a row, made at load, read at draw), so
+--     unitsIconsTabAnnotations, whose countdown and charges font blocks gained theirs, draws its 73
+--     widgets for 795,648 bytes, over 795,200 (-> 811,600). No count moved anywhere.
 
 local BUDGET_CEIL = {
     retail = {
@@ -557,7 +561,7 @@ local BUDGET_CEIL = {
         unitsPageFirstOpen              = { bytes = 517800, api = 13, widgets = 38, frames = 11 },
         unitsPageReshow                 = { bytes = 800, api = 2, widgets = 0, frames = 0 },
         unitsIconsTabAppearance         = { bytes = 511800, api = 6, widgets = 39, frames = 0 },
-        unitsIconsTabAnnotations        = { bytes = 795200, api = 10, widgets = 74, frames = 0 },
+        unitsIconsTabAnnotations        = { bytes = 811600, api = 10, widgets = 74, frames = 0 },
         unitsIconsTabReadyglow          = { bytes = 887000, api = 2, widgets = 63, frames = 0 },
         unitsIconsTabVisibility         = { bytes = 275300, api = 2, widgets = 6, frames = 0 },
         unitsIconsTabSizeandlayout      = { bytes = 510800, api = 2, widgets = 36, frames = 0 },
@@ -616,7 +620,7 @@ local BUDGET_CEIL = {
         unitsPageFirstOpen              = { bytes = 517800, api = 13, widgets = 38, frames = 11 },
         unitsPageReshow                 = { bytes = 800, api = 2, widgets = 0, frames = 0 },
         unitsIconsTabAppearance         = { bytes = 511800, api = 6, widgets = 39, frames = 0 },
-        unitsIconsTabAnnotations        = { bytes = 795200, api = 10, widgets = 74, frames = 0 },
+        unitsIconsTabAnnotations        = { bytes = 811600, api = 10, widgets = 74, frames = 0 },
         unitsIconsTabReadyglow          = { bytes = 887000, api = 2, widgets = 63, frames = 0 },
         unitsIconsTabVisibility         = { bytes = 275300, api = 2, widgets = 6, frames = 0 },
         unitsIconsTabSizeandlayout      = { bytes = 510800, api = 2, widgets = 36, frames = 0 },

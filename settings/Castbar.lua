@@ -90,15 +90,23 @@ local STAMP  = { panel = "castbar", section = "castbar", unit = unit }
 -- *Dependent rows*, LibKa0s#135 KC RV130-1): " Needs Enable cast bar." on the General tab beside it,
 -- and the location on every other tab. Hand-built rows go through addDep, composed blocks pass
 -- NEEDS (the composer appends the same sentence), and their skin companions go through dep.
--- Wording only: no row is disabled, as the other parent switches on this page already do.
+-- And each GRAYS while the bar is off (options-ui-§32, "It never sits live while its parent is
+-- off"; PF-20 of the 2026-12-25 settings review): addDep through H.DisableWhile, which keeps a
+-- row's own `disabledIf`, and every composed block through H.GrayWhile, the class-color pairs
+-- excepted (options-ui-§17).
 local NEEDS = { label = L["Enable cast bar"], where = L["Cast bar > General"] }
+local function castbarOff() return Store.Get(PREFIX .. "enabled") == false end
 local function dep(row)
     local tail = row.group == L["General"] and L["Needs %s."]:format(NEEDS.label)
         or L["Needs %s (%s)."]:format(NEEDS.label, NEEDS.where)
     row.desc = row.desc .. " " .. tail
     return row
 end
-local function addDep(t) add(dep(t)) end
+local function addDep(t) add(H.DisableWhile(dep(t), castbarOff)) end
+-- A nearer parent's tail on the same tab (" Needs Show spell name."), written before the bar's own
+-- tail that addDep appends (options-ui-§32's tail order: the row's own parent first).
+local function needsOn(desc, label) return desc .. " " .. L["Needs %s."]:format(label) end
+local function showOff(leaf) return function() return Store.Get(PREFIX .. leaf) == false end end
 
 -- General --------------------------------------------------------------
 -- The page's master toggle and the axis the bar runs on. NINE ROWS BECAME
@@ -269,27 +277,39 @@ addDep{
     subgroup = L["Size"],
     path  = "units."..unit..".castbar.autoSize", type = "bool",
     label = L["Auto-size to icon grid"],
-    desc = L["When on, a horizontal bar's width matches the icon grid's width and a vertical bar's height matches the icon grid's height. The orthogonal dimension stays as configured below."],
+    desc = L["Match the cast bar's length to the icon grid: a horizontal bar takes the grid's width, a vertical bar its height. Cast bar width (px) is not read while this is on and the bar is horizontal; Cast bar height (px) while it is vertical. Default: on."],
     default = true,
     -- Solo, so the two sliders it overrides read across the line below it.
     solo    = true,
 }
 
+-- Auto-size overrides one dimension, so that slider grays while it does (options-ui-§21's inverse
+-- case, Auto-size's tooltip naming both; PF-21 of the 2026-12-25 settings review).
+local function autoSized(orientation)
+    return function()
+        if Store.Get(PREFIX .. "autoSize") ~= true then return false end
+        local o = Store.Get(PREFIX .. "orientation")
+        if orientation == "HORIZONTAL" then return o ~= "VERTICAL" end
+        return o == "VERTICAL"
+    end
+end
 addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["Size and position"],
     subgroup = L["Size"],
     path  = "units."..unit..".castbar.width", type = "number",
     label = L["Cast bar width (px)"],
-    desc = L["Cast bar width in pixels. Overridden by Auto-size to icon grid while the bar is horizontal."],
+    desc = L["Width of the cast bar, in pixels. Not read while Auto-size to icon grid is on and the bar is horizontal. Default: 250 px."],
     default = 250, min = 100, max = 500, step = 5, fmt = "%d px",
+    disabledIf = autoSized("HORIZONTAL"),
 }
 addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["Size and position"],
     subgroup = L["Size"],
     path  = "units."..unit..".castbar.height", type = "number",
     label = L["Cast bar height (px)"],
-    desc = L["Cast bar height in pixels. Overridden by Auto-size to icon grid while the bar is vertical."],
+    desc = L["Height of the cast bar, in pixels. Not read while Auto-size to icon grid is on and the bar is vertical. Default: 24 px."],
     default = 24, min = 10, max = 60, step = 1, fmt = "%d px",
+    disabledIf = autoSized("VERTICAL"),
 }
 -- SC-26 (settings-coverage/2026-12-24): set on config by Castbar:Reskin, never read per frame.
 addDep{
@@ -414,8 +434,10 @@ addDep{
     subgroup = L["Spell icon"],
     path  = "units."..unit..".castbar.iconSize", type = "number",
     label = L["Icon size (px)"],
-    desc = L["Spell icon size in pixels (0 hides the icon). Capped at the bar's short axis so the icon never overflows it."],
+    desc = L["Width and height of the spell icon, in pixels; 0 hides it. Capped at the bar's short axis, so the icon never overflows it. Not read while Icon position is Off. Default: 24 px."],
     default = 24, min = 0, max = 60, step = 1, fmt = "%d px",
+    -- Off hides the icon, so its size is not read (PF-23 of the 2026-12-25 settings review).
+    disabledIf = function() return Store.Get(PREFIX .. "iconPosition") == "OFF" end,
 }
 
 -- Text -----------------------------------------------------------------
@@ -475,41 +497,51 @@ addDep{
     subgroup = L["Spell name"],
     path  = "units."..unit..".castbar.showName", type = "bool",
     label = L["Show spell name"],
-    desc = L["Display the cast spell's name on the bar. Its color is set for each cast state, under Spell name on the Interruptible and Non-interruptible tabs."],
+    desc = L["Show the cast spell's name on the bar. Its color is set for each cast state, under Spell name on the Interruptible and Non-interruptible tabs. Default: on."],
     default = true,
 }
+-- The spell name's placement does nothing while Show spell name is off: each row says so before
+-- the bar's own tail and grays (options-ui-§21, §32; PF-24 of the 2026-12-25 settings review).
+local nameOff = showOff("showName")
 addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["Text"],
     subgroup = L["Spell name"],
     path  = "units."..unit..".castbar.namePosition", type = "string",
-    label = L["Anchor"],
-    desc = L["Where to anchor the spell name relative to the bar."],
+    label = L["Anchor point"],
+    desc = needsOn(L["The point of the bar the spell name is pinned to. Default: Center."], L["Show spell name"]),
     default = "CENTER",
     values  = TEXT_POSITION_VALUES, sorting = TEXT_POSITION_VALUES_ORDER,
+    disabledIf = nameOff,
 }
 addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["Text"],
     subgroup = L["Spell name"],
     path  = "units."..unit..".castbar.nameOffsetX", type = "number",
     label = L["X offset (px)"],
-    desc = L["Horizontal pixel shift on top of the anchor (positive = right, negative = left)."],
+    desc = needsOn(L["Horizontal offset from the anchor, in pixels (positive = right). Default: 0 px."], L["Show spell name"]),
     default = 0, min = -200, max = 200, step = 1, fmt = "%d px",
+    disabledIf = nameOff,
 }
 addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["Text"],
     subgroup = L["Spell name"],
     path  = "units."..unit..".castbar.nameOffsetY", type = "number",
     label = L["Y offset (px)"],
-    desc = L["Vertical pixel shift on top of the anchor (positive = up, negative = down)."],
+    desc = needsOn(L["Vertical offset from the anchor, in pixels (positive = up). Default: 0 px."], L["Show spell name"]),
     default = 0, min = -100, max = 100, step = 1, fmt = "%d px",
+    disabledIf = nameOff,
 }
+-- "Maximum characters (0 = no limit)", the glossary's Maximum form (options-ui-§33) with its
+-- sentinel in the parenthesis (§21), kept under 40 characters (options-ui-§35's label-length proxy):
+-- the Spell name heading names the text (PF-26).
 addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["Text"],
     subgroup = L["Spell name"],
     path  = "units."..unit..".castbar.nameTruncate", type = "number",
-    label = L["Truncate after (characters)"],
-    desc = L["Maximum visible characters in the spell name before replacing the tail with an ellipsis. 0 disables truncation."],
+    label = L["Maximum characters (0 = no limit)"],
+    desc = needsOn(L["The most characters of the spell name the bar shows before an ellipsis. Default: 0 (no limit)."], L["Show spell name"]),
     default = 0, min = 0, max = 60, step = 1, fmt = "%d",
+    disabledIf = nameOff,
 }
 
 -- Cast time ------------------------------------------------------------
@@ -523,9 +555,10 @@ addDep{
     subgroup = L["Cast time"],
     path  = "units."..unit..".castbar.showTime", type = "bool",
     label = L["Show cast time"],
-    desc = L["Display the remaining / total cast time on the bar."],
+    desc = L["Show the cast time on the bar, in the form Cast time format picks. Default: on."],
     default = true,
 }
+local timeOff = showOff("showTime")
 -- SC-3 (settings-coverage/2026-12-24): cached on the cast record (Castbar.CacheCastConfig), so
 -- the per-frame OnUpdate reads a plain flag, never this row.
 addDep{
@@ -540,35 +573,38 @@ addDep{
         remaining       = L["Remaining (2.1)"],
     },
     sorting = { "remaining_total", "remaining" },
-    disabledIf = function() return Store.Get("units." .. unit .. ".castbar.showTime") == false end,
+    disabledIf = timeOff,
 }
 addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["Text"],
     subgroup = L["Cast time"],
     path  = "units."..unit..".castbar.timePosition", type = "string",
-    label = L["Anchor"],
-    desc = L["Where to anchor the remaining-time text relative to the bar."],
+    label = L["Anchor point"],
+    desc = needsOn(L["The point of the bar the cast time is pinned to. Default: Center."], L["Show cast time"]),
     default = "CENTER",
     values  = TEXT_POSITION_VALUES, sorting = TEXT_POSITION_VALUES_ORDER,
+    disabledIf = timeOff,
 }
 addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["Text"],
     subgroup = L["Cast time"],
     path  = "units."..unit..".castbar.timeOffsetX", type = "number",
     label = L["X offset (px)"],
-    desc = L["Horizontal pixel shift on top of the anchor (positive = right, negative = left)."],
+    desc = needsOn(L["Horizontal offset from the anchor, in pixels (positive = right). Default: 0 px."], L["Show cast time"]),
     default = 0, min = -200, max = 200, step = 1, fmt = "%d px",
+    disabledIf = timeOff,
 }
 addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["Text"],
     subgroup = L["Cast time"],
     path  = "units."..unit..".castbar.timeOffsetY", type = "number",
     label = L["Y offset (px)"],
-    desc = L["Vertical pixel shift on top of the anchor (positive = up, negative = down)."],
+    desc = needsOn(L["Vertical offset from the anchor, in pixels (positive = up). Default: -20 px."], L["Show cast time"]),
     default = -20, min = -100, max = 100, step = 1, fmt = "%d px",
+    disabledIf = timeOff,
 }
 
-H.AddComposed(H.FontGroup{
+H.AddComposed(H.GrayWhile(H.FontGroup{
     needs    = NEEDS,
     prefix = PREFIX, page = "castbar", group = L["Text"],
     subgroup = L["Font (both texts)"],
@@ -598,7 +634,7 @@ H.AddComposed(H.FontGroup{
     -- class is unresolvable and the stored swatch is what renders; that is the
     -- library's rule 2, it is intended, and the swatch's tooltip says so.
     classColor = { source = "unit", unit = unit },
-}, STAMP)
+}, castbarOff), STAMP)
 
 -- Per-state appearance (interruptible vs uninterruptible casts) -------
 --
@@ -637,7 +673,7 @@ H.AddComposed(H.FontGroup{
 -- states cannot drift apart.
 
 -- Interruptible appearance --------------------------------------------
-H.AddComposed(H.BarGroup{
+H.AddComposed(H.GrayWhile(H.BarGroup{
     needs    = NEEDS,
     prefix   = PREFIX .. "interruptible.", page = "castbar", group = L["Interruptible"],
     subgroup = L["Fill"],
@@ -649,8 +685,8 @@ H.AddComposed(H.BarGroup{
     defaults = { barAlpha = 1, barTextureFromSkin = true,
                  barColor = { r = 1, g = 0.85, b = 0.05, a = 1 } },
     classColor = { source = "unit", unit = unit },
-}, STAMP)
-H.AddComposed(H.ColorPair{
+}, castbarOff), STAMP)
+H.AddComposed(H.GrayWhile(H.ColorPair{
     needs    = NEEDS,
     prefix   = PREFIX .. "interruptible.", page = "castbar", group = L["Interruptible"],
     subgroup = L["Spell name"],
@@ -658,8 +694,8 @@ H.AddComposed(H.ColorPair{
     defaults = { nameTextColor = { r = 1, g = 1, b = 1, a = 1 } },
     classColor = { source = "unit", unit = unit },
     extra    = { dep(SkinRow(PREFIX .. "interruptible.nameTextColorFromSkin", L["Use the skin's color"], L["Spell name color"])) },
-}, STAMP)
-H.AddComposed(H.ColorPair{
+}, castbarOff), STAMP)
+H.AddComposed(H.GrayWhile(H.ColorPair{
     needs    = NEEDS,
     prefix   = PREFIX .. "interruptible.", page = "castbar", group = L["Interruptible"],
     subgroup = L["Background"],
@@ -667,8 +703,8 @@ H.AddComposed(H.ColorPair{
     defaults = { bgColor = { r = 0, g = 0, b = 0, a = 0.5 } },
     classColor = { source = "unit", unit = unit },
     extra    = { dep(SkinRow(PREFIX .. "interruptible.bgColorFromSkin", L["Use the skin's color"], L["Background color"])) },
-}, STAMP)
-H.AddComposed(H.BorderGroup{
+}, castbarOff), STAMP)
+H.AddComposed(H.GrayWhile(H.BorderGroup{
     needs    = NEEDS,
     prefix   = PREFIX .. "interruptible.", page = "castbar", group = L["Interruptible"],
     subgroup = L["Border"],
@@ -684,10 +720,10 @@ H.AddComposed(H.BorderGroup{
                  borderSize = 2, borderColor = { r = 0, g = 0, b = 0, a = 1 },
                  borderStyleFromSkin = true },
     classColor = { source = "unit", unit = unit },
-}, STAMP)
+}, castbarOff), STAMP)
 
 -- Uninterruptible appearance ------------------------------------------
-H.AddComposed(H.BarGroup{
+H.AddComposed(H.GrayWhile(H.BarGroup{
     needs    = NEEDS,
     prefix   = PREFIX .. "uninterruptible.", page = "castbar", group = L["Non-interruptible"],
     subgroup = L["Fill"],
@@ -702,8 +738,8 @@ H.AddComposed(H.BarGroup{
     defaults = { barAlpha = 1, barTextureFromSkin = true,
                  barColor = { r = 0.85, g = 0.10, b = 0.10, a = 1 } },
     classColor = { source = "unit", unit = unit },
-}, STAMP)
-H.AddComposed(H.ColorPair{
+}, castbarOff), STAMP)
+H.AddComposed(H.GrayWhile(H.ColorPair{
     needs    = NEEDS,
     prefix   = PREFIX .. "uninterruptible.", page = "castbar", group = L["Non-interruptible"],
     subgroup = L["Spell name"],
@@ -711,8 +747,8 @@ H.AddComposed(H.ColorPair{
     defaults = { nameTextColor = { r = 1, g = 1, b = 1, a = 1 } },
     classColor = { source = "unit", unit = unit },
     extra    = { dep(SkinRow(PREFIX .. "uninterruptible.nameTextColorFromSkin", L["Use the skin's color"], L["Spell name color"])) },
-}, STAMP)
-H.AddComposed(H.ColorPair{
+}, castbarOff), STAMP)
+H.AddComposed(H.GrayWhile(H.ColorPair{
     needs    = NEEDS,
     prefix   = PREFIX .. "uninterruptible.", page = "castbar", group = L["Non-interruptible"],
     subgroup = L["Background"],
@@ -720,8 +756,8 @@ H.AddComposed(H.ColorPair{
     defaults = { bgColor = { r = 0, g = 0, b = 0, a = 0.5 } },
     classColor = { source = "unit", unit = unit },
     extra    = { dep(SkinRow(PREFIX .. "uninterruptible.bgColorFromSkin", L["Use the skin's color"], L["Background color"])) },
-}, STAMP)
-H.AddComposed(H.BorderGroup{
+}, castbarOff), STAMP)
+H.AddComposed(H.GrayWhile(H.BorderGroup{
     needs    = NEEDS,
     prefix   = PREFIX .. "uninterruptible.", page = "castbar", group = L["Non-interruptible"],
     subgroup = L["Border"],
@@ -737,7 +773,7 @@ H.AddComposed(H.BorderGroup{
                  borderSize = 2, borderColor = { r = 0, g = 0, b = 0, a = 1 },
                  borderStyleFromSkin = true },
     classColor = { source = "unit", unit = unit },
-}, STAMP)
+}, castbarOff), STAMP)
 end
 
 for _, u in ipairs(NS.Units.LIST) do addUnitRows(u) end
