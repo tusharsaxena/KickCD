@@ -2597,7 +2597,10 @@ The settings panel review (`docs/settings-review/2026-12-25/findings.md`, PIL-RE
 owner dropped screenshots on 2026-12-25, so how the panel looks is checked here and in ordinary play,
 never from a capture checklist. Run on both clients. No stored setting moves: an existing profile keeps
 every value. SREV-1 supersedes the General strip named in SKIN-4, FADE-1 and SCOV-13 and the Simulator
-tab in SIM's step delay check.
+tab in SIM's step delay check. SREV-7 supersedes IR-2's label and readout: the row is now **Icon crop (%)**, the
+slider reads 8% at its floor and 10% at the default, and its tooltip says "8% trims the game's own
+icon border"; run IR-2's crop, clamp and saved-profile checks under the new label, reading 8%, 25% and
+10% for 0.08, 0.25 and 0.10.
 
 | ID | Check | Result |
 |---|---|---|
@@ -2610,3 +2613,4 @@ tab in SIM's step delay check.
 | SREV-7 | Reworded rows, a sample. Icons → Size and layout reads **Icon spacing (px)**, **Icon crop (%)** reading 10%, **Secondary size (% of primary)** reading 50% and, under Secondary block, **Y offset (px)** (its tooltip says positive moves the block down); moving Icon crop or Secondary size changes the icons exactly as the old sliders did, and Icon crop stops at 8%. Appearance reads **Cooldown color**, and Ready opacity and Cooldown opacity read 100% and 25%. Cast bar → Size and position reads **Icon anchor point** and **Cast bar anchor point**. Master controls → Master scale's tooltip ends "The cast bars keep their own Cast bar scale (Units > Cast bar > Size and position)." Each row hovered ends with its "Default: ..." sentence, before any Needs. | |
 | SREV-8 | Ready glow: set Primary glow trigger to *Always* and Primary glow style to *Pixel border*: the rows read **Primary frequency (laps per second)** and **Primary length (px, 0 = automatic)**; at 1 the lines go round the icon once a second. Frame strata's tooltip opens "Which layer the icon grids, cast bars and labels draw in, all three together." | |
 | SREV-9 | Layout, on both clients, under Ka0s Default and one other skin with Ignore settings panel unticked: open every tab touched above at the panel's usual size. No label clips, overlaps its neighbor or wraps onto a second line, the two Advanced headings sit above their rows, and grayed rows read as grayed in both skins. | |
+| SREV-10 | Offset and orientation tooltips. Text label → Placement: hover **X offset (px)** and **Y offset (px)**: they read "Horizontal offset from the anchor, in pixels (positive = right). Default: 0 px." and "Vertical offset from the anchor, in pixels (positive = up). Default: 12 px.". Cast bar → Size and position, Anchor mode *Anchored to primary icon*: the two offsets read "Horizontal offset from the icon's anchor point, in pixels (positive = right). Default: 0 px." and "Vertical offset from the icon's anchor point, in pixels (positive = up). Default: -1 px.". Cast bar → General → **Orientation**: its tooltip says a vertical bar stands upright and that Growth direction picks the side it fills toward. Moving each slider moves the label or bar exactly as before. | |

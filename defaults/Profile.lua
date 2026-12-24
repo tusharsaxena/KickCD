@@ -455,7 +455,7 @@ local DEFAULT_PROFILE = {
 
     -- The simulator's pace (R3-SIM-KC): the seconds `/kcd sim` waits between two steps as it
     -- plays, the same path, range and default as AbsorbTracker's and DpsRace's. The General page's
-    -- Simulator tab draws it; modules/Sim.lua reads it at each step.
+    -- Advanced tab draws it, under Simulator; modules/Sim.lua reads it at each step.
     sim = { stepDelay = 1 },
 
     -- The fade (LibKa0s#98; the General page's Window tab, O.FadeRows{ base = "general" }): the

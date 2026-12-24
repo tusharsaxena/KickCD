@@ -176,13 +176,13 @@ local function addUnitRows(unit)
          subgroup = L["Position"],
          path = "units." .. unit .. ".label.style.offsetX", type = "number",
          label = L["X offset (px)"],
-         desc = L["Horizontal pixel shift (positive = right). Default: 0 px."],
+         desc = L["Horizontal offset from the anchor, in pixels (positive = right). Default: 0 px."],
          default = 0, min = -200, max = 200, step = 1, fmt = "%d px" }
     addDep{ panel = "label", section = "label", unit = unit, group = L["Placement"],
          subgroup = L["Position"],
          path = "units." .. unit .. ".label.style.offsetY", type = "number",
          label = L["Y offset (px)"],
-         desc = L["Vertical pixel shift (positive = up). Default: 12 px."],
+         desc = L["Vertical offset from the anchor, in pixels (positive = up). Default: 12 px."],
          default = 12, min = -200, max = 200, step = 1, fmt = "%d px" }
     addDep{ panel = "label", section = "label", unit = unit, group = L["Placement"],
          subgroup = L["Alignment"],

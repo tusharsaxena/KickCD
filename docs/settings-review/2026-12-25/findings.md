@@ -37,7 +37,7 @@ is not redone: its open capture step is dropped and its code-read findings carry
 fixes, which is what this bundle does. Nothing a picture alone could show (clipped, wrapped or
 overlapping text, misaligned widgets, a skin or a client drawing a row differently) is reviewed here;
 that is left to the owner's ordinary in-game use and to the smoke rows (`docs/smoke-tests.md`, SREV-1
-to SREV-9, SREV-9 being the layout pass on both clients and two skins).
+to SREV-10, SREV-9 being the layout pass on both clients and two skins).
 
 ## Row inventory
 
@@ -639,6 +639,7 @@ luacheck .` 0/0, the seed tests and `lua tests/perf.lua` exit 0 on both clients)
 | PF-1, PF-3, PF-6 to PF-13, PF-17, PF-18, PF-19, PF-22, PF-30, PF-31 | `242cf98` PIL-REV: labels and tooltips in the glossary's words, each with its default (PF-1 to PF-31) | The remaining labels and tooltips, the percent readouts, the default sentence on every host row and on `NS.Settings.SkinCompanionRow`; the PF-31 sweep test. |
 | (dead export) | `7d9266c` PIL-REV: remove the dead export Items.Count | `core/Items.lua`, `tests/test_settings_coverage.lua`. |
 | PF-18 (label length), smoke rows, this bundle | the bundle's closing commit, "PIL-REV: smoke rows SREV-1..9, close the settings review bundle" | The Pixel border length labels shortened under 40 characters; SREV-1 to SREV-9 in `docs/smoke-tests.md` with blank Results; this file; `captures/` removed. |
+| (independent review) | the commit "PIL-REV: review fixes (SC-17, step delay comments, IR-2, offset and orientation tooltips, README)" | The independent review's five findings: the fixed-by-design register's SC-17 names *Icon crop (%)*; the `sim.stepDelay` comments in `defaults/Profile.lua` and `modules/Sim.lua` name the Advanced tab; `docs/smoke-tests.md` marks IR-2's label and readout as superseded by SREV-7; the Text label offsets, the anchored cast bar offsets and Orientation reworded in the offsets pattern the review set for the Icons and Text tabs (PF-10, PF-17, PF-24), with smoke row SREV-10; the README says *cooldown color* (PF-12). |
 | PF-5, PF-28, PF-33 | none | Kept, as ruled. |
 | PF-32 | none | LibKa0s#168. |
 

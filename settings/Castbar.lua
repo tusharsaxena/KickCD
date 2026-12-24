@@ -140,7 +140,7 @@ addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["General"],
     path  = "units."..unit..".castbar.orientation", type = "string",
     label = L["Orientation"],
-    desc = L["Horizontal: bar stretches across width. Vertical: bar runs up/down. Default: Horizontal."],
+    desc = L["Horizontal: the bar lies across, wider than it is tall. Vertical: the bar stands upright, taller than it is wide. Growth direction picks the side it fills toward. Default: Horizontal."],
     default = "HORIZONTAL",
     values  = {
         ["HORIZONTAL"] = L["Horizontal"],
@@ -372,7 +372,7 @@ addDep{
     shownWhen = anchored,
     path  = "units."..unit..".castbar.anchorOffsetX", type = "number",
     label = L["X offset (px)"],
-    desc = L["Horizontal pixel offset between the cast bar's anchor point and the icon's anchor point (positive = right). Default: 0 px."],
+    desc = L["Horizontal offset from the icon's anchor point, in pixels (positive = right). Default: 0 px."],
     default = 0, min = -200, max = 200, step = 1, fmt = "%d px",
 }
 addDep{
@@ -383,7 +383,7 @@ addDep{
     label = L["Y offset (px)"],
     -- Passed to SetPoint unflipped (modules/Castbar_Frame.lua's ApplyAnchor), so
     -- positive is up, as for every other Y offset but the icon block's.
-    desc = L["Vertical pixel offset between the cast bar's anchor point and the icon's anchor point (positive = up). Default: -1 px."],
+    desc = L["Vertical offset from the icon's anchor point, in pixels (positive = up). Default: -1 px."],
     default = -1, min = -200, max = 200, step = 1, fmt = "%d px",
 }
 -- SC-5 (settings-coverage/2026-12-24): the free bar's typed position, at the anchor a drag writes

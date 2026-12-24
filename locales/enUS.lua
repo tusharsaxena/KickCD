@@ -1058,12 +1058,10 @@ L["Hide the cooldown swipe and countdown text on a cooldown 1.6 seconds long or 
     "Hide the cooldown swipe and countdown text on a cooldown 1.6 seconds long or shorter, which is the global cooldown. The icon still returns to its ready opacity and color. Default: on."
 L["Horizontal offset of the secondary block from the anchor, in pixels (positive = right). Default: 0 px."] =
     "Horizontal offset of the secondary block from the anchor, in pixels (positive = right). Default: 0 px."
-L["Horizontal pixel offset between the cast bar's anchor point and the icon's anchor point (positive = right). Default: 0 px."] =
-    "Horizontal pixel offset between the cast bar's anchor point and the icon's anchor point (positive = right). Default: 0 px."
-L["Horizontal pixel shift (positive = right). Default: 0 px."] =
-    "Horizontal pixel shift (positive = right). Default: 0 px."
-L["Horizontal: bar stretches across width. Vertical: bar runs up/down. Default: Horizontal."] =
-    "Horizontal: bar stretches across width. Vertical: bar runs up/down. Default: Horizontal."
+L["Horizontal offset from the icon's anchor point, in pixels (positive = right). Default: 0 px."] =
+    "Horizontal offset from the icon's anchor point, in pixels (positive = right). Default: 0 px."
+L["Horizontal: the bar lies across, wider than it is tall. Vertical: the bar stands upright, taller than it is wide. Growth direction picks the side it fills toward. Default: Horizontal."] =
+    "Horizontal: the bar lies across, wider than it is tall. Vertical: the bar stands upright, taller than it is wide. Growth direction picks the side it fills toward. Default: Horizontal."
 L["How fast the rays turn, as a relative speed: 0.25 is the game's own pace, 0.5 twice as fast. Button style only."] =
     "How fast the rays turn, as a relative speed: 0.25 is the game's own pace, 0.5 twice as fast. Button style only."
 L["How many columns of icons the secondary block has. Default: 3."] =
@@ -1128,10 +1126,10 @@ L["Track this unit: its icon grid, cast bar and label. Off hides all three. Defa
     "Track this unit: its icon grid, cast bar and label. Off hides all three. Default: on."
 L["Vertical offset of the secondary block from the anchor, in pixels. Positive moves it down, the opposite of the addon's other Y offsets. Default: 0 px."] =
     "Vertical offset of the secondary block from the anchor, in pixels. Positive moves it down, the opposite of the addon's other Y offsets. Default: 0 px."
-L["Vertical pixel offset between the cast bar's anchor point and the icon's anchor point (positive = up). Default: -1 px."] =
-    "Vertical pixel offset between the cast bar's anchor point and the icon's anchor point (positive = up). Default: -1 px."
-L["Vertical pixel shift (positive = up). Default: 12 px."] =
-    "Vertical pixel shift (positive = up). Default: 12 px."
+L["Vertical offset from the icon's anchor point, in pixels (positive = up). Default: -1 px."] =
+    "Vertical offset from the icon's anchor point, in pixels (positive = up). Default: -1 px."
+L["Vertical offset from the anchor, in pixels (positive = up). Default: 12 px."] =
+    "Vertical offset from the anchor, in pixels (positive = up). Default: 12 px."
 L["Visual style of the primary-icon glow. Not read while Primary glow trigger is Never. Default: Pixel border."] =
     "Visual style of the primary-icon glow. Not read while Primary glow trigger is Never. Default: Pixel border."
 L["Visual style of the secondary-icon glow. Not read while Secondary glow trigger is Never. Default: Pixel border."] =
