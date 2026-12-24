@@ -165,7 +165,7 @@ end
 
 --- The canonical 13-option dropdown list shared by every "frame
 --- anchor" dropdown in the addon (Icons → Layout → Anchor point and
---- Cast bar → Position → Anchor on primary icon / cast bar). Returns
+--- Cast bar → Position → Icon anchor point / Cast bar anchor point). Returns
 --- a fresh table on every call so consumers can mutate without
 --- aliasing.
 ---

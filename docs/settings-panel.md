@@ -330,7 +330,7 @@ A row may declare `skipRender = true` to stay a full schema row — `/kcd get|se
 
 A row may declare `valueGate = "<sibling.path>"` for dropdowns whose option list depends on another setting (the canonical case: cast bar `growDirection`'s `RIGHT`/`LEFT` vs `UP`/`DOWN` options gated on `orientation`). The `values` function should re-evaluate the option list against the gate's current value, and the row should also declare `valuesFor = function(gateValue) ... end`, a pure function answering what `values` would return were the gate set to `gateValue` (share one table between the two so the rule is written once). `/kcd set` will surface `(depends on <gate> = <current>; flip <gate> to <other> for <other-options>)` on rejection so a confused user can see why their value was refused AND what to flip to enable it. The flip clauses come from `valuesFor`; a row without it is answered by temporarily swapping the gate's stored value around `values` under `pcall` and restoring it, which is a write to the live profile from a read and is kept only as the fallback.
 
-The 13-option `<SIDE>_<ALIGN>` / `CENTER` anchor dropdown shared by Icons > Size and layout > Primary icon anchor point and Cast bar > Size and position > Anchor on primary icon / Anchor on cast bar comes from `Helpers.AnchorValues()`. Both dropdowns must use it so the option lists stay in lockstep when new anchors are added.
+The 13-option `<SIDE>_<ALIGN>` / `CENTER` anchor dropdown shared by Icons > Size and layout > Primary icon anchor point and Cast bar > Size and position > Icon anchor point / Cast bar anchor point comes from `Helpers.AnchorValues()`. Both dropdowns must use it so the option lists stay in lockstep when new anchors are added.
 
 ## Custom-body tabs (Spells / Profiles)
 

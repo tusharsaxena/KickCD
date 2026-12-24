@@ -1164,11 +1164,11 @@ Total.
 - SC-6 frame strata: a set strata reaches the grids and the cast bars, their band order kept
 - SC-6 frame strata: /kcd set refuses a strata outside BACKGROUND..HIGH, a hand edit reads MEDIUM
 - PBR-KC-2 Unit visibility's tooltip names General visibility and the General page > Master controls
-- PBR-KC-3 Frame strata's tooltip reads what it changes, then the side effect, then the default
+- PBR-KC-3 Frame strata's tooltip reads what it changes, then the library's tiers, then the default
 - PBR-KC-3 Cast bar scale and the hold use the glossary pattern and the label's unit
 - PBR-KC-4 the charges anchor tooltip says the offsets are not mirrored
 
-### test_settings_review.lua (9)
+### test_settings_review.lua (17)
 
 - PF-14: the countdown's font block grays and says Needs Show cooldown text, the pair excepted
 - PF-15: the charges offsets and font block gray while Show charges is off, each with its tail
@@ -1179,6 +1179,14 @@ Total.
 - PF-24: each text's anchor, offsets and length gray while its Show row is off, tails in order
 - PF-29: every Text label row but Show label and the class-color pair grays while the label is off
 - PF-29: a linked Focus's Label text follows Target's Show label, as the label itself does
+- PF-31: every host-written row carries 'Default: <value>.', before any Needs tail
+- PF-1: Master scale and Master opacity say the cast bars keep their own
+- PF-3: Frame strata opens with the displays it sets, keeps the library's tiers and ends on its default
+- PF-6 to PF-12: the Icons rows read in the glossary's words, with percent readouts
+- PF-13: Suppress GCD swipe and text says it reads the cooldown's whole length
+- PF-18: the glow's line length and lap rates carry their units
+- PF-22, PF-25, PF-26: the cast bar's anchor points and the spell name's length
+- PF-30: the label's two alignments say what they line up
 
 ### test_layers.lua (14)
 
@@ -2624,7 +2632,7 @@ Total.
 | test_icongrid_visibility.lua | 23 |
 | test_icongrid_render.lua | 46 |
 | test_settings_coverage.lua | 41 |
-| test_settings_review.lua | 9 |
+| test_settings_review.lua | 17 |
 | test_layers.lua | 14 |
 | test_icongrid_curves.lua | 13 |
 | test_icongrid_curve_link.lua | 6 |
@@ -2700,4 +2708,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2170** |
+| **Total** | **2178** |

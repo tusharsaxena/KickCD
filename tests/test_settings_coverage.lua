@@ -511,12 +511,15 @@ test("PBR-KC-2 Unit visibility's tooltip names General visibility and the Genera
         .. "Default: Same as General visibility.")
 end)
 
-test("PBR-KC-3 Frame strata's tooltip reads what it changes, then the side effect, then the default", function()
+test("PBR-KC-3 Frame strata's tooltip reads what it changes, then the library's tiers, then the default", function()
+    -- Reordered by the 2026-12-25 settings review (PF-3): the host's row-specific sentence, in the
+    -- glossary's Strata pattern, now opens (frame-layering-§1 lets it precede the library's text).
     local H = NS.Settings.Helpers
     local tip = H.StrataTooltip and H.StrataTooltip(NS.Const.LAYERS.STRATA.CHOICES) or ""
-    local want = "Sets the icon grids, cast bars and labels together. Default: Medium."
-    if tip ~= "" then want = tip .. " " .. want end
-    assertEqual(descOf("general.strata"), want)
+    local want = "Which layer the icon grids, cast bars and labels draw in, all three together. "
+        .. "A higher layer draws over a lower one. "
+    if tip ~= "" then want = want .. tip .. " " end
+    assertEqual(descOf("general.strata"), want .. "Default: Medium.")
 end)
 
 test("PBR-KC-3 Cast bar scale and the hold use the glossary pattern and the label's unit", function()

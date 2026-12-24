@@ -126,7 +126,7 @@ add{
     panel = "castbar", section = "castbar", unit = unit, group = L["General"],
     path  = "units."..unit..".castbar.enabled", type = "bool",
     label = L["Enable cast bar"],
-    desc = L["Show this unit's cast bar."],
+    desc = L["Show this unit's cast bar. Default: on."],
     default = true,
     solo    = true,
 }
@@ -140,7 +140,7 @@ addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["General"],
     path  = "units."..unit..".castbar.orientation", type = "string",
     label = L["Orientation"],
-    desc = L["Horizontal: bar stretches across width. Vertical: bar runs up/down."],
+    desc = L["Horizontal: bar stretches across width. Vertical: bar runs up/down. Default: Horizontal."],
     default = "HORIZONTAL",
     values  = {
         ["HORIZONTAL"] = L["Horizontal"],
@@ -186,7 +186,7 @@ addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["General"],
     path  = "units."..unit..".castbar.growDirection", type = "string",
     label = L["Growth direction"],
-    desc = L["Which side the cast bar fills toward. Options change with Orientation: horizontal gives Right / Left, vertical gives Up / Down."],
+    desc = L["Which side the cast bar fills toward. Options change with Orientation: horizontal gives Right / Left, vertical gives Up / Down. Default: Right."],
     default = "RIGHT",
     -- valueGate names the OTHER setting whose current value gates the
     -- options this dropdown returns. The slash command's invalid-value
@@ -218,7 +218,7 @@ addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["General"],
     path  = "units."..unit..".castbar.showSpark", type = "bool",
     label = L["Show spark"],
-    desc = L["Render the leading-edge spark on the bar."],
+    desc = L["Show the spark on the bar's leading edge. Default: on."],
     default = true,
 }
 -- SC-9 (settings-coverage/2026-12-24): read once at the cast's end (Castbar:EndCast), never per frame.
@@ -255,7 +255,7 @@ local POSITION_ANCHOR_VALUES_ORDER = H.AnchorOrder()
 --                 [Cast bar width (px)]    | [Cast bar height (px)]
 --                 [Cast bar scale]         | [Cast bar opacity]      (SC-26)
 --     Position    [Anchor mode]                                (solo)
---                 [Anchor on primary icon] | [Anchor on cast bar]
+--                 [Icon anchor point]      | [Cast bar anchor point]
 --                 [X offset (px)]          | [Y offset (px)]
 --                 [X position (px)]        | [Y position (px)]       (SC-5, Free only)
 --     Spell icon  [Icon position]          | [Icon size (px)]
@@ -337,7 +337,7 @@ addDep{
     subgroup = L["Position"],
     path  = "units."..unit..".castbar.anchorMode", type = "string",
     label = L["Anchor mode"],
-    desc = L["Free: drag the bar anywhere. Anchored to primary icon: the bar follows the icon grid's primary icon at the configured anchor points and offsets."],
+    desc = L["Free: drag the bar anywhere. Anchored to primary icon: the bar follows the icon grid's primary icon at the configured anchor points and offsets. Default: Anchored to primary icon."],
     default = "PRIMARY",
     values  = {
         ["FREE"] = L["Free (drag to move)"],
@@ -351,8 +351,8 @@ addDep{
     subgroup = L["Position"],
     shownWhen = anchored,
     path  = "units."..unit..".castbar.anchorPoint", type = "string",
-    label = L["Anchor on primary icon"],
-    desc = L["Which point on the primary icon the cast bar attaches to (only used when Anchor mode is set to Anchored to primary icon)."],
+    label = L["Icon anchor point"],
+    desc = L["The point of the primary icon the cast bar is pinned to. Default: Bottom left."],
     default = "BOTTOM_LEFT",
     values  = POSITION_ANCHOR_VALUES, sorting = POSITION_ANCHOR_VALUES_ORDER,
 }
@@ -361,8 +361,8 @@ addDep{
     subgroup = L["Position"],
     shownWhen = anchored,
     path  = "units."..unit..".castbar.castbarPoint", type = "string",
-    label = L["Anchor on cast bar"],
-    desc = L["Which point on the cast bar attaches to the primary icon (only used when Anchor mode is set to Anchored to primary icon)."],
+    label = L["Cast bar anchor point"],
+    desc = L["The point of the cast bar pinned to the primary icon. Default: Top left."],
     default = "TOP_LEFT",
     values  = POSITION_ANCHOR_VALUES, sorting = POSITION_ANCHOR_VALUES_ORDER,
 }
@@ -372,7 +372,7 @@ addDep{
     shownWhen = anchored,
     path  = "units."..unit..".castbar.anchorOffsetX", type = "number",
     label = L["X offset (px)"],
-    desc = L["Horizontal pixel offset between the cast bar's anchor point and the icon's anchor point (positive = right)."],
+    desc = L["Horizontal pixel offset between the cast bar's anchor point and the icon's anchor point (positive = right). Default: 0 px."],
     default = 0, min = -200, max = 200, step = 1, fmt = "%d px",
 }
 addDep{
@@ -383,7 +383,7 @@ addDep{
     label = L["Y offset (px)"],
     -- Passed to SetPoint unflipped (modules/Castbar_Frame.lua's ApplyAnchor), so
     -- positive is up, as for every other Y offset but the icon block's.
-    desc = L["Vertical pixel offset between the cast bar's anchor point and the icon's anchor point (positive = up)."],
+    desc = L["Vertical pixel offset between the cast bar's anchor point and the icon's anchor point (positive = up). Default: -1 px."],
     default = -1, min = -200, max = 200, step = 1, fmt = "%d px",
 }
 -- SC-5 (settings-coverage/2026-12-24): the free bar's typed position, at the anchor a drag writes
@@ -420,7 +420,7 @@ addDep{
     subgroup = L["Spell icon"],
     path  = "units."..unit..".castbar.iconPosition", type = "string",
     label = L["Icon position"],
-    desc = L["Where to place the spell icon, or hide it entirely. Off hides the icon; so does Icon size 0."],
+    desc = L["Where to place the spell icon, or hide it entirely. Off hides the icon; so does Icon size 0. Default: Off."],
     default = "OFF",
     values  = {
         ["LEFT"] = L["Left"],
@@ -444,10 +444,10 @@ addDep{
 -- ONE TAB since item 020 (KIC-L18): Font, Spell name and Cast time were three
 -- tabs for one surface. Three subjects, three headings (options-ui-§7), in the
 -- order a reader styles them:
---     Spell name         [Show spell name]  | [Anchor]
+--     Spell name         [Show spell name]  | [Anchor point]
 --                        [X offset (px)]    | [Y offset (px)]
---                        [Truncate after (characters)]
---     Cast time          [Show cast time]   | [Anchor]
+--                        [Maximum characters (0 = no limit)]
+--     Cast time          [Show cast time]   | [Anchor point]
 --                        [X offset (px)]    | [Y offset (px)]
 --     Font (both texts)  [Font]             | [Font size]
 --                        [Cast time color]  | [Use class color]
@@ -490,7 +490,7 @@ local TEXT_POSITION_VALUES_ORDER = {
 -- Renamed from "Spell name position" — now bundles the show-toggle with
 -- the anchor + offsets so a user looking for "where does the spell name
 -- go?" finds the on/off switch alongside the placement controls. Order:
---     [Show spell name] | [Anchor]
+--     [Show spell name] | [Anchor point]
 --     [X offset]        | [Y offset]
 addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["Text"],
@@ -548,7 +548,7 @@ addDep{
 -- Renamed from "Cast time position". Same shape as Spell name: the show-
 -- toggle joins the placement controls so they're configured together.
 -- Order:
---     [Show cast time] | [Anchor]
+--     [Show cast time] | [Anchor point]
 --     [X offset]       | [Y offset]
 addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["Text"],

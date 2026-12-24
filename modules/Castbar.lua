@@ -365,7 +365,7 @@ end
 -- to hand to FontString:SetText. `0` (or nil) means "no truncation".
 --
 -- Length is counted in characters (UTF-8 lead bytes), matching the
--- "Truncate after (characters)" label: a name of exactly `maxChars`
+-- "Maximum characters (0 = no limit)" label: a name of exactly `maxChars`
 -- characters is never cut, whatever its byte length, and a cut never
 -- splits a code point.
 --

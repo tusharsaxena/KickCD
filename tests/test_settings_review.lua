@@ -8,7 +8,8 @@
 -- change each case dies under.
 
 local T = _G.KICKCD_TEST
-local test, assertTrue, assertFalse = T.test, T.assertTrue, T.assertFalse
+local test, assertEqual, assertTrue, assertFalse =
+    T.test, T.assertEqual, T.assertTrue, T.assertFalse
 
 local inst = T.load(true, true)
 local NS = inst.NS
@@ -219,4 +220,88 @@ test("PF-29: a linked Focus's Label text follows Target's Show label, as the lab
     with({ ["units.focus.link"] = true, [LB .. "show"] = true, ["units.focus.label.show"] = false }, function()
         assertFalse(dimmed("units.focus.label.text"), "and shows it with Target's")
     end)
+end)
+
+-- ── PF-31: every host-written row says its default, before its tails ──────────────────────────
+--
+-- options-ui-§32: a tooltip says 'Default: <value>.' and then the fixed tails, Needs first. Host rows
+-- are the ones written with `desc` (composed rows carry the library's `tooltip`, and their default
+-- sentence is LibKa0s#168's, PF-32). The skin.* rows are drawn by the library's Skin tab, in its words,
+-- and the Window tab's three rows are O.FadeRows', the library's words (options-ui-§24).
+--
+-- red under: a host row written without its Default sentence, or a Needs tail before it.
+test("PF-31: every host-written row carries 'Default: <value>.', before any Needs tail", function()
+    local missing, order, n = {}, {}, 0
+    for _, row in ipairs(NS.Settings.Schema) do
+        local path = tostring(row.path)
+        if type(row.desc) == "string" and not path:find("^skin%.") and row.section ~= "window" then
+            n = n + 1
+            local d = row.desc:find("Default: ", 1, true)
+            local needs = row.desc:find(" Needs ", 1, true)
+            if not d then missing[#missing + 1] = path
+            elseif needs and needs < d then order[#order + 1] = path end
+        end
+    end
+    assertTrue(n >= 150, "the sweep reached " .. n .. " host rows")
+    assertTrue(#missing == 0, "host rows with no Default sentence: " .. table.concat(missing, ", "))
+    assertTrue(#order == 0, "host rows whose Needs tail comes before the default: " .. table.concat(order, ", "))
+end)
+
+-- ── the reworded rows, pinned by finding ───────────────────────────────────────────────────────
+--
+-- red under: any of these labels, readouts or sentences reverting to the words the review found.
+test("PF-1: Master scale and Master opacity say the cast bars keep their own", function()
+    local scale, alpha = Store.FindRow("scale"), Store.FindRow("alpha")
+    assertTrue(endsWith(scale.tooltip, L["The cast bars keep their own Cast bar scale (Units > Cast bar > Size and position)."]), scale.tooltip)
+    assertTrue(endsWith(alpha.tooltip, L["The cast bars keep their own Cast bar opacity (Units > Cast bar > Size and position)."]), alpha.tooltip)
+end)
+
+test("PF-3: Frame strata opens with the displays it sets, keeps the library's tiers and ends on its default", function()
+    local t = tip("general.strata")
+    assertEqual(t:sub(1, #L["Which layer the icon grids, cast bars and labels draw in, all three together. A higher layer draws over a lower one."]),
+        L["Which layer the icon grids, cast bars and labels draw in, all three together. A higher layer draws over a lower one."])
+    local lib = NS.Settings.Helpers.StrataTooltip and NS.Settings.Helpers.StrataTooltip(NS.Const.LAYERS.STRATA.CHOICES) or ""
+    assertTrue(lib == "" or t:find(lib, 1, true) ~= nil, "the library's strata tooltip is kept whole (frame-layering-§1)")
+    assertTrue(endsWith(t, " " .. L["Default: Medium."]), t)
+end)
+
+test("PF-6 to PF-12: the Icons rows read in the glossary's words, with percent readouts", function()
+    local want = {
+        [I .. "gap"] = L["Icon spacing (px)"],
+        [I .. "zoom"] = L["Icon crop (%)"],
+        [I .. "secondarySize"] = L["Secondary size (% of primary)"],
+        [I .. "secondaryOffsetY"] = L["Y offset (px)"],
+        [I .. "cooldownTint"] = L["Cooldown color"],
+    }
+    for path, label in pairs(want) do assertEqual(Store.FindRow(path).label, label, path) end
+    for _, leaf in ipairs({ "zoom", "secondarySize", "readyAlpha", "cooldownAlpha" }) do
+        assertTrue(Store.FindRow(I .. leaf).isPercent == true, leaf .. " reads as a percent")
+    end
+    assertTrue(tip(I .. "secondaryOffsetY"):find("down", 1, true) ~= nil, "the inverted sign moved to the tooltip")
+    assertFalse(tip(I .. "readyAlpha"):find("alpha", 1, true) ~= nil, "no 'alpha' in an opacity tooltip")
+    assertEqual(Store.FindRow(I .. "zoom").default, 0.10, "the stored fraction is unchanged")
+end)
+
+test("PF-13: Suppress GCD swipe and text says it reads the cooldown's whole length", function()
+    assertTrue(tip(I .. "suppressGCDSwipe"):find("1.6 seconds long or shorter", 1, true) ~= nil, tip(I .. "suppressGCDSwipe"))
+end)
+
+test("PF-18: the glow's line length and lap rates carry their units", function()
+    assertEqual(Store.FindRow(I .. "primaryGlowPixelLength").label, L["Primary line length (px, 0 = automatic)"])
+    assertEqual(Store.FindRow(I .. "primaryGlowPixelFrequency").label, L["Primary frequency (laps per second)"])
+    assertEqual(Store.FindRow(I .. "secondaryGlowAutocastFrequency").label, L["Secondary frequency (laps per second)"])
+end)
+
+test("PF-22, PF-25, PF-26: the cast bar's anchor points and the spell name's length", function()
+    assertEqual(Store.FindRow(C .. "anchorPoint").label, L["Icon anchor point"])
+    assertEqual(Store.FindRow(C .. "castbarPoint").label, L["Cast bar anchor point"])
+    assertEqual(Store.FindRow(C .. "namePosition").label, L["Anchor point"])
+    assertEqual(Store.FindRow(C .. "timePosition").label, L["Anchor point"])
+    assertEqual(Store.FindRow(C .. "nameTruncate").label, L["Maximum characters (0 = no limit)"])
+    assertFalse(tip(C .. "anchorPoint"):find("only used when", 1, true) ~= nil, "no state the player never sees")
+end)
+
+test("PF-30: the label's two alignments say what they line up", function()
+    assertTrue(tip(LB .. "style.justifyH"):find("Which side of the label", 1, true) == 1, tip(LB .. "style.justifyH"))
+    assertTrue(tip(LB .. "style.justifyV"):find("Which edge of the label", 1, true) == 1, tip(LB .. "style.justifyV"))
 end)

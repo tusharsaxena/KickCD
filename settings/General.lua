@@ -101,6 +101,13 @@ local masterRows, masterTail = H.MasterControls{
     -- to the host is added only once KickCD's lock behavior in combat has been
     -- verified in game.
     lockIsPreview    = true,
+    -- Master scale and Master opacity do not reach the cast bars, which have their own (SC-26), so
+    -- each row says so after its canonical tooltip: `notes`, the only way a host extends the composed
+    -- words (options-ui-§15; PF-1 of the 2026-12-25 settings review).
+    notes            = {
+        scale = L["The cast bars keep their own Cast bar scale (Units > Cast bar > Size and position)."],
+        alpha = L["The cast bars keep their own Cast bar opacity (Units > Cast bar > Size and position)."],
+    },
     -- Sim mode (compose minor 19, R6-SIM; R7-SIM): the ONE sim pair core/SimSetup.lua defines and
     -- the launcher's Sim mode entry takes too. The box reads ticked while the sim step panel is shown
     -- or a sim runs; ticking runs the bare `/kcd sim` verb (which opens the panel), and unticking
@@ -231,7 +238,7 @@ for _, u in ipairs(NS.Units.LIST) do
         panel   = "general", section = "units", group = L["Units"],
         path    = "units." .. u .. ".enabled", unit = u, type = "bool",
         label   = L["Enable this unit"],
-        desc    = L["Track this unit: its icon grid, cast bar and label. Off hides all three."],
+        desc    = L["Track this unit: its icon grid, cast bar and label. Off hides all three. Default: on."],
         default = true,
         skipRender = true,
     }
@@ -269,7 +276,7 @@ add{
     panel   = "general", section = "units", group = L["Units"],
     path    = "units.focus.link", type = "bool",
     label   = L["Link to Target"],
-    desc    = L["Focus mirrors Target's icon grid, cast bar and label appearance. Untick to give Focus its own."],
+    desc    = L["Focus mirrors Target's icon grid, cast bar and label appearance. Untick to give Focus its own. Default: on."],
     default = NS.DEFAULT_PROFILE.units.focus.link,
     skipRender = true,
     set = function(value)
@@ -292,9 +299,11 @@ add{
 -- Master controls and directly before Window (options-ui-§30), so its rows are declared before the
 -- fade rows. Frame strata leads (most-used first, options-ui-§31). One strata for every HUD display, because the cast bar's band is placed over the
 -- grid's and the label over both (frame-layering-§3): a strata per display could put a grid over
--- its own cast bar. The tooltip is the library's strata tooltip over the row's own values (what it
--- changes, options-ui-§16 *A strata row*), then the host's side-effect sentence, then the default
--- (options-ui-§32's order, PBR-KC-3). Section `general`: the grid's
+-- its own cast bar. The tooltip opens with the host's row-specific sentence in the glossary's Strata
+-- pattern, naming the three displays it sets (options-ui-§33; PF-3 of the 2026-12-25 settings
+-- review), then the library's strata tooltip over the row's own values, whose tier sentences no host
+-- rewrites (frame-layering-§1 lets a row-specific sentence precede it, options-ui-§16 *A strata
+-- row*), then the default (options-ui-§32's order). Section `general`: the grid's
 -- ApplyGeneral and the bar's general branch re-apply it (NS.Util.HudStrata).
 local STRATA_TEXT = { BACKGROUND = L["Background"], LOW = L["Low"], MEDIUM = L["Medium"], HIGH = L["High"] }
 local STRATA_VALUES = {}
@@ -305,8 +314,8 @@ add{
     subgroup = L["Displays"],
     path     = "general.strata", type = "string",
     label    = L["Frame strata"],
-    desc     = (strataTip ~= "" and (strataTip .. " ") or "")
-        .. L["Sets the icon grids, cast bars and labels together."] .. " " .. L["Default: Medium."],
+    desc     = L["Which layer the icon grids, cast bars and labels draw in, all three together. A higher layer draws over a lower one."]
+        .. " " .. (strataTip ~= "" and (strataTip .. " ") or "") .. L["Default: Medium."],
     default  = NS.DEFAULT_PROFILE.general.strata,
     values   = STRATA_VALUES,
     sorting  = NS.Const.LAYERS.STRATA.CHOICES,
@@ -325,7 +334,7 @@ add{
     subgroup = L["Simulator"],
     path     = "sim.stepDelay", type = "number",
     label    = L["Simulation step delay (seconds)"],
-    desc     = L["Paces /kcd sim: how many seconds the simulator waits between steps as it plays. A change takes effect from the next step."],
+    desc     = L["Paces /kcd sim: how many seconds the simulator waits between steps as it plays. A change takes effect from the next step. Default: 1 second."],
     default  = NS.DEFAULT_PROFILE.sim.stepDelay,
     min = NS.SimHost.STEP_DELAY_MIN, max = NS.SimHost.STEP_DELAY_MAX, step = NS.SimHost.STEP_DELAY_STEP,
     validate = function(v) return NS.SimHost.ValidStepDelay(v) end,
