@@ -656,6 +656,10 @@ local function dumpVisibilityGate(out, unit)
     local profile = NS.db and NS.db.profile
     local mode = (profile and profile.visibility) or "always"
     out(("addon visibility mode = %s"):format(tostring(mode)))
+    -- SC-8: the unit's own Unit visibility and the mode that governs it.
+    local own = profile and profile.units and profile.units[unit] and profile.units[unit].visibility
+    out(("unit visibility       = %s -> %s"):format(tostring(own or "general"),
+        tostring(NS.Units and NS.Units.VisibilityMode and NS.Units.VisibilityMode(unit) or mode)))
     local icons = (NS.Units and NS.Units.Icons and NS.Units.Icons(unit)) or {}
     out(("primary glow trigger   = %s"):format(tostring(icons.primaryGlowTrigger)))
     out(("secondary glow trigger = %s"):format(tostring(icons.secondaryGlowTrigger)))

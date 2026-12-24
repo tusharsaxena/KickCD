@@ -521,6 +521,7 @@ function Castbar:Reskin(inst, force)
     -- SC-26 (settings-coverage/2026-12-24): the bar's own scale, set before the structure pass so
     -- auto-size measures at it, and its resting opacity, cached on the frame for the fader and the
     -- interruptible mask (Castbar.lua). 1 and 1 by default: the bar as it always drew.
+    self:ApplyStrata(inst)   -- SC-6: a moved Frame strata (a profile switch reaches it here)
     local scale, alpha = clampScale(c.scale), clampAlpha(c.alpha)
     if frame.kcdScale ~= scale then
         frame:SetScale(scale)

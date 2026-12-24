@@ -256,7 +256,7 @@ local function isVisible(inst)
     local profile = NS.db and NS.db.profile
     if not (NS.Units.IsEnabled(inst.unit) and cfg(inst).enabled ~= false) then return false end
     if profile and profile.locked == false then return true end
-    local mode = (profile and profile.visibility) or "always"
+    local mode = NS.Units.VisibilityMode(inst.unit)   -- SC-8: the unit's own, else General's
     if mode == "in_combat" then
         return NS.State.inCombat
     elseif mode == "target_casting_interruptible" then
@@ -287,7 +287,7 @@ local function ApplyVisibilityMask(barFrame, unit, alpha)
     alpha = alpha or barFrame.kcdAlpha or 1
     local profile = NS.db and NS.db.profile
     local unlocked = profile and profile.locked == false
-    local mode = (profile and profile.visibility) or "always"
+    local mode = NS.Units.VisibilityMode(unit)        -- SC-8: the unit's own, else General's
     if not unlocked
        and mode == "target_casting_interruptible"
        and NS.State.ApplyInterruptibleAlpha
@@ -302,7 +302,7 @@ end
 local function hideBar(inst)
     local frame = inst.frame
     if not frame then return end
-    if Fade.Masked() then Fade.HideNow(inst.fader, frame) else Fade.Hide(inst.fader, frame) end
+    if Fade.Masked(inst.unit) then Fade.HideNow(inst.fader, frame) else Fade.Hide(inst.fader, frame) end
 end
 
 local function unpackColor(c, fr, fg, fb, fa)
@@ -688,9 +688,8 @@ local function logCastOutcome(inst, outcome)
     if not (NS.State and NS.State.debug) then return end
     local changed, key = NS.DebugLog.DebugChanged, "Castbar.outcome." .. inst.unit
     if outcome == "suppressed" then
-        local profile = NS.db and NS.db.profile
         changed(key, "Castbar", "[%s] cast suppressed: visibility %s", inst.unit,
-            tostring(profile and profile.visibility or "always"))
+            tostring(NS.Units.VisibilityMode(inst.unit)))
     elseif outcome == "noduration" then
         changed(key, "Castbar", "[%s] cast skipped: the client returned no duration object", inst.unit)
     else

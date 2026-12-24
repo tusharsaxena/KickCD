@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-2144%2F2144_passing-green)
+![Tests](https://img.shields.io/badge/Tests-2150%2F2150_passing-green)
 
 ![KickCD: Is this cast worth a kick?](https://media.forgecdn.net/attachments/2385/91/kickcd-showcase-gif.gif)
 
@@ -65,7 +65,7 @@ In Midnight the game hides two things from addons during combat: how long is lef
 
 The master switch decides first. If the addon is off, nothing is on screen, whatever else you've set.
 
-After that it comes down to a single visibility setting: always, only in combat, only while a tracked unit is casting, or only while a tracked unit is casting something interruptible. Every grid and cast bar follows that one setting, which is why they show, hide, move and lock as a group. Each unit is still judged against its *own* cast, so your focus set can light up for the focus while the target set stays dark. On the default setting, a set stays hidden through a cast you can't stop and appears the instant its unit starts one you can.
+After that it comes down to a single visibility setting: always, only in combat, only while a tracked unit is casting, or only while a tracked unit is casting something interruptible. Every grid and cast bar follows that one setting unless you give a unit its own (Units → Icons → Visibility), which is why they show, hide, move and lock as a group. Each unit is still judged against its *own* cast, so your focus set can light up for the focus while the target set stays dark. On the default setting, a set stays hidden through a cast you can't stop and appears the instant its unit starts one you can.
 
 The two halves of a set watch opposite ends of the fight. The icon grids watch you. They show your interrupts and cast-stopping crowd control for the class and spec you're playing, and each icon runs its cooldown and shows whether the ability is ready. Both units draw the same cooldowns, because they're your cooldowns, not the enemy's. The cast bars watch the enemy, one bar per unit, colored by whether the cast can be interrupted.
 
@@ -75,11 +75,11 @@ The two halves of a set watch opposite ends of the fight. The icon grids watch y
 
 Target is tracked whenever the addon is on. Focus is tracked by default and starts linked, copying target's icon and cast-bar styling live. Turn it off with **Enable this unit** in the Units page's band while Focus is picked, or untick **Link to Target** beside it to give it a look of its own.
 
-Position and label text are per-unit whether the link is on or off, and that's why the two sets start well apart. While focus is linked it also mirrors target's label styling and whether the label shows at all. The drag lock, the visibility mode, and overall size and transparency are always shared across both units.
+Position, label text and **Unit visibility** are per-unit whether the link is on or off, and that's why the two sets start well apart. While focus is linked it also mirrors target's label styling and whether the label shows at all. The drag lock, General visibility, the frame strata, and the grids' overall size and transparency are always shared across both units.
 
 #### Visibility (General → Master controls → General visibility)
 
-This is one setting with four values, and the master switch outranks all of them.
+This is one setting with four values, and the master switch outranks all of them. A unit can override it with **Unit visibility** on Units → Icons → Visibility, which offers the same four plus *Same as General visibility* (the default).
 
 | Value | When a unit's set shows |
 | --- | --- |

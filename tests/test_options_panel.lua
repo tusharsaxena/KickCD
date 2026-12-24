@@ -704,10 +704,11 @@ end)
 -- only while the Simulator row is declared ahead of the skin rows (skinning-§3). Read off the drawn
 -- buttons' labels, which is what the player sees.
 --
--- red under: the sim.stepDelay row declared after the skin rows in settings/General.lua again,
+-- red under: the general.strata row declared after the fade rows, which draws Window before
+-- Advanced; or the sim.stepDelay row declared after the skin rows in settings/General.lua again,
 -- which draws Master controls | Skin | Simulator; or the Window tab's fade rows (LibKa0s#98)
 -- declared after the skin rows, which draws Skin before Window.
-test("the General page's strip reads Master controls, Simulator, Window, Skin, with Skin last", function()
+test("the General page's strip reads Master controls, Simulator, Advanced, Window, Skin, with Skin last", function()
     local inst = T.load(true, true)
     local iH = inst.NS.Settings.Helpers
     local ctx = iH.__panelFor("general")
@@ -718,7 +719,9 @@ test("the General page's strip reads Master controls, Simulator, Window, Skin, w
     for i, b in ipairs((ctx.__tabLayout or {}).buttons or {}) do
         got[i] = tostring(b.__ka0sTabTipLabel)
     end
-    assertEqual(table.concat(got, " | "), "Master controls | Simulator | Window | Skin")
+    -- Advanced (SC-6, settings-coverage/2026-12-24) is last among the addon's own tabs and directly
+    -- before Window (options-ui-§30).
+    assertEqual(table.concat(got, " | "), "Master controls | Simulator | Advanced | Window | Skin")
 end)
 
 -- ── the reader, and the stored FALSE it must not fold away ──────────────────

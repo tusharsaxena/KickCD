@@ -213,6 +213,15 @@ L["The addon is disabled: /kcd enable turns it back on."] =
 L["Simulation: %s - /kcd sim stop ends it."] =
     "Simulation: %s - /kcd sim stop ends it."
 L["Simulator"] = "Simulator"
+-- SC-6 (settings-coverage/2026-12-24): General > Advanced > Frame strata
+L["Advanced"]                    = "Advanced"
+L["Frame strata"]                = "Frame strata"
+L["Low"]                         = "Low"
+L["Medium"]                      = "Medium"
+L["High"]                        = "High"
+L["Sets the icon grids, cast bars and labels together."] =
+    "Sets the icon grids, cast bars and labels together."
+L["Default: Medium."]            = "Default: Medium."
 L["Simulation step delay (seconds)"] = "Simulation step delay (seconds)"
 L["Paces /kcd sim: how many seconds the simulator waits between steps as it plays. A change takes effect from the next step."] =
     "Paces /kcd sim: how many seconds the simulator waits between steps as it plays. A change takes effect from the next step."
@@ -501,13 +510,19 @@ L["Restore the icon grids to their default screen positions."] =
 L["Print every internal message to chat. Useful for diagnosing module wiring."] =
     "Print every internal message to chat. Useful for diagnosing module wiring."
 L["General visibility"]          = "General visibility"
-L["When KickCD's displays (icon grids, cast bars and labels) are shown. Enable KickCD still wins: off hides everything."] =
-    "When KickCD's displays (icon grids, cast bars and labels) are shown. Enable KickCD still wins: off hides everything."
+L["When KickCD's displays (icon grids, cast bars and labels) are shown. A unit's own Unit visibility (Units > Icons > Visibility) can override it. Enable KickCD still wins: off hides everything."] =
+    "When KickCD's displays (icon grids, cast bars and labels) are shown. A unit's own Unit visibility (Units > Icons > Visibility) can override it. Enable KickCD still wins: off hides everything."
 L["Always"]                      = "Always"
 L["In combat"]                   = "In combat"
 L["When the tracked unit is casting"] = "When the tracked unit is casting"
 L["When the tracked unit is casting an interruptible spell"] =
     "When the tracked unit is casting an interruptible spell"
+-- SC-8 (settings-coverage/2026-12-24): Units > Icons > Visibility
+L["Visibility"]                  = "Visibility"
+L["Unit visibility"]             = "Unit visibility"
+L["Same as General visibility"]  = "Same as General visibility"
+L["When this unit's displays (its icon grid, cast bar and label) are shown. Same as General visibility follows General > Master controls. Enable KickCD still wins. Default: Same as General visibility."] =
+    "When this unit's displays (its icon grid, cast bar and label) are shown. Same as General visibility follows General > Master controls. Enable KickCD still wins. Default: Same as General visibility."
 
 -- Icons tab — section headers
 L["Size and layout"]             = "Size and layout"
@@ -1078,8 +1093,8 @@ L["The unit's identity label: what it says, where it sits and its font."] =
     "The unit's identity label: what it says, where it sits and its font."
 L["Restore every tab of the entry selected on the left, for the unit in the band, to its defaults. The other unit keeps its own. The band's Enable this unit and Link to Target are reset by the General page's Defaults."] =
     "Restore every tab of the entry selected on the left, for the unit in the band, to its defaults. The other unit keeps its own. The band's Enable this unit and Link to Target are reset by the General page's Defaults."
-L["Restore the Master controls, Simulator and Window tabs to their defaults. It also resets both units' Enable this unit and Focus's Link to Target, which sit in the Units page's band."] =
-    "Restore the Master controls, Simulator and Window tabs to their defaults. It also resets both units' Enable this unit and Focus's Link to Target, which sit in the Units page's band."
+L["Restore the Master controls, Simulator, Advanced and Window tabs to their defaults. It also resets both units' Enable this unit and Focus's Link to Target, which sit in the Units page's band."] =
+    "Restore the Master controls, Simulator, Advanced and Window tabs to their defaults. It also resets both units' Enable this unit and Focus's Link to Target, which sit in the Units page's band."
 
 -- The skin (core/SkinSetup.lua, settings/General.lua's Skin tab rows; skinning-§2, §3)
 L["Ka0s skins"]                  = "Ka0s skins"

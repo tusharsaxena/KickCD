@@ -154,8 +154,10 @@ end)
 
 test("DebugInterrupt closes with the addon's own visibility and glow decisions", function()
     local lines = dump()
-    assertEqual(lines[#lines - 3], "State.IsHostileUnitCasting(target) = false")
-    assertEqual(lines[#lines - 2], "addon visibility mode = target_casting_interruptible")
+    assertEqual(lines[#lines - 4], "State.IsHostileUnitCasting(target) = false")
+    assertEqual(lines[#lines - 3], "addon visibility mode = target_casting_interruptible")
+    -- SC-8 (settings-coverage/2026-12-24): the unit's own Unit visibility and the mode it resolves to.
+    assertEqual(lines[#lines - 2], "unit visibility       = general -> target_casting_interruptible")
     assertTrue(lines[#lines - 1]:match("^primary glow trigger   = ") ~= nil)
     assertTrue(lines[#lines]:match("^secondary glow trigger = ") ~= nil)
 end)

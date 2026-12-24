@@ -181,6 +181,17 @@ function Castbar:ApplyAnchor(inst)
     if Castbar.PlaceHandle then Castbar.PlaceHandle(inst) end
 end
 
+--- SC-6 (settings-coverage/2026-12-24): put the bar in the player's Frame strata when it moved,
+--- then its band root's level again (frame-layering-§3). From Reskin and the general branch.
+function Castbar:ApplyStrata(inst)
+    local frame = inst and inst.frame
+    if not frame then return end
+    if frame:GetFrameStrata() ~= NS.Util.HudStrata(LAYERS.STRATA.HUD) then
+        frame:SetFrameStrata(NS.Util.HudStrata(LAYERS.STRATA.HUD))
+        frame:SetFrameLevel(UIParent:GetFrameLevel() + HUD_LEVEL.CASTBAR)
+    end
+end
+
 function Castbar:ApplyLock(inst)
     local frame = inst.frame
     if not frame then return end
@@ -237,7 +248,7 @@ function Castbar:EnsureFrame(inst)
     local frame = CreateFrame("Frame",
         inst.unit == "target" and "KickCDCastbar" or "KickCDCastbarFocus", UIParent)
     inst.frame = frame
-    frame:SetFrameStrata(LAYERS.STRATA.HUD)
+    frame:SetFrameStrata(NS.Util.HudStrata(LAYERS.STRATA.HUD))   -- SC-6: the player's, MEDIUM by default
     -- The cast bar's own band, HUD.CASTBAR over UIParent, above every level of
     -- its unit's grid (HUD.GRID): where the two overlap the bar, the live thing,
     -- draws on top (KIC-Z05). Without it both roots were UIParent + 1 and the

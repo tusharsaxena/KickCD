@@ -463,7 +463,9 @@ local DEFAULT_PROFILE = {
     -- 0.2 s each way, the library's FADE_DEFAULTS; 0 s is no fade. Read by the library at every
     -- show and hide through core/FadeSetup.lua's registration. Additive: AceDB fills the table on
     -- every existing profile, so no schema step.
-    general = { fade = true, fadeIn = 0.2, fadeOut = 0.2 },
+    -- strata: SC-6 (settings-coverage/2026-12-24), General > Advanced > Frame strata for every HUD
+    -- display, MEDIUM as it always drew (core/Constants.lua LAYERS.STRATA).
+    general = { fade = true, fadeIn = 0.2, fadeOut = 0.2, strata = "MEDIUM" },
 
     -- Per-unit widgets. Appearance (icons/castbar) is duplicated per unit;
     -- Focus defaults to link=true so it mirrors Target's appearance live
@@ -473,6 +475,7 @@ local DEFAULT_PROFILE = {
         target = {
             enabled = true,
             link    = false,             -- target is never linked
+            visibility = "general",      -- SC-8: Unit visibility; "general" follows General visibility
             label   = { show = true, text = "Target", style = copy(LABELSTYLE_DEFAULT) },
             anchors = {
                 icons   = { point = "CENTER", relativePoint = "CENTER", x = 0, y = 120 },
@@ -484,6 +487,7 @@ local DEFAULT_PROFILE = {
         focus = {
             enabled = true,
             link    = true,              -- mirror target appearance by default
+            visibility = "general",      -- SC-8: per unit even while linked
             label   = { show = true, text = "Focus", style = copy(LABELSTYLE_DEFAULT) },
             anchors = {
                 -- offset from target so the two grids don't overlap on first enable

@@ -161,8 +161,9 @@ end
 -- skin's ..." companions: castbar 13 per unit (5 KC-03, 8 FS-KC-FLIP), icons 7 (2, 5), label 3 (1, 2).
 -- The 2026-12-24 settings coverage run (PIL-BLD-KC) added 15 icon rows per unit (SC-1, SC-2, SC-4,
 -- SC-7, SC-27, SC-31), then 2 more (SC-5's grid position), and 6 cast bar rows per unit (SC-3,
--- SC-5's free bar position, SC-9, SC-26).
-for _, case in ipairs({ { "castbar", 148 }, { "icons", 178 }, { "label", 38 }, { "general", 23 } }) do
+-- SC-5's free bar position, SC-9, SC-26). The settings rework of the same day added Unit visibility
+-- to icons (one a unit, SC-8) and Frame strata to general (SC-6).
+for _, case in ipairs({ { "castbar", 148 }, { "icons", 180 }, { "label", 38 }, { "general", 24 } }) do
     local page, rows = case[1], case[2]
     test("the " .. page .. " page's Defaults logs ONE [Set] reset line counting the rows it changed",
     function()

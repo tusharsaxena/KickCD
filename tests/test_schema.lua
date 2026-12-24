@@ -285,10 +285,12 @@ end)
 -- and the charges badge's composed font block under its own Charges font heading (SC-2, nine rows);
 -- Size and layout its Position subsection (SC-5); Cast bar General its hold (SC-9), Size and
 -- position the bar's scale, opacity and free X/Y position (SC-26, SC-5), Text its format (SC-3).
+-- The settings rework of the same day (docs/settings-rework/2026-12-24/) added General > Advanced
+-- (SC-6, before Window) and Icons > Visibility (SC-8, the first tab), one row each.
 local STRIP = {
-    general = { { "Master controls", 8 }, { "Units", 3 }, { "Simulator", 1 }, { "Window", 3 }, { "Appearance", 8 } },
+    general = { { "Master controls", 8 }, { "Units", 3 }, { "Simulator", 1 }, { "Advanced", 1 }, { "Window", 3 }, { "Appearance", 8 } },
     icons   = {
-        { "Size and layout", 12 }, { "Appearance", 14 }, { "Annotations", 27 },
+        { "Visibility", 1 }, { "Size and layout", 12 }, { "Appearance", 14 }, { "Annotations", 27 },
         { "Ready glow", 36 },
     },
     castbar = {
@@ -1033,6 +1035,12 @@ local TAB_SINGLE_SUBJECT = {
             .. "label names it and no heading repeats it.",
         ["Window"] = "the fade (LibKa0s#98): the library's three O.FadeRows rows, one subject, so "
             .. "the rows carry no subgroup.",
+        ["Advanced"] = "the HUD's Frame strata (SC-6, settings-coverage/2026-12-24), one row, "
+            .. "accepted by the owner as a one-row tab, so the tab label names it.",
+    },
+    icons = {
+        ["Visibility"] = "the unit's own Unit visibility (SC-8, settings-coverage/2026-12-24), one "
+            .. "dropdown over General visibility, so no heading repeats the tab's name.",
     },
     castbar = {
         ["General"] = "what the bar IS: enabled, orientation, growth, spark. The size rows, the "

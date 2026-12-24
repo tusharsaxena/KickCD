@@ -219,6 +219,7 @@ function Castbar:OnConfigChanged(_evt, payload)
         -- in-progress cast via Reevaluate.
         self:ReconcileUnits()
         forEachEnabled(function(inst)
+            self:ApplyStrata(inst)   -- SC-6: General > Advanced > Frame strata
             self:ApplyLock(inst)
             if not isVisible(inst) then
                 self:Stop(inst)

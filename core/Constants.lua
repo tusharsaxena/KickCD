@@ -302,6 +302,9 @@ end
 Const.LAYERS = {
     STRATA = {
         HUD = "MEDIUM",
+        -- SC-6 (settings-coverage/2026-12-24): the strata General > Advanced > Frame strata offers
+        -- (frame-layering-§1's player set), bottom to top. HUD above is the default and the fallback.
+        CHOICES = { "BACKGROUND", "LOW", "MEDIUM", "HIGH" },
     },
     LEVEL = {
         -- Over UIParent: one unit's HUD band.

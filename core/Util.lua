@@ -38,6 +38,18 @@ end
 --- Snapshot a frame's primary anchor in a profile-friendly shape.
 -- @param frame Frame
 -- @return { point, relativePoint, x, y }
+--- SC-6 (settings-coverage/2026-12-24): the strata every HUD display draws in, the player's
+--- General > Advanced > Frame strata (`general.strata`) when it is one of LAYERS.STRATA.CHOICES,
+--- else `default` (the callers pass LAYERS.STRATA.HUD, MEDIUM, what the HUD always drew in).
+function Util.HudStrata(default)
+    local p = NS.db and NS.db.profile
+    local s = p and p.general and p.general.strata
+    for _, choice in ipairs(NS.Const.LAYERS.STRATA.CHOICES) do
+        if s == choice then return s end
+    end
+    return default
+end
+
 function Util.SaveAnchor(frame)
     if not frame or not frame.GetPoint then
         return { point = "CENTER", relativePoint = "CENTER", x = 0, y = 0 }

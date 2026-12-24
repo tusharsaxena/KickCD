@@ -171,6 +171,14 @@ is the General page's Simulator tab (`settings/General.lua`), with `modules/Sim.
 step, so a change lands from the next one. Its section, `sim`, is one no module reacts to. Adding it
 moved no stored path and needed no step: AceDB merges the declared default into every profile.
 
+## `general.strata` — Frame strata (General > Advanced)
+
+`general.strata` (string, default `"MEDIUM"`; `"BACKGROUND"`, `"LOW"`, `"MEDIUM"`, `"HIGH"`, the
+player set `LAYERS.STRATA.CHOICES` in `core/Constants.lua`) is the strata every HUD display draws in:
+the icon grids, the cast bars and the labels parented to the grids (SC-6, settings-coverage/2026-12-24).
+`NS.Util.HudStrata(LAYERS.STRATA.HUD)` reads it and answers MEDIUM for anything else, which is what the
+HUD always drew in, so the key is additive and needs no migration.
+
 ## `general.*` — the fade (General > Window)
 
 `general.fade` (bool, default true), `general.fadeIn` and `general.fadeOut` (seconds, 0 to 1 in 0.05
@@ -201,6 +209,11 @@ units[unit] = {
     enabled = true|false,    -- per-unit sub-enable; master `enabled` still wins (NS.Units.IsEnabled)
     link    = false|true,    -- target is always false (never linked); focus defaults true
                               -- (mirror target's icons/castbar live — see core/Units.lua)
+    visibility = "general",   -- SC-8 (settings-coverage/2026-12-24): Unit visibility, the unit's
+                              -- own mode over General visibility (`visibility`): "general" (the
+                              -- default, follow General visibility) | "always" | "in_combat" |
+                              -- "target_casting" | "target_casting_interruptible". Per unit, never
+                              -- link-resolved (NS.Units.VisibilityMode). Additive, no migration.
     label = { show = true, text = "Target"|"Focus",    -- identity FontString rendered by
                               -- modules/UnitLabel.lua. Both are stored per-unit, but
                               -- only `text` is READ per-unit (NS.Units.Label(unit));

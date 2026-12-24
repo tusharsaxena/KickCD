@@ -32,9 +32,10 @@ local Fade            = NS.Fade
 -- "always" if the field is missing. Both this module and
 -- modules/Castbar.lua read the same value so they show / hide together
 -- — see Castbar:isVisible for the cast bar's read.
-local function visibilityMode()
-    local profile = NS.db and NS.db.profile
-    return (profile and profile.visibility) or "always"
+-- SC-8 (settings-coverage/2026-12-24): the unit's own Unit visibility when it names a mode, else
+-- General visibility, as before (NS.Units.VisibilityMode).
+local function visibilityMode(unit)
+    return NS.Units.VisibilityMode(unit)
 end
 
 -- Combat state lives in KickCD.State.inCombat (core/State.lua) — a
@@ -67,7 +68,7 @@ local function shouldBeVisible(inst)
     if not isEnabled() then return false end
     local profile = NS.db and NS.db.profile
     if profile and profile.locked == false then return true end
-    local mode = visibilityMode()
+    local mode = visibilityMode(inst.unit)
     if mode == "in_combat" then
         return NS.State.inCombat
     elseif mode == "target_casting" then
@@ -104,7 +105,7 @@ IconGrid.MasterAlpha = masterAlpha
 local function writeAlpha(inst, a)
     local grid = inst.grid
     if not grid then return end
-    if Fade.Masked()
+    if Fade.Masked(inst.unit)
        and NS.State.ApplyInterruptibleAlpha
        and NS.State.ApplyInterruptibleAlpha(grid, inst.unit, a) then
         return
@@ -139,7 +140,7 @@ function IconGrid:RefreshVisibility(inst)
     local show = shouldBeVisible(inst)
     if NS.State and NS.State.debug and show ~= inst.lastVisible then
         NS.Debug("IconGrid", "[%s] visibility %s: %s", inst.unit,
-            tostring(visibilityMode()), show and "shown" or "hidden")
+            tostring(visibilityMode(inst.unit)), show and "shown" or "hidden")
     end
     inst.lastVisible = show
     -- Through the fader (core/FadeSetup.lua, LibKa0s#98): a show fades in, a hide fades out, and a
@@ -148,7 +149,7 @@ function IconGrid:RefreshVisibility(inst)
     if show then
         Fade.Show(inst.fader, grid)
         ApplyInterruptibilityMask(inst)
-    elseif Fade.Masked() then
+    elseif Fade.Masked(inst.unit) then
         Fade.HideNow(inst.fader, grid)
     else
         Fade.Hide(inst.fader, grid)

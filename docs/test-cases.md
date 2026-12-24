@@ -1123,7 +1123,7 @@ Total.
 - an icon shows no tooltip while the tooltip option is off
 - no HUD file anchors a tooltip at the cursor or a corner, nor hooks the strips' placement
 
-### test_settings_coverage.lua (28)
+### test_settings_coverage.lua (34)
 
 - SC-1 cooldown text offset: the default anchors CENTER 0, 0 as before
 - SC-1 cooldown text offset: a set offset reaches SetPoint
@@ -1153,6 +1153,12 @@ Total.
 - SC-5 position: the rows read the stored anchors, defaults 0, 120 / 260 as shipped
 - SC-5 position: a typed X reaches the grid's SetPoint and a drag writes the key the row reads
 - SC-5 position: the free cast bar's rows show only while Anchor mode is Free
+- SC-8 unit visibility: the default follows General visibility for both units, as before
+- SC-8 unit visibility: a unit's own mode reaches its grid's gate, its cast bar and the mask, alone
+- SC-8 unit visibility: /kcd set refuses a mode that is not on the list
+- SC-6 frame strata: the default draws every HUD display in MEDIUM, as before
+- SC-6 frame strata: a set strata reaches the grids and the cast bars, their band order kept
+- SC-6 frame strata: /kcd set refuses a strata outside BACKGROUND..HIGH, a hand edit reads MEDIUM
 
 ### test_layers.lua (14)
 
@@ -1878,7 +1884,7 @@ Total.
 - libs/LibKa0s/Options.lua takes no locale override, so none can be mis-passed
 - OptionsSetup: the Options descriptor is told the FOLDER name, and `info` is declared iff an IdList draws it
 - General's Reset all settings tooltip says it is the same act as Profiles -> Reset Profile
-- the General page's strip reads Master controls, Simulator, Window, Skin, with Skin last
+- the General page's strip reads Master controls, Simulator, Advanced, Window, Skin, with Skin last
 - the panel's schema reader hands back a stored FALSE as false, not nil
 - the landing page is drawn by the library's BuildLandingPage, logo and commands
 - the descriptor queues the font preload and the skin picker's warm on the idle queue
@@ -1890,7 +1896,7 @@ Total.
 - the degraded stub keeps the global reset real
 - the degraded stub opens no panel and says so once
 - the linked-Focus note is plain text naming the band's Link to Target
-- the General page draws Master controls, the Simulator, Window and Skin tabs, with no empty Units tab
+- the General page draws Master controls, the Simulator, Advanced, Window and Skin tabs, with no empty Units tab
 - a linked Focus page draws the full strip and only the link note, plus its alwaysPerUnit rows
 - the Units band is one row: picker and enable, plus link and copy for Focus
 - the band's acts carry each row's label and body, and the copy act its own
@@ -2594,7 +2600,7 @@ Total.
 | test_icongrid_apply.lua | 15 |
 | test_icongrid_visibility.lua | 23 |
 | test_icongrid_render.lua | 46 |
-| test_settings_coverage.lua | 28 |
+| test_settings_coverage.lua | 34 |
 | test_layers.lua | 14 |
 | test_icongrid_curves.lua | 13 |
 | test_icongrid_curve_link.lua | 6 |
@@ -2670,4 +2676,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2144** |
+| **Total** | **2150** |

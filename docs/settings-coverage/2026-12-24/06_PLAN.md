@@ -111,6 +111,20 @@ overturn:
   drawn there (a drag still moves a linked Focus's free bar). A drop and *Reset position* now refresh an
   open page so the sliders follow. The Units page's Defaults on Icons now also puts the grid's position back
   (and on Cast bar the free bar's); its tooltip already says it restores every tab of the entry.
+- **C-10 (SC-6, SC-8).** Both went through `/dev-copilot:wow-settings-rework` with the rulings as the
+  approved proposal; its bundle is `docs/settings-rework/2026-12-24/` (calls R-1 to R-4 there). Frame
+  strata is `general.strata`, one row for every HUD display, applied only when it moves. Unit visibility
+  is `units.<u>.visibility`, default `"general"`, `alwaysPerUnit`, on a new first Icons tab *Visibility*;
+  no key moves, so no migration.
+- **C-11 (flagged).** *Unit visibility* reuses KickCD's own General visibility list, the ratified
+  options-ui-§15 deviation, and adds *Same as General visibility*. The ratified row describes General
+  visibility only; the owner should confirm it covers the per-unit row, or ratify a line for it.
+- **C-12 (flagged).** The visibility mode is resolved per call (`NS.Units.VisibilityMode`), not cached:
+  its reads are on cast, combat and config events and a fade's steps, never the ticker or the cast
+  bar's `OnUpdate`. If the owner counts a fade step as a hot path (options-ui-§29), this owes a cache.
+- **C-13 (register).** The twenty rows ruled **fixed** are written to `## Fixed by design` at the end of
+  `docs/settings-panel.md`, *Ruled* filled per row; `docs/settings-coverage/` is registered once in
+  `docs/ARCHITECTURE.md`'s Documentation map.
 
 ## Ledger
 
@@ -129,3 +143,6 @@ subject, because a commit cannot carry its own hash; `git log --grep '^PIL-BLD-K
 | SC-5 | done | same |
 | SC-9 | done | same |
 | SC-26 | done | same |
+| SC-6 | done (rework: `docs/settings-rework/2026-12-24/`) | PIL-BLD-KC: Advanced tab and unit visibility (SC-6, SC-8), and the register |
+| SC-8 | done (rework: `docs/settings-rework/2026-12-24/`) | same |
+| SC-10 to SC-25, SC-28, SC-29, SC-30, SC-32 | done (register, `docs/settings-panel.md` `## Fixed by design`) | same |

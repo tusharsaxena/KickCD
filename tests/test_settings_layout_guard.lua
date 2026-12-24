@@ -58,6 +58,7 @@ local PIN = {
     "general.fade bool true nil nil nil",
     "general.fadeIn number 0.20000000000000001 0 1 0.050000000000000003",
     "general.fadeOut number 0.20000000000000001 0 1 0.050000000000000003",
+    "general.strata string \"MEDIUM\" nil nil nil",
     "global.minimap.shown bool true nil nil nil",
     "locked bool false nil nil nil",
     "scale number 1 0.5 2 0.050000000000000003",
@@ -257,6 +258,7 @@ local PIN = {
     "units.focus.label.style.useClassColor bool false nil nil nil",
     "units.focus.label.text string \"Focus\" nil nil nil",
     "units.focus.link bool true nil nil nil",
+    "units.focus.visibility string \"general\" nil nil nil",
     "units.target.anchors.castbar.x number 0 -2000 2000 1",
     "units.target.anchors.castbar.y number 120 -2000 2000 1",
     "units.target.anchors.icons.x number 0 -2000 2000 1",
@@ -440,6 +442,7 @@ local PIN = {
     "units.target.label.style.size number 14 6 32 1",
     "units.target.label.style.useClassColor bool false nil nil nil",
     "units.target.label.text string \"Target\" nil nil nil",
+    "units.target.visibility string \"general\" nil nil nil",
     "visibility string \"target_casting_interruptible\" nil nil nil",
 }
 

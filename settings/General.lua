@@ -1,10 +1,12 @@
 -- settings/General.lua
 --
--- General canvas panel. FOUR tabs, in strip order: Master controls, Simulator (the one
--- sim.stepDelay slider, R3-SIM-KC), Window (the library's three fade rows, O.FadeRows, LibKa0s#98),
+-- General canvas panel. FIVE tabs, in strip order: Master controls, Simulator (the one
+-- sim.stepDelay slider, R3-SIM-KC), Advanced (Frame strata, SC-6 of the 2026-12-24 settings
+-- coverage run, through that day's settings rework), Window (the library's three fade rows,
+-- O.FadeRows, LibKa0s#98),
 -- then Skin (skinning-§3, the library's O.AppearanceTab, keyed "Appearance" and labeled "Skin";
 -- last, as the page has no Keybindings tab). The strip follows each group's first declared row,
--- so the Simulator and Window rows are declared ahead of the skin rows.
+-- so the Simulator, Advanced and Window rows are declared ahead of the skin rows.
 -- The per-unit rows filed under the `Units` group below are skipRender and drawn
 -- by the Units page's band instead (KIC-L01/L02, item 020), so that group is no
 -- tab here (RenderTabbedSchema's untabbedSkipRender).
@@ -135,7 +137,7 @@ if visibilityRow then
     visibilityRow.sorting = {
         "always", "in_combat", "target_casting", "target_casting_interruptible",
     }
-    visibilityRow.tooltip = L["When KickCD's displays (icon grids, cast bars and labels) are shown. Enable KickCD still wins: off hides everything."]
+    visibilityRow.tooltip = L["When KickCD's displays (icon grids, cast bars and labels) are shown. A unit's own Unit visibility (Units > Icons > Visibility) can override it. Enable KickCD still wins: off hides everything."]
 end
 
 -- ── The three composed rows that carry this addon's own behavior ──────────
@@ -297,6 +299,31 @@ add{
     validate = function(v) return NS.SimHost.ValidStepDelay(v) end,
 }
 
+-- ── The Advanced tab (SC-6, settings-coverage/2026-12-24) ──────────────────
+--
+-- One row, accepted by the owner as a one-row tab (the rulings, 06_PLAN.md; settings rework
+-- docs/settings-rework/2026-12-24/). The addon's own Advanced tab sits last among its own tabs and
+-- directly before Window (options-ui-§30), so it is declared after the Simulator row and before the
+-- fade rows. One strata for every HUD display, because the cast bar's band is placed over the
+-- grid's and the label over both (frame-layering-§3): a strata per display could put a grid over
+-- its own cast bar. The tooltip is the host's sentence, then the library's strata tooltip over the
+-- row's own values (options-ui-§16 *A strata row*), then the default. Section `general`: the grid's
+-- ApplyGeneral and the bar's general branch re-apply it (NS.Util.HudStrata).
+local STRATA_TEXT = { BACKGROUND = L["Background"], LOW = L["Low"], MEDIUM = L["Medium"], HIGH = L["High"] }
+local STRATA_VALUES = {}
+for _, s in ipairs(NS.Const.LAYERS.STRATA.CHOICES) do STRATA_VALUES[s] = STRATA_TEXT[s] end
+local strataTip = H.StrataTooltip and H.StrataTooltip(NS.Const.LAYERS.STRATA.CHOICES) or ""
+add{
+    panel    = "general", section = "general", group = L["Advanced"],
+    path     = "general.strata", type = "string",
+    label    = L["Frame strata"],
+    desc     = L["Sets the icon grids, cast bars and labels together."]
+        .. (strataTip ~= "" and (" " .. strataTip) or "") .. " " .. L["Default: Medium."],
+    default  = NS.DEFAULT_PROFILE.general.strata,
+    values   = STRATA_VALUES,
+    sorting  = NS.Const.LAYERS.STRATA.CHOICES,
+}
+
 -- ── The Window tab (LibKa0s#98) ───────────────────────────────────────────
 --
 -- The library's three rows, O.FadeRows (OptionsAppearance minor 9): "Fade windows and displays",
@@ -424,7 +451,7 @@ local function Build(mainCategory)
         -- disclosure: the three rows the Units page's band draws keep their
         -- `panel = "general"` stamp, so this button resets them (settings/Grid.lua
         -- carries the other half).
-        defaultsTooltip = L["Restore the Master controls, Simulator and Window tabs to their defaults. It also resets both units' Enable this unit and Focus's Link to Target, which sit in the Units page's band."],
+        defaultsTooltip = L["Restore the Master controls, Simulator, Advanced and Window tabs to their defaults. It also resets both units' Enable this unit and Focus's Link to Target, which sit in the Units page's band."],
     })
     -- Parked, not wired: the Defaults button doesn't exist until the
     -- panel's first OnShow (H.EnsureDefaultsButton).

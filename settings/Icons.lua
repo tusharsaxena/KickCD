@@ -3,9 +3,10 @@
 -- The Units page's Icons entry (KickCD#33). Pure schema: every widget is a row in
 -- KickCD.Settings.Schema; the Units page (settings/Grid.lua) draws it through
 -- Helpers.RenderGridPage, which pins the Unit picker into the band, draws the rail, and hands the rows to
--- Helpers.RenderTabbedSchema -- four tabs (Size and layout, Appearance,
--- Annotations, Ready glow; item 020 merged Sizing with Layout and Visual states
--- with Border), partitioned from `group` in declaration order (options-ui-§13). Adding an option means adding one row INSIDE the run
+-- Helpers.RenderTabbedSchema -- five tabs (Visibility, the unit's own visibility
+-- mode, first since the 2026-12-24 settings rework's SC-8; then Size and layout,
+-- Appearance, Annotations, Ready glow; item 020 merged Sizing with Layout and
+-- Visual states with Border), partitioned from `group` in declaration order (options-ui-§13). Adding an option means adding one row INSIDE the run
 -- its group already owns: a row filed after the array has left that group
 -- prints the tab a second time further down.
 --
@@ -94,6 +95,31 @@ local GROW_VALUES_ORDER = {
     "down_left",
     "up_right",
     "up_left",
+}
+
+-- Visibility (SC-8, settings-coverage/2026-12-24; a new FIRST tab through the settings rework of the
+-- same day, docs/settings-rework/2026-12-24/) ---------------------------------------------
+-- The unit's own visibility mode, over General visibility. Stored at units.<u>.visibility, per unit
+-- and never link-resolved (NS.Units.VisibilityMode), so the row is alwaysPerUnit and a linked Focus
+-- still draws it. It reaches the unit's grid, its cast bar and the label parented to the grid.
+-- Section "general": the grid's and the bar's general branches re-evaluate visibility, as a
+-- General visibility change does. Declared first, so its tab leads the Icons strip.
+local VISIBILITY_VALUES = {
+    general                      = L["Same as General visibility"],
+    always                       = L["Always"],
+    in_combat                    = L["In combat"],
+    target_casting               = L["When the tracked unit is casting"],
+    target_casting_interruptible = L["When the tracked unit is casting an interruptible spell"],
+}
+add{
+    panel = "icons", section = "general", unit = unit, group = L["Visibility"],
+    alwaysPerUnit = true,
+    path  = "units."..unit..".visibility", type = "string",
+    label = L["Unit visibility"],
+    desc = L["When this unit's displays (its icon grid, cast bar and label) are shown. Same as General visibility follows General > Master controls. Enable KickCD still wins. Default: Same as General visibility."],
+    default = "general",
+    values  = VISIBILITY_VALUES,
+    sorting = { "general", "always", "in_combat", "target_casting", "target_casting_interruptible" },
 }
 
 -- Size and layout ----------------------------------------------------

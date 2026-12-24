@@ -387,3 +387,75 @@ test("SC-5 position: the free cast bar's rows show only while Anchor mode is Fre
     assertEqual(Store.Get("units.target.anchors.castbar.x"), 2000)
     Store.Set("units.target.anchors.castbar.x", 0)
 end)
+
+-- ── Through the settings rework of the same day: SC-8 and SC-6 ─────────────
+
+test("SC-8 unit visibility: the default follows General visibility for both units, as before", function()
+    assertEqual(Store.Get("units.target.visibility"), "general")
+    assertEqual(Store.Get("units.focus.visibility"), "general")
+    for _, mode in ipairs({ "always", "in_combat", "target_casting_interruptible" }) do
+        with({ visibility = mode }, function()
+            assertEqual(NS.Units.VisibilityMode("target"), mode)
+            assertEqual(NS.Units.VisibilityMode("focus"), mode)
+        end)
+    end
+end)
+
+test("SC-8 unit visibility: a unit's own mode reaches its grid's gate, its cast bar and the mask, alone", function()
+    -- red under: IconGrid_Visibility, Castbar or Fade.Masked still reading profile.visibility
+    with({ visibility = "target_casting_interruptible", ["units.focus.visibility"] = "always",
+           ["units.focus.link"] = false, locked = true }, function()
+        assertEqual(NS.Units.VisibilityMode("focus"), "always")
+        assertEqual(NS.Units.VisibilityMode("target"), "target_casting_interruptible")
+        assertTrue(NS.Fade.Masked("target"), "Target keeps the secret mask")
+        assertFalse(NS.Fade.Masked("focus"), "Focus, always shown, is not masked")
+        mocks.UnitCanAttack = function() return false end
+        clearCast()
+        local fInst = CB:GetInstance("focus")
+        local tInst = CB:GetInstance("target")
+        assertTrue(CB.IsVisible(fInst), "Focus's cast bar shows under its own Always")
+        assertFalse(CB.IsVisible(tInst), "Target's stays gated on a hostile cast")
+        local fGrid = IconGrid:GetInstance("focus")
+        IconGrid:RefreshVisibility(fGrid)
+        assertTrue(fGrid.lastVisible, "Focus's grid shows under its own Always")
+        local tGrid = IconGrid:GetInstance("target")
+        IconGrid:RefreshVisibility(tGrid)
+        assertFalse(tGrid.lastVisible, "Target's grid stays hidden with no hostile cast")
+    end)
+end)
+
+test("SC-8 unit visibility: /kcd set refuses a mode that is not on the list", function()
+    runVerb("set units.target.visibility never")
+    assertEqual(Store.Get("units.target.visibility"), "general")
+    assertTrue(Store.FindRow("units.focus.visibility").alwaysPerUnit, "per unit while linked")
+end)
+
+test("SC-6 frame strata: the default draws every HUD display in MEDIUM, as before", function()
+    assertEqual(Store.Get("general.strata"), "MEDIUM")
+    assertEqual(IconGrid:GetInstance("target").grid:GetFrameStrata(), "MEDIUM")
+    local bar = castingBar(); clearCast(); CB:Stop(bar)
+    assertEqual(bar.frame:GetFrameStrata(), "MEDIUM")
+end)
+
+test("SC-6 frame strata: a set strata reaches the grids and the cast bars, their band order kept", function()
+    -- red under: LAYERS.STRATA.HUD still read straight at the SetFrameStrata calls
+    local ok, err = pcall(function()
+        NS.Settings.Helpers.SetAndRefresh("general.strata", "HIGH")
+        local grid = IconGrid:GetInstance("target").grid
+        local bar = CB:GetInstance("target").frame
+        assertEqual(grid:GetFrameStrata(), "HIGH")
+        assertEqual(bar:GetFrameStrata(), "HIGH")
+        assertTrue(bar:GetFrameLevel() > grid:GetFrameLevel(), "the cast bar's band stays over the grid's")
+    end)
+    NS.Settings.Helpers.SetAndRefresh("general.strata", "MEDIUM")
+    if not ok then error(err, 0) end
+    assertEqual(IconGrid:GetInstance("target").grid:GetFrameStrata(), "MEDIUM", "and back")
+end)
+
+test("SC-6 frame strata: /kcd set refuses a strata outside BACKGROUND..HIGH, a hand edit reads MEDIUM", function()
+    runVerb("set general.strata DIALOG")
+    assertEqual(Store.Get("general.strata"), "MEDIUM")
+    NS.db.profile.general.strata = "TOOLTIP"
+    assertEqual(NS.Util.HudStrata(NS.Const.LAYERS.STRATA.HUD), "MEDIUM")
+    NS.db.profile.general.strata = "MEDIUM"
+end)

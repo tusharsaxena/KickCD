@@ -264,7 +264,11 @@ the cast bar: the time format at the per-frame text and read from the cast's cac
 profile (a seam write refreshes it mid-cast), the hold armed at the cast's own end and canceled by a
 new cast (with `C_Timer.After` captured, not run), and the scale and opacity at `SetScale` and the
 mask's alpha. For the positions: the rows' per-unit defaults, a typed X at the grid's `SetPoint`, a
-drag writing the keys the rows read, and the free cast bar's rows shown only while Free.
+drag writing the keys the rows read, and the free cast bar's rows shown only while Free. Through the
+settings rework of the same day: Unit visibility's default following General visibility on both units,
+a unit's own mode reaching its grid's gate, its cast bar's gate and `Fade.Masked` while the other unit
+keeps General's, and Frame strata at MEDIUM by default and at the set strata on the grids and cast
+bars with the cast bar's band still over the grid's.
 
 Tracked items (KickCD#5, `core/Items.lua`) have one suite, `tests/test_items.lua`. On a client
 whose `C_Item` it reshapes per case, it pins the `"item:N"` key helpers, the item readers' client
