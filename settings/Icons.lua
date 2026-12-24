@@ -788,7 +788,9 @@ local KNOB_TEXT = {
     },
     PixelLength = {
         heading = L["Pixel border"], fmt = "%d px",
-        labels  = { L["Primary line length (px, 0 = automatic)"], L["Secondary line length (px, 0 = automatic)"] },
+        -- "length", not "line length": under the Pixel border heading, beside "Primary lines", and
+        -- within options-ui-§35's 40-character label proxy (the Secondary form ran to 41).
+        labels  = { L["Primary length (px, 0 = automatic)"], L["Secondary length (px, 0 = automatic)"] },
         desc    = L["Length of each line, in pixels; 0 sizes the lines from the icon. Pixel style only."],
     },
     PixelThickness = {

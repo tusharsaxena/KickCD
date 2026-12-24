@@ -287,7 +287,8 @@ test("PF-13: Suppress GCD swipe and text says it reads the cooldown's whole leng
 end)
 
 test("PF-18: the glow's line length and lap rates carry their units", function()
-    assertEqual(Store.FindRow(I .. "primaryGlowPixelLength").label, L["Primary line length (px, 0 = automatic)"])
+    assertEqual(Store.FindRow(I .. "primaryGlowPixelLength").label, L["Primary length (px, 0 = automatic)"])
+    assertEqual(Store.FindRow(I .. "secondaryGlowPixelLength").label, L["Secondary length (px, 0 = automatic)"])
     assertEqual(Store.FindRow(I .. "primaryGlowPixelFrequency").label, L["Primary frequency (laps per second)"])
     assertEqual(Store.FindRow(I .. "secondaryGlowAutocastFrequency").label, L["Secondary frequency (laps per second)"])
 end)

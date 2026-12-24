@@ -1032,9 +1032,6 @@ L["Width and height of the spell icon, in pixels; 0 hides it. Capped at the bar'
     "Width and height of the spell icon, in pixels; 0 hides it. Capped at the bar's short axis, so the icon never overflows it. Not read while Icon position is Off. Default: 24 px."
 L["Width of the cast bar, in pixels. Not read while Auto-size to icon grid is on and the bar is horizontal. Default: 250 px."] =
     "Width of the cast bar, in pixels. Not read while Auto-size to icon grid is on and the bar is horizontal. Default: 250 px."
-
--- The 2026-12-25 settings review (docs/settings-review/2026-12-25/, PIL-REV): reworded labels and
--- tooltips, each with its default sentence and tails (options-ui-§21, §32, §33).
 L["%s px"] =
     "%s px"
 L["%s seconds"] =
@@ -1095,16 +1092,12 @@ L["Paces /kcd sim: how many seconds the simulator waits between steps as it play
     "Paces /kcd sim: how many seconds the simulator waits between steps as it plays. A change takes effect from the next step. Default: 1 second."
 L["Primary frequency (laps per second)"] =
     "Primary frequency (laps per second)"
-L["Primary line length (px, 0 = automatic)"] =
-    "Primary line length (px, 0 = automatic)"
 L["Rotate the label. 0 = upright. Default: 0 degrees."] =
     "Rotate the label. 0 = upright. Default: 0 degrees."
 L["Scales the sparkles. Auto cast style only."] =
     "Scales the sparkles. Auto cast style only."
 L["Secondary frequency (laps per second)"] =
     "Secondary frequency (laps per second)"
-L["Secondary line length (px, 0 = automatic)"] =
-    "Secondary line length (px, 0 = automatic)"
 L["Secondary size (% of primary)"] =
     "Secondary size (% of primary)"
 L["Show a charges badge on the icon of a spell with charges. Default: on."] =
@@ -1173,3 +1166,7 @@ L["off"] =
     "off"
 L["on"] =
     "on"
+L["Primary length (px, 0 = automatic)"] =
+    "Primary length (px, 0 = automatic)"
+L["Secondary length (px, 0 = automatic)"] =
+    "Secondary length (px, 0 = automatic)"

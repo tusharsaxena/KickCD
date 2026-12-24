@@ -8,155 +8,41 @@
 - **Coverage pass this review follows:** `docs/settings-coverage/2026-12-24/` (its `06_PLAN.md` ledger:
   every approved item done, SC-6 and SC-8 through `docs/settings-rework/2026-12-24/`).
 - **Earlier review bundles:** none; this is KickCD's first settings review.
-- **Item:** PIL-REV-ID of Ka0sAddonsCommonTasks `docs/2026-12-24-SETTINGS_RELEASE/00_PLAN.md`.
+- **Item:** PIL-REV-ID (identify) and PIL-REV (rulings and fixes) of Ka0sAddonsCommonTasks
+  `docs/2026-12-24-SETTINGS_RELEASE/00_PLAN.md`.
 
-Status: awaiting captures
+Status: fixed
+
+Closed 2026-12-25: every finding is ruled, and the last fix ruled in has landed (the fix ledger
+below). The bundle is not edited after this; a later review is a new bundle (options-ui-§35).
 
 The rules are cited as `filename-§N` from the fetched standard and are not restated here. The row
 inventory was read from the live schema (`NS.Settings.Schema`) of a headless load through the repo's own
 runner, once per client: both clients draw the same 390 rows, and only `skin.skin`'s default differs
 (Ka0s Default on Retail, WoW Forever on Forever).
 
-## Capture checklist
+## Screenshots dropped (owner, 2026-12-25)
 
-**Run once first:** `/console screenshotFormat png` and `/console screenshotQuality 10`.
+This bundle was opened under standard v2.138.0 with a capture checklist of 104 screenshots for the
+review step (every tab under Ka0s Default and WoW Default on Retail, under Ka0s Default on WoW
+Forever, the hidden and dependent-row states, and the panel at its minimum size). The owner dropped it
+on 2026-12-25:
 
-**Before every shot:**
+> "no screenshots, and remove the screenshot step from the skill altogether. theres no way ill be
+> taking 100+ screenshots for 20 addons"
 
-- Hide the chat frame, and keep it hidden for every capture.
-- Use a neutral profile with no character name in it. The simplest is a new profile made for the review: on the Profiles page, type `Settings review` into *New* and press Enter. A new profile starts at every default, so a page's **Defaults** puts a state capture back without touching your own settings.
-- Open the panel with `/kcd config`, then go to the page and tab the line names.
-- On *the General page > Skin*, untick **Ignore settings panel**. It is ticked by default and keeps the panel in the game's own look, so with it ticked every skin would capture the same. Capture 103 puts it back.
-- Take every capture full-screen and uncropped. If a tab still scrolls past the last part a line names, scroll on and take one more with the next letter in the file name, keeping the line's number.
-
-**Group 1: every tab under Ka0s Default, on Retail** (on *the General page > Skin*, select **Ka0s Default**):
-
-1. **`01-kickcd-landing-ka0s-default-retail.png`**: the *Ka0s KickCD* landing page (the parent entry above General in the AddOns list).
-2. **`02-general-master-controls-ka0s-default-retail.png`**: the General page, *Master controls* tab.
-3. **`03-general-simulator-ka0s-default-retail.png`**: the General page, *Simulator* tab.
-4. **`04-general-advanced-ka0s-default-retail.png`**: the General page, *Advanced* tab.
-5. **`05-general-window-ka0s-default-retail.png`**: the General page, *Window* tab.
-6. **`06-general-skin-ka0s-default-retail.png`**: the General page, *Skin* tab, with Ka0s Default selected.
-7. **`07-units-icons-visibility-ka0s-default-retail.png`**: the Units page with *Target* in the band's Unit picker, *Icons* on the rail, *Visibility* tab.
-8. **`08-units-icons-size-and-layout-ka0s-default-retail.png`**: Units page, Target, *Icons*, *Size and layout* tab.
-9. **`09-units-icons-appearance-ka0s-default-retail.png`**: Units page, Target, *Icons*, *Appearance* tab.
-10. **`10-units-icons-annotations-a-ka0s-default-retail.png`**: Units page, Target, *Icons*, *Annotations* tab, scrolled to the top.
-11. **`11-units-icons-annotations-b-ka0s-default-retail.png`**: the same tab, scrolled one screen down.
-12. **`12-units-icons-annotations-c-ka0s-default-retail.png`**: the same tab, scrolled to the bottom.
-13. **`13-units-icons-ready-glow-a-ka0s-default-retail.png`**: Units page, Target, *Icons*, *Ready glow* tab, scrolled to the top.
-14. **`14-units-icons-ready-glow-b-ka0s-default-retail.png`**: the same tab, scrolled to the bottom.
-15. **`15-units-castbar-general-ka0s-default-retail.png`**: Units page, Target, *Cast bar* on the rail, *General* tab.
-16. **`16-units-castbar-size-and-position-a-ka0s-default-retail.png`**: Units page, Target, *Cast bar*, *Size and position* tab, scrolled to the top.
-17. **`17-units-castbar-size-and-position-b-ka0s-default-retail.png`**: the same tab, scrolled to the bottom.
-18. **`18-units-castbar-text-a-ka0s-default-retail.png`**: Units page, Target, *Cast bar*, *Text* tab, scrolled to the top.
-19. **`19-units-castbar-text-b-ka0s-default-retail.png`**: the same tab, scrolled to the bottom.
-20. **`20-units-castbar-interruptible-a-ka0s-default-retail.png`**: Units page, Target, *Cast bar*, *Interruptible* tab, scrolled to the top.
-21. **`21-units-castbar-interruptible-b-ka0s-default-retail.png`**: the same tab, scrolled to the bottom.
-22. **`22-units-castbar-non-interruptible-a-ka0s-default-retail.png`**: Units page, Target, *Cast bar*, *Non-interruptible* tab, scrolled to the top.
-23. **`23-units-castbar-non-interruptible-b-ka0s-default-retail.png`**: the same tab, scrolled to the bottom.
-24. **`24-units-text-label-general-ka0s-default-retail.png`**: Units page, Target, *Text label* on the rail, *General* tab.
-25. **`25-units-text-label-placement-ka0s-default-retail.png`**: Units page, Target, *Text label*, *Placement* tab.
-26. **`26-units-text-label-font-ka0s-default-retail.png`**: Units page, Target, *Text label*, *Font* tab.
-27. **`27-spells-spell-list-ka0s-default-retail.png`**: the Spells page, *Spell list* tab, on your own class and spec, Add type *Spell*.
-28. **`28-profiles-ka0s-default-retail.png`**: the Profiles page, with the review profile active.
-
-**Group 2: every tab again under WoW Default, on Retail.** Every Ka0s skin sizes its fonts to Ka0s Default's text width (SkinDefs LK-05), so the face and the chrome are what differ. WoW Default changes both the most: a different face (Ubuntu, not Prototype) and the heaviest chrome (the 32 px dialog edge, 2 px beveled tabs, the client's own check box art), so it is the skin most likely to clip, wrap or misalign a row. On *the General page > Skin*, select **WoW Default** first.
-
-29. **`29-kickcd-landing-wow-default-retail.png`**: as capture 1.
-30. **`30-general-master-controls-wow-default-retail.png`**: as capture 2.
-31. **`31-general-simulator-wow-default-retail.png`**: as capture 3.
-32. **`32-general-advanced-wow-default-retail.png`**: as capture 4.
-33. **`33-general-window-wow-default-retail.png`**: as capture 5.
-34. **`34-general-skin-wow-default-retail.png`**: as capture 6, with WoW Default selected.
-35. **`35-units-icons-visibility-wow-default-retail.png`**: as capture 7.
-36. **`36-units-icons-size-and-layout-wow-default-retail.png`**: as capture 8.
-37. **`37-units-icons-appearance-wow-default-retail.png`**: as capture 9.
-38. **`38-units-icons-annotations-a-wow-default-retail.png`**: as capture 10.
-39. **`39-units-icons-annotations-b-wow-default-retail.png`**: as capture 11.
-40. **`40-units-icons-annotations-c-wow-default-retail.png`**: as capture 12.
-41. **`41-units-icons-ready-glow-a-wow-default-retail.png`**: as capture 13.
-42. **`42-units-icons-ready-glow-b-wow-default-retail.png`**: as capture 14.
-43. **`43-units-castbar-general-wow-default-retail.png`**: as capture 15.
-44. **`44-units-castbar-size-and-position-a-wow-default-retail.png`**: as capture 16.
-45. **`45-units-castbar-size-and-position-b-wow-default-retail.png`**: as capture 17.
-46. **`46-units-castbar-text-a-wow-default-retail.png`**: as capture 18.
-47. **`47-units-castbar-text-b-wow-default-retail.png`**: as capture 19.
-48. **`48-units-castbar-interruptible-a-wow-default-retail.png`**: as capture 20.
-49. **`49-units-castbar-interruptible-b-wow-default-retail.png`**: as capture 21.
-50. **`50-units-castbar-non-interruptible-a-wow-default-retail.png`**: as capture 22.
-51. **`51-units-castbar-non-interruptible-b-wow-default-retail.png`**: as capture 23.
-52. **`52-units-text-label-general-wow-default-retail.png`**: as capture 24.
-53. **`53-units-text-label-placement-wow-default-retail.png`**: as capture 25.
-54. **`54-units-text-label-font-wow-default-retail.png`**: as capture 26.
-55. **`55-spells-spell-list-wow-default-retail.png`**: as capture 27.
-56. **`56-profiles-wow-default-retail.png`**: as capture 28.
-
-**Group 3: every tab under Ka0s Default, on WoW Forever.** A new profile on Forever starts on the WoW Forever skin, so on *the General page > Skin* select **Ka0s Default** first, and untick Ignore settings panel there too. No tab is client-gated (both clients draw the same 390 schema rows); the Spells page names a *Class* where Retail names a *Specialization*.
-
-57. **`57-kickcd-landing-ka0s-default-forever.png`**: as capture 1.
-58. **`58-general-master-controls-ka0s-default-forever.png`**: as capture 2.
-59. **`59-general-simulator-ka0s-default-forever.png`**: as capture 3.
-60. **`60-general-advanced-ka0s-default-forever.png`**: as capture 4.
-61. **`61-general-window-ka0s-default-forever.png`**: as capture 5.
-62. **`62-general-skin-ka0s-default-forever.png`**: as capture 6.
-63. **`63-units-icons-visibility-ka0s-default-forever.png`**: as capture 7.
-64. **`64-units-icons-size-and-layout-ka0s-default-forever.png`**: as capture 8.
-65. **`65-units-icons-appearance-ka0s-default-forever.png`**: as capture 9.
-66. **`66-units-icons-annotations-a-ka0s-default-forever.png`**: as capture 10.
-67. **`67-units-icons-annotations-b-ka0s-default-forever.png`**: as capture 11.
-68. **`68-units-icons-annotations-c-ka0s-default-forever.png`**: as capture 12.
-69. **`69-units-icons-ready-glow-a-ka0s-default-forever.png`**: as capture 13.
-70. **`70-units-icons-ready-glow-b-ka0s-default-forever.png`**: as capture 14.
-71. **`71-units-castbar-general-ka0s-default-forever.png`**: as capture 15.
-72. **`72-units-castbar-size-and-position-a-ka0s-default-forever.png`**: as capture 16.
-73. **`73-units-castbar-size-and-position-b-ka0s-default-forever.png`**: as capture 17.
-74. **`74-units-castbar-text-a-ka0s-default-forever.png`**: as capture 18.
-75. **`75-units-castbar-text-b-ka0s-default-forever.png`**: as capture 19.
-76. **`76-units-castbar-interruptible-a-ka0s-default-forever.png`**: as capture 20.
-77. **`77-units-castbar-interruptible-b-ka0s-default-forever.png`**: as capture 21.
-78. **`78-units-castbar-non-interruptible-a-ka0s-default-forever.png`**: as capture 22.
-79. **`79-units-castbar-non-interruptible-b-ka0s-default-forever.png`**: as capture 23.
-80. **`80-units-text-label-general-ka0s-default-forever.png`**: as capture 24.
-81. **`81-units-text-label-placement-ka0s-default-forever.png`**: as capture 25.
-82. **`82-units-text-label-font-ka0s-default-forever.png`**: as capture 26.
-83. **`83-spells-spell-list-ka0s-default-forever.png`**: as capture 27, on your own class.
-84. **`84-profiles-ka0s-default-forever.png`**: as capture 28.
-
-**Group 4: the states that show hidden or dependent rows** (Retail, Ka0s Default, Ignore settings panel unticked). Set only the row the line names, and put it back afterwards (the page's **Defaults** does it on the review profile):
-
-85. **`85-units-icons-visibility-focus-linked-ka0s-default-retail.png`**: Units page, pick *Focus* in the band's Unit picker (Link to Target ticked, as it ships), *Icons*, *Visibility* tab: the band's two Focus acts, the live strip, Unit visibility and the link note.
-86. **`86-units-icons-size-and-layout-focus-linked-ka0s-default-retail.png`**: the same linked Focus, *Icons*, *Size and layout* tab: the two position rows and the link note.
-87. **`87-units-castbar-general-focus-linked-ka0s-default-retail.png`**: the same linked Focus, *Cast bar*, *General* tab: the grayed strip and the link note.
-88. **`88-units-text-label-general-focus-linked-ka0s-default-retail.png`**: the same linked Focus, *Text label*, *General* tab: Label text and the link note.
-89. **`89-units-icons-size-and-layout-focus-unlinked-ka0s-default-retail.png`**: Focus picked, untick **Link to Target** in the band, then *Icons*, *Size and layout* tab (tick Link to Target again afterwards).
-90. **`90-units-icons-ready-glow-a-trigger-always-ka0s-default-retail.png`**: Target, *Icons*, *Ready glow*, set **Primary glow trigger** and **Secondary glow trigger** to *Always* (the shipped *Never* grays the style rows), scrolled to the top.
-91. **`91-units-icons-ready-glow-a-button-proc-ka0s-default-retail.png`**: as capture 90, then set **Primary glow style** to *Button (rotating rays)* and **Secondary glow style** to *Proc (flipbook)*, scrolled to the top (the Button, Proc and Offset sections).
-92. **`92-units-icons-ready-glow-a-autocast-ka0s-default-retail.png`**: as capture 90, then set both glow styles to *Auto cast sparkles*, scrolled to the top (the Auto cast sparkles and Offset sections).
-93. **`93-units-icons-annotations-a-text-charges-off-ka0s-default-retail.png`**: Target, *Icons*, *Annotations*, untick **Show cooldown text** and **Show charges**, scrolled to the top.
-94. **`94-units-icons-annotations-b-text-charges-off-ka0s-default-retail.png`**: the same state, scrolled to the bottom.
-95. **`95-units-icons-appearance-skin-border-off-ka0s-default-retail.png`**: Target, *Icons*, *Appearance*, untick **Use the skin's border** (Border style and Border thickness come alive).
-96. **`96-units-castbar-size-and-position-a-free-ka0s-default-retail.png`**: Target, *Cast bar*, *Size and position*, set **Anchor mode** to *Free (drag to move)* (X position and Y position replace the four anchor rows), scrolled to the top.
-97. **`97-units-castbar-text-a-castbar-off-ka0s-default-retail.png`**: Target, *Cast bar*, untick **Enable cast bar** on the *General* tab, then open the *Text* tab, scrolled to the top.
-98. **`98-units-castbar-text-a-name-time-off-ka0s-default-retail.png`**: Target, *Cast bar*, *Text*, with Enable cast bar on, untick **Show spell name** and **Show cast time**, scrolled to the top.
-99. **`99-units-castbar-size-and-position-b-icon-off-ka0s-default-retail.png`**: Target, *Cast bar*, *Size and position*, with **Icon position** at *Off* as it ships, scrolled to the bottom (the Spell icon section).
-100. **`100-units-text-label-placement-label-off-ka0s-default-retail.png`**: Target, *Text label*, untick **Show label** on the *General* tab, then open the *Placement* tab.
-101. **`101-general-window-fade-off-ka0s-default-retail.png`**: the General page, *Window* tab, untick **Fade windows and displays**.
-102. **`102-spells-spell-list-item-ka0s-default-retail.png`**: the Spells page, set **Add type** to *Item* (the band's add box becomes Add an item).
-103. **`103-general-master-controls-ignore-panel-on-ka0s-default-retail.png`**: on *the General page > Skin*, tick **Ignore settings panel** again (as it ships), then the *Master controls* tab: the panel in the game's own look, as most players see it.
-
-**Group 5: the panel at its minimum size:**
-
-104. **`104-units-castbar-general-min-size-ka0s-default-retail.png`**: Units page, Target, *Cast bar*, *General* tab (the longest labels, *Hold after a cast ends (seconds, 0 = hide at once)*), with Ignore settings panel unticked. Drag the settings window to its smallest if your client lets you resize it; if it does not, take it at the largest UI scale you play at (System > Graphics > UI Scale), and say which in the file's note to the review.
-
-**No personal data:** hide the chat frame before the first shot, and switch to a profile with no character name in it (the Profiles page shows the active profile's name, often *Name - Realm*). A capture that shows a character name, realm, guild, chat or a whisper is refused at review and asked for again.
-
-**Where they go:** WoW saves screenshots in its `Screenshots` folder. Drop each in `/mnt/d/Profile/Users/Tushar/Documents/GIT/KickCD/docs/settings-review/2026-12-25/captures/`, renamed to its file name, or keeping WoW's name with its checklist number in front (`04-WoWScrnShot_122426_201511.png` is capture 4).
-
-**Then run:** `/dev-copilot:wow-settings-review review KickCD`
+The checklist and the `captures/` folder are removed, and no capture was taken. Standard v2.139.0
+(options-ui-§35) now has the review read from code alone, and says that a bundle written under v2.138.0
+is not redone: its open capture step is dropped and its code-read findings carry on to rulings and
+fixes, which is what this bundle does. Nothing a picture alone could show (clipped, wrapped or
+overlapping text, misaligned widgets, a skin or a client drawing a row differently) is reviewed here;
+that is left to the owner's ordinary in-game use and to the smoke rows (`docs/smoke-tests.md`, SREV-1
+to SREV-9, SREV-9 being the layout pass on both clients and two skins).
 
 ## Row inventory
 
-The page's draw order, one row per schema row, Target's rows (Focus's `units.focus.*` rows draw the
+The page's draw order as read at identify, before the fixes below (the review's record; the fix
+ledger says what changed), one row per schema row, Target's rows (Focus's `units.focus.*` rows draw the
 same, and the band draws both units' *Enable this unit* and Focus's *Link to Target*). The tab strip is
 partitioned by `group` in declaration order (TOC order of the settings files: `General.lua`, `Icons.lua`,
 `Castbar.lua`, `Label.lua`); a section heading is drawn where `subgroup` changes. *Composed by* names the
@@ -409,8 +295,8 @@ No section is over 12 rows and no tab is over 6 sections.
 
 ## Picture-free findings
 
-Draft findings from the code read (1.2's checks), by tab in draw order. Each is confirmed or dropped
-against the captures at `review`; none is a ruling. The kinds are the ones `review` assigns: *wording*,
+Findings from the code read (1.2's checks), by tab in draw order. With the capture step dropped
+(above) these are the review's findings; each is ruled under *Rulings* below. The kinds are the ones `review` assigns: *wording*,
 *definition*, *move* (for `/dev-copilot:wow-settings-rework`), *library* (filed on `LibKa0s`),
 *coverage* and *defect*. Rows are quoted for Target; Focus draws the same rows.
 
@@ -674,11 +560,22 @@ against the captures at `review`; none is a ruling. The kinds are the ones `revi
 
 ## Findings
 
-Written at `review`, from the captures.
+The picture-free findings above, PF-1 to PF-33, are the whole set: with the screenshots dropped there
+is no capture-only finding.
+
+### Label length (options-ui-§35, v2.139.0)
+
+The one layout proxy v2.139.0 keeps (a row label over 40 characters, counted on the resolved enUS
+string), checked after the fixes: one host label is over, *Hold after a cast ends (seconds, 0 = hide at
+once)* (50, Cast bar > General, `units.<u>.castbar.holdAfterEnd`). It predates this review and the
+check postdates the bundle's findings, so it is carried forward, not fixed here. The fixes themselves
+were kept under the limit: PF-26's label and PF-18's line-length labels were shortened for it (see
+their rulings).
 
 ## Taste notes
 
-Written at `review`. Two noted from the code read, citing no rule, for the owner only:
+Two noted from the code read, citing no rule, for the owner only. Ruled **no change** (run lead,
+2026-12-25):
 
 - The Ready glow *X offset* and *Y offset* rows say "How far the glow reaches past the icon's sides",
   which is an outset, not a shift from an anchor; the label follows the glow library's own name for the
@@ -688,11 +585,64 @@ Written at `review`. Two noted from the code read, citing no rule, for the owner
 
 ## Rulings
 
-Recorded at `review`, one per finding, with the date.
+Made by the run lead, 2026-12-25, under the owner's standing instruction to decide where he can
+(Ka0sAddonsCommonTasks `docs/2026-12-24-SETTINGS_RELEASE/`). Recorded before any fix was made.
+
+| Finding | Ruling | Note |
+|---|---|---|
+| PF-1 | fix | Through MasterControls `notes` (the only host route to the composed words, options-ui-§15), not `tooltips`, which that composer ignores. |
+| PF-2 | fix | Done directly, no separate rework bundle: *Simulator* is a subsection of Advanced, after Frame strata under a new *Displays* heading (options-ui-§16's strata bullet: "the subsection of the frames it layers"). Strip: Master controls, Advanced, Window, Skin. No schema path moved. |
+| PF-3 | fix, adapted | The proposed text rewrote the tier sentences, which frame-layering-§1 forbids a host to do ("A host MUST NOT write tier sentences of its own; a row-specific sentence ... MAY precede it"). The row now opens with its own sentence in the glossary's Strata pattern ("Which layer the icon grids, cast bars and labels draw in, all three together. A higher layer draws over a lower one."), then the library's `O.StrataTooltip` whole, then *Default: Medium.* The library's "this frame" wording is the library's (with PF-32). |
+| PF-4 | fix | In the page-Defaults pattern, re-worded for PF-2's fold. |
+| PF-5 | keep | As proposed: placed by the owner's SC-8 ruling; the band holds instance acts only (options-ui-§14); its tooltip names all three displays. |
+| PF-6 | fix | |
+| PF-7 | fix | Percent readout through `isPercent` (display only); stored fraction, range, step and the path `icons.zoom` unchanged. The missing glossary concept (an icon crop) is for the next standard release. |
+| PF-8 | fix | `isPercent`, as PF-7. |
+| PF-9 | fix | The inverted sign moved into the tooltip; behavior unchanged. |
+| PF-10 | fix | |
+| PF-11 | fix | `isPercent` on both. |
+| PF-12 | fix | Label *Cooldown color*; the swatch's composed "The cooldown color." is PF-32's. |
+| PF-13 | fix | Confirmed on both clients: the grid classifies by `EvaluateTotalDuration` on Retail and through `core/Compat.lua`'s duration shim on WoW Forever; the remaining-time fallback in `evaluateByTotal` is reached by neither, so one wording fits both. |
+| PF-14 | fix | |
+| PF-15 | fix | |
+| PF-16 | fix | Also grayed while the frames are unlocked, so the row never sits live while its parent is off (options-ui-§32). |
+| PF-17 | fix | |
+| PF-18 | fix, adapted | Pixel and Auto cast frequencies take *(laps per second)* (LibCustomGlow: a lap takes 1 / frequency seconds; Auto cast's further rings are slower); Button's has no unit (a throttle) and its tooltip says it is a relative speed, 0.25 the game's own pace. Line length reads *Primary length (px, 0 = automatic)* and *Secondary length (px, 0 = automatic)*: the proposed *line length* form ran the Secondary label to 41 characters (options-ui-§35's proxy). |
+| PF-19 | fix | |
+| PF-20 | fix | |
+| PF-21 | fix | |
+| PF-22 | fix | |
+| PF-23 | fix | Range kept. |
+| PF-24 | fix | |
+| PF-25 | fix | |
+| PF-26 | fix, adapted | Label *Maximum characters (0 = no limit)*, the glossary's *Maximum <things>* with the sentinel in the parenthesis, under the *Spell name* heading: the proposed *Maximum spell name length (characters, 0 = no limit)* is 52 characters (options-ui-§35's proxy). Tooltip as proposed. |
+| PF-27 | fix | |
+| PF-28 | keep | As proposed: the row is one of the composed FontGroup block, which stays whole (options-ui-§16), and its label names what it colors. |
+| PF-29 | fix | Read link-resolved (`NS.Units.LabelShow`), so a linked Focus's Label text follows Target's Show label. |
+| PF-30 | fix | |
+| PF-31 | fix | Every host row KickCD owns, in the tail order Default, Needs, Multiplied, *Applies after a /reload.*; composed rows untouched (PF-32). The skin.* rows (drawn by the library's Skin tab) and the Window tab's three O.FadeRows rows are the library's words. |
+| PF-32 | file | Filed as LibKa0s#168 by the run lead; no change in KickCD, which picks it up at its next re-vendor. |
+| PF-33 | keep | As proposed: on a railed page the entry stands for the folded page (options-ui-§13), and every tail names a parent on the same Units page. |
+| Taste notes | no change | |
+| (with the review) | fix | The dead export `core/Items.lua` `Items.Count` (replaced by `Items.OwnedCount` in PBR-KC-6; only a test called it) is removed, its secret-count case moved to `OwnedCount`. |
 
 ## Fix ledger
 
-Filled at `fix`, one row per finding ruled *fix*.
+Every fix ruled in, with the commit on `feat/2026-12-24-settings-release` that closed it. Each landed
+test-first, with the gate green (Retail and WoW Forever suites, `--jobs auto` on both, `ka0s-bounded
+luacheck .` 0/0, the seed tests and `lua tests/perf.lua` exit 0 on both clients).
+
+| Finding | Commit | What changed |
+|---|---|---|
+| PF-2, PF-4 | `5e7db65` PIL-REV: fold the Simulator tab into General > Advanced (PF-2, PF-4) | `settings/General.lua`: `sim.stepDelay` under Advanced > Simulator, Frame strata under Advanced > Displays, the Defaults tooltip; tab pins in `tests/test_options_panel*.lua` and `tests/test_schema.lua`; perf check `generalTabSimulator` retired; docs. |
+| PF-14, PF-15, PF-16, PF-20, PF-21, PF-23, PF-24, PF-25, PF-26, PF-27, PF-29 | `2c8abcb` PIL-REV: gray dependent rows while their parent is off (PF-14 to PF-29) | `H.DisableWhile` and `H.GrayWhile` (`settings/Panel.lua`); every dependent row grayed and tailed; the Text tab's rows re-worded in the same edit; Auto-size, width, height and icon size tooltips; `tests/test_settings_review.lua`. |
+| PF-1, PF-3, PF-6 to PF-13, PF-17, PF-18, PF-19, PF-22, PF-30, PF-31 | `242cf98` PIL-REV: labels and tooltips in the glossary's words, each with its default (PF-1 to PF-31) | The remaining labels and tooltips, the percent readouts, the default sentence on every host row and on `NS.Settings.SkinCompanionRow`; the PF-31 sweep test. |
+| (dead export) | `7d9266c` PIL-REV: remove the dead export Items.Count | `core/Items.lua`, `tests/test_settings_coverage.lua`. |
+| PF-18 (label length), smoke rows, this bundle | the bundle's closing commit, "PIL-REV: smoke rows SREV-1..9, close the settings review bundle" | The Pixel border length labels shortened under 40 characters; SREV-1 to SREV-9 in `docs/smoke-tests.md` with blank Results; this file; `captures/` removed. |
+| PF-5, PF-28, PF-33 | none | Kept, as ruled. |
+| PF-32 | none | LibKa0s#168. |
+
+The smoke rows are the owner's to run; none is marked here.
 
 ## Carried forward
 
