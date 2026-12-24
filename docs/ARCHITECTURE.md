@@ -171,7 +171,7 @@ All vendored under `libs/` and pulled in by `KickCD.toc`:
 - AceConsole-3.0
 - AceConfig-3.0 (pulls in AceConfigRegistry / AceConfigCmd / AceConfigDialog)
 - AceGUI-3.0
-- LibKa0s, the Ka0s shared library. **Eighteen majors are adopted**; what each one supplies, how
+- LibKa0s, the Ka0s shared library. **Nineteen majors are adopted**; what each one supplies, how
   each seam degrades and the one shared cause clause are
   [module-map.md → The LibKa0s majors](module-map.md#the-libka0s-majors).
   - Fourteen have a setup file: `Core`, `Sim`, `Env`, `Pool`, `Glow`, `Media`, `Skin`, `DebugLog`,
@@ -180,7 +180,8 @@ All vendored under `libs/` and pulled in by `KickCD.toc`:
   - `Widgets` is resolved inline by the six files that call it (`core/FadeSetup.lua`, the fade
     seam, among them), and `Tooltip` by
     `modules/IconGrid_Render.lua` for the icon tooltip; `Compat` is wired onto `NS.Compat` by
-    `core/Compat.lua` ([compat-layer.md](compat-layer.md)); `Bus` is taken for its `Catalog` alone.
+    `core/Compat.lua` ([compat-layer.md](compat-layer.md)); `Bus` is taken for its `Catalog` alone;
+    `Stepper` is resolved inline by `core/KickCD.lua` for the first-run skin picker's idle queue.
   - **Never edit `libs/LibKa0s`**: fix it upstream and re-vendor. The vendoring gate is [testing.md](testing.md).
 - LibSharedMedia-3.0
 - EllesmereUI, optional and never vendored: named in the TOC's `## OptionalDeps` so it loads first, and read only by the library's skin provider ([skins.md](skins.md)).
