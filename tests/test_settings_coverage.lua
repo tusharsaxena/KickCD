@@ -174,10 +174,11 @@ end)
 
 test("SC-31 item count: a secret count reads as none, a moved count is a state change", function()
     local orig = NS.Compat.GetItemCount
+    -- Items.OwnedCount's count half, the one reader since PBR-KC-6 (Items.Count, its old twin, is gone).
     NS.Compat.GetItemCount = function() return T.secret(3) end
-    assertEqual(NS.Items.Count(5512), nil)
+    assertEqual(select(2, NS.Items.OwnedCount(5512)), nil)
     NS.Compat.GetItemCount = function() return 4 end
-    assertEqual(NS.Items.Count(5512), 4)
+    assertEqual(select(2, NS.Items.OwnedCount(5512)), 4)
     NS.Compat.GetItemCount = orig
     local Cooldowns = NS:GetModule("Cooldowns")
     local a = { spellID = "item:5512", ready = true, isActive = false, count = 3 }

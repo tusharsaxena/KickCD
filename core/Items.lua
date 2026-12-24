@@ -74,8 +74,10 @@ function Items.Owned(itemID)
     return count > 0
 end
 
---- Items.Owned and Items.Count from ONE GetItemCount (PBR-KC-6): the state poll wants both, and a
---- second client call per listed item per poll is cost on a combat-event path.
+--- Whether the player has the item and how many they carry, from ONE GetItemCount (PBR-KC-6): the
+--- state poll wants both, and a second client call per listed item per poll is cost on a combat-event
+--- path. The count is a plain number or nil (SC-31's badge draws nothing then); a secret count reads
+--- as none, as Items.Owned refuses one. Read on the state path (a poll), never per tick.
 -- @param itemID number
 -- @return boolean, number|nil  owned, and the plain count (nil when secret or unreadable)
 function Items.OwnedCount(itemID)
@@ -84,17 +86,6 @@ function Items.OwnedCount(itemID)
     if Compat.IsSecret(count) or type(count) ~= "number" then count = nil end
     if Compat.IsEquippedItem(itemID) then return true, count end
     return count ~= nil and count > 0, count
-end
-
---- How many of the item the player carries, as a plain number, or nil (SC-31's badge draws nothing
---- then). A secret count reads as none, as Items.Owned refuses one. Read on the state path (a poll),
---- never per tick.
--- @param itemID number
--- @return number|nil
-function Items.Count(itemID)
-    local count = NS.Compat.GetItemCount(itemID)
-    if NS.Compat.IsSecret(count) or type(count) ~= "number" then return nil end
-    return count
 end
 
 --- Which listed items the player has, as one string, or nil when the list holds no item. The bag
