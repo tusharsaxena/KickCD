@@ -729,7 +729,7 @@ Total.
 - Sim interference: the watch target registers only while a session runs
 - Sim diagnostics: the sim section says idle, then names the running session
 
-### test_sim_drivers.lua (36)
+### test_sim_drivers.lua (38)
 
 - SimDrivers: the module publishes DRIVERS and EVENTS, one EVENTS row per driver
 - TOC: modules/SimDrivers.lua loads between modules/SimWorld.lua and modules/Sim.lua
@@ -746,12 +746,12 @@ Total.
 - SimDrivers Delay: a pushed-back cast runs to its new end, not the old one
 - SimDrivers Kick (a): no cast narrates, fires nothing, and answers `no cast`
 - SimDrivers Kick (b): an uninterruptible cast narrates and fires nothing
-- SimDrivers Kick (d): lands: cooldown, then SUCCEEDED, SPELL_UPDATE_COOLDOWN and INTERRUPTED per unit
+- SimDrivers Kick (d): lands: cooldown, then SUCCEEDED, SPELL_UPDATE_COOLDOWN, then INTERRUPTED and STOP per unit
 - SimDrivers Kick (d): a channel ends with UNIT_SPELLCAST_CHANNEL_STOP
 - SimDrivers Kick (c): on cooldown narrates the seconds left, fires nothing, and the cast goes on
 - SimDrivers Kick (d): a charge spell spends a charge and also fires SPELL_UPDATE_CHARGES
 - SimDrivers Kick: with no kick resolved it narrates and fires nothing
-- SimDrivers PartyKick: narrates the member, spec, enemy and spell, then fires INTERRUPTED
+- SimDrivers PartyKick: narrates the member, spec, enemy and spell, then fires INTERRUPTED and STOP
 - SimDrivers PartyKick: with no cast only narrates
 - SimDrivers PartyKick: a member with a specID names its spec in the client's own words
 - SimDrivers Complete: fires SUCCEEDED then STOP for each unit and ends the cast
@@ -767,8 +767,10 @@ Total.
 - SimDrivers Expire: item clears your item's cooldown, cancels its timer and fires BAG_UPDATE_COOLDOWN
 - SimDrivers ItemGone / ItemBack: BAG_UPDATE_DELAYED hides your item's icon and brings it back, still cooling
 - SimDrivers ItemGone / ItemBack: a worn item fires PLAYER_EQUIPMENT_CHANGED; no item fires nothing
+- SimDrivers item count (TS3-1): with Show item count on, a use takes one from an unworn stack of 3; a worn item reads 1
+- SimDrivers item count (TS3-1): a use never takes an unworn stack below 1
 
-### test_sim_e2e.lua (18)
+### test_sim_e2e.lua (21)
 
 - SimScenario: the four #38 scenarios and `item` fill NS.SimHost.SCENARIOS in order, each labeled
 - SimScenario: each party member is a library sample character, its name never localized
@@ -788,6 +790,9 @@ Total.
 - Sim stop with fades live: in the masked mode the same stop already hid the bar at once
 - Sim e2e miss with fades live, masked: 0 through the fade-in, up on the break, 0 mid-fade, gone at once
 - Sim e2e pull with fades live, Always: the first cast's bar fades in, and your kick fades it out
+- Sim e2e hold (TS3-2): your kick ends the cast with the client's pair, and the held bar keeps its hold
+- Sim e2e hold (TS3-2): a party kick ends a cast with the same pair
+- Sim e2e hold (TS3-3): `stop` during a held bar hides it, drops the hold, and its timer shows nothing
 
 ### test_sim_clients.lua (21)
 
@@ -1124,7 +1129,7 @@ Total.
 - an icon shows no tooltip while the tooltip option is off
 - no HUD file anchors a tooltip at the cursor or a corner, nor hooks the strips' placement
 
-### test_settings_coverage.lua (41)
+### test_settings_coverage.lua (42)
 
 - SC-1 cooldown text offset: the default anchors CENTER 0, 0 as before
 - SC-1 cooldown text offset: a set offset reaches SetPoint
@@ -1159,6 +1164,7 @@ Total.
 - SC-5 position: the free cast bar's rows show only while Anchor mode is Free
 - SC-8 unit visibility: the default follows General visibility for both units, as before
 - SC-8 unit visibility: a unit's own mode reaches its grid's gate, its cast bar and the mask, alone
+- SC-8 unit visibility (TS3-4): unlocked, placement outranks each unit's own mode; re-locked, the modes rule again
 - SC-8 unit visibility: /kcd set refuses a mode that is not on the list
 - SC-6 frame strata: the default draws every HUD display in MEDIUM, as before
 - SC-6 frame strata: a set strata reaches the grids and the cast bars, their band order kept
@@ -1437,7 +1443,7 @@ Total.
 - AutoSizeLong matches on-screen extents for frames at different scales
 - AutoSizeLong accounts for scale INHERITED from a parent frame
 
-### test_castbar_frame.lua (62)
+### test_castbar_frame.lua (63)
 
 - EnsureFrame builds the full widget stack once and reuses it
 - EnsureFrame creates BOTH state bars and both backgrounds
@@ -1501,6 +1507,7 @@ Total.
 - an empty grid announcement drops the cached primary icon and anchors to the grid frame
 - a focus grid announcement never touches the target bar's cache
 - the cast bar's spell icon is cropped at the library's 0.08, through the library
+- SC-3 Remaining (Retail): the tick hands the secret remaining duration to SetFormattedText and raises nothing
 
 ### test_fade.lua (15)
 
@@ -2611,8 +2618,8 @@ Total.
 | test_sim_world.lua | 21 |
 | test_sim_session.lua | 25 |
 | test_sim_interference.lua | 13 |
-| test_sim_drivers.lua | 36 |
-| test_sim_e2e.lua | 18 |
+| test_sim_drivers.lua | 38 |
+| test_sim_e2e.lua | 21 |
 | test_sim_clients.lua | 21 |
 | test_probe.lua | 23 |
 | test_client_shape.lua | 10 |
@@ -2631,7 +2638,7 @@ Total.
 | test_icongrid_apply.lua | 15 |
 | test_icongrid_visibility.lua | 23 |
 | test_icongrid_render.lua | 46 |
-| test_settings_coverage.lua | 41 |
+| test_settings_coverage.lua | 42 |
 | test_settings_review.lua | 17 |
 | test_layers.lua | 14 |
 | test_icongrid_curves.lua | 13 |
@@ -2647,7 +2654,7 @@ Total.
 | test_unitlabel_apply.lua | 28 |
 | test_castbar.lua | 8 |
 | test_castbar_helpers.lua | 33 |
-| test_castbar_frame.lua | 62 |
+| test_castbar_frame.lua | 63 |
 | test_fade.lua | 15 |
 | test_castbar_skin.lua | 49 |
 | test_castbar_debug.lua | 19 |
@@ -2708,4 +2715,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2178** |
+| **Total** | **2185** |

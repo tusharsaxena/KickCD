@@ -312,14 +312,15 @@ test("SimDrivers Kick (b): an uninterruptible cast narrates and fires nothing", 
     end)
 end)
 
-test("SimDrivers Kick (d): lands: cooldown, then SUCCEEDED, SPELL_UPDATE_COOLDOWN and INTERRUPTED per unit", function()
+test("SimDrivers Kick (d): lands: cooldown, then SUCCEEDED, SPELL_UPDATE_COOLDOWN, then INTERRUPTED and STOP per unit", function()
     inSession(function(ctx)
         local NS = ctx.NS
         casting(ctx, "a", { "target", "focus" })
         local guid = ctx.world.enemies.a.cast.castGUID
         local detail = ctx.play({ kind = "Kick", enemy = "a" })
         assertEqual(ctx.names(),
-            "UNIT_SPELLCAST_SUCCEEDED,SPELL_UPDATE_COOLDOWN,UNIT_SPELLCAST_INTERRUPTED,UNIT_SPELLCAST_INTERRUPTED")
+            "UNIT_SPELLCAST_SUCCEEDED,SPELL_UPDATE_COOLDOWN,UNIT_SPELLCAST_INTERRUPTED,UNIT_SPELLCAST_INTERRUPTED,"
+            .. "UNIT_SPELLCAST_STOP,UNIT_SPELLCAST_STOP")
         assertEqual(ctx.events[1][2], "player"); assertEqual(ctx.events[1][4], KICK)
         assertTrue(ctx.events[1][3] ~= guid)
         assertEqual(ctx.events[3][2], "target"); assertEqual(ctx.events[3][3], guid)
@@ -365,7 +366,8 @@ test("SimDrivers Kick (d): a charge spell spends a charge and also fires SPELL_U
         casting(ctx, "a", { "target" })
         ctx.play({ kind = "Kick", enemy = "a" })
         assertEqual(ctx.names(),
-            "UNIT_SPELLCAST_SUCCEEDED,SPELL_UPDATE_COOLDOWN,SPELL_UPDATE_CHARGES,UNIT_SPELLCAST_INTERRUPTED")
+            "UNIT_SPELLCAST_SUCCEEDED,SPELL_UPDATE_COOLDOWN,SPELL_UPDATE_CHARGES,UNIT_SPELLCAST_INTERRUPTED,"
+            .. "UNIT_SPELLCAST_STOP")
         assertEqual((NS.Compat.GetSpellCharges(KICK)), 1)
         assertEqual(ctx.world.spells[KICK].chargeDuration, 15)
         -- The last charge goes, then a third kick finds none left: refused with the recharge time.
@@ -398,13 +400,13 @@ end)
 -- specID the row's English `spec` is the label; with one, the client names it (case below).
 local PARTY = { samplehunter = { name = "Samplehunter", spec = "Beast Mastery", spell = 147362 } }
 
-test("SimDrivers PartyKick: narrates the member, spec, enemy and spell, then fires INTERRUPTED", function()
+test("SimDrivers PartyKick: narrates the member, spec, enemy and spell, then fires INTERRUPTED and STOP", function()
     inSession(function(ctx)
         local NS = ctx.NS
         NS.SimScenario = { PARTY = PARTY, ENEMIES = { a = { name = "Shadowcaster" } } }
         casting(ctx, "a", { "target" })
         local detail = ctx.play({ kind = "PartyKick", member = "samplehunter", enemy = "a" })
-        assertEqual(ctx.names(), "UNIT_SPELLCAST_INTERRUPTED")
+        assertEqual(ctx.names(), "UNIT_SPELLCAST_INTERRUPTED,UNIT_SPELLCAST_STOP")
         assertEqual(table.concat(ctx.lines, "\n"),
             simLine(NS, "%s (%s) interrupts %s with %s.", "Samplehunter", "Beast Mastery", "Shadowcaster",
                 spellName(NS, 147362)))
@@ -584,7 +586,7 @@ test("SimDrivers ItemUse: puts your item on its cooldown and fires BAG_UPDATE_CO
         local NS = ctx.NS
         withItem(ctx)
         local detail = ctx.play({ kind = "ItemUse" })
-        assertEqual(ctx.names(), "BAG_UPDATE_COOLDOWN")
+        assertEqual(ctx.names(), "BAG_UPDATE_COOLDOWN,BAG_UPDATE_DELAYED")
         assertEqual(ctx.world.items[ITEM].duration, ctx.D.ITEM_CD)
         assertTrue((NS.Items.Cooldown(ITEM)), "the item key reads active")
         local state = NS:GetModule("Cooldowns"):PollSpell("item:5512")
@@ -668,5 +670,65 @@ test("SimDrivers ItemGone / ItemBack: a worn item fires PLAYER_EQUIPMENT_CHANGED
         assertEqual(ctx.play({ kind = "ItemGone" }), NS.L["no item tracked"])
         assertEqual(ctx.play({ kind = "ItemBack" }), NS.L["no item tracked"])
         assertEqual(ctx.names(), "")
+    end)
+end)
+
+test("SimDrivers item count (TS3-1): with Show item count on, a use takes one from an unworn stack of 3; a worn item reads 1", function()
+    -- red under: the world answering GetItemCount with `owned and 1 or 0` (modules/SimWorld.lua), or an
+    -- ItemUse that takes nothing from the stack (test and sim re-look 2026-12-26, TS-1)
+    inSession(function(ctx)
+        local NS = ctx.NS
+        withItem(ctx)
+        local icons = NS.db.profile.units.target.icons
+        local wasCount = icons.showItemCount
+        icons.showItemCount = true
+        local list = NS.db.profile.spells.SHAMAN[S.ENHANCEMENT]
+        list[#list + 1] = { itemID = ITEM, category = "stun", enabled = true }
+        local IconGrid = NS:GetModule("IconGrid")
+        local gi = IconGrid:GetInstance("target")
+        local function badge()
+            ctx.env.advance(0.2)
+            local icon = gi.pool.active["item:5512"]
+            if not (icon and icon.chargesText:IsShown()) then return nil end
+            return icon.chargesText:GetText()
+        end
+        IconGrid._itemSig = nil
+        IconGrid:OnItemsChanged()
+        NS:GetModule("Cooldowns"):Rebuild()
+        assertEqual(NS.Compat.GetItemCount(ITEM), 3, "an unworn item is a stack of 3")
+        assertEqual(badge(), "3")
+        ctx.play({ kind = "ItemUse" })
+        assertEqual(ctx.names(), "BAG_UPDATE_COOLDOWN,BAG_UPDATE_DELAYED")
+        assertEqual(NS.Compat.GetItemCount(ITEM), 2, "the use took one")
+        assertEqual(badge(), "2")
+        ctx.play({ kind = "ItemGone" })
+        assertEqual(NS.Compat.GetItemCount(ITEM), 0)
+        assertNil(badge(), "no badge while the item is gone")
+        ctx.play({ kind = "ItemBack" })
+        assertEqual(NS.Compat.GetItemCount(ITEM), 2, "it comes back at the stack it left with")
+        assertEqual(badge(), "2")
+        list[#list] = nil
+        icons.showItemCount = wasCount
+    end)
+    inSession(function(ctx)
+        local NS = ctx.NS
+        NS.SimHost.item = ITEM
+        ctx.W.AddItem(ITEM, true)
+        assertEqual(NS.Compat.GetItemCount(ITEM), 1, "a worn item is one")
+        ctx.play({ kind = "ItemUse" })
+        assertEqual(NS.Compat.GetItemCount(ITEM), 1, "using a worn item consumes nothing")
+    end)
+end)
+
+test("SimDrivers item count (TS3-1): a use never takes an unworn stack below 1", function()
+    -- red under: a W.UseItem that decrements without a floor (ItemGone stays the one step that shows 0)
+    inSession(function(ctx)
+        local NS = ctx.NS
+        withItem(ctx)
+        for _ = 1, 5 do
+            ctx.play({ kind = "Expire", spell = "item" })
+            ctx.play({ kind = "ItemUse" })
+        end
+        assertEqual(NS.Compat.GetItemCount(ITEM), 1)
     end)
 end)

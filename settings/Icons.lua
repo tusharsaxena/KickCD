@@ -492,7 +492,7 @@ add{
     subgroup = L["Charges"],
     path  = PREFIX .. "showItemCount", type = "bool",
     label = L["Show item count"],
-    desc = L["Show how many of the item you carry in the charges badge, on an item's icon. Default: off. Needs Show charges."],
+    desc = L["Show how many of the item you carry in the charges badge, on an item's icon. /kcd sim start item shows it. Default: off. Needs Show charges."],
     default = false,
     startsLine = true, disabledIf = chargesOff,
 }

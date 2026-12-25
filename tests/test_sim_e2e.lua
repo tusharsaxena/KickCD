@@ -791,3 +791,78 @@ test("Sim e2e pull with fades live, Always: the first cast's bar fades in, and y
         ctx.env.advance(0)
     end)
 end)
+
+-- ── the SC-9 hold inside a session (test and sim re-look 2026-12-26, TS-2 and TS-3) ────────
+
+--- A fresh retail environment with Target's cast bar holding `hold` seconds after a cast ends,
+--- started on `pull` and played up to and including its first Kick. Answers ctx, the target bar and
+--- the event index the kick's step began at.
+local function pullToFirstKick(hold)
+    local ctx = fresh({ visibility = "always" })
+    local NS = ctx.NS
+    NS.db.profile.units.target.castbar.holdAfterEnd = hold
+    local steps = startAndStep(ctx, "pull", 0)
+    local k = nth(steps, "Kick", 1)
+    for _ = 1, k - 1 do NS.Sim:Step(); ctx.env.advance(0) end
+    assertTrue(ctx.bar("target").current ~= nil, "sanity: the pull's first cast is on the target bar")
+    local from = #ctx.events + 1
+    NS.Sim:Step()
+    ctx.env.advance(0)
+    return ctx, ctx.bar("target"), from
+end
+
+test("Sim e2e hold (TS3-2): your kick ends the cast with the client's pair, and the held bar keeps its hold", function()
+    -- red under: a Kick driver that fires UNIT_SPELLCAST_INTERRUPTED alone (no STOP), or PBR-KC-1
+    -- reverted (the pair's second end drops the hold, so the bar hides at the kick)
+    local ctx, bar, from = pullToFirstKick(1.5)
+    local NS = ctx.NS
+    local interrupted = ctx.delivered("UNIT_SPELLCAST_INTERRUPTED", "target", from)
+    local stopped = ctx.delivered("UNIT_SPELLCAST_STOP", "target", from)
+    assertTrue(interrupted ~= nil, "the kick delivered no UNIT_SPELLCAST_INTERRUPTED")
+    assertTrue(stopped ~= nil, "the kick delivered no UNIT_SPELLCAST_STOP after it")
+    local iAt, sAt
+    for i = from, #ctx.events do
+        if ctx.events[i] == interrupted then iAt = i end
+        if ctx.events[i] == stopped then sAt = i end
+    end
+    assertTrue(iAt < sAt, "INTERRUPTED comes first, STOP second")
+    assertTrue(bar.holdToken ~= nil, "the pair's second end dropped the hold")
+    assertTrue(bar.frame:IsShown(), "the held bar hid at the kick")
+    ctx.env.advance(1.6)
+    assertNil(bar.holdToken, "the hold outlived its 1.5 s")
+    assertFalse(bar.frame:IsShown(), "the bar stayed after its hold ended")
+    NS.Sim:Stop()
+    ctx.env.advance(0)
+end)
+
+test("Sim e2e hold (TS3-2): a party kick ends a cast with the same pair", function()
+    -- red under: a PartyKick driver that fires UNIT_SPELLCAST_INTERRUPTED alone
+    local NS = fresh().NS
+    local events = NS.SimDrivers.EVENTS
+    local function has(list, e) for _, v in ipairs(list) do if v == e then return true end end return false end
+    assertTrue(has(events.Kick, "UNIT_SPELLCAST_STOP"), "Kick's EVENTS row lacks UNIT_SPELLCAST_STOP")
+    assertTrue(has(events.PartyKick, "UNIT_SPELLCAST_STOP"), "PartyKick's EVENTS row lacks UNIT_SPELLCAST_STOP")
+end)
+
+test("Sim e2e hold (TS3-3): `stop` during a held bar hides it, drops the hold, and its timer shows nothing", function()
+    -- red under: an EndCast whose timer runs Stop without the token check, or a stop re-sync that
+    -- skips Stop on a unit with no cast (the held bar outlives the session)
+    local ctx, bar = pullToFirstKick(3)
+    local NS = ctx.NS
+    assertTrue(bar.holdToken ~= nil and bar.frame:IsShown(), "sanity: the kicked cast's bar is held")
+    NS.Sim:Step()
+    ctx.env.advance(0)
+    assertTrue(bar.holdToken ~= nil, "sanity: the party kick on the focus cast left the target's hold alone")
+    NS.Sim:RunVerb("stop")
+    ctx.env.advance(0)
+    assertFalse(NS.Sim:IsActive(), "the session did not stop")
+    assertNil(bar.holdToken, "the stop left the hold armed")
+    assertFalse(bar.frame:IsShown(), "the held bar outlived the stop")
+    local CB = NS:GetModule("Castbar")
+    local stops, realStop = 0, CB.Stop
+    CB.Stop = function(self, i) stops = stops + 1; return realStop(self, i) end
+    ctx.env.advance(3.1)
+    CB.Stop = realStop
+    assertEqual(stops, 0, "the stale hold's timer ran Stop on a hidden bar")
+    assertFalse(bar.frame:IsShown(), "the stale hold's timer showed the bar")
+end)

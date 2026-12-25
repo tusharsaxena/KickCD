@@ -546,8 +546,8 @@ L["Charges X offset (px)"]       = "Charges X offset (px)"
 L["Charges Y offset (px)"]       = "Charges Y offset (px)"
 -- SC-31, SC-7 and SC-2 (settings-coverage/2026-12-24)
 L["Show item count"]             = "Show item count"
-L["Show how many of the item you carry in the charges badge, on an item's icon. Default: off. Needs Show charges."] =
-    "Show how many of the item you carry in the charges badge, on an item's icon. Default: off. Needs Show charges."
+L["Show how many of the item you carry in the charges badge, on an item's icon. /kcd sim start item shows it. Default: off. Needs Show charges."] =
+    "Show how many of the item you carry in the charges badge, on an item's icon. /kcd sim start item shows it. Default: off. Needs Show charges."
 L["Charges anchor point"]        = "Charges anchor point"
 L["The point of the icon the charges badge is pinned to. The two offsets measure from it and are not mirrored, so the default -2, 2 is an inset only at Bottom right: at another point, set them to suit. Default: Bottom right. Needs Show charges."] =
     "The point of the icon the charges badge is pinned to. The two offsets measure from it and are not mirrored, so the default -2, 2 is an inset only at Bottom right: at another point, set them to suit. Default: Bottom right. Needs Show charges."
@@ -800,8 +800,8 @@ L["Icon size (px)"]              = "Icon size (px)"
 L["Show spark"]                  = "Show spark"
 -- SC-9 (settings-coverage/2026-12-24)
 L["Hold after a cast ends (seconds, 0 = hide at once)"] = "Hold after a cast ends (seconds, 0 = hide at once)"
-L["How long the bar stays, frozen where it stopped, after a cast finishes, fails or is interrupted. A new cast replaces it at once, and a target or focus change still hides it at once. Default: 0 seconds."] =
-    "How long the bar stays, frozen where it stopped, after a cast finishes, fails or is interrupted. A new cast replaces it at once, and a target or focus change still hides it at once. Default: 0 seconds."
+L["How long the bar stays, frozen where it stopped, after a cast finishes, fails or is interrupted. A new cast replaces it at once, and a target or focus change still hides it at once. Watch it with /kcd sim start pull. Default: 0 seconds."] =
+    "How long the bar stays, frozen where it stopped, after a cast finishes, fails or is interrupted. A new cast replaces it at once, and a target or focus change still hides it at once. Watch it with /kcd sim start pull. Default: 0 seconds."
 L["Spell name"]                  = "Spell name"
 L["Show spell name"]             = "Show spell name"
 L["Cast time"]                   = "Cast time"

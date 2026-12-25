@@ -465,6 +465,34 @@ test("SC-8 unit visibility: a unit's own mode reaches its grid's gate, its cast 
     end)
 end)
 
+test("SC-8 unit visibility (TS3-4): unlocked, placement outranks each unit's own mode; re-locked, the modes rule again", function()
+    -- red under: a unit's own visibility mode read before the unlocked check (IconGrid_Visibility,
+    -- Castbar's isVisible), so an unlocked grid or bar hides out of combat with no cast (preview-mode,
+    -- *Placement outranks a visibility rule out of combat*; test and sim re-look 2026-12-26, TS-4)
+    local wasCombat = NS.State.inCombat
+    NS.State.inCombat = false
+    local ok, err = pcall(with, { ["units.focus.link"] = false, ["units.focus.visibility"] = "in_combat",
+           ["units.target.visibility"] = "target_casting_interruptible", locked = false }, function()
+        mocks.UnitCanAttack = function() return false end
+        clearCast()
+        local fGrid, tGrid = IconGrid:GetInstance("focus"), IconGrid:GetInstance("target")
+        local fInst, tInst = CB:GetInstance("focus"), CB:GetInstance("target")
+        IconGrid:RefreshVisibility(fGrid); IconGrid:RefreshVisibility(tGrid)
+        assertTrue(fGrid.lastVisible, "unlocked, Focus's grid hid under its own In combat")
+        assertTrue(tGrid.lastVisible, "unlocked, Target's grid hid with no interruptible cast")
+        assertTrue(CB.IsVisible(fInst), "unlocked, Focus's cast bar is not on its preview")
+        assertTrue(CB.IsVisible(tInst), "unlocked, Target's cast bar is not on its preview")
+        Store.Set("locked", true)
+        IconGrid:RefreshVisibility(fGrid); IconGrid:RefreshVisibility(tGrid)
+        assertFalse(fGrid.lastVisible, "re-locked, Focus's grid shows out of combat")
+        assertFalse(tGrid.lastVisible, "re-locked, Target's grid shows with no cast")
+        assertFalse(CB.IsVisible(fInst), "re-locked, Focus's cast bar shows out of combat")
+        assertFalse(CB.IsVisible(tInst), "re-locked, Target's cast bar shows with no cast")
+    end)
+    NS.State.inCombat = wasCombat
+    if not ok then error(err, 0) end
+end)
+
 test("SC-8 unit visibility: /kcd set refuses a mode that is not on the list", function()
     runVerb("set units.target.visibility never")
     assertEqual(Store.Get("units.target.visibility"), "general")
@@ -528,7 +556,7 @@ test("PBR-KC-3 Cast bar scale and the hold use the glossary pattern and the labe
     local scale = "Scales this unit's cast bar. Master scale does not reach the cast bar. Default: 1.0."
     assertEqual(descOf(B .. "scale"):sub(1, #scale), scale)
     assertTrue(descOf(B .. "holdAfterEnd"):find("is interrupted. A new cast replaces it at once, and a target or "
-        .. "focus change still hides it at once. Default: 0 seconds.", 1, true) ~= nil)
+        .. "focus change still hides it at once. Watch it with /kcd sim start pull. Default: 0 seconds.", 1, true) ~= nil)
 end)
 
 test("PBR-KC-4 the charges anchor tooltip says the offsets are not mirrored", function()
