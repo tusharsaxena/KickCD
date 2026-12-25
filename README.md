@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-2116%2F2116_passing-green)
+![Tests](https://img.shields.io/badge/Tests-2178%2F2178_passing-green)
 
 ![KickCD: Is this cast worth a kick?](https://media.forgecdn.net/attachments/2385/91/kickcd-showcase-gif.gif)
 
@@ -55,7 +55,7 @@ The minimap button opens the settings on a left-click, and a right-click gives y
 
 `/kcd skin` opens the skin picker, the same window that greets each new profile. Hover over a skin or select it and the grids, cast bars and settings wear it at once; **Apply** keeps it, and closing the picker any other way puts your own skin back. While it's open the grids are unlocked so you can see them, the eye button locks and unlocks them, and closing it restores the lock. Unlocking is a saved setting, so a `/reload` with the picker open leaves the grids unlocked until `/kcd lock`.
 
-`/kcd sim` opens a step panel and runs one of five made-up fights against your real grid and cast bar: `pull`, a Mythic+ pull (a dungeon pull on WoW Forever); `boss`, a kick rotation where one cast gets pushed back; `miss`, a caster whose shield breaks and goes back up while your kick is on cooldown; `leave`, a party member leaving mid-pull; and `item`, the first item on your list used beside your kick, gone, back and ready again (it needs an item on the list). Start one with `/kcd sim start pull` (or the others) or from the panel, and it plays on its own, one step a second; you can pause it and click any step to play up to it, and **Simulation step delay (seconds)** on the General page's Simulator tab changes the pace. Unlocking only shows the bar's interruptible colors, so `miss` is the way to check your Non-interruptible ones. A cyan **Simulation** strip sits along the top of each grid while it runs. During a session the grids and cast bars fade in and out with the General page's Window tab, so `miss` is also where you can watch the interruptible-spell visibility fade: the shielded cast never shows, even mid-fade. `/kcd sim stop` takes the session's grids and bars away at once, along with the strip. Nothing is cast, sent or saved, and the simulated party only narrates in chat, because KickCD tracks your cooldowns, not theirs. It won't start in combat, in a group or instance, or while the grids are unlocked, and combat, a loading screen or joining a group stops it. `/kcd sim stop` ends it. The **Sim mode** box on Master controls and the minimap menu's **Sim mode** open and close the same panel.
+`/kcd sim` opens a step panel and runs one of five made-up fights against your real grid and cast bar: `pull`, a Mythic+ pull (a dungeon pull on WoW Forever); `boss`, a kick rotation where one cast gets pushed back; `miss`, a caster whose shield breaks and goes back up while your kick is on cooldown; `leave`, a party member leaving mid-pull; and `item`, the first item on your list used beside your kick, gone, back and ready again (it needs an item on the list). Start one with `/kcd sim start pull` (or the others) or from the panel, and it plays on its own, one step a second; you can pause it and click any step to play up to it, and **Simulation step delay (seconds)** on the General page's Advanced tab changes the pace. Unlocking only shows the bar's interruptible colors, so `miss` is the way to check your Non-interruptible ones. A cyan **Simulation** strip sits along the top of each grid while it runs. During a session the grids and cast bars fade in and out with the General page's Window tab, so `miss` is also where you can watch the interruptible-spell visibility fade: the shielded cast never shows, even mid-fade. `/kcd sim stop` takes the session's grids and bars away at once, along with the strip. Nothing is cast, sent or saved, and the simulated party only narrates in chat, because KickCD tracks your cooldowns, not theirs. It won't start in combat, in a group or instance, or while the grids are unlocked, and combat, a loading screen or joining a group stops it. `/kcd sim stop` ends it. The **Sim mode** box on Master controls and the minimap menu's **Sim mode** open and close the same panel.
 
 Everything else is on the addon's page under Settings → AddOns, and `/kcd` on its own opens it. `/kcd help` (or `/kickcd help`) lists every command.
 
@@ -65,7 +65,7 @@ In Midnight the game hides two things from addons during combat: how long is lef
 
 The master switch decides first. If the addon is off, nothing is on screen, whatever else you've set.
 
-After that it comes down to a single visibility setting: always, only in combat, only while a tracked unit is casting, or only while a tracked unit is casting something interruptible. Every grid and cast bar follows that one setting, which is why they show, hide, move and lock as a group. Each unit is still judged against its *own* cast, so your focus set can light up for the focus while the target set stays dark. On the default setting, a set stays hidden through a cast you can't stop and appears the instant its unit starts one you can.
+After that it comes down to a single visibility setting: always, only in combat, only while a tracked unit is casting, or only while a tracked unit is casting something interruptible. Every grid and cast bar follows that one setting unless you give a unit its own (Units → Icons → Visibility), which is why they show, hide, move and lock as a group. Each unit is still judged against its *own* cast, so your focus set can light up for the focus while the target set stays dark. On the default setting, a set stays hidden through a cast you can't stop and appears the instant its unit starts one you can.
 
 The two halves of a set watch opposite ends of the fight. The icon grids watch you. They show your interrupts and cast-stopping crowd control for the class and spec you're playing, and each icon runs its cooldown and shows whether the ability is ready. Both units draw the same cooldowns, because they're your cooldowns, not the enemy's. The cast bars watch the enemy, one bar per unit, colored by whether the cast can be interrupted.
 
@@ -75,11 +75,11 @@ The two halves of a set watch opposite ends of the fight. The icon grids watch y
 
 Target is tracked whenever the addon is on. Focus is tracked by default and starts linked, copying target's icon and cast-bar styling live. Turn it off with **Enable this unit** in the Units page's band while Focus is picked, or untick **Link to Target** beside it to give it a look of its own.
 
-Position and label text are per-unit whether the link is on or off, and that's why the two sets start well apart. While focus is linked it also mirrors target's label styling and whether the label shows at all. The drag lock, the visibility mode, and overall size and transparency are always shared across both units.
+Position, label text and **Unit visibility** are per-unit whether the link is on or off, and that's why the two sets start well apart. While focus is linked it also mirrors target's label styling and whether the label shows at all. The drag lock, General visibility, the frame strata, and the grids' overall size and transparency are always shared across both units.
 
 #### Visibility (General → Master controls → General visibility)
 
-This is one setting with four values, and the master switch outranks all of them.
+This is one setting with four values, and the master switch outranks all of them. A unit can override it with **Unit visibility** on Units → Icons → Visibility, which offers the same four plus *Same as General visibility* (the default).
 
 | Value | When a unit's set shows |
 | --- | --- |
@@ -114,7 +114,7 @@ The icon grids and cast bars fade in when they appear and fade out when they go,
 
 #### Skins (General → Skin)
 
-KickCD wears one of nine skins, Ka0s Default to start with (WoW Forever on the WoW Forever client), and each profile has its own. A skin restyles the settings pages, drag strips and debug and simulator windows, and on the grids, cast bars and labels it sets the font, bar texture, borders, text and glow colors and shadows. The cast bar's fill colors and the cooldown tint carry meaning, so they never follow the skin, and your positions stay yours. Every picker the skin can change on the Units page has a **Use the skin's ...** box beside it; untick one to keep your own pick for that piece. Each **Font flags** menu starts on **From skin**, which follows the Skin tab's **Font outline** (HUD text only by default, all text, or off). The Skin tab can also lay one font or bar texture over the skin's own, leave the settings panel in the game's look (the default), copy the skin to your other Ka0s addons, or hand the look to EllesmereUI.
+KickCD wears one of nine skins, Ka0s Default to start with (WoW Forever on the WoW Forever client), and each profile has its own. A skin restyles the settings pages, drag strips and debug and simulator windows, and on the grids, cast bars and labels it sets the font, bar texture, borders, text and glow colors and shadows. The cast bar's fill colors and the cooldown color carry meaning, so they never follow the skin, and your positions stay yours. Every picker the skin can change on the Units page has a **Use the skin's ...** box beside it; untick one to keep your own pick for that piece. Each **Font flags** menu starts on **From skin**, which follows the Skin tab's **Font outline** (HUD text only by default, all text, or off). The Skin tab can also lay one font or bar texture over the skin's own, leave the settings panel in the game's look (the default), copy the skin to your other Ka0s addons, or hand the look to EllesmereUI.
 
 ## FAQ
 

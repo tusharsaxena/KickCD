@@ -99,7 +99,10 @@ local ATTACH_VALUES_ORDER = {
 -- *Dependent rows*, LibKa0s#135 KC RV130-1): " Needs Show label." on the General tab beside it, and
 -- the location on Placement and Font. Hand-built rows go through addDep, the composed font block
 -- passes NEEDS (the composer appends the same sentence) and its skin companions go through dep.
--- Wording only: no row is disabled.
+-- And each GRAYS while the label is off (options-ui-§32; PF-29 of the 2026-12-25 settings review):
+-- hand-built rows through H.DisableWhile, the font block through H.GrayWhile, the class-color pair
+-- excepted (options-ui-§17). The parent is read link-resolved (NS.Units.LabelShow), because a linked
+-- Focus shows its label with Target's, and Label text is drawn on a linked Focus too.
 local NEEDS = { label = L["Show label"], where = L["Text label > General"] }
 local function dep(row)
     local tail = row.group == L["General"] and L["Needs %s."]:format(NEEDS.label)
@@ -107,14 +110,15 @@ local function dep(row)
     row.desc = row.desc .. " " .. tail
     return row
 end
-local function addDep(t) add(dep(t)) end
 
 local function addUnitRows(unit)
+    local function labelOff() return not NS.Units.LabelShow(unit) end
+    local function addDep(t) add(H.DisableWhile(dep(t), labelOff)) end
     -- General (identity: per-unit even when linked) --------------------------
     add{ panel = "label", section = "label", unit = unit, group = L["General"],
          path = "units." .. unit .. ".label.show", type = "bool",
          label = L["Show label"],
-         desc = L["Show this unit's identity label."],
+         desc = L["Show this unit's identity label. Default: on."],
          default = true }
     -- FREE TEXT, and it has to SAY so. This row shipped as `type = "string"`
     -- with no `values` and no `dialogControl`, and LibKa0s' RenderField sends
@@ -130,7 +134,7 @@ local function addUnitRows(unit)
          path = "units." .. unit .. ".label.text", type = "string",
          dialogControl = "EditBox", maxLetters = 32,
          label = L["Label text"],
-         desc = L["Text shown on this unit's label."],
+         desc = L["Text shown on this unit's label. Default: %s."]:format(unit == "target" and "Target" or "Focus"),
          default = (unit == "target" and "Target" or "Focus"),
          alwaysPerUnit = true }
 
@@ -153,44 +157,44 @@ local function addUnitRows(unit)
          subgroup = L["Position"],
          path = "units." .. unit .. ".label.style.attach", type = "string",
          label = L["Attach to"],
-         desc = L["Which widget the label anchors to."],
+         desc = L["Which widget the label anchors to. Default: Icon grid."],
          default = "icons", values = ATTACH_VALUES, sorting = ATTACH_VALUES_ORDER,
          solo = true }
     addDep{ panel = "label", section = "label", unit = unit, group = L["Placement"],
          subgroup = L["Position"],
          path = "units." .. unit .. ".label.style.relPoint", type = "string",
          label = L["Attached widget anchor point"],
-         desc = L["Which point of the widget chosen in Attach to the label attaches to."],
+         desc = L["Which point of the widget chosen in Attach to the label attaches to. Default: Top."],
          default = "TOP", values = POINT_VALUES, sorting = POINT_VALUES_ORDER }
     addDep{ panel = "label", section = "label", unit = unit, group = L["Placement"],
          subgroup = L["Position"],
          path = "units." .. unit .. ".label.style.point", type = "string",
          label = L["Label anchor point"],
-         desc = L["Which point of the label attaches."],
+         desc = L["Which point of the label attaches. Default: Bottom."],
          default = "BOTTOM", values = POINT_VALUES, sorting = POINT_VALUES_ORDER }
     addDep{ panel = "label", section = "label", unit = unit, group = L["Placement"],
          subgroup = L["Position"],
          path = "units." .. unit .. ".label.style.offsetX", type = "number",
          label = L["X offset (px)"],
-         desc = L["Horizontal pixel shift (positive = right)."],
+         desc = L["Horizontal offset from the anchor, in pixels (positive = right). Default: 0 px."],
          default = 0, min = -200, max = 200, step = 1, fmt = "%d px" }
     addDep{ panel = "label", section = "label", unit = unit, group = L["Placement"],
          subgroup = L["Position"],
          path = "units." .. unit .. ".label.style.offsetY", type = "number",
          label = L["Y offset (px)"],
-         desc = L["Vertical pixel shift (positive = up)."],
+         desc = L["Vertical offset from the anchor, in pixels (positive = up). Default: 12 px."],
          default = 12, min = -200, max = 200, step = 1, fmt = "%d px" }
     addDep{ panel = "label", section = "label", unit = unit, group = L["Placement"],
          subgroup = L["Alignment"],
          path = "units." .. unit .. ".label.style.justifyH", type = "string",
          label = L["Horizontal alignment"],
-         desc = L["Horizontal text alignment."],
+         desc = L["Which side of the label the text lines up with when the label wraps or is rotated. Default: Center."],
          default = "CENTER", values = JUSTIFY_H_VALUES, sorting = JUSTIFY_H_VALUES_ORDER }
     addDep{ panel = "label", section = "label", unit = unit, group = L["Placement"],
          subgroup = L["Alignment"],
          path = "units." .. unit .. ".label.style.justifyV", type = "string",
          label = L["Vertical alignment"],
-         desc = L["Vertical text alignment."],
+         desc = L["Which edge of the label the text lines up with, top to bottom, when the label wraps or is rotated. Default: Middle."],
          default = "MIDDLE", values = JUSTIFY_V_VALUES, sorting = JUSTIFY_V_VALUES_ORDER }
     -- "deg", never the degree SIGN. U+00B0 is not ASCII, and a glyph the
     -- settings-panel font does not carry renders as an empty box in game and
@@ -199,7 +203,7 @@ local function addUnitRows(unit)
          subgroup = L["Alignment"],
          path = "units." .. unit .. ".label.style.rotation", type = "number",
          label = L["Rotation (degrees)"],
-         desc = L["Rotate the label. 0 = upright."],
+         desc = L["Rotate the label. 0 = upright. Default: 0 degrees."],
          default = 0, min = -180, max = 180, step = 5, fmt = "%d deg" }
 
     -- Font ------------------------------------------------------------------
@@ -217,7 +221,7 @@ local function addUnitRows(unit)
     -- unit-scoped -- and on a linked Focus the style table read is Target's
     -- while the unit drawn is Focus, so modules/UnitLabel.lua resolves on the
     -- RENDERING unit, never on the source of the table.
-    H.AddComposed(H.FontGroup{
+    H.AddComposed(H.GrayWhile(H.FontGroup{
         needs  = NEEDS,
         prefix = "units." .. unit .. ".label.style.",
         page   = "label", group = L["Font"],
@@ -246,7 +250,7 @@ local function addUnitRows(unit)
             fontFromSkin = true,
         },
         classColor = { source = "unit", unit = unit },
-    }, { panel = "label", section = "label", unit = unit })
+    }, labelOff), { panel = "label", section = "label", unit = unit })
 end
 
 for _, u in ipairs(NS.Units.LIST) do addUnitRows(u) end

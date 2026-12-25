@@ -41,7 +41,7 @@
 --
 -- Message contract (closed):
 --   FIRE:    Ka0s_KickCD_SpellState
---              { spellID, ready, isActive, cdObject, chargeCdObject, charges, rebuild }
+--              { spellID, ready, isActive, cdObject, chargeCdObject, charges, count, rebuild }
 --            rebuild is true only on Rebuild's publish (absent from Refresh's);
 --            it tells IconGrid which Perf parent the handler ran under.
 --            charges is the raw currentCharges from
@@ -315,6 +315,10 @@ end
 --- way, because a log line per poll would flood the console.
 local function StateChanged(prev, next_)
     if MaterialChange(prev, next_) then return true end
+    -- An item's carried count (SC-31): plain or nil, never secret (core/Items.lua's OwnedCount), so
+    -- a compare is legal; the badge repaints when it moves, but only while some unit draws counts,
+    -- so a profile with Show item count off pays no repaint for a moved count (PBR-KC-6).
+    if prev.count ~= next_.count and NS.Units.AnyItemCount() then return true end
     local a, b = prev.charges, next_.charges
     if a ~= nil and NS.Compat.IsSecret(a) then return true end
     if b ~= nil and NS.Compat.IsSecret(b) then return true end
@@ -388,6 +392,7 @@ function Cooldowns:Rebuild()
                     cdObject       = state.cdObject,
                     chargeCdObject = state.chargeCdObject,
                     charges        = state.charges,
+                    count          = state.count,
                     rebuild        = true,
                 })
                 if __e0 then Perf.Note("rebuildEmit", debugprofilestop() - __e0) end
@@ -480,11 +485,11 @@ end
 --- BRACKETED AS `stateEmit`, and the bracket covers the table constructor as well as the publish:
 --- the allocation is per emitting spell and is the half of this statement that a collection can
 --- be charged to. See core/PerfSetup.lua.
-local function emitState(spellID, ready, isActive, cdObject, chargeCdObject, charges)
+local function emitState(spellID, ready, isActive, cdObject, chargeCdObject, charges, count)
     local __e0 = Perf.on and debugprofilestop()
     NS:SendMessage(NS.MSG.SPELL_STATE, {
         spellID = spellID, ready = ready, isActive = isActive,
-        cdObject = cdObject, chargeCdObject = chargeCdObject, charges = charges,
+        cdObject = cdObject, chargeCdObject = chargeCdObject, charges = charges, count = count,
     })
     if __e0 then Perf.Note("stateEmit", debugprofilestop() - __e0, "spellPoll") end
 end
@@ -598,13 +603,16 @@ function Cooldowns:Refresh()
         if next_ == nil then
             dropSpell(self.watched, id, log)
         elseif not StateChanged(prev, next_) then
+            -- A count that moved with no unit drawing counts: kept on the record in place, so a later
+            -- seed (StateFor) paints the current number. No allocation, no emit (PBR-KC-6).
+            prev.count = next_.count
             if log then withdrawGcd(prev, log) end
         else
             -- Emit: the plain state moved (or charges are secret).
             if log then noteChange(log, id, prev, next_) end
             self.watched[id] = next_
             emitState(next_.spellID, next_.ready, next_.isActive,
-                      next_.cdObject, next_.chargeCdObject, next_.charges)
+                      next_.cdObject, next_.chargeCdObject, next_.charges, next_.count)
         end
     end
 
@@ -738,7 +746,12 @@ function Cooldowns:OnItemsChanged()
     local class, spec = ResolveClassSpec()
     local list = class and spec and NS.Database and NS.Database:GetSpellList(class, spec)
     local sig = NS.Items.OwnedSignature(list)
-    if sig == self._itemSig then return end
+    if sig == self._itemSig then
+        -- Possession unchanged, but a count may have moved (a potion looted or used). Only while a
+        -- unit draws counts (SC-31): one coalesced poll, whose StateChanged emits a moved count.
+        if sig and NS.Units.AnyItemCount() and self._refreshCoalesced then self._refreshCoalesced() end
+        return
+    end
     -- Recorded even when nil (no item listed, or no spec yet): a stale signature kept across a spec
     -- whose list has no item would match the first possession change back on this one (KC-REV).
     self._itemSig = sig

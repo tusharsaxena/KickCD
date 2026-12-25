@@ -196,7 +196,7 @@ end)
 --
 -- red under: dropping `untabbedSkipRender` from General's RenderTabbedSchema, or
 -- a row of the group losing its skipRender.
-test("the General page draws Master controls, the Simulator, Window and Skin tabs, with no empty Units tab", function()
+test("the General page draws Master controls, Advanced, Window and Skin tabs, with no empty Units tab", function()
     local inst = T.load(true, true)
     local iH = inst.NS.Settings.Helpers
     local ctx = iH.__panelFor("general")
@@ -205,8 +205,9 @@ test("the General page draws Master controls, the Simulator, Window and Skin tab
     iH.RefreshPanel(ctx, true)
     local buttons = (ctx.__tabLayout or {}).buttons or {}
     -- The Skin tab (skinning-§3) is the stub's AppearanceTab entry here: inert, but on the strip,
-    -- after Master controls, the Simulator tab (R3-SIM-KC) and the Window tab (LibKa0s#98), and
-    -- last (settings rework 2026-12-09).
+    -- after Master controls, the Advanced tab (SC-6, the settings rework of 2026-12-24; the Simulator
+    -- folded into it as a subsection by the 2026-12-25 settings review, PF-2) and the Window tab
+    -- (LibKa0s#98), and last (settings rework 2026-12-09).
     assertEqual(#buttons, 4, "four tabs on the General page")
     assertEqual(ctx.activeTab, iH.MASTER_GROUP, "and the first is Master controls")
 end)
@@ -215,9 +216,10 @@ end)
 -- unit pages. The strip is FULL (one tab per schema group, as the unlinked page
 -- draws), and the content is the link note plus the tab's alwaysPerUnit rows --
 -- no styled widget, because a linked Focus renders with Target's tables and an
--- editable styled row here would write to a table nothing reads. Icons and Cast
--- bar have no alwaysPerUnit row, so their strips are INERT (disabled and
--- desaturated) and the note is all they draw. Text label's General tab holds
+-- editable styled row here would write to a table nothing reads. Cast bar has no
+-- alwaysPerUnit row, so its strip is INERT (disabled and desaturated) and the note
+-- is all it draws; Icons has three since the 2026-12-24 settings coverage run (Unit
+-- visibility, SC-8, and the grid's X/Y position, SC-5), so its strip is live. Text label's General tab holds
 -- Label text, alwaysPerUnit since KIC-L05 (item 020), so that entry's strip
 -- stays live and its first tab draws the one EditBox.
 --
@@ -254,7 +256,9 @@ test("a linked Focus page draws the full strip and only the link note, plus its 
                 local buttons = (ctx.__tabLayout or {}).buttons or {}
                 assertTrue(groups > 0, page .. ": sanity, the page has schema groups")
                 assertEqual(#buttons, groups, page .. ": one tab per schema group")
-                local live = page == "label"
+                -- Icons is live too since SC-5 (settings-coverage/2026-12-24): its Size and layout
+                -- tab holds the grid's X/Y position, alwaysPerUnit.
+                local live = page ~= "castbar"
                 for i, b in ipairs(buttons) do
                     local dim = false
                     for _, r in ipairs(b.__regions or {}) do
@@ -284,8 +288,11 @@ test("a linked Focus page draws the full strip and only the link note, plus its 
                 end
                 walk(ctx.scroll)
                 assertEqual(links, 1, page .. ": exactly one link note")
-                -- The page opens on its first tab: Text label > General holds Label text.
-                assertEqual(widgets, live and 1 or 0,
+                -- The page opens on its first tab: Text label > General holds Label text, Icons >
+                -- Visibility its one Unit visibility dropdown (SC-8, the first tab since the
+                -- settings rework of 2026-12-24).
+                local want = ({ label = 1, icons = 1, castbar = 0 })[page]
+                assertEqual(widgets, want,
                     page .. ": only the first tab's alwaysPerUnit rows on a linked page")
             end
         end)

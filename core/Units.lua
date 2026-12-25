@@ -24,6 +24,21 @@ function Units.Config(unit)
     return p.units[unit]
 end
 
+--- SC-8 (settings-coverage/2026-12-24): the visibility mode that governs `unit`'s displays (its
+--- icon grid, cast bar and the label parented to the grid). The unit's own `units.<unit>.visibility`
+--- when it names a mode; "general" (the default) or anything unset follows General visibility
+--- (`visibility`), exactly as every display did before the row existed. Per unit, never
+--- link-resolved: a linked Focus keeps its own. Read on cast, combat and config events and a fade's
+--- steps, never on the 0.1 s ticker or the cast bar's OnUpdate.
+function Units.VisibilityMode(unit)
+    local p = profile()
+    local general = (p and p.visibility) or "always"
+    local c = unit and p and p.units and p.units[unit]
+    local own = c and c.visibility
+    if own == nil or own == "general" then return general end
+    return own
+end
+
 function Units.IsLinked(unit)
     if unit == "target" then return false end
     local c = Units.Config(unit)
@@ -52,6 +67,16 @@ end
 function Units.Castbar(unit)
     local c = Units.Config(sourceUnit(unit))
     return (c and c.castbar) or {}
+end
+
+--- Does any enabled unit draw an item's carried count (SC-31, Show item count)? The bag handler
+--- (modules/Cooldowns.lua) asks before polling for a moved count, so a player who never turned it
+--- on pays nothing on a loot burst.
+function Units.AnyItemCount()
+    for _, u in ipairs(Units.LIST) do
+        if Units.IsEnabled(u) and Units.Icons(u).showItemCount then return true end
+    end
+    return false
 end
 
 function Units.Anchor(unit, which)

@@ -43,12 +43,12 @@ Host.SCENARIOS = Host.SCENARIOS or { names = {}, defs = {} }
 -- ── the step delay (R3-SIM-KC) ───────────────────────────────────────────────────────────────
 --
 -- The pace of a playing run: the seconds between two steps, the `sim.stepDelay` setting (the
--- General page's Simulator tab), read at each step, so a change lands from the next step. The same
--- path, range and default as AbsorbTracker's and DpsRace's. It replaces design D7's fixed 1 s with
--- no settings row, on the owner's ask (Ka0sAddonsCommonTasks docs/2026-11-02-SMOKE_ROUND3): the
--- scenarios' casts and cooldowns run on the clock, so a slower pace lets them run further between
--- two steps, which is the player's choice. A step's own `wait` is only the fallback when the stored
--- value is not one the slider can make.
+-- General page's Advanced tab, under Simulator), read at each step, so a change lands from the next
+-- step. The same path, range and default as AbsorbTracker's and DpsRace's. It replaces design D7's
+-- fixed 1 s with no settings row, on the owner's ask (Ka0sAddonsCommonTasks
+-- docs/2026-11-02-SMOKE_ROUND3): the scenarios' casts and cooldowns run on the clock, so a slower
+-- pace lets them run further between two steps, which is the player's choice. A step's own `wait`
+-- is only the fallback when the stored value is not one the slider can make.
 Host.STEP_DELAY = NS.DEFAULT_PROFILE.sim.stepDelay
 Host.STEP_DELAY_MIN, Host.STEP_DELAY_MAX, Host.STEP_DELAY_STEP = 0.5, 10, 0.5
 

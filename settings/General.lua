@@ -1,10 +1,12 @@
 -- settings/General.lua
 --
--- General canvas panel. FOUR tabs, in strip order: Master controls, Simulator (the one
--- sim.stepDelay slider, R3-SIM-KC), Window (the library's three fade rows, O.FadeRows, LibKa0s#98),
+-- General canvas panel. FOUR tabs, in strip order: Master controls, Advanced (Frame strata, SC-6
+-- of the 2026-12-24 settings coverage run, under Displays; and the one sim.stepDelay slider,
+-- R3-SIM-KC, under Simulator, folded in from its own one-row tab by the 2026-12-25 settings
+-- review, PF-2), Window (the library's three fade rows, O.FadeRows, LibKa0s#98),
 -- then Skin (skinning-§3, the library's O.AppearanceTab, keyed "Appearance" and labeled "Skin";
 -- last, as the page has no Keybindings tab). The strip follows each group's first declared row,
--- so the Simulator and Window rows are declared ahead of the skin rows.
+-- so the Advanced and Window rows are declared ahead of the skin rows.
 -- The per-unit rows filed under the `Units` group below are skipRender and drawn
 -- by the Units page's band instead (KIC-L01/L02, item 020), so that group is no
 -- tab here (RenderTabbedSchema's untabbedSkipRender).
@@ -99,6 +101,13 @@ local masterRows, masterTail = H.MasterControls{
     -- to the host is added only once KickCD's lock behavior in combat has been
     -- verified in game.
     lockIsPreview    = true,
+    -- Master scale and Master opacity do not reach the cast bars, which have their own (SC-26), so
+    -- each row says so after its canonical tooltip: `notes`, the only way a host extends the composed
+    -- words (options-ui-§15; PF-1 of the 2026-12-25 settings review).
+    notes            = {
+        scale = L["The cast bars keep their own Cast bar scale (Units > Cast bar > Size and position)."],
+        alpha = L["The cast bars keep their own Cast bar opacity (Units > Cast bar > Size and position)."],
+    },
     -- Sim mode (compose minor 19, R6-SIM; R7-SIM): the ONE sim pair core/SimSetup.lua defines and
     -- the launcher's Sim mode entry takes too. The box reads ticked while the sim step panel is shown
     -- or a sim runs; ticking runs the bare `/kcd sim` verb (which opens the panel), and unticking
@@ -135,7 +144,7 @@ if visibilityRow then
     visibilityRow.sorting = {
         "always", "in_combat", "target_casting", "target_casting_interruptible",
     }
-    visibilityRow.tooltip = L["When KickCD's displays (icon grids, cast bars and labels) are shown. Enable KickCD still wins: off hides everything."]
+    visibilityRow.tooltip = L["When KickCD's displays (icon grids, cast bars and labels) are shown. A unit's own Unit visibility (Units > Icons > Visibility) can override it. Enable KickCD still wins: off hides everything."]
 end
 
 -- ── The three composed rows that carry this addon's own behavior ──────────
@@ -229,7 +238,7 @@ for _, u in ipairs(NS.Units.LIST) do
         panel   = "general", section = "units", group = L["Units"],
         path    = "units." .. u .. ".enabled", unit = u, type = "bool",
         label   = L["Enable this unit"],
-        desc    = L["Track this unit: its icon grid, cast bar and label. Off hides all three."],
+        desc    = L["Track this unit: its icon grid, cast bar and label. Off hides all three. Default: on."],
         default = true,
         skipRender = true,
     }
@@ -267,7 +276,7 @@ add{
     panel   = "general", section = "units", group = L["Units"],
     path    = "units.focus.link", type = "bool",
     label   = L["Link to Target"],
-    desc    = L["Focus mirrors Target's icon grid, cast bar and label appearance. Untick to give Focus its own."],
+    desc    = L["Focus mirrors Target's icon grid, cast bar and label appearance. Untick to give Focus its own. Default: on."],
     default = NS.DEFAULT_PROFILE.units.focus.link,
     skipRender = true,
     set = function(value)
@@ -280,18 +289,52 @@ add{
     end,
 }
 
--- The simulator's pace (R3-SIM-KC): the General page's Simulator tab, with the one slider. Declared
--- BEFORE the skin rows below, because collectTabs orders the strip by each group's first row: so
--- Simulator sits second, ahead of Skin, and Skin stays last (skinning-§3).
+-- ── The Advanced tab (SC-6, settings-coverage/2026-12-24; PF-2, settings-review/2026-12-25) ──
+--
+-- Two subsections: Displays (Frame strata) and Simulator (the step delay). Advanced was a one-row
+-- tab the owner accepted at the coverage ruling; the 2026-12-25 settings review folded the one-row
+-- Simulator tab into it (options-ui-§13's two-line floor, §21's shared family name: the pacing row
+-- is a Simulator subsection of a schema-drawn General-page tab where one exists), so neither tab
+-- sits under the floor and no stored path moved. The addon's own Advanced tab is the first after
+-- Master controls and directly before Window (options-ui-§30), so its rows are declared before the
+-- fade rows. Frame strata leads (most-used first, options-ui-§31). One strata for every HUD display, because the cast bar's band is placed over the
+-- grid's and the label over both (frame-layering-§3): a strata per display could put a grid over
+-- its own cast bar. The tooltip opens with the host's row-specific sentence in the glossary's Strata
+-- pattern, naming the three displays it sets (options-ui-§33; PF-3 of the 2026-12-25 settings
+-- review), then the library's strata tooltip over the row's own values, whose tier sentences no host
+-- rewrites (frame-layering-§1 lets a row-specific sentence precede it, options-ui-§16 *A strata
+-- row*), then the default (options-ui-§32's order). Section `general`: the grid's
+-- ApplyGeneral and the bar's general branch re-apply it (NS.Util.HudStrata).
+local STRATA_TEXT = { BACKGROUND = L["Background"], LOW = L["Low"], MEDIUM = L["Medium"], HIGH = L["High"] }
+local STRATA_VALUES = {}
+for _, s in ipairs(NS.Const.LAYERS.STRATA.CHOICES) do STRATA_VALUES[s] = STRATA_TEXT[s] end
+local strataTip = H.StrataTooltip and H.StrataTooltip(NS.Const.LAYERS.STRATA.CHOICES) or ""
+add{
+    panel    = "general", section = "general", group = L["Advanced"],
+    subgroup = L["Displays"],
+    path     = "general.strata", type = "string",
+    label    = L["Frame strata"],
+    desc     = L["Which layer the icon grids, cast bars and labels draw in, all three together. A higher layer draws over a lower one."]
+        .. " " .. (strataTip ~= "" and (strataTip .. " ") or "") .. L["Default: Medium."],
+    default  = NS.DEFAULT_PROFILE.general.strata,
+    values   = STRATA_VALUES,
+    sorting  = NS.Const.LAYERS.STRATA.CHOICES,
+}
+
+-- The simulator's pace (R3-SIM-KC): Advanced > Simulator, the one slider (PF-2 of the 2026-12-25
+-- settings review moved it here from its own one-row Simulator tab; path, section and default are
+-- unchanged). Declared after Frame strata, so it is the tab's second subsection, and before the fade
+-- and skin rows, so Advanced keeps its place in the strip and Skin stays last (skinning-§3).
 -- The same path, range, default and validator as AbsorbTracker's and DpsRace's. The validator and
 -- the range are modules/Sim.lua's, which loads before this file; Host.DelayAfter reads the stored
 -- value at each step, so a change lands from the next step and the row needs no onChange. Its own
 -- section, `sim`, which no module listens for: a pace change re-applies nothing.
 add{
-    panel    = "general", section = "sim", group = L["Simulator"],
+    panel    = "general", section = "sim", group = L["Advanced"],
+    subgroup = L["Simulator"],
     path     = "sim.stepDelay", type = "number",
     label    = L["Simulation step delay (seconds)"],
-    desc     = L["Paces /kcd sim: how many seconds the simulator waits between steps as it plays. A change takes effect from the next step."],
+    desc     = L["Paces /kcd sim: how many seconds the simulator waits between steps as it plays. A change takes effect from the next step. Default: 1 second."],
     default  = NS.DEFAULT_PROFILE.sim.stepDelay,
     min = NS.SimHost.STEP_DELAY_MIN, max = NS.SimHost.STEP_DELAY_MAX, step = NS.SimHost.STEP_DELAY_STEP,
     validate = function(v) return NS.SimHost.ValidStepDelay(v) end,
@@ -305,8 +348,8 @@ add{
 -- paths are `general.fade`, `general.fadeIn` and `general.fadeOut` (defaults/Profile.lua), which
 -- core/FadeSetup.lua registers as the owner's fade config, so the library reads them at every show
 -- and hide and a write needs no onChange. The group is the library's "Window". Declared after the
--- Simulator row and before the skin rows, so the strip reads Master controls | Simulator | Window
--- | Skin (options-ui: Window after the addon's own General tabs, before Skin). Its own section,
+-- Advanced rows and before the skin rows, so the strip reads Master controls | Advanced | Window
+-- | Skin (options-ui-§30: Window after the addon's own General tabs, before Skin). Its own section,
 -- `window`, which no module listens for. On the degraded path the stub answers no rows and the
 -- tab is not drawn.
 H.AddComposed(H.FadeRows{ base = "general" }, { panel = "general", section = "window" })
@@ -420,11 +463,12 @@ local function Build(mainCategory)
         pageKey         = "general",
         defaultsButton  = true,
         -- A PAGE reset, not the global one (that is Reset all settings), so not
-        -- H.ResetAllTooltip. Its last sentence is this page's half of the WS-33
-        -- disclosure: the three rows the Units page's band draws keep their
-        -- `panel = "general"` stamp, so this button resets them (settings/Grid.lua
-        -- carries the other half).
-        defaultsTooltip = L["Restore the Master controls, Simulator and Window tabs to their defaults. It also resets both units' Enable this unit and Focus's Link to Target, which sit in the Units page's band."],
+        -- H.ResetAllTooltip: the glossary's page-Defaults pattern (options-ui-§33, PF-4 of the
+        -- 2026-12-25 settings review). It names this page's half of the WS-33 disclosure (the
+        -- three rows the Units page's band draws keep their `panel = "general"` stamp, so this
+        -- button resets them; settings/Grid.lua carries the other half) and the two things the
+        -- seam's resetExempt leaves alone (settings/SchemaSetup.lua).
+        defaultsTooltip = L["Restore every General setting on this profile to its default: the Master controls, Advanced and Window tabs, and both units' Enable this unit and Focus's Link to Target, which sit in the Units page's band. The Skin tab and the Minimap button keep theirs."],
     })
     -- Parked, not wired: the Defaults button doesn't exist until the
     -- panel's first OnShow (H.EnsureDefaultsButton).

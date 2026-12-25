@@ -213,9 +213,16 @@ L["The addon is disabled: /kcd enable turns it back on."] =
 L["Simulation: %s - /kcd sim stop ends it."] =
     "Simulation: %s - /kcd sim stop ends it."
 L["Simulator"] = "Simulator"
+-- SC-6 (settings-coverage/2026-12-24): General > Advanced > Frame strata
+L["Advanced"]                    = "Advanced"
+L["Frame strata"]                = "Frame strata"
+-- PF-2 (settings-review/2026-12-25): Advanced's first subsection, over Frame strata.
+L["Displays"]                    = "Displays"
+L["Low"]                         = "Low"
+L["Medium"]                      = "Medium"
+L["High"]                        = "High"
+L["Default: Medium."]            = "Default: Medium."
 L["Simulation step delay (seconds)"] = "Simulation step delay (seconds)"
-L["Paces /kcd sim: how many seconds the simulator waits between steps as it plays. A change takes effect from the next step."] =
-    "Paces /kcd sim: how many seconds the simulator waits between steps as it plays. A change takes effect from the next step."
 -- The CLI's refusal while a session runs (KC-06): unlock, toggle, the launcher's Locked entry and
 -- resetall (core/KickCD.lua).
 L["End the simulation first (/kcd sim stop)."] =
@@ -472,8 +479,6 @@ L["Global opacity for the icon grid."] =
     "Global opacity for the icon grid."
 -- The per-unit enable, drawn in the Units page's band (item 020, KIC-L03).
 L["Enable this unit"]            = "Enable this unit"
-L["Track this unit: its icon grid, cast bar and label. Off hides all three."] =
-    "Track this unit: its icon grid, cast bar and label. Off hides all three."
 L["Show Target label"]           = "Show Target label"
 L["Show Focus label"]            = "Show Focus label"
 L["Target label text"]           = "Target label text"
@@ -486,8 +491,6 @@ L["Target"]                      = "Target"
 L["Focus"]                       = "Focus"
 L["Link to Target"]              = "Link to Target"
 L["Copy from Target"]            = "Copy from Target"
-L["Focus mirrors Target's icon grid, cast bar and label appearance. Untick to give Focus its own."] =
-    "Focus mirrors Target's icon grid, cast bar and label appearance. Untick to give Focus its own."
 L["Copy Target's current appearance onto Focus once, and unlink so the two can drift apart from here."] =
     "Copy Target's current appearance onto Focus once, and unlink so the two can drift apart from here."
 -- Plain text since item 020 (KIC-L04): the tick it names is in the same band.
@@ -501,13 +504,19 @@ L["Restore the icon grids to their default screen positions."] =
 L["Print every internal message to chat. Useful for diagnosing module wiring."] =
     "Print every internal message to chat. Useful for diagnosing module wiring."
 L["General visibility"]          = "General visibility"
-L["When KickCD's displays (icon grids, cast bars and labels) are shown. Enable KickCD still wins: off hides everything."] =
-    "When KickCD's displays (icon grids, cast bars and labels) are shown. Enable KickCD still wins: off hides everything."
+L["When KickCD's displays (icon grids, cast bars and labels) are shown. A unit's own Unit visibility (Units > Icons > Visibility) can override it. Enable KickCD still wins: off hides everything."] =
+    "When KickCD's displays (icon grids, cast bars and labels) are shown. A unit's own Unit visibility (Units > Icons > Visibility) can override it. Enable KickCD still wins: off hides everything."
 L["Always"]                      = "Always"
 L["In combat"]                   = "In combat"
 L["When the tracked unit is casting"] = "When the tracked unit is casting"
 L["When the tracked unit is casting an interruptible spell"] =
     "When the tracked unit is casting an interruptible spell"
+-- SC-8 (settings-coverage/2026-12-24): Units > Icons > Visibility
+L["Visibility"]                  = "Visibility"
+L["Unit visibility"]             = "Unit visibility"
+L["Same as General visibility"]  = "Same as General visibility"
+L["When this unit's displays (its icon grid, cast bar and label) are shown. Same as General visibility follows General visibility on the General page > Master controls. Enable KickCD still wins. Default: Same as General visibility."] =
+    "When this unit's displays (its icon grid, cast bar and label) are shown. Same as General visibility follows General visibility on the General page > Master controls. Enable KickCD still wins. Default: Same as General visibility."
 
 -- Icons tab — section headers
 L["Size and layout"]             = "Size and layout"
@@ -515,44 +524,43 @@ L["Appearance"]                  = "Appearance"
 L["Annotations"]                 = "Annotations"
 
 -- Icons tab — controls
-L["Pixel size of the primary interrupt icon."] =
-    "Pixel size of the primary interrupt icon."
-L["Secondary size (fraction of primary)"] =
-    "Secondary size (fraction of primary)"
-L["Secondary icon size as a fraction of the primary."] =
-    "Secondary icon size as a fraction of the primary."
 L["Secondary block"]             = "Secondary block"
 L["Horizontal"]                  = "Horizontal"
 L["Vertical"]                    = "Vertical"
 L["Left"]                        = "Left"
 L["Right"]                       = "Right"
-L["Pixel gap between adjacent icons."] =
-    "Pixel gap between adjacent icons."
 L["Ready opacity"]               = "Ready opacity"
-L["Icon alpha when the spell is off cooldown."] =
-    "Icon alpha when the spell is off cooldown."
 L["Cooldown opacity"]            = "Cooldown opacity"
-L["Icon alpha while the spell is on cooldown."] =
-    "Icon alpha while the spell is on cooldown."
-L["Cooldown tint"]               = "Cooldown tint"
 L["RGB tint applied to icons during cooldown."] =
     "RGB tint applied to icons during cooldown."
 L["Suppress GCD swipe and text"] = "Suppress GCD swipe and text"
 -- "1.6s remaining or less", never the ≤ sign: U+2264 is not ASCII and a glyph
 -- the settings-panel font does not carry draws as an empty box in game, which
 -- no test can see.
-L["Hide the cooldown swipe and countdown text during the global cooldown period (1.6 seconds remaining or less). The icon body still returns to its ready opacity and tint regardless of this setting."] =
-    "Hide the cooldown swipe and countdown text during the global cooldown period (1.6 seconds remaining or less). The icon body still returns to its ready opacity and tint regardless of this setting."
+-- SC-4 and SC-27 (settings-coverage/2026-12-24)
+L["Show cooldown swipe"]         = "Show cooldown swipe"
+L["Dim text with the icon"]      = "Dim text with the icon"
+L["Dim the countdown and the charges number along with the icon while its spell is on cooldown. Off: the text stays at full opacity over a dimmed icon. Default: on."] =
+    "Dim the countdown and the charges number along with the icon while its spell is on cooldown. Off: the text stays at full opacity over a dimmed icon. Default: on."
 L["Charges X offset (px)"]       = "Charges X offset (px)"
-L["Horizontal pixel shift of the charges badge from the icon's bottom-right corner (positive = right)."] =
-    "Horizontal pixel shift of the charges badge from the icon's bottom-right corner (positive = right)."
 L["Charges Y offset (px)"]       = "Charges Y offset (px)"
-L["Vertical pixel shift of the charges badge from the icon's bottom-right corner (positive = up)."] =
-    "Vertical pixel shift of the charges badge from the icon's bottom-right corner (positive = up)."
+-- SC-31, SC-7 and SC-2 (settings-coverage/2026-12-24)
+L["Show item count"]             = "Show item count"
+L["Show how many of the item you carry in the charges badge, on an item's icon. Default: off. Needs Show charges."] =
+    "Show how many of the item you carry in the charges badge, on an item's icon. Default: off. Needs Show charges."
+L["Charges anchor point"]        = "Charges anchor point"
+L["The point of the icon the charges badge is pinned to. The two offsets measure from it and are not mirrored, so the default -2, 2 is an inset only at Bottom right: at another point, set them to suit. Default: Bottom right. Needs Show charges."] =
+    "The point of the icon the charges badge is pinned to. The two offsets measure from it and are not mirrored, so the default -2, 2 is an inset only at Bottom right: at another point, set them to suit. Default: Bottom right. Needs Show charges."
+L["Charges font"]                = "Charges font"
 L["Show cooldown text"]          = "Show cooldown text"
 L["Cooldown text"]               = "Cooldown text"
-L["Render numeric seconds remaining on each icon."] =
-    "Render numeric seconds remaining on each icon."
+-- SC-1 (settings-coverage/2026-12-24)
+L["Cooldown text X offset (px)"] = "Cooldown text X offset (px)"
+L["Horizontal offset of the countdown from the icon's center, in pixels (positive = right). Default: 0 px. Needs Show cooldown text."] =
+    "Horizontal offset of the countdown from the icon's center, in pixels (positive = right). Default: 0 px. Needs Show cooldown text."
+L["Cooldown text Y offset (px)"] = "Cooldown text Y offset (px)"
+L["Vertical offset of the countdown from the icon's center, in pixels (positive = up). Default: 0 px. Needs Show cooldown text."] =
+    "Vertical offset of the countdown from the icon's center, in pixels (positive = up). Default: 0 px. Needs Show cooldown text."
 L["Font"]                        = "Font"
 L["Font for the cooldown text overlay."] =
     "Font for the cooldown text overlay."
@@ -560,31 +568,19 @@ L["Font size"]                   = "Font size"
 L["Cooldown text size in pixels."] =
     "Cooldown text size in pixels."
 L["Show charges"]                = "Show charges"
-L["Render a charges badge for spells with charges."] =
-    "Render a charges badge for spells with charges."
 L["Ready glow"]                  = "Ready glow"
 L["Never"]                       = "Never"
 L["Primary glow trigger"]        = "Primary glow trigger"
-L["When to show the glow on the primary icon."] =
-    "When to show the glow on the primary icon."
 L["Primary glow style"]          = "Primary glow style"
-L["Visual style of the primary-icon glow. Inert when the trigger is set to Never."] =
-    "Visual style of the primary-icon glow. Inert when the trigger is set to Never."
 L["Primary glow color"]          = "Primary glow color"
 L["Glow color on the primary icon."] = "Glow color on the primary icon."
 L["Secondary glow trigger"]      = "Secondary glow trigger"
-L["When to show the glow on secondary icons."] =
-    "When to show the glow on secondary icons."
 L["Secondary glow style"]        = "Secondary glow style"
-L["Visual style of secondary-icon glow. Inert when the trigger is set to Never."] =
-    "Visual style of secondary-icon glow. Inert when the trigger is set to Never."
 L["Secondary glow color"]        = "Secondary glow color"
 L["Glow color on secondary icons."] = "Glow color on secondary icons."
 L["Effect"]                      = "Effect"
 L["Primary frequency"]           = "Primary frequency"
 L["Secondary frequency"]         = "Secondary frequency"
-L["How fast the rays turn. Higher is faster. Button style only."] =
-    "How fast the rays turn. Higher is faster. Button style only."
 L["Primary duration (seconds)"]  = "Primary duration (seconds)"
 L["Secondary duration (seconds)"] = "Secondary duration (seconds)"
 L["Seconds one loop of the flipbook takes. Proc style only."] =
@@ -597,14 +593,6 @@ L["Primary lines"]               = "Primary lines"
 L["Secondary lines"]             = "Secondary lines"
 L["Number of lines running around the icon. Pixel style only."] =
     "Number of lines running around the icon. Pixel style only."
-L["How fast the lines run around the icon. Higher is faster. Pixel style only."] =
-    "How fast the lines run around the icon. Higher is faster. Pixel style only."
-L["Primary line length (0 = automatic)"] =
-    "Primary line length (0 = automatic)"
-L["Secondary line length (0 = automatic)"] =
-    "Secondary line length (0 = automatic)"
-L["Length of each line in pixels. 0 sizes the lines from the icon. Pixel style only."] =
-    "Length of each line in pixels. 0 sizes the lines from the icon. Pixel style only."
 L["Primary thickness (px)"]      = "Primary thickness (px)"
 L["Secondary thickness (px)"]    = "Secondary thickness (px)"
 L["Thickness of each line in pixels. Pixel style only."] =
@@ -617,12 +605,8 @@ L["Primary particles"]           = "Primary particles"
 L["Secondary particles"]         = "Secondary particles"
 L["Number of sparkles in each ring. Auto cast style only."] =
     "Number of sparkles in each ring. Auto cast style only."
-L["How fast the sparkles circle the icon. Higher is faster. Auto cast style only."] =
-    "How fast the sparkles circle the icon. Higher is faster. Auto cast style only."
 L["Primary scale"]               = "Primary scale"
 L["Secondary scale"]             = "Secondary scale"
-L["Size of the sparkles. Auto cast style only."] =
-    "Size of the sparkles. Auto cast style only."
 L["Offset"]                      = "Offset"
 L["Primary X offset (px)"]       = "Primary X offset (px)"
 L["Secondary X offset (px)"]     = "Secondary X offset (px)"
@@ -723,19 +707,10 @@ L["Reset this profile to the addon's defaults? Everything you have configured or
 -- when the cast bar folded it into General beside the Auto-size toggle that
 -- decides whether its width and height are read at all.)
 L["Primary size (px)"]           = "Primary size (px)"
-L["Gap (px)"]                    = "Gap (px)"
 L["Columns"]                     = "Columns"
 L["Rows"]                        = "Rows"
-L["Horizontal extent of the secondary block — number of vertical lines arranged left/right."] =
-    "Horizontal extent of the secondary block — number of vertical lines arranged left/right."
-L["Vertical extent of the secondary block — number of horizontal lines stacked up/down."] =
-    "Vertical extent of the secondary block — number of horizontal lines stacked up/down."
 L["Primary icon anchor point"]   = "Primary icon anchor point"
-L["Side and alignment of the primary icon the secondary block attaches to."] =
-    "Side and alignment of the primary icon the secondary block attaches to."
 L["Growth direction"]            = "Growth direction"
-L["Fill order inside the secondary block. The first axis is the within-line direction; the second axis picks which way the next row/column wraps."] =
-    "Fill order inside the secondary block. The first axis is the within-line direction; the second axis picks which way the next row/column wraps."
 L["First left then down"]        = "First left then down"
 L["First left then up"]          = "First left then up"
 L["First right then down"]       = "First right then down"
@@ -744,17 +719,6 @@ L["First down then left"]        = "First down then left"
 L["First down then right"]       = "First down then right"
 L["First up then left"]          = "First up then left"
 L["First up then right"]         = "First up then right"
-L["Horizontal pixel shift applied to the secondary block (positive = right, negative = left)."] =
-    "Horizontal pixel shift applied to the secondary block (positive = right, negative = left)."
-L["Vertical pixel shift applied to the secondary block (positive = down, negative = up)."] =
-    "Vertical pixel shift applied to the secondary block (positive = down, negative = up)."
-L["Horizontal pixel shift on top of the anchor (positive = right, negative = left)."] =
-    "Horizontal pixel shift on top of the anchor (positive = right, negative = left)."
-L["Vertical pixel shift on top of the anchor (positive = up, negative = down)."] =
-    "Vertical pixel shift on top of the anchor (positive = up, negative = down)."
-L["Icon zoom"]                   = "Icon zoom"
-L["Crop the inner area of each icon (0.08 = the standard crop that trims the Blizzard border, 0.25 = aggressive crop)."] =
-    "Crop the inner area of each icon (0.08 = the standard crop that trims the Blizzard border, 0.25 = aggressive crop)."
 L["Show border"]                 = "Show border"
 L["Draw a thin border around each icon."] =
     "Draw a thin border around each icon."
@@ -764,18 +728,11 @@ L["Font color"]                  = "Font color"
 L["Font shadow"]                 = "Font shadow"
 L["Use the skin's color"]        = "Use the skin's color"
 L["Use the skin's shadow"]       = "Use the skin's shadow"
-L["Draw this in the skin's look. %s is not read while this is on."] =
-    "Draw this in the skin's look. %s is not read while this is on."
 L["Border color (RGBA)."]        = "Border color (RGBA)."
 L["LibSharedMedia border texture (edge style) used to draw each icon's border."] =
     "LibSharedMedia border texture (edge style) used to draw each icon's border."
 L["Show tooltip on hover"]       = "Show tooltip on hover"
 L["Tooltip"]                     = "Tooltip"
-L["Show the in-game spell tooltip when hovering over an icon. Only active while the grid is locked — unlock to drag."] =
-    "Show the in-game spell tooltip when hovering over an icon. Only active while the grid is locked — unlock to drag."
-L["Truncate after (characters)"] = "Truncate after (characters)"
-L["Maximum visible characters in the spell name before replacing the tail with an ellipsis. 0 disables truncation."] =
-    "Maximum visible characters in the spell name before replacing the tail with an ellipsis. 0 disables truncation."
 
 -- 13-anchor labels (used by anchor / icon-position pickers)
 L["Top left"]                    = "Top left"
@@ -805,65 +762,56 @@ L["Needs %s."]                   = "Needs %s."
 L["Needs %s (%s)."]              = "Needs %s (%s)."
 L["Cast bar > General"]          = "Cast bar > General"
 L["Text label > General"]        = "Text label > General"
-L["Show this unit's cast bar."]  = "Show this unit's cast bar."
-L["Anchor"]                      = "Anchor"
+-- PF-16 (settings-review/2026-12-25): Show tooltip on hover's location for Lock frame.
+L["the General page > Master controls"] = "the General page > Master controls"
 L["Anchor mode"]                 = "Anchor mode"
 L["Free (drag to move)"]         = "Free (drag to move)"
 L["Anchored to primary icon"]    = "Anchored to primary icon"
-L["Free: drag the bar anywhere. Anchored to primary icon: the bar follows the icon grid's primary icon at the configured anchor points and offsets."] =
-    "Free: drag the bar anywhere. Anchored to primary icon: the bar follows the icon grid's primary icon at the configured anchor points and offsets."
-L["Anchor on primary icon"]      = "Anchor on primary icon"
-L["Which point on the primary icon the cast bar attaches to (only used when Anchor mode is set to Anchored to primary icon)."] =
-    "Which point on the primary icon the cast bar attaches to (only used when Anchor mode is set to Anchored to primary icon)."
-L["Anchor on cast bar"]          = "Anchor on cast bar"
-L["Which point on the cast bar attaches to the primary icon (only used when Anchor mode is set to Anchored to primary icon)."] =
-    "Which point on the cast bar attaches to the primary icon (only used when Anchor mode is set to Anchored to primary icon)."
 L["X offset (px)"]               = "X offset (px)"
 L["Y offset (px)"]               = "Y offset (px)"
-L["Y offset (px, positive = down)"] = "Y offset (px, positive = down)"
-L["Horizontal pixel offset between the cast bar's anchor point and the icon's anchor point (positive = right)."] =
-    "Horizontal pixel offset between the cast bar's anchor point and the icon's anchor point (positive = right)."
-L["Vertical pixel offset between the cast bar's anchor point and the icon's anchor point (positive = up)."] =
-    "Vertical pixel offset between the cast bar's anchor point and the icon's anchor point (positive = up)."
+-- SC-5 (settings-coverage/2026-12-24)
+L["X position (px)"]             = "X position (px)"
+L["Y position (px)"]             = "Y position (px)"
+L["Where the icon grid sits, in pixels from its anchor point on the screen (positive = right). Dragging the grid sets it too, and Reset position puts it back. Default: %d px."] =
+    "Where the icon grid sits, in pixels from its anchor point on the screen (positive = right). Dragging the grid sets it too, and Reset position puts it back. Default: %d px."
+L["Where the icon grid sits, in pixels from its anchor point on the screen (positive = up). Dragging the grid sets it too, and Reset position puts it back. Default: %d px."] =
+    "Where the icon grid sits, in pixels from its anchor point on the screen (positive = up). Dragging the grid sets it too, and Reset position puts it back. Default: %d px."
+L["Where the cast bar sits while Anchor mode is Free, in pixels from its anchor point on the screen (positive = right). Dragging the bar sets it too. Default: %d px."] =
+    "Where the cast bar sits while Anchor mode is Free, in pixels from its anchor point on the screen (positive = right). Dragging the bar sets it too. Default: %d px."
+L["Where the cast bar sits while Anchor mode is Free, in pixels from its anchor point on the screen (positive = up). Dragging the bar sets it too. Default: %d px."] =
+    "Where the cast bar sits while Anchor mode is Free, in pixels from its anchor point on the screen (positive = up). Dragging the bar sets it too. Default: %d px."
 L["Orientation"]                 = "Orientation"
-L["Horizontal: bar stretches across width. Vertical: bar runs up/down."] =
-    "Horizontal: bar stretches across width. Vertical: bar runs up/down."
 L["Up"]                          = "Up"
 L["Down"]                        = "Down"
 -- "gives", never an arrow: U+2192 is not ASCII. Where a menu PATH needs one,
 -- the collection writes ">".
-L["Which side the cast bar fills toward. Options change with Orientation: horizontal gives Right / Left, vertical gives Up / Down."] =
-    "Which side the cast bar fills toward. Options change with Orientation: horizontal gives Right / Left, vertical gives Up / Down."
 L["Auto-size to icon grid"]      = "Auto-size to icon grid"
-L["When on, a horizontal bar's width matches the icon grid's width and a vertical bar's height matches the icon grid's height. The orthogonal dimension stays as configured below."] =
-    "When on, a horizontal bar's width matches the icon grid's width and a vertical bar's height matches the icon grid's height. The orthogonal dimension stays as configured below."
 L["Cast bar width (px)"]         = "Cast bar width (px)"
-L["Cast bar width in pixels. Overridden by Auto-size to icon grid while the bar is horizontal."] =
-    "Cast bar width in pixels. Overridden by Auto-size to icon grid while the bar is horizontal."
 L["Cast bar height (px)"]        = "Cast bar height (px)"
-L["Cast bar height in pixels. Overridden by Auto-size to icon grid while the bar is vertical."] =
-    "Cast bar height in pixels. Overridden by Auto-size to icon grid while the bar is vertical."
+-- SC-26 (settings-coverage/2026-12-24)
+L["Cast bar scale"]              = "Cast bar scale"
+L["Scales this unit's cast bar. Master scale does not reach the cast bar. Default: 1.0."] =
+    "Scales this unit's cast bar. Master scale does not reach the cast bar. Default: 1.0."
+L["Cast bar opacity"]            = "Cast bar opacity"
+L["Opacity of this unit's whole cast bar. The interruptible and non-interruptible states keep their own Bar opacity inside it. Default: 100%."] =
+    "Opacity of this unit's whole cast bar. The interruptible and non-interruptible states keep their own Bar opacity inside it. Default: 100%."
 L["Icon position"]               = "Icon position"
-L["Where to place the spell icon, or hide it entirely. Off hides the icon; so does Icon size 0."] =
-    "Where to place the spell icon, or hide it entirely. Off hides the icon; so does Icon size 0."
 L["Icon size (px)"]              = "Icon size (px)"
-L["Spell icon size in pixels (0 hides the icon). Capped at the bar's short axis so the icon never overflows it."] =
-    "Spell icon size in pixels (0 hides the icon). Capped at the bar's short axis so the icon never overflows it."
 L["Show spark"]                  = "Show spark"
-L["Render the leading-edge spark on the bar."] =
-    "Render the leading-edge spark on the bar."
+-- SC-9 (settings-coverage/2026-12-24)
+L["Hold after a cast ends (seconds, 0 = hide at once)"] = "Hold after a cast ends (seconds, 0 = hide at once)"
+L["How long the bar stays, frozen where it stopped, after a cast finishes, fails or is interrupted. A new cast replaces it at once, and a target or focus change still hides it at once. Default: 0 seconds."] =
+    "How long the bar stays, frozen where it stopped, after a cast finishes, fails or is interrupted. A new cast replaces it at once, and a target or focus change still hides it at once. Default: 0 seconds."
 L["Spell name"]                  = "Spell name"
 L["Show spell name"]             = "Show spell name"
-L["Display the cast spell's name on the bar. Its color is set for each cast state, under Spell name on the Interruptible and Non-interruptible tabs."] =
-    "Display the cast spell's name on the bar. Its color is set for each cast state, under Spell name on the Interruptible and Non-interruptible tabs."
-L["Where to anchor the spell name relative to the bar."] =
-    "Where to anchor the spell name relative to the bar."
 L["Cast time"]                   = "Cast time"
 L["Show cast time"]              = "Show cast time"
-L["Display the remaining / total cast time on the bar."] =
-    "Display the remaining / total cast time on the bar."
-L["Where to anchor the remaining-time text relative to the bar."] =
-    "Where to anchor the remaining-time text relative to the bar."
+-- SC-3 (settings-coverage/2026-12-24)
+L["Cast time format"]            = "Cast time format"
+L["What the cast time shows. Default: Remaining / total. Needs Show cast time."] =
+    "What the cast time shows. Default: Remaining / total. Needs Show cast time."
+L["Remaining / total (2.1 / 3.0)"] = "Remaining / total (2.1 / 3.0)"
+L["Remaining (2.1)"]             = "Remaining (2.1)"
 L["Spell name color"]            = "Spell name color"
 L["RGBA color of the spell-name text."] =
     "RGBA color of the spell-name text."
@@ -954,34 +902,16 @@ L["Bring it back on the Units page (%s) or with %s."] =
 -- "Label": on an entry called Text label the word was the entry's, not the tab's.
 L["Text label"]                  = "Text label"
 L["Show label"]                  = "Show label"
-L["Show this unit's identity label."] =
-    "Show this unit's identity label."
 L["Label text"]                  = "Label text"
-L["Text shown on this unit's label."] =
-    "Text shown on this unit's label."
 L["Placement"]                   = "Placement"
 L["Alignment"]                   = "Alignment"
 L["Attach to"]                   = "Attach to"
-L["Which widget the label anchors to."] =
-    "Which widget the label anchors to."
 L["Icon grid"]                   = "Icon grid"
 L["Label anchor point"]          = "Label anchor point"
-L["Which point of the label attaches."] =
-    "Which point of the label attaches."
 L["Attached widget anchor point"] = "Attached widget anchor point"
-L["Which point of the widget chosen in Attach to the label attaches to."] =
-    "Which point of the widget chosen in Attach to the label attaches to."
-L["Horizontal pixel shift (positive = right)."] =
-    "Horizontal pixel shift (positive = right)."
-L["Vertical pixel shift (positive = up)."] =
-    "Vertical pixel shift (positive = up)."
 L["Horizontal alignment"]        = "Horizontal alignment"
-L["Horizontal text alignment."]  = "Horizontal text alignment."
 L["Vertical alignment"]          = "Vertical alignment"
-L["Vertical text alignment."]    = "Vertical text alignment."
 L["Rotation (degrees)"]          = "Rotation (degrees)"
-L["Rotate the label. 0 = upright."] =
-    "Rotate the label. 0 = upright."
 L["Top"]                         = "Top"
 L["Middle"]                      = "Middle"
 L["Bottom"]                      = "Bottom"
@@ -1028,8 +958,8 @@ L["The unit's identity label: what it says, where it sits and its font."] =
     "The unit's identity label: what it says, where it sits and its font."
 L["Restore every tab of the entry selected on the left, for the unit in the band, to its defaults. The other unit keeps its own. The band's Enable this unit and Link to Target are reset by the General page's Defaults."] =
     "Restore every tab of the entry selected on the left, for the unit in the band, to its defaults. The other unit keeps its own. The band's Enable this unit and Link to Target are reset by the General page's Defaults."
-L["Restore the Master controls, Simulator and Window tabs to their defaults. It also resets both units' Enable this unit and Focus's Link to Target, which sit in the Units page's band."] =
-    "Restore the Master controls, Simulator and Window tabs to their defaults. It also resets both units' Enable this unit and Focus's Link to Target, which sit in the Units page's band."
+L["Restore every General setting on this profile to its default: the Master controls, Advanced and Window tabs, and both units' Enable this unit and Focus's Link to Target, which sit in the Units page's band. The Skin tab and the Minimap button keep theirs."] =
+    "Restore every General setting on this profile to its default: the Master controls, Advanced and Window tabs, and both units' Enable this unit and Focus's Link to Target, which sit in the Units page's band. The Skin tab and the Minimap button keep theirs."
 
 -- The skin (core/SkinSetup.lua, settings/General.lua's Skin tab rows; skinning-§2, §3)
 L["Ka0s skins"]                  = "Ka0s skins"
@@ -1065,3 +995,176 @@ L["Choose a skin: open the skin picker"] = "Choose a skin: open the skin picker"
 L["Skin picker seen"]            = "Skin picker seen"
 L["Whether the first-run skin picker was closed on this profile."] =
     "Whether the first-run skin picker was closed on this profile."
+
+-- The 2026-12-25 settings review (docs/settings-review/2026-12-25/, PIL-REV): reworded labels and
+-- tooltips, each with its default sentence and tails (options-ui-§21, §32, §33).
+L["Anchor point"] =
+    "Anchor point"
+L["Height of the cast bar, in pixels. Not read while Auto-size to icon grid is on and the bar is vertical. Default: 24 px."] =
+    "Height of the cast bar, in pixels. Not read while Auto-size to icon grid is on and the bar is vertical. Default: 24 px."
+L["Horizontal offset from the anchor, in pixels (positive = right). Default: 0 px."] =
+    "Horizontal offset from the anchor, in pixels (positive = right). Default: 0 px."
+L["Horizontal offset of the charges badge from its anchor point, in pixels (positive = right). Default: -2 px. Needs Show charges."] =
+    "Horizontal offset of the charges badge from its anchor point, in pixels (positive = right). Default: -2 px. Needs Show charges."
+L["Match the cast bar's length to the icon grid: a horizontal bar takes the grid's width, a vertical bar its height. Cast bar width (px) is not read while this is on and the bar is horizontal; Cast bar height (px) while it is vertical. Default: on."] =
+    "Match the cast bar's length to the icon grid: a horizontal bar takes the grid's width, a vertical bar its height. Cast bar width (px) is not read while this is on and the bar is horizontal; Cast bar height (px) while it is vertical. Default: on."
+L["Maximum characters (0 = no limit)"] =
+    "Maximum characters (0 = no limit)"
+L["Show the cast spell's name on the bar. Its color is set for each cast state, under Spell name on the Interruptible and Non-interruptible tabs. Default: on."] =
+    "Show the cast spell's name on the bar. Its color is set for each cast state, under Spell name on the Interruptible and Non-interruptible tabs. Default: on."
+L["Show the cast time on the bar, in the form Cast time format picks. Default: on."] =
+    "Show the cast time on the bar, in the form Cast time format picks. Default: on."
+L["Show the spell's tooltip while the pointer is over an icon. Default: off."] =
+    "Show the spell's tooltip while the pointer is over an icon. Default: off."
+L["The most characters of the spell name the bar shows before an ellipsis. Default: 0 (no limit)."] =
+    "The most characters of the spell name the bar shows before an ellipsis. Default: 0 (no limit)."
+L["The point of the bar the cast time is pinned to. Default: Center."] =
+    "The point of the bar the cast time is pinned to. Default: Center."
+L["The point of the bar the spell name is pinned to. Default: Center."] =
+    "The point of the bar the spell name is pinned to. Default: Center."
+L["Vertical offset from the anchor, in pixels (positive = up). Default: -20 px."] =
+    "Vertical offset from the anchor, in pixels (positive = up). Default: -20 px."
+L["Vertical offset from the anchor, in pixels (positive = up). Default: 0 px."] =
+    "Vertical offset from the anchor, in pixels (positive = up). Default: 0 px."
+L["Vertical offset of the charges badge from its anchor point, in pixels (positive = up). Default: 2 px. Needs Show charges."] =
+    "Vertical offset of the charges badge from its anchor point, in pixels (positive = up). Default: 2 px. Needs Show charges."
+L["Width and height of the spell icon, in pixels; 0 hides it. Capped at the bar's short axis, so the icon never overflows it. Not read while Icon position is Off. Default: 24 px."] =
+    "Width and height of the spell icon, in pixels; 0 hides it. Capped at the bar's short axis, so the icon never overflows it. Not read while Icon position is Off. Default: 24 px."
+L["Width of the cast bar, in pixels. Not read while Auto-size to icon grid is on and the bar is horizontal. Default: 250 px."] =
+    "Width of the cast bar, in pixels. Not read while Auto-size to icon grid is on and the bar is horizontal. Default: 250 px."
+L["%s px"] =
+    "%s px"
+L["%s seconds"] =
+    "%s seconds"
+L["0 (automatic)"] =
+    "0 (automatic)"
+L["1 second"] =
+    "1 second"
+L["Cast bar anchor point"] =
+    "Cast bar anchor point"
+L["Cooldown color"] =
+    "Cooldown color"
+L["Default: %s."] =
+    "Default: %s."
+L["Draw this in the skin's look. %s is not read while this is on. Default: on."] =
+    "Draw this in the skin's look. %s is not read while this is on. Default: on."
+L["Focus mirrors Target's icon grid, cast bar and label appearance. Untick to give Focus its own. Default: on."] =
+    "Focus mirrors Target's icon grid, cast bar and label appearance. Untick to give Focus its own. Default: on."
+L["Free: drag the bar anywhere. Anchored to primary icon: the bar follows the icon grid's primary icon at the configured anchor points and offsets. Default: Anchored to primary icon."] =
+    "Free: drag the bar anywhere. Anchored to primary icon: the bar follows the icon grid's primary icon at the configured anchor points and offsets. Default: Anchored to primary icon."
+L["Gap between the icons, in pixels. Default: 0 px."] =
+    "Gap between the icons, in pixels. Default: 0 px."
+L["Hide the cooldown swipe and countdown text on a cooldown 1.6 seconds long or shorter, which is the global cooldown. The icon still returns to its ready opacity and color. Default: on."] =
+    "Hide the cooldown swipe and countdown text on a cooldown 1.6 seconds long or shorter, which is the global cooldown. The icon still returns to its ready opacity and color. Default: on."
+L["Horizontal offset of the secondary block from the anchor, in pixels (positive = right). Default: 0 px."] =
+    "Horizontal offset of the secondary block from the anchor, in pixels (positive = right). Default: 0 px."
+L["Horizontal offset from the icon's anchor point, in pixels (positive = right). Default: 0 px."] =
+    "Horizontal offset from the icon's anchor point, in pixels (positive = right). Default: 0 px."
+L["Horizontal: the bar lies across, wider than it is tall. Vertical: the bar stands upright, taller than it is wide. Growth direction picks the side it fills toward. Default: Horizontal."] =
+    "Horizontal: the bar lies across, wider than it is tall. Vertical: the bar stands upright, taller than it is wide. Growth direction picks the side it fills toward. Default: Horizontal."
+L["How fast the rays turn, as a relative speed: 0.25 is the game's own pace, 0.5 twice as fast. Button style only."] =
+    "How fast the rays turn, as a relative speed: 0.25 is the game's own pace, 0.5 twice as fast. Button style only."
+L["How many columns of icons the secondary block has. Default: 3."] =
+    "How many columns of icons the secondary block has. Default: 3."
+L["How many laps the first ring of sparkles makes around the icon each second; each further ring is slower. Higher is faster. Auto cast style only."] =
+    "How many laps the first ring of sparkles makes around the icon each second; each further ring is slower. Higher is faster. Auto cast style only."
+L["How many laps the lines make around the icon each second. Higher is faster. Pixel style only."] =
+    "How many laps the lines make around the icon each second. Higher is faster. Pixel style only."
+L["How many rows of icons the secondary block has. Default: 2."] =
+    "How many rows of icons the secondary block has. Default: 2."
+L["How much of each icon's edge is cropped away. 8% trims the game's own icon border. Default: 10%."] =
+    "How much of each icon's edge is cropped away. 8% trims the game's own icon border. Default: 10%."
+L["Icon anchor point"] =
+    "Icon anchor point"
+L["Icon crop (%)"] =
+    "Icon crop (%)"
+L["Icon spacing (px)"] =
+    "Icon spacing (px)"
+L["Length of each line, in pixels; 0 sizes the lines from the icon. Pixel style only."] =
+    "Length of each line, in pixels; 0 sizes the lines from the icon. Pixel style only."
+L["Opacity of the icon while its spell is on cooldown. Default: 25%."] =
+    "Opacity of the icon while its spell is on cooldown. Default: 25%."
+L["Opacity of the icon while its spell is ready. Default: 100%."] =
+    "Opacity of the icon while its spell is ready. Default: 100%."
+L["Paces /kcd sim: how many seconds the simulator waits between steps as it plays. A change takes effect from the next step. Default: 1 second."] =
+    "Paces /kcd sim: how many seconds the simulator waits between steps as it plays. A change takes effect from the next step. Default: 1 second."
+L["Primary frequency (laps per second)"] =
+    "Primary frequency (laps per second)"
+L["Rotate the label. 0 = upright. Default: 0 degrees."] =
+    "Rotate the label. 0 = upright. Default: 0 degrees."
+L["Scales the sparkles. Auto cast style only."] =
+    "Scales the sparkles. Auto cast style only."
+L["Secondary frequency (laps per second)"] =
+    "Secondary frequency (laps per second)"
+L["Secondary size (% of primary)"] =
+    "Secondary size (% of primary)"
+L["Show a charges badge on the icon of a spell with charges. Default: on."] =
+    "Show a charges badge on the icon of a spell with charges. Default: on."
+L["Show the radial swipe over an icon while its spell is on cooldown or recharging. While it is off, the cooldown opacity, color and text still show the cooldown. Default: on."] =
+    "Show the radial swipe over an icon while its spell is on cooldown or recharging. While it is off, the cooldown opacity, color and text still show the cooldown. Default: on."
+L["Show the seconds left on each icon's cooldown, over the icon. Default: on."] =
+    "Show the seconds left on each icon's cooldown, over the icon. Default: on."
+L["Show the spark on the bar's leading edge. Default: on."] =
+    "Show the spark on the bar's leading edge. Default: on."
+L["Show this unit's cast bar. Default: on."] =
+    "Show this unit's cast bar. Default: on."
+L["Show this unit's identity label. Default: on."] =
+    "Show this unit's identity label. Default: on."
+L["Text shown on this unit's label. Default: %s."] =
+    "Text shown on this unit's label. Default: %s."
+L["The cast bars keep their own Cast bar opacity (Units > Cast bar > Size and position)."] =
+    "The cast bars keep their own Cast bar opacity (Units > Cast bar > Size and position)."
+L["The cast bars keep their own Cast bar scale (Units > Cast bar > Size and position)."] =
+    "The cast bars keep their own Cast bar scale (Units > Cast bar > Size and position)."
+L["The point of the cast bar pinned to the primary icon. Default: Top left."] =
+    "The point of the cast bar pinned to the primary icon. Default: Top left."
+L["The point of the primary icon the cast bar is pinned to. Default: Bottom left."] =
+    "The point of the primary icon the cast bar is pinned to. Default: Bottom left."
+L["The point of the primary icon the secondary block is pinned to. Default: Right middle."] =
+    "The point of the primary icon the secondary block is pinned to. Default: Right middle."
+L["Track this unit: its icon grid, cast bar and label. Off hides all three. Default: on."] =
+    "Track this unit: its icon grid, cast bar and label. Off hides all three. Default: on."
+L["Vertical offset of the secondary block from the anchor, in pixels. Positive moves it down, the opposite of the addon's other Y offsets. Default: 0 px."] =
+    "Vertical offset of the secondary block from the anchor, in pixels. Positive moves it down, the opposite of the addon's other Y offsets. Default: 0 px."
+L["Vertical offset from the icon's anchor point, in pixels (positive = up). Default: -1 px."] =
+    "Vertical offset from the icon's anchor point, in pixels (positive = up). Default: -1 px."
+L["Vertical offset from the anchor, in pixels (positive = up). Default: 12 px."] =
+    "Vertical offset from the anchor, in pixels (positive = up). Default: 12 px."
+L["Visual style of the primary-icon glow. Not read while Primary glow trigger is Never. Default: Pixel border."] =
+    "Visual style of the primary-icon glow. Not read while Primary glow trigger is Never. Default: Pixel border."
+L["Visual style of the secondary-icon glow. Not read while Secondary glow trigger is Never. Default: Pixel border."] =
+    "Visual style of the secondary-icon glow. Not read while Secondary glow trigger is Never. Default: Pixel border."
+L["When to show the glow on secondary icons. Default: Never."] =
+    "When to show the glow on secondary icons. Default: Never."
+L["When to show the glow on the primary icon. Default: Never."] =
+    "When to show the glow on the primary icon. Default: Never."
+L["Where to place the spell icon, or hide it entirely. Off hides the icon; so does Icon size 0. Default: Off."] =
+    "Where to place the spell icon, or hide it entirely. Off hides the icon; so does Icon size 0. Default: Off."
+L["Which edge of the label the text lines up with, top to bottom, when the label wraps or is rotated. Default: Middle."] =
+    "Which edge of the label the text lines up with, top to bottom, when the label wraps or is rotated. Default: Middle."
+L["Which layer the icon grids, cast bars and labels draw in, all three together. A higher layer draws over a lower one."] =
+    "Which layer the icon grids, cast bars and labels draw in, all three together. A higher layer draws over a lower one."
+L["Which point of the label attaches. Default: Bottom."] =
+    "Which point of the label attaches. Default: Bottom."
+L["Which point of the widget chosen in Attach to the label attaches to. Default: Top."] =
+    "Which point of the widget chosen in Attach to the label attaches to. Default: Top."
+L["Which side of the label the text lines up with when the label wraps or is rotated. Default: Center."] =
+    "Which side of the label the text lines up with when the label wraps or is rotated. Default: Center."
+L["Which side the cast bar fills toward. Options change with Orientation: horizontal gives Right / Left, vertical gives Up / Down. Default: Right."] =
+    "Which side the cast bar fills toward. Options change with Orientation: horizontal gives Right / Left, vertical gives Up / Down. Default: Right."
+L["Which way new icons are added to the secondary block: the first direction fills a line, and the second picks where the next line starts. Default: First down then right."] =
+    "Which way new icons are added to the secondary block: the first direction fills a line, and the second picks where the next line starts. Default: First down then right."
+L["Which widget the label anchors to. Default: Icon grid."] =
+    "Which widget the label anchors to. Default: Icon grid."
+L["Width and height of each secondary icon, as a share of the primary icon's size. Default: 50%."] =
+    "Width and height of each secondary icon, as a share of the primary icon's size. Default: 50%."
+L["Width and height of the primary icon, in pixels. Default: 64 px."] =
+    "Width and height of the primary icon, in pixels. Default: 64 px."
+L["off"] =
+    "off"
+L["on"] =
+    "on"
+L["Primary length (px, 0 = automatic)"] =
+    "Primary length (px, 0 = automatic)"
+L["Secondary length (px, 0 = automatic)"] =
+    "Secondary length (px, 0 = automatic)"

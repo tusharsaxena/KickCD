@@ -125,9 +125,12 @@ end
 --- Whether the secret interruptible mask owns the HUD displays' alpha: locked, in the
 --- "target_casting_interruptible" visibility mode. Mirrors the two mask appliers' own condition
 --- (modules/IconGrid_Visibility.lua ApplyInterruptibilityMask, modules/Castbar.lua
---- ApplyVisibilityMask).
-function Fade.Masked()
+--- ApplyVisibilityMask). `unit` names whose mode (SC-8, NS.Units.VisibilityMode); with none, or
+--- before core/Units.lua answers, General visibility's.
+function Fade.Masked(unit)
     local p = NS.db and NS.db.profile
     if not p or p.locked == false then return false end
-    return (p.visibility or "always") == "target_casting_interruptible"
+    local mode = (NS.Units and NS.Units.VisibilityMode) and NS.Units.VisibilityMode(unit)
+        or p.visibility or "always"
+    return mode == "target_casting_interruptible"
 end

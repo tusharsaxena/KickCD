@@ -215,7 +215,9 @@ test("grid: a linked Focus keeps the rail; each entry draws its full strip over 
         local buttons = (ctx.__tabLayout or {}).buttons or {}
         assertEqual(#buttons, #groupsOf(P.H, key, "focus"), key .. ": one tab per schema group")
         -- Text label keeps a live strip: its General tab holds Label text, alwaysPerUnit (KIC-L05).
-        if key ~= "label" then
+        -- So does Icons since SC-5 (settings-coverage/2026-12-24): Size and layout holds the grid's
+        -- X/Y position, per unit even while linked. Only Cast bar's strip is inert.
+        if key == "castbar" then
             for i, b in ipairs(buttons) do
                 assertEqual(b.__enabled, false, key .. ": tab " .. i .. " is operable on a linked Focus")
             end

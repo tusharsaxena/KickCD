@@ -224,7 +224,7 @@ local L = NS.L or setmetatable({}, { __index = function(_, k) return k end })
 function NS.Settings.SkinCompanionRow(path, label, governs)
     return {
         path = path, type = "bool", label = label, default = true,
-        desc = L["Draw this in the skin's look. %s is not read while this is on."]:format(governs),
+        desc = L["Draw this in the skin's look. %s is not read while this is on. Default: on."]:format(governs),
     }
 end
 

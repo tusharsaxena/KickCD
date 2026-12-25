@@ -28,6 +28,21 @@ end
 
 -- Per-unit appearance defaults, defined once and deep-copied per unit
 -- (target / focus) so profiles never alias the same sub-table.
+-- The charges badge's font size as it drew before it had a row (SC-2, settings-coverage/2026-12-24):
+-- the size the client's NumberFontNormal reports at load, read once here so the AceDB default and the
+-- row's default (settings/Icons.lua) are one value on each client (options-ui-§26). 14 where the
+-- client answers nothing, the size the badge's draw code fell back to.
+local function chargesTemplateSize()
+    local f = _G.NumberFontNormal
+    if f and f.GetFont then
+        local _, size = f:GetFont()
+        size = tonumber(size)
+        if size and size > 0 then return size end
+    end
+    return 14
+end
+NS.CHARGES_FONT_SIZE = chargesTemplateSize()
+
 local ICONS_DEFAULT = {
         primarySize      = 64,
         secondarySize    = 0.5,        -- multiplier of primary
@@ -59,6 +74,8 @@ local ICONS_DEFAULT = {
         -- tint already treat GCD as "ready" via curve evaluation; this
         -- toggle extends the same suppression to the swipe and text.
         suppressGCDSwipe = true,
+        showCooldownSwipe = true,          -- SC-4: the radial swipe, drawn as before
+        dimTextWithIcon  = true,           -- SC-27: the countdown and badge dim with the icon, as before
         borderShow       = true,
         -- LSM "border" key, fed verbatim into LSM:Fetch("border", ...) and
         -- written onto the per-icon BackdropTemplate's edgeFile. Castbar
@@ -101,7 +118,21 @@ local ICONS_DEFAULT = {
         -- it; there is no half state.
         cooldownTextShadow = false,
         cooldownTextShadowFromSkin = true, -- "Use the skin's shadow": hud.shadow
+        cooldownTextOffsetX = 0,           -- SC-1: the countdown at the icon's center, as before
+        cooldownTextOffsetY = 0,
         showCharges      = true,
+        showItemCount    = false,          -- SC-31: an item's carried count in the badge, off as before
+        chargesAnchor    = "BOTTOMRIGHT",  -- SC-7: the badge's corner, as before
+        -- SC-2: the badge's composed font block. Every companion on, so it follows the skin as before.
+        chargesFont      = "Ka0s Prototype",
+        chargesFontFromSkin = true,
+        chargesSize      = NS.CHARGES_FONT_SIZE,
+        chargesFlags     = "@skin",
+        chargesColor     = { r = 1, g = 1, b = 1, a = 1 },
+        chargesColorFromSkin = true,
+        useClassColorCharges = false,
+        chargesShadow    = false,
+        chargesShadowFromSkin = true,
         -- The charges badge's inset from the icon's bottom-right corner, in
         -- pixels (positive X = right, positive Y = up). These two WERE the
         -- literal `-2, 2` in modules/IconGrid_Render.lua's SetPoint call and
@@ -195,11 +226,15 @@ local CASTBAR_DEFAULT = {
         enabled      = true,
         width        = 250,
         height       = 24,
+        scale        = 1,           -- SC-26 (settings-coverage/2026-12-24): the bar's own
+        alpha        = 1,           --   scale and resting opacity; 1 and 1 draw as before
         iconSize     = 24,
         iconPosition = "OFF",       -- "LEFT", "RIGHT", or "OFF"
         showSpark    = true,
+        holdAfterEnd = 0,           -- SC-9: seconds the bar stays after its cast ends; 0 hides at once
         showName     = true,
         showTime     = true,
+        timeFormat   = "remaining_total", -- SC-3: "remaining_total" (2.1 / 3.0) | "remaining" (2.1)
         font         = "Ka0s Prototype",
         fontFromSkin = true,        -- "Use the skin's font" for both texts: hud.font
         fontSize     = 10,
@@ -420,7 +455,7 @@ local DEFAULT_PROFILE = {
 
     -- The simulator's pace (R3-SIM-KC): the seconds `/kcd sim` waits between two steps as it
     -- plays, the same path, range and default as AbsorbTracker's and DpsRace's. The General page's
-    -- Simulator tab draws it; modules/Sim.lua reads it at each step.
+    -- Advanced tab draws it, under Simulator; modules/Sim.lua reads it at each step.
     sim = { stepDelay = 1 },
 
     -- The fade (LibKa0s#98; the General page's Window tab, O.FadeRows{ base = "general" }): the
@@ -428,7 +463,9 @@ local DEFAULT_PROFILE = {
     -- 0.2 s each way, the library's FADE_DEFAULTS; 0 s is no fade. Read by the library at every
     -- show and hide through core/FadeSetup.lua's registration. Additive: AceDB fills the table on
     -- every existing profile, so no schema step.
-    general = { fade = true, fadeIn = 0.2, fadeOut = 0.2 },
+    -- strata: SC-6 (settings-coverage/2026-12-24), General > Advanced > Frame strata for every HUD
+    -- display, MEDIUM as it always drew (core/Constants.lua LAYERS.STRATA).
+    general = { fade = true, fadeIn = 0.2, fadeOut = 0.2, strata = "MEDIUM" },
 
     -- Per-unit widgets. Appearance (icons/castbar) is duplicated per unit;
     -- Focus defaults to link=true so it mirrors Target's appearance live
@@ -438,6 +475,7 @@ local DEFAULT_PROFILE = {
         target = {
             enabled = true,
             link    = false,             -- target is never linked
+            visibility = "general",      -- SC-8: Unit visibility; "general" follows General visibility
             label   = { show = true, text = "Target", style = copy(LABELSTYLE_DEFAULT) },
             anchors = {
                 icons   = { point = "CENTER", relativePoint = "CENTER", x = 0, y = 120 },
@@ -449,6 +487,7 @@ local DEFAULT_PROFILE = {
         focus = {
             enabled = true,
             link    = true,              -- mirror target appearance by default
+            visibility = "general",      -- SC-8: per unit even while linked
             label   = { show = true, text = "Focus", style = copy(LABELSTYLE_DEFAULT) },
             anchors = {
                 -- offset from target so the two grids don't overlap on first enable

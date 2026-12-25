@@ -3,17 +3,25 @@
 -- The Units page's Icons entry (KickCD#33). Pure schema: every widget is a row in
 -- KickCD.Settings.Schema; the Units page (settings/Grid.lua) draws it through
 -- Helpers.RenderGridPage, which pins the Unit picker into the band, draws the rail, and hands the rows to
--- Helpers.RenderTabbedSchema -- four tabs (Size and layout, Appearance,
--- Annotations, Ready glow; item 020 merged Sizing with Layout and Visual states
--- with Border), partitioned from `group` in declaration order (options-ui-§13). Adding an option means adding one row INSIDE the run
+-- Helpers.RenderTabbedSchema -- five tabs (Visibility, the unit's own visibility
+-- mode, first since the 2026-12-24 settings rework's SC-8; then Size and layout,
+-- Appearance, Annotations, Ready glow; item 020 merged Sizing with Layout and
+-- Visual states with Border), partitioned from `group` in declaration order (options-ui-§13). Adding an option means adding one row INSIDE the run
 -- its group already owns: a row filed after the array has left that group
 -- prints the tab a second time further down.
 --
--- The border block, the annotation font block and all three color swatches are
--- COMPOSED (libs/LibKa0s/OptionsCompose.lua), not written out: options-ui-§16
+-- The border block, both annotation font blocks (the countdown's and, since the
+-- 2026-12-24 settings coverage run's SC-2, the charges badge's under its own Charges
+-- font heading) and every color swatch are COMPOSED (libs/LibKa0s/OptionsCompose.lua), not written out: options-ui-§16
 -- and options-ui-§17 make the row set, its order and the class-color companion the
 -- collection's rather than this page's. H.AddComposed stamps the host's own
 -- `panel` / `section` / `unit` onto what comes back and appends it in place.
+--
+-- The 2026-12-24 settings coverage run (docs/settings-coverage/2026-12-24/) added, each at a new
+-- path whose default is what the grid drew before: Show cooldown swipe and Dim text with the icon
+-- (Appearance > States; SC-4, SC-27), the countdown's X and Y offsets (Annotations > Cooldown text;
+-- SC-1), Show item count and Charges anchor point (Annotations > Charges; SC-31, SC-7) and the
+-- Charges font block (SC-2).
 
 local _, NS = ...
 local L      = NS.L
@@ -26,6 +34,15 @@ local function add(t) Store.AddRows({ t }) end
 
 -- A color's or a shadow's "Use the skin's ..." row (settings/SchemaSetup.lua), for a block's `extra`.
 local SkinRow = NS.Settings.SkinCompanionRow
+
+-- options-ui-§21's dependent tail on a hand-written row: " Needs <label>." or, with a location,
+-- " Needs <label> (<where>)." The composed blocks take the same words through `needs`; their
+-- `extra` skin companions are the host's rows, so they take it here (OptionsCompose minor 22).
+local function needs(row, label, where)
+    local tail = where and L["Needs %s (%s)."]:format(label, where) or L["Needs %s."]:format(label)
+    row.desc = row.desc .. " " .. tail
+    return row
+end
 
 -- Per-unit row generation ---------------------------------------------
 -- Every row below is built once per unit in NS.Units.LIST (target,
@@ -61,6 +78,13 @@ local STAMP  = { panel = "icons", section = "icons", unit = unit }
 local ANCHOR_VALUES = H.AnchorValues()
 local ANCHOR_VALUES_ORDER = H.AnchorOrder()
 
+-- The charges badge's nine anchor points (SC-7), in core/Constants.lua's order.
+local CHARGES_ANCHOR_LABELS = {
+    TOPLEFT = L["Top left"], TOP = L["Top"], TOPRIGHT = L["Top right"],
+    LEFT = L["Left"], CENTER = L["Center"], RIGHT = L["Right"],
+    BOTTOMLEFT = L["Bottom left"], BOTTOM = L["Bottom"], BOTTOMRIGHT = L["Bottom right"],
+}
+
 local GROW_VALUES = {
     ["right_down"] = L["First right then down"],
     ["right_up"] = L["First right then up"],
@@ -82,16 +106,41 @@ local GROW_VALUES_ORDER = {
     "up_left",
 }
 
+-- Visibility (SC-8, settings-coverage/2026-12-24; a new FIRST tab through the settings rework of the
+-- same day, docs/settings-rework/2026-12-24/) ---------------------------------------------
+-- The unit's own visibility mode, over General visibility. Stored at units.<u>.visibility, per unit
+-- and never link-resolved (NS.Units.VisibilityMode), so the row is alwaysPerUnit and a linked Focus
+-- still draws it. It reaches the unit's grid, its cast bar and the label parented to the grid.
+-- Section "general": the grid's and the bar's general branches re-evaluate visibility, as a
+-- General visibility change does. Declared first, so its tab leads the Icons strip.
+local VISIBILITY_VALUES = {
+    general                      = L["Same as General visibility"],
+    always                       = L["Always"],
+    in_combat                    = L["In combat"],
+    target_casting               = L["When the tracked unit is casting"],
+    target_casting_interruptible = L["When the tracked unit is casting an interruptible spell"],
+}
+add{
+    panel = "icons", section = "general", unit = unit, group = L["Visibility"],
+    alwaysPerUnit = true,
+    path  = "units."..unit..".visibility", type = "string",
+    label = L["Unit visibility"],
+    desc = L["When this unit's displays (its icon grid, cast bar and label) are shown. Same as General visibility follows General visibility on the General page > Master controls. Enable KickCD still wins. Default: Same as General visibility."],
+    default = "general",
+    values  = VISIBILITY_VALUES,
+    sorting = { "general", "always", "in_combat", "target_casting", "target_casting_interruptible" },
+}
+
 -- Size and layout ----------------------------------------------------
 -- ONE TAB since item 020 (KIC-L08): how big the block is and where it sits is
 -- one question, and the Cast bar entry already answers its own version on one
 -- "Size and position" tab. Two subjects, so two subsection headings
 -- (options-ui-§7):
---     Size             [Primary size (px)]          | [Secondary size (fraction of primary)]
---                      [Gap (px)]                   | [Icon zoom]
+--     Size             [Primary size (px)]          | [Secondary size (% of primary)]
+--                      [Icon spacing (px)]          | [Icon crop (%)]
 --     Secondary block  [Primary icon anchor point]  | [Growth direction]
 --                      [Rows]                       | [Columns]
---                      [X offset (px)]              | [Y offset (px, positive = down)]
+--                      [X offset (px)]              | [Y offset (px)]
 -- The Secondary block heading carries the context the two long labels used to
 -- spell out in parentheses (KIC-L09).
 add{
@@ -99,34 +148,39 @@ add{
     subgroup = L["Size"],
     path  = "units."..unit..".icons.primarySize", type = "number",
     label = L["Primary size (px)"],
-    desc = L["Pixel size of the primary interrupt icon."],
+    desc = L["Width and height of the primary icon, in pixels. Default: 64 px."],
     default = 64, min = 24, max = 96, step = 2, fmt = "%d px",
 }
 add{
     panel = "icons", section = "icons", unit = unit, group = L["Size and layout"],
     subgroup = L["Size"],
     path  = "units."..unit..".icons.secondarySize", type = "number",
-    label = L["Secondary size (fraction of primary)"],
-    desc = L["Secondary icon size as a fraction of the primary."],
-    default = 0.5, min = 0.4, max = 1.0, step = 0.05, fmt = "%.2f",
+    -- A percent readout over the stored fraction (isPercent, display only; PF-8 of the 2026-12-25
+    -- settings review): the value, its range and its step are what they were.
+    label = L["Secondary size (% of primary)"],
+    desc = L["Width and height of each secondary icon, as a share of the primary icon's size. Default: 50%."],
+    default = 0.5, min = 0.4, max = 1.0, step = 0.05, isPercent = true,
 }
 add{
     panel = "icons", section = "icons", unit = unit, group = L["Size and layout"],
     subgroup = L["Size"],
     path  = "units."..unit..".icons.gap", type = "number",
-    label = L["Gap (px)"],
-    desc = L["Pixel gap between adjacent icons."],
+    label = L["Icon spacing (px)"],
+    desc = L["Gap between the icons, in pixels. Default: 0 px."],
     default = 0, min = 0, max = 24, step = 1, fmt = "%d px",
 }
 add{
     panel = "icons", section = "icons", unit = unit, group = L["Size and layout"],
     subgroup = L["Size"],
     path  = "units."..unit..".icons.zoom", type = "number",
-    label = L["Icon zoom"],
-    desc = L["Crop the inner area of each icon (0.08 = the standard crop that trims the Blizzard border, 0.25 = aggressive crop)."],
+    -- Icon crop (%), with a percent readout (isPercent, display only; PF-7 of the 2026-12-25 settings
+    -- review): the stored fraction, its range and its step are what they were, and the path keeps
+    -- the old name `zoom`, because a label change is never a migration (options-ui-§21).
+    label = L["Icon crop (%)"],
+    desc = L["How much of each icon's edge is cropped away. 8% trims the game's own icon border. Default: 10%."],
     -- The minimum is the library's ICON_CROP (0.08): game icon art never draws looser (the owner's
     -- R11), and IconGrid_Render floors a stored lower value at draw time, so 0..0.07 did nothing.
-    default = 0.10, min = NS.ICON_CROP, max = 0.25, step = 0.01, fmt = "%.2f",
+    default = 0.10, min = NS.ICON_CROP, max = 0.25, step = 0.01, isPercent = true,
 }
 
 add{
@@ -134,7 +188,7 @@ add{
     subgroup = L["Secondary block"],
     path  = "units."..unit..".icons.anchor", type = "string",
     label = L["Primary icon anchor point"],
-    desc = L["Side and alignment of the primary icon the secondary block attaches to."],
+    desc = L["The point of the primary icon the secondary block is pinned to. Default: Right middle."],
     default = "RIGHT_MIDDLE",
     values  = ANCHOR_VALUES, sorting = ANCHOR_VALUES_ORDER,
 }
@@ -143,7 +197,7 @@ add{
     subgroup = L["Secondary block"],
     path  = "units."..unit..".icons.secondaryGrow", type = "string",
     label = L["Growth direction"],
-    desc = L["Fill order inside the secondary block. The first axis is the within-line direction; the second axis picks which way the next row/column wraps."],
+    desc = L["Which way new icons are added to the secondary block: the first direction fills a line, and the second picks where the next line starts. Default: First down then right."],
     default = "down_right",
     values  = GROW_VALUES, sorting = GROW_VALUES_ORDER,
 }
@@ -152,7 +206,7 @@ add{
     subgroup = L["Secondary block"],
     path  = "units."..unit..".icons.secondaryRows", type = "number",
     label = L["Rows"],
-    desc = L["Vertical extent of the secondary block — number of horizontal lines stacked up/down."],
+    desc = L["How many rows of icons the secondary block has. Default: 2."],
     default = 2, min = 1, max = 6, step = 1, fmt = "%d",
 }
 add{
@@ -160,7 +214,7 @@ add{
     subgroup = L["Secondary block"],
     path  = "units."..unit..".icons.secondaryCols", type = "number",
     label = L["Columns"],
-    desc = L["Horizontal extent of the secondary block — number of vertical lines arranged left/right."],
+    desc = L["How many columns of icons the secondary block has. Default: 3."],
     default = 3, min = 1, max = 12, step = 1, fmt = "%d",
 }
 add{
@@ -168,7 +222,7 @@ add{
     subgroup = L["Secondary block"],
     path  = "units."..unit..".icons.secondaryOffsetX", type = "number",
     label = L["X offset (px)"],
-    desc = L["Horizontal pixel shift applied to the secondary block (positive = right, negative = left)."],
+    desc = L["Horizontal offset of the secondary block from the anchor, in pixels (positive = right). Default: 0 px."],
     default = 0, min = -100, max = 100, step = 1, fmt = "%d px",
 }
 add{
@@ -176,18 +230,42 @@ add{
     subgroup = L["Secondary block"],
     path  = "units."..unit..".icons.secondaryOffsetY", type = "number",
     -- The sign is the opposite of every other Y slider in the addon
-    -- (IconGrid_Layout.lua: positive = down), and only the label can warn
-    -- without a behavior change (KIC-L11).
-    label = L["Y offset (px, positive = down)"],
-    desc = L["Vertical pixel shift applied to the secondary block (positive = down, negative = up)."],
+    -- (IconGrid_Layout.lua: positive = down). The tooltip says so; the label's parenthesis holds a
+    -- unit and a sentinel only (options-ui-§21; PF-9 of the 2026-12-25 settings review, which
+    -- reverses KIC-L11's label warning). The sign itself is behavior and stays.
+    label = L["Y offset (px)"],
+    desc = L["Vertical offset of the secondary block from the anchor, in pixels. Positive moves it down, the opposite of the addon's other Y offsets. Default: 0 px."],
     default = 0, min = -100, max = 100, step = 1, fmt = "%d px",
+}
+
+-- Size and layout > Position (SC-5, settings-coverage/2026-12-24): the grid's typed position, at
+-- the anchor a drag writes (units.<u>.anchors.icons, per unit and never link-resolved, so the rows
+-- are alwaysPerUnit and a linked Focus still draws them). Section "general": IconGrid's general
+-- branch re-anchors every grid from its own anchor, as a drag's announce does.
+local gridAnchor = NS.DEFAULT_PROFILE.units[unit].anchors.icons
+add{
+    panel = "icons", section = "general", unit = unit, group = L["Size and layout"],
+    subgroup = L["Position"], alwaysPerUnit = true,
+    path  = "units."..unit..".anchors.icons.x", type = "number",
+    label = L["X position (px)"],
+    desc = L["Where the icon grid sits, in pixels from its anchor point on the screen (positive = right). Dragging the grid sets it too, and Reset position puts it back. Default: %d px."]:format(gridAnchor.x),
+    default = gridAnchor.x, min = -2000, max = 2000, step = 1, fmt = "%d px",
+    startsLine = true,
+}
+add{
+    panel = "icons", section = "general", unit = unit, group = L["Size and layout"],
+    subgroup = L["Position"], alwaysPerUnit = true,
+    path  = "units."..unit..".anchors.icons.y", type = "number",
+    label = L["Y position (px)"],
+    desc = L["Where the icon grid sits, in pixels from its anchor point on the screen (positive = up). Dragging the grid sets it too, and Reset position puts it back. Default: %d px."]:format(gridAnchor.y),
+    default = gridAnchor.y, min = -2000, max = 2000, step = 1, fmt = "%d px",
 }
 
 -- Appearance -----------------------------------------------------------
 -- ONE TAB since item 020 (KIC-L12): Visual states and Border were two five-row
 -- tabs about how one icon looks. Two subjects, two headings (options-ui-§7):
 --     States  [Ready opacity]  | [Cooldown opacity]
---             [Cooldown tint]  | [Use class color]
+--             [Cooldown color] | [Use class color]
 --             [Suppress GCD swipe and text]
 --     Border  the composed block, unchanged
 add{
@@ -195,16 +273,16 @@ add{
     subgroup = L["States"],
     path  = "units."..unit..".icons.readyAlpha", type = "number",
     label = L["Ready opacity"],
-    desc = L["Icon alpha when the spell is off cooldown."],
-    default = 1.0, min = 0.0, max = 1.0, step = 0.05, fmt = "%.2f",
+    desc = L["Opacity of the icon while its spell is ready. Default: 100%."],
+    default = 1.0, min = 0.0, max = 1.0, step = 0.05, isPercent = true,
 }
 add{
     panel = "icons", section = "icons", unit = unit, group = L["Appearance"],
     subgroup = L["States"],
     path  = "units."..unit..".icons.cooldownAlpha", type = "number",
     label = L["Cooldown opacity"],
-    desc = L["Icon alpha while the spell is on cooldown."],
-    default = 0.25, min = 0.0, max = 1.0, step = 0.05, fmt = "%.2f",
+    desc = L["Opacity of the icon while its spell is on cooldown. Default: 25%."],
+    default = 0.25, min = 0.0, max = 1.0, step = 0.05, isPercent = true,
 }
 -- The cooldown tint and its class-color companion (options-ui-§17). Composed
 -- rather than hand-paired, because the composer sets `startsLine` on the swatch:
@@ -220,7 +298,9 @@ add{
 H.AddComposed(H.ColorPair{
     prefix     = PREFIX,   page  = "icons", group = L["Appearance"],
     subgroup   = L["States"],
-    key        = "cooldownTint", label = L["Cooldown tint"],
+    -- The label says color, the glossary's word (options-ui-§33; PF-12 of the 2026-12-25 settings
+    -- review); the stored key keeps its old name.
+    key        = "cooldownTint", label = L["Cooldown color"],
     defaults   = { cooldownTint = { r = 1, g = 0.4, b = 0.4, a = 1 } },
     classColor = { source = "player" },
     -- A warning tint no skin moves (owner D5 "leave warning tints", docs/2026-11-01-FULL_SKINNING
@@ -232,7 +312,29 @@ add{
     subgroup = L["States"],
     path  = "units."..unit..".icons.suppressGCDSwipe", type = "bool",
     label = L["Suppress GCD swipe and text"],
-    desc = L["Hide the cooldown swipe and countdown text during the global cooldown period (1.6 seconds remaining or less). The icon body still returns to its ready opacity and tint regardless of this setting."],
+    -- Classified by the cooldown's TOTAL length (IconGrid_Render's evaluateByTotal, through
+    -- core/Compat.lua's duration shim on Forever), not by the time left (PF-13 of the 2026-12-25
+    -- settings review).
+    desc = L["Hide the cooldown swipe and countdown text on a cooldown 1.6 seconds long or shorter, which is the global cooldown. The icon still returns to its ready opacity and color. Default: on."],
+    default = true,
+}
+-- SC-4 and SC-27 (settings-coverage/2026-12-24): how a cooldown looks, so beside the rows above.
+-- Both default to what the icon drew before they existed (options-ui-§26). Read on the config pass
+-- (Icon:ApplyTextConfig), never per tick: the ticker reads the icon's cached `_dimArt`.
+add{
+    panel = "icons", section = "icons", unit = unit, group = L["Appearance"],
+    subgroup = L["States"],
+    path  = "units."..unit..".icons.showCooldownSwipe", type = "bool",
+    label = L["Show cooldown swipe"],
+    desc = L["Show the radial swipe over an icon while its spell is on cooldown or recharging. While it is off, the cooldown opacity, color and text still show the cooldown. Default: on."],
+    default = true,
+}
+add{
+    panel = "icons", section = "icons", unit = unit, group = L["Appearance"],
+    subgroup = L["States"],
+    path  = "units."..unit..".icons.dimTextWithIcon", type = "bool",
+    label = L["Dim text with the icon"],
+    desc = L["Dim the countdown and the charges number along with the icon while its spell is on cooldown. Off: the text stays at full opacity over a dimmed icon. Default: on."],
     default = true,
 }
 
@@ -293,7 +395,7 @@ add{
     subgroup = L["Cooldown text"],
     path  = "units."..unit..".icons.showCooldownText", type = "bool",
     label = L["Show cooldown text"],
-    desc = L["Render numeric seconds remaining on each icon."],
+    desc = L["Show the seconds left on each icon's cooldown, over the icon. Default: on."],
     default = true,
     solo    = true,
 }
@@ -303,7 +405,13 @@ add{
 -- settings rather than renames -- cooldownTextColor and cooldownTextShadow --
 -- and they are the reason the block is contiguous and complete rather than the
 -- five rows the screenshot showed.
-H.AddComposed(H.FontGroup{
+--
+-- The block styles the countdown, so it does nothing while Show cooldown text is off: every row
+-- says so (`needs`, and the tail on its skin companions) and grays (H.GrayWhile), the class-color
+-- pair excepted (options-ui-§17, §21, §32; PF-14 of the 2026-12-25 settings review).
+local function cooldownTextOff() return Store.Get(PREFIX .. "showCooldownText") == false end
+H.AddComposed(H.GrayWhile(H.FontGroup{
+    needs  = L["Show cooldown text"],
     prefix = PREFIX, page = "icons", group = L["Annotations"],
     subgroup = L["Cooldown text"],
     keys = {
@@ -318,8 +426,8 @@ H.AddComposed(H.FontGroup{
     -- (hud.font). The color and the shadow have a companion each (FS-KC-FLIP); the size stays stored.
     fromSkin = true,
     extra = {
-        SkinRow(PREFIX .. "cooldownTextColorFromSkin", L["Use the skin's color"], L["Font color"]),
-        SkinRow(PREFIX .. "cooldownTextShadowFromSkin", L["Use the skin's shadow"], L["Font shadow"]),
+        needs(SkinRow(PREFIX .. "cooldownTextColorFromSkin", L["Use the skin's color"], L["Font color"]), L["Show cooldown text"]),
+        needs(SkinRow(PREFIX .. "cooldownTextShadowFromSkin", L["Use the skin's shadow"], L["Font shadow"]), L["Show cooldown text"]),
     },
     -- "From skin" leads Font flags and is its default (flagsFromSkin, LibKa0s v1.82.0, D-07): the
     -- flags then follow the Skin tab's Font outline; a flag the player picks wins.
@@ -331,7 +439,29 @@ H.AddComposed(H.FontGroup{
         fontFromSkin = true,
     },
     classColor = { source = "player" },
-}, STAMP)
+}, cooldownTextOff), STAMP)
+
+-- SC-1 (settings-coverage/2026-12-24): where the countdown sits on the icon. It was the literal
+-- CENTER 0, 0; the defaults are exactly that (options-ui-§26), and Icon:ApplyTextConfig clamps a
+-- hand-edited value to the slider's range as it does the charges offsets.
+add{
+    panel = "icons", section = "icons", unit = unit, group = L["Annotations"],
+    subgroup = L["Cooldown text"],
+    path  = PREFIX .. "cooldownTextOffsetX", type = "number",
+    label = L["Cooldown text X offset (px)"],
+    desc = L["Horizontal offset of the countdown from the icon's center, in pixels (positive = right). Default: 0 px. Needs Show cooldown text."],
+    default = 0, min = -32, max = 32, step = 1, fmt = "%d px",
+    startsLine = true, disabledIf = cooldownTextOff,
+}
+add{
+    panel = "icons", section = "icons", unit = unit, group = L["Annotations"],
+    subgroup = L["Cooldown text"],
+    path  = PREFIX .. "cooldownTextOffsetY", type = "number",
+    label = L["Cooldown text Y offset (px)"],
+    desc = L["Vertical offset of the countdown from the icon's center, in pixels (positive = up). Default: 0 px. Needs Show cooldown text."],
+    default = 0, min = -32, max = 32, step = 1, fmt = "%d px",
+    disabledIf = cooldownTextOff,
+}
 
 -- The charges badge's inset from the icon's bottom-right corner. Promoted out
 -- of modules/IconGrid_Render.lua, where it was the hardcoded
@@ -349,35 +479,97 @@ add{
     subgroup = L["Charges"],
     path  = "units."..unit..".icons.showCharges", type = "bool",
     label = L["Show charges"],
-    desc = L["Render a charges badge for spells with charges."],
+    desc = L["Show a charges badge on the icon of a spell with charges. Default: on."],
     default = true,
     solo    = true,
+}
+-- SC-31 and SC-7 (settings-coverage/2026-12-24). The item count is drawn BY the badge, so it needs
+-- Show charges; the anchor point is the badge's corner, which the two offsets below measure from.
+-- Both default to what the badge drew before (options-ui-§26): no count, bottom right.
+local function chargesOff() return Store.Get(PREFIX .. "showCharges") == false end
+add{
+    panel = "icons", section = "icons", unit = unit, group = L["Annotations"],
+    subgroup = L["Charges"],
+    path  = PREFIX .. "showItemCount", type = "bool",
+    label = L["Show item count"],
+    desc = L["Show how many of the item you carry in the charges badge, on an item's icon. Default: off. Needs Show charges."],
+    default = false,
+    startsLine = true, disabledIf = chargesOff,
+}
+add{
+    panel = "icons", section = "icons", unit = unit, group = L["Annotations"],
+    subgroup = L["Charges"],
+    path  = PREFIX .. "chargesAnchor", type = "string",
+    label = L["Charges anchor point"],
+    desc = L["The point of the icon the charges badge is pinned to. The two offsets measure from it and are not mirrored, so the default -2, 2 is an inset only at Bottom right: at another point, set them to suit. Default: Bottom right. Needs Show charges."],
+    default = "BOTTOMRIGHT",
+    values = CHARGES_ANCHOR_LABELS, sorting = NS.Const.CHARGES_ANCHORS,
+    disabledIf = chargesOff,
 }
 add{
     panel = "icons", section = "icons", unit = unit, group = L["Annotations"],
     subgroup = L["Charges"],
     path  = "units."..unit..".icons.chargesOffsetX", type = "number",
     label = L["Charges X offset (px)"],
-    desc = L["Horizontal pixel shift of the charges badge from the icon's bottom-right corner (positive = right)."],
+    desc = L["Horizontal offset of the charges badge from its anchor point, in pixels (positive = right). Default: -2 px. Needs Show charges."],
     default = -2, min = -32, max = 32, step = 1, fmt = "%d px",
+    startsLine = true, disabledIf = chargesOff,
 }
 add{
     panel = "icons", section = "icons", unit = unit, group = L["Annotations"],
     subgroup = L["Charges"],
     path  = "units."..unit..".icons.chargesOffsetY", type = "number",
     label = L["Charges Y offset (px)"],
-    desc = L["Vertical pixel shift of the charges badge from the icon's bottom-right corner (positive = up)."],
+    desc = L["Vertical offset of the charges badge from its anchor point, in pixels (positive = up). Default: 2 px. Needs Show charges."],
     default = 2, min = -32, max = 32, step = 1, fmt = "%d px",
+    disabledIf = chargesOff,
 }
+-- SC-2 (settings-coverage/2026-12-24): the badge's composed font block, under its own heading so
+-- neither Charges heading passes options-ui-§34's 12 rows. options-ui-§16 makes a font setting the
+-- whole block, and every companion starts on, so the badge keeps following the skin's face, color,
+-- shadow and Font outline as before; the size defaults to NumberFontNormal's at load
+-- (NS.CHARGES_FONT_SIZE, defaults/Profile.lua), the size it drew at. It does nothing while Show
+-- charges is off, so it grays then (H.GrayWhile, the class-color pair excepted), and its skin
+-- companions take the tail the composer gives the rest (PF-15 of the 2026-12-25 settings review).
+H.AddComposed(H.GrayWhile(H.FontGroup{
+    prefix = PREFIX, page = "icons", group = L["Annotations"],
+    subgroup = L["Charges font"],
+    keys = {
+        font              = "chargesFont",
+        fontSize          = "chargesSize",
+        fontColor         = "chargesColor",
+        useClassColorFont = "useClassColorCharges",
+        fontFlags         = "chargesFlags",
+        fontShadow        = "chargesShadow",
+    },
+    fromSkin = true,
+    extra = {
+        needs(SkinRow(PREFIX .. "chargesColorFromSkin", L["Use the skin's color"], L["Font color"]), L["Show charges"]),
+        needs(SkinRow(PREFIX .. "chargesShadowFromSkin", L["Use the skin's shadow"], L["Font shadow"]), L["Show charges"]),
+    },
+    flagsFromSkin = true,
+    needs = L["Show charges"],
+    defaults = {
+        fontSize   = NS.CHARGES_FONT_SIZE,
+        fontColor  = { r = 1, g = 1, b = 1, a = 1 },
+        fontShadow = false,
+        fontFromSkin = true,
+    },
+    classColor = { source = "player" },
+}, chargesOff), STAMP)
 -- Interaction rather than something drawn on the icon, so its own heading
--- rather than a pairing with the cooldown text's switch (KIC-L14).
+-- rather than a pairing with the cooldown text's switch (KIC-L14). The tooltip shows only while the
+-- frames are locked (unlocked, a press drags), so the row grays while Lock frame is off and names it
+-- (options-ui-§21, §32; PF-16 of the 2026-12-25 settings review).
 add{
     panel = "icons", section = "icons", unit = unit, group = L["Annotations"],
     subgroup = L["Tooltip"],
     path  = "units."..unit..".icons.showTooltip", type = "bool",
     label = L["Show tooltip on hover"],
-    desc = L["Show the in-game spell tooltip when hovering over an icon. Only active while the grid is locked — unlock to drag."],
+    desc = L["Show the spell's tooltip while the pointer is over an icon. Default: off."]
+        .. " " .. L["Needs %s (%s)."]:format(L["Lock frame"], L["the General page > Master controls"]),
     default = false,
+    disabledIf = function() return Store.Get("locked") == false end,
 }
 
 -- Ready glow ---------------------------------------------------------
@@ -492,7 +684,7 @@ add{
     subgroup = L["Effect"],
     path  = "units."..unit..".icons.primaryGlowTrigger", type = "string",
     label = L["Primary glow trigger"],
-    desc = L["When to show the glow on the primary icon."],
+    desc = L["When to show the glow on the primary icon. Default: Never."],
     default = "never",
     values  = GLOW_TRIGGER_VALUES, sorting = GLOW_TRIGGER_VALUES_ORDER,
 }
@@ -501,7 +693,7 @@ add{
     subgroup = L["Effect"],
     path  = "units."..unit..".icons.secondaryGlowTrigger", type = "string",
     label = L["Secondary glow trigger"],
-    desc = L["When to show the glow on secondary icons."],
+    desc = L["When to show the glow on secondary icons. Default: Never."],
     default = "never",
     values  = GLOW_TRIGGER_VALUES, sorting = GLOW_TRIGGER_VALUES_ORDER,
 }
@@ -512,7 +704,7 @@ add{
     subgroup = L["Effect"],
     path  = "units."..unit..".icons.primaryGlowType", type = "string",
     label = L["Primary glow style"],
-    desc = L["Visual style of the primary-icon glow. Inert when the trigger is set to Never."],
+    desc = L["Visual style of the primary-icon glow. Not read while Primary glow trigger is Never. Default: Pixel border."],
     default = "pixel",
     values  = GLOW_TYPE_VALUES, sorting = GLOW_TYPE_VALUES_ORDER,
     disabledIf = styleOff("primary"),
@@ -522,7 +714,7 @@ add{
     subgroup = L["Effect"],
     path  = "units."..unit..".icons.secondaryGlowType", type = "string",
     label = L["Secondary glow style"],
-    desc = L["Visual style of secondary-icon glow. Inert when the trigger is set to Never."],
+    desc = L["Visual style of the secondary-icon glow. Not read while Secondary glow trigger is Never. Default: Pixel border."],
     default = "pixel",
     values  = GLOW_TYPE_VALUES, sorting = GLOW_TYPE_VALUES_ORDER,
     disabledIf = styleOff("secondary"),
@@ -569,7 +761,9 @@ local KNOB_TEXT = {
     ButtonFrequency = {
         heading = L["Button (rotating rays)"], fmt = "%.3f",
         labels  = { L["Primary frequency"], L["Secondary frequency"] },
-        desc    = L["How fast the rays turn. Higher is faster. Button style only."],
+        -- LibCustomGlow's ButtonGlow reads it as a throttle (0.25 / frequency * 0.01 s), so it is
+        -- a relative speed with no unit, and the tooltip says what the number means (PF-18).
+        desc    = L["How fast the rays turn, as a relative speed: 0.25 is the game's own pace, 0.5 twice as fast. Button style only."],
     },
     ProcDuration = {
         heading = L["Proc (flipbook)"], fmt = "%.2f s",
@@ -588,13 +782,16 @@ local KNOB_TEXT = {
     },
     PixelFrequency = {
         heading = L["Pixel border"], fmt = "%.2f",
-        labels  = { L["Primary frequency"], L["Secondary frequency"] },
-        desc    = L["How fast the lines run around the icon. Higher is faster. Pixel style only."],
+        -- LibCustomGlow's PixelGlow takes a period of 1 / frequency seconds a lap (PF-18).
+        labels  = { L["Primary frequency (laps per second)"], L["Secondary frequency (laps per second)"] },
+        desc    = L["How many laps the lines make around the icon each second. Higher is faster. Pixel style only."],
     },
     PixelLength = {
         heading = L["Pixel border"], fmt = "%d px",
-        labels  = { L["Primary line length (0 = automatic)"], L["Secondary line length (0 = automatic)"] },
-        desc    = L["Length of each line in pixels. 0 sizes the lines from the icon. Pixel style only."],
+        -- "length", not "line length": under the Pixel border heading, beside "Primary lines", and
+        -- within options-ui-§35's 40-character label proxy (the Secondary form ran to 41).
+        labels  = { L["Primary length (px, 0 = automatic)"], L["Secondary length (px, 0 = automatic)"] },
+        desc    = L["Length of each line, in pixels; 0 sizes the lines from the icon. Pixel style only."],
     },
     PixelThickness = {
         heading = L["Pixel border"], fmt = "%d px",
@@ -613,13 +810,15 @@ local KNOB_TEXT = {
     },
     AutocastFrequency = {
         heading = L["Auto cast sparkles"], fmt = "%.3f",
-        labels  = { L["Primary frequency"], L["Secondary frequency"] },
-        desc    = L["How fast the sparkles circle the icon. Higher is faster. Auto cast style only."],
+        -- LibCustomGlow's AutoCastGlow: the first ring laps in 1 / frequency seconds, each further
+        -- ring a whole multiple slower (PF-18).
+        labels  = { L["Primary frequency (laps per second)"], L["Secondary frequency (laps per second)"] },
+        desc    = L["How many laps the first ring of sparkles makes around the icon each second; each further ring is slower. Higher is faster. Auto cast style only."],
     },
     AutocastScale = {
         heading = L["Auto cast sparkles"], fmt = "%.1f",
         labels  = { L["Primary scale"], L["Secondary scale"] },
-        desc    = L["Size of the sparkles. Auto cast style only."],
+        desc    = L["Scales the sparkles. Auto cast style only."],
     },
     XOffset = {
         heading = L["Offset"], fmt = "%d px",
@@ -633,16 +832,36 @@ local KNOB_TEXT = {
     },
 }
 
+-- Each knob's default sentence, in its label's unit (options-ui-§32; PF-31 of the 2026-12-25
+-- settings review), from Const.GLOW_KNOBS' own default so the two cannot disagree.
+local function knobDefault(knob, text)
+    local v = knob.default
+    local shown
+    if knob.kind == "bool" then
+        shown = v and L["on"] or L["off"]
+    elseif knob.leaf == "PixelLength" and v == 0 then
+        shown = L["0 (automatic)"]
+    elseif knob.leaf == "ProcDuration" then
+        shown = v == 1 and L["1 second"] or L["%s seconds"]:format(tostring(v))
+    elseif text.fmt and text.fmt:find("px", 1, true) then
+        shown = L["%s px"]:format(tostring(v))
+    else
+        shown = tostring(v)
+    end
+    return L["Default: %s."]:format(shown)
+end
+
 for _, knob in ipairs(NS.Const.GLOW_KNOBS) do
     local text = KNOB_TEXT[knob.leaf]
     local shownWhen = pickedStyles(knob.styles)
+    local desc = text.desc .. " " .. knobDefault(knob, text)
     for i, slot in ipairs({ "primary", "secondary" }) do
         add{
             panel = "icons", section = "icons", unit = unit, group = L["Ready glow"],
             subgroup = text.heading,
             path  = PREFIX .. slot .. "Glow" .. knob.leaf, type = knob.kind,
             label = text.labels[i],
-            desc  = text.desc,
+            desc  = desc,
             default = knob.default,
             min = knob.min, max = knob.max, step = knob.step, fmt = text.fmt,
             disabledIf = knobOff(slot, knob.styles),

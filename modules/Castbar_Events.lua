@@ -106,7 +106,7 @@ end
 
 function Castbar:OnCastStop(_event, unit)
     local inst = instances[unit]
-    if inst then self:Stop(inst) end
+    if inst then self:EndCast(inst) end   -- SC-9: Stop, or a hold first
 end
 
 function Castbar:OnInterruptibilityChanged(evt, unit)
@@ -157,10 +157,10 @@ function Castbar:OnCastDelayed(_event, unit)
     local rec = NS.Compat.GetCastingInfo(inst.unit)
     if rec then
         inst.current = rec
-        -- Re-cache showTime: the user may have toggled it between the
+        -- Re-cache showTime and the format: the user may have toggled them between the
         -- cast starting and the delay event. (CR-10: onUpdate reads
         -- current.showTime, not cfg().showTime.)
-        inst.current.showTime = (cfg(inst).showTime ~= false)
+        Castbar.CacheCastConfig(inst)
         -- The duration object's total duration just changed (pushback /
         -- haste / channel pulse re-time). Re-set both StatusBars' ranges
         -- here so onUpdate doesn't have to do it every frame. Pass the
@@ -194,9 +194,9 @@ function Castbar:OnConfigChanged(_evt, payload)
             self:ApplyAnchor(inst)
             self:Reskin(inst)
             if inst.current then
-                -- Refresh the per-cast-record showTime cache so onUpdate's hot
-                -- path picks up a config flip mid-cast (CR-10).
-                inst.current.showTime = (cfg(inst).showTime ~= false)
+                -- Refresh the per-cast-record showTime and format cache so onUpdate's
+                -- hot path picks up a config flip mid-cast (CR-10, SC-3).
+                Castbar.CacheCastConfig(inst)
                 -- Re-paint the per-cast texture / name so structural changes
                 -- (iconSize toggle, nameTruncate change, ...) take effect
                 -- immediately without waiting for the next cast (CR-17).
@@ -219,6 +219,7 @@ function Castbar:OnConfigChanged(_evt, payload)
         -- in-progress cast via Reevaluate.
         self:ReconcileUnits()
         forEachEnabled(function(inst)
+            self:ApplyStrata(inst)   -- SC-6: General > Advanced > Frame strata
             self:ApplyLock(inst)
             if not isVisible(inst) then
                 self:Stop(inst)

@@ -12,7 +12,7 @@
 -- a value left over. Every case leaves the skin on Ka0s Default.
 
 local T = _G.KICKCD_TEST
-local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
+local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 
 local OWNER = "KickCD"
 local UNITS = { "target", "focus" }
@@ -40,6 +40,20 @@ local function at(t, path)
         t = t[seg]
     end
     return t
+end
+
+--- Is `row` drawn disabled with the setting at `path` set to `on`? Resolved as LibKa0s
+--- OptionsWidgets' isDisabled does (a predicate called with the row, a string read as a path); the
+--- value is put back afterwards.
+local function dimmedWith(NS, row, path, on)
+    local Store = NS.Settings.Store
+    local before = Store.Get(path)
+    Store.Set(path, on)
+    local cond, v = row.disabledIf, false
+    if type(cond) == "function" then v = cond(row) and true or false
+    elseif type(cond) == "string" then v = Store.Get(cond) and true or false end
+    Store.Set(path, before)
+    return v
 end
 
 local function rgba(...) return table.concat({ ... }, ",") end
@@ -173,7 +187,10 @@ test("skin flip: every color and shadow companion is a bool row defaulting on, i
             -- skin's shadow while its companion is on.
             local swatch = NS.Settings.Store.FindRow("units." .. unit .. "." .. governed)
             if governed:lower():find("shadow$") then
-                assertEqual(swatch.disabledIf, path, governed .. " is disabled while " .. path .. " is on")
+                -- Read, not compared: since the 2026-12-25 settings review (PF-14, PF-20, PF-29) the
+                -- host ORs its parent switch in front (H.DisableWhile), so the field is a predicate.
+                assertTrue(dimmedWith(NS, swatch, path, true), governed .. " is disabled while " .. path .. " is on")
+                assertFalse(dimmedWith(NS, swatch, path, false), governed .. " is live while " .. path .. " is off")
             else
                 assertEqual(swatch.disabledIf, nil, governed .. " carries no disabledIf")
             end

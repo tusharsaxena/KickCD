@@ -52,6 +52,34 @@ local function cfgOf(icon)
     return icon.cfg or NS.Units.Icons(icon.unit or "target")
 end
 
+--- Write a (possibly secret) curve alpha onto one region: SetAlphaFromBoolean takes a secret alpha
+--- C-side; a client without it takes the plain SetAlpha.
+local function writeDim(region, alpha)
+    if region.SetAlphaFromBoolean then
+        region:SetAlphaFromBoolean(true, alpha, 0)
+    else
+        region:SetAlpha(alpha)
+    end
+end
+
+--- The art the cooldown dim lands on while *Dim text with the icon* is off (SC-27): the icon texture
+--- and its border, never the button, whose children (the text layer) would dim with it. Not
+--- SetIgnoreParentAlpha on the text: that would also drop Master opacity, the grid's fade and the
+--- hidden state.
+local function dimArt(icon, alpha)
+    writeDim(icon.icon, alpha)
+    if icon.border then writeDim(icon.border, alpha) end
+    icon._artDimmed = true
+end
+
+--- Put the art back at full opacity: a state change out of a dimmed cooldown, or the toggle turned
+--- back on (modules/IconGrid_Render.lua). Never per tick.
+function IconGrid.ResetArtAlpha(icon)
+    icon.icon:SetAlpha(1)
+    if icon.border then icon.border:SetAlpha(1) end
+    icon._artDimmed = nil
+end
+
 --- Paint the time-varying half of an icon from duration handle `h`. The same
 --- call paints Apply's first frame and every tick after it. Never touches the
 --- swipe.
@@ -71,12 +99,14 @@ function Icon:_PaintCooldown(h, isFull)
         local curves = curvesFor(self.unit)
         if curves.alpha then
             -- SetAlphaFromBoolean accepts secret values for its alpha args;
-            -- passing `true` as the condition selects the second arg.
+            -- passing `true` as the condition selects the second arg. The target is the button
+            -- (the text dims with it, as it always did) unless the icon's cached `_dimArt` says the
+            -- art (SC-27), set on the config pass, so this reads one field per tick.
             local alpha = evaluateByTotal(h, curves.alpha)
-            if self.SetAlphaFromBoolean then
-                self:SetAlphaFromBoolean(true, alpha, 0)
+            if self._dimArt then
+                dimArt(self, alpha)
             else
-                self:SetAlpha(alpha)
+                writeDim(self, alpha)
             end
         end
         if curves.tint then

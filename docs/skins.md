@@ -25,7 +25,7 @@ collection's reference adopter, and every piece below copies its shape.
 - **The stored choice.** Eight profile keys, `skin.source`, `.skin`, `.ignorePanel`, `.ignoreFonts`,
   `.font`, `.texture`, `.outline` and `.pickerSeen` ([schema.md](schema.md)), each a `skipRender` schema row (so
   `/kcd get|set` validate them) drawn by the library's Skin tab (`H.AppearanceTab`, key `Appearance`,
-  labeled *Skin*), the General page's second tab, before Simulator ([settings-panel.md](settings-panel.md)).
+  labeled *Skin*), the General page's last tab, after Advanced and Window ([settings-panel.md](settings-panel.md)).
   Each row's `onChange` applies only its own half, so a tab pick or another addon's copy is one
   effective `Skin:SetChoice`. The eight are on the schema seam's `resetExempt`: the General page's
   Defaults restores Master controls and leaves the skin; *Reset all settings*, a profile reset, takes it

@@ -279,15 +279,24 @@ end)
 -- media block: Icons > Appearance and Annotations one each, Cast bar > Text one, each state two
 -- (the bar texture's and the border's), Text label > Font one. Simulator precedes Appearance, so Skin
 -- is the strip's last tab (skinning-§3; settings rework 2026-12-09, D1). The Window tab's three fade
--- rows (O.FadeRows, LibKa0s#98) sit between them.
+-- rows (O.FadeRows, LibKa0s#98) sit between them. The 2026-12-24 settings coverage run
+-- (PIL-BLD-KC) added Appearance's Show cooldown swipe and Dim text with the icon (SC-4, SC-27), and
+-- Annotations' two countdown offsets (SC-1), Show item count and Charges anchor point (SC-31, SC-7)
+-- and the charges badge's composed font block under its own Charges font heading (SC-2, nine rows);
+-- Size and layout its Position subsection (SC-5); Cast bar General its hold (SC-9), Size and
+-- position the bar's scale, opacity and free X/Y position (SC-26, SC-5), Text its format (SC-3).
+-- The settings rework of the same day (docs/settings-rework/2026-12-24/) added General > Advanced
+-- (SC-6, before Window) and Icons > Visibility (SC-8, the first tab), one row each. The settings
+-- review of 2026-12-25 (PF-2) folded the one-row Simulator tab into Advanced as its own subsection,
+-- so Advanced holds two rows under two headings and no stored path moved.
 local STRIP = {
-    general = { { "Master controls", 8 }, { "Units", 3 }, { "Simulator", 1 }, { "Window", 3 }, { "Appearance", 8 } },
+    general = { { "Master controls", 8 }, { "Units", 3 }, { "Advanced", 2 }, { "Window", 3 }, { "Appearance", 8 } },
     icons   = {
-        { "Size and layout", 10 }, { "Appearance", 12 }, { "Annotations", 14 },
+        { "Visibility", 1 }, { "Size and layout", 12 }, { "Appearance", 14 }, { "Annotations", 27 },
         { "Ready glow", 36 },
     },
     castbar = {
-        { "General", 4 }, { "Size and position", 10 }, { "Text", 18 },
+        { "General", 5 }, { "Size and position", 14 }, { "Text", 19 },
         { "Interruptible", 18 }, { "Non-interruptible", 18 },
     },
     label   = { { "General", 2 }, { "Placement", 8 }, { "Font", 9 } },
@@ -305,9 +314,9 @@ local STRIP_FILTER = { general = nil, icons = "target", castbar = "target", labe
 -- block headed Bar instead of Fill.
 local SUBSECTIONS = {
     icons = {
-        ["Size and layout"] = { "Size", "Secondary block" },
+        ["Size and layout"] = { "Size", "Secondary block", "Position" },
         ["Appearance"]      = { "States", "Border" },
-        ["Annotations"]     = { "Cooldown text", "Charges", "Tooltip" },
+        ["Annotations"]     = { "Cooldown text", "Charges", "Charges font", "Tooltip" },
     },
     castbar = {
         ["Size and position"] = { "Size", "Position", "Spell icon" },
@@ -527,7 +536,7 @@ test("every color row is followed IMMEDIATELY by its class-color companion", fun
             pairs_ = pairs_ + 1
         end
     end
-    assertEqual(pairs_, 30, "15 swatches per unit, on two units")
+    assertEqual(pairs_, 32, "16 swatches per unit, on two units")
 end)
 
 test("no color row anywhere carries `disabledIf`", function()
@@ -582,7 +591,7 @@ test("each color pair declares WHICH class it means, on both halves", function()
             seen[def.panel] = seen[def.panel] + 1
         end
     end
-    assertEqual(seen.icons, 10, "5 player-scoped icon swatches per unit")
+    assertEqual(seen.icons, 12, "6 player-scoped icon swatches per unit")
     assertEqual(seen.castbar, 18, "9 unit-scoped cast-bar swatches per unit")
     assertEqual(seen.label, 2, "1 unit-scoped label swatch per unit")
 end)
@@ -1003,6 +1012,9 @@ end)
 --- `subgroup`: half-heading a tab is worse than none, because the reader gets a
 --- divider partway down and no name for what came before it.
 local TAB_MIXED = {
+    -- Advanced since the 2026-12-25 settings review (PF-2): the HUD's Frame strata under Displays,
+    -- and the simulator's pace under Simulator (options-ui-§21's shared family name).
+    general = { ["Advanced"] = true },
     icons   = { ["Size and layout"] = true, ["Appearance"] = true, ["Annotations"] = true,
                 ["Ready glow"] = true },
     castbar = { ["Size and position"] = true, ["Text"] = true, ["Interruptible"] = true,
@@ -1024,10 +1036,12 @@ local TAB_SINGLE_SUBJECT = {
         ["Appearance"] = "the skin this addon wears (skinning-§3). Every row is skipRender: the "
             .. "library's O.AppearanceTab draws the whole tab, its own headings included, so the "
             .. "rows carry no subgroup.",
-        ["Simulator"] = "the simulator's pace (R3-SIM-KC): one slider, sim.stepDelay, so the tab "
-            .. "label names it and no heading repeats it.",
         ["Window"] = "the fade (LibKa0s#98): the library's three O.FadeRows rows, one subject, so "
             .. "the rows carry no subgroup.",
+    },
+    icons = {
+        ["Visibility"] = "the unit's own Unit visibility (SC-8, settings-coverage/2026-12-24), one "
+            .. "dropdown over General visibility, so no heading repeats the tab's name.",
     },
     castbar = {
         ["General"] = "what the bar IS: enabled, orientation, growth, spark. The size rows, the "
@@ -1123,4 +1137,31 @@ test("no page draws a hand-rolled heading in place of H.Section", function()
         fh:close()
         assertNil(src:match("ffffd100"), "settings/" .. file .. ".lua draws its own heading")
     end
+end)
+
+-- ── General > Advanced holds the Simulator (the 2026-12-25 settings review, PF-2) ──────────
+--
+-- options-ui-§13's two-line floor and §21's shared family name: the simulator's pace is a
+-- *Simulator* subsection of the General page's schema-drawn Advanced tab, not a one-row tab of its
+-- own, and Frame strata takes the tab's first subsection. A place change, never a migration: both
+-- paths, sections and defaults are what they were.
+--
+-- red under: sim.stepDelay filed under a `Simulator` group again, or its path or section moved; or
+-- the strata row declared after the sim row (Simulator would lead the tab).
+test("General > Advanced draws Displays (Frame strata) then Simulator (the step delay), paths unchanged", function()
+    local Store = NS.Settings.Store
+    local strata, delay = Store.FindRow("general.strata"), Store.FindRow("sim.stepDelay")
+    assertTrue(strata ~= nil and delay ~= nil, "both rows exist")
+    assertEqual(strata.group, L["Advanced"])
+    assertEqual(strata.subgroup, L["Displays"])
+    assertEqual(strata.section, "general")
+    assertEqual(delay.group, L["Advanced"])
+    assertEqual(delay.subgroup, L["Simulator"])
+    assertEqual(delay.section, "sim")
+    assertEqual(delay.default, NS.DEFAULT_PROFILE.sim.stepDelay)
+    local order = {}
+    for _, def in ipairs(NS.Settings.Helpers.SchemaForPanel("general")) do
+        if def.group == L["Advanced"] then order[#order + 1] = def.path end
+    end
+    assertEqual(table.concat(order, ","), "general.strata,sim.stepDelay")
 end)

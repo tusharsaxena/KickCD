@@ -587,11 +587,13 @@ end)
 test("the three reworded cast-bar descs are keyed as the panel renders them", function()
     -- KICKCD-R-03 by name. The generic case above would go green again if the
     -- three sentences were deleted from both sides at once; these three are the
-    -- ones the finding is about, so they are pinned rather than merely counted.
+    -- ones the finding is about, so they are pinned rather than merely counted. Reworded again by the
+    -- 2026-12-25 settings review (PF-21, PF-23, PF-31: the glossary's Width, Height and Size
+    -- patterns, the inverse case and the default sentence).
     local descs = {
-        "Cast bar width in pixels. Overridden by Auto-size to icon grid while the bar is horizontal.",
-        "Cast bar height in pixels. Overridden by Auto-size to icon grid while the bar is vertical.",
-        "Spell icon size in pixels (0 hides the icon). Capped at the bar's short axis so the icon never overflows it.",
+        "Width of the cast bar, in pixels. Not read while Auto-size to icon grid is on and the bar is horizontal. Default: 250 px.",
+        "Height of the cast bar, in pixels. Not read while Auto-size to icon grid is on and the bar is vertical. Default: 24 px.",
+        "Width and height of the spell icon, in pixels; 0 hides it. Capped at the bar's short axis, so the icon never overflows it. Not read while Icon position is Off. Default: 24 px.",
     }
     for _, sentence in ipairs(descs) do
         assertTrue(usedKeys[sentence] ~= nil,
@@ -606,6 +608,9 @@ test("the three reworded cast-bar descs are keyed as the panel renders them", fu
         "Cast bar width in pixels.",
         "Cast bar height in pixels.",
         "Spell icon size in pixels (0 hides the icon).",
+        "Cast bar width in pixels. Overridden by Auto-size to icon grid while the bar is horizontal.",
+        "Cast bar height in pixels. Overridden by Auto-size to icon grid while the bar is vertical.",
+        "Spell icon size in pixels (0 hides the icon). Capped at the bar's short axis so the icon never overflows it.",
     }) do
         assertTrue(DEFINED[gone] == nil,
             "locales/enUS.lua still defines the superseded " .. string.format("%q", gone))

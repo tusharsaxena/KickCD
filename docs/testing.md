@@ -14,7 +14,7 @@ Install instructions for all three, with the WSL2/Ubuntu commands that actually 
 
 The registry, the assertion set, the `skip` status, the suite-inventory gate, the `--list` renderer and the source loader are the **vendored kit's** (`tests/_kit/framework.lua`, `loader.lua`, `mock_base.lua` — copied verbatim from LibKa0s, never edited here; `tests/test_vendor_sync.lua` is the byte-identity gate). `tests/run.lua` holds only what is genuinely per-addon: the `libs/LibKa0s` load list, the instance factory `T.load`, the suite list, and the two guaranteed-run fixture wrappers described below.
 
-The vendored kit is **revision 81** (`Kit.VERSION` in `tests/_kit/framework.lua`, from LibKa0s v1.139.1, the tag `CLAUDE.md` names). Besides the framework it ships ten suites of its own, which `tests/run.lua` declares with `dir = "tests/_kit/"`: `test_prose`, `test_eol`, `test_layout_cap`, `test_diagnostics_contract`, `test_lizard_sighted`, `test_skin_values`, `test_skin_switch`, `test_client_globals`, `test_toc_paths`, new at revision 68 (toc-file-§5, LibKa0s#112), and `test_foreverdb_loads`, new at revision 78 (performance-§14, LibKa0s#150). `test_toc_paths` reads every comment line of `KickCD.toc` and fails on a `core\`, `modules\` or `settings\` path that no tracked file or folder answers, so a TOC comment naming a renamed or deleted file goes red; its second case plants a stale path to prove the check can fail. `test_foreverdb_loads` fails on any own `LoadAddOn` of ForeverDB outside `libs/`; KickCD reads no large data, so it passes by finding none. The suite-inventory gate fails the run until a new kit suite is declared, so a re-vendor cannot bring one in that runs nothing.
+The vendored kit is **revision 81** (`Kit.VERSION` in `tests/_kit/framework.lua`, from LibKa0s v1.141.0, the tag `CLAUDE.md` names). Besides the framework it ships ten suites of its own, which `tests/run.lua` declares with `dir = "tests/_kit/"`: `test_prose`, `test_eol`, `test_layout_cap`, `test_diagnostics_contract`, `test_lizard_sighted`, `test_skin_values`, `test_skin_switch`, `test_client_globals`, `test_toc_paths`, new at revision 68 (toc-file-§5, LibKa0s#112), and `test_foreverdb_loads`, new at revision 78 (performance-§14, LibKa0s#150). `test_toc_paths` reads every comment line of `KickCD.toc` and fails on a `core\`, `modules\` or `settings\` path that no tracked file or folder answers, so a TOC comment naming a renamed or deleted file goes red; its second case plants a stale path to prove the check can fail. `test_foreverdb_loads` fails on any own `LoadAddOn` of ForeverDB outside `libs/`; KickCD reads no large data, so it passes by finding none. The suite-inventory gate fails the run until a new kit suite is declared, so a re-vendor cannot bring one in that runs nothing.
 
 The kit **collects, then runs**: `test()` records a case and nothing executes until the runner decides to. This file's runner used to `pcall` each case body at registration time and short-circuit it under `--list`, which made the inventory a second code path through the same function and made "what has already happened when this case runs?" depend on where in its file the case sat. `--list` is now a pure filter over the registry and cannot disagree with the run.
 
@@ -251,6 +251,24 @@ hands `SetAlphaFromBoolean` the cast's very `Kit.secret`, and nothing raises. Th
 run instant fades too, apart from two live-fade blocks: `tests/test_sim_e2e.lua`'s (below) and one
 `tests/test_sim_checkbox.lua` case (TS-4: the Sim mode box reads unticked, and the open page
 repaints, the moment `/kcd sim panel` closes the idle panel, while its frame still fades out). What the fade looks like in the client is [smoke-tests.md](smoke-tests.md)'s FADE checks.
+
+The settings the 2026-12-24 coverage run built (docs/settings-coverage/2026-12-24/, PIL-BLD-KC) have
+one suite, `tests/test_settings_coverage.lua`. Per item it pins the three things options-ui-§28 asks
+of a new setting: the default draws or acts exactly as the code did before the setting existed, the
+bounds hold on `/kcd set` (and a hand-edited SavedVariable draws clamped), and the value reaches the
+draw or the decision it names. For the icon grid: the countdown's offsets and the badge's anchor
+point at `SetPoint`, the swipe at `SetDrawSwipe` (stubbed per icon, since the frame mock does not
+record it), the text dim on the art rather than the button, the item count on the badge with a
+secret count read as none, and the badge's font size read from `NumberFontNormal` at load. For
+the cast bar: the time format at the per-frame text and read from the cast's cache rather than the
+profile (a seam write refreshes it mid-cast), the hold armed at the cast's own end and canceled by a
+new cast (with `C_Timer.After` captured, not run), and the scale and opacity at `SetScale` and the
+mask's alpha. For the positions: the rows' per-unit defaults, a typed X at the grid's `SetPoint`, a
+drag writing the keys the rows read, and the free cast bar's rows shown only while Free. Through the
+settings rework of the same day: Unit visibility's default following General visibility on both units,
+a unit's own mode reaching its grid's gate, its cast bar's gate and `Fade.Masked` while the other unit
+keeps General's, and Frame strata at MEDIUM by default and at the set strata on the grids and cast
+bars with the cast bar's band still over the grid's.
 
 Tracked items (KickCD#5, `core/Items.lua`) have one suite, `tests/test_items.lua`. On a client
 whose `C_Item` it reshapes per case, it pins the `"item:N"` key helpers, the item readers' client

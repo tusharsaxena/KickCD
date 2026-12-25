@@ -346,7 +346,7 @@ Total.
 - the link row repaints structurally only when the link actually changes
 - CopyStyling onto an already-unlinked Focus still refreshes the panels once
 
-### test_schema.lua (46)
+### test_schema.lua (47)
 
 - Settings.Schema is assembled from the settings/* files
 - Validate reports 0 errors on the shipped schema
@@ -394,6 +394,7 @@ Total.
 - a tab that mixes kinds of control carries a subgroup on every row
 - a single-subject tab draws NO subsection heading
 - no page draws a hand-rolled heading in place of H.Section
+- General > Advanced draws Displays (Frame strata) then Simulator (the step delay), paths unchanged
 
 ### test_schema_store.lua (10)
 
@@ -1123,6 +1124,70 @@ Total.
 - an icon shows no tooltip while the tooltip option is off
 - no HUD file anchors a tooltip at the cursor or a corner, nor hooks the strips' placement
 
+### test_settings_coverage.lua (41)
+
+- SC-1 cooldown text offset: the default anchors CENTER 0, 0 as before
+- SC-1 cooldown text offset: a set offset reaches SetPoint
+- SC-1 cooldown text offset: /kcd set clamps to -32..32 and a hand edit draws clamped
+- SC-7 charges anchor: the default pins BOTTOMRIGHT -2, 2 as before
+- SC-7 charges anchor: a set point reaches SetPoint, the offsets measured from it
+- SC-7 charges anchor: /kcd set refuses a token outside the nine, a hand edit falls back
+- SC-4 cooldown swipe: the default draws the swipe as before
+- SC-4 cooldown swipe: off turns the swipe off on the pooled frame
+- SC-27 text dim: the default dims the button, which carries the text, as before
+- SC-27 text dim: off writes the dim to the art and leaves the button, and the text, opaque
+- SC-31 item count: off by default, the badge stays hidden on an item as before
+- SC-31 item count: on, the badge draws the count
+- SC-31 item count: a secret count reads as none, a moved count is a state change
+- SC-2 charges font: the default is NumberFontNormal's size, on the skin's face as before
+- SC-2 charges font: a set size with the face companion off reaches the badge
+- SC-2 charges font: /kcd set clamps the size to the composer's range
+- SC-3 cast time format: the default reads remaining / total as before
+- SC-3 cast time format: Remaining reaches the per-frame text through the cast's cache
+- SC-3 cast time format: /kcd set refuses a value outside the two entries
+- SC-9 hold: the default hides the bar the moment the cast ends, as before
+- SC-9 hold: a set hold keeps the bar for that long, then hides it; a new cast cancels it
+- SC-9 hold: /kcd set clamps to 0..3
+- SC-9 hold: UNIT_SPELLCAST_INTERRUPTED then UNIT_SPELLCAST_STOP keeps the one hold
+- SC-9 hold: UNIT_SPELLCAST_STOP then UNIT_SPELLCAST_INTERRUPTED keeps the one hold
+- SC-9 hold: UNIT_SPELLCAST_FAILED then UNIT_SPELLCAST_STOP keeps the one hold
+- SC-26 scale and opacity: the defaults leave the bar at scale 1 and alpha 1 as before
+- SC-26 scale and opacity: a set scale reaches SetScale and a set opacity the resting alpha
+- SC-26 scale and opacity: /kcd set clamps to the rows' ranges
+- SC-5 position: the rows read the stored anchors, defaults 0, 120 / 260 as shipped
+- SC-5 position: a typed X reaches the grid's SetPoint and a drag writes the key the row reads
+- SC-5 position: the free cast bar's rows show only while Anchor mode is Free
+- SC-8 unit visibility: the default follows General visibility for both units, as before
+- SC-8 unit visibility: a unit's own mode reaches its grid's gate, its cast bar and the mask, alone
+- SC-8 unit visibility: /kcd set refuses a mode that is not on the list
+- SC-6 frame strata: the default draws every HUD display in MEDIUM, as before
+- SC-6 frame strata: a set strata reaches the grids and the cast bars, their band order kept
+- SC-6 frame strata: /kcd set refuses a strata outside BACKGROUND..HIGH, a hand edit reads MEDIUM
+- PBR-KC-2 Unit visibility's tooltip names General visibility and the General page > Master controls
+- PBR-KC-3 Frame strata's tooltip reads what it changes, then the library's tiers, then the default
+- PBR-KC-3 Cast bar scale and the hold use the glossary pattern and the label's unit
+- PBR-KC-4 the charges anchor tooltip says the offsets are not mirrored
+
+### test_settings_review.lua (17)
+
+- PF-14: the countdown's font block grays and says Needs Show cooldown text, the pair excepted
+- PF-15: the charges offsets and font block gray while Show charges is off, each with its tail
+- PF-16: Show tooltip on hover grays while the frames are unlocked and names Lock frame
+- PF-20: every Cast bar row but Enable cast bar and the class-color pairs grays while the bar is off
+- PF-21: Cast bar width grays under Auto-size while horizontal, height while vertical
+- PF-23: Icon size grays while Icon position is Off
+- PF-24: each text's anchor, offsets and length gray while its Show row is off, tails in order
+- PF-29: every Text label row but Show label and the class-color pair grays while the label is off
+- PF-29: a linked Focus's Label text follows Target's Show label, as the label itself does
+- PF-31: every host-written row carries 'Default: <value>.', before any Needs tail
+- PF-1: Master scale and Master opacity say the cast bars keep their own
+- PF-3: Frame strata opens with the displays it sets, keeps the library's tiers and ends on its default
+- PF-6 to PF-12: the Icons rows read in the glossary's words, with percent readouts
+- PF-13: Suppress GCD swipe and text says it reads the cooldown's whole length
+- PF-18: the glow's line length and lap rates carry their units
+- PF-22, PF-25, PF-26: the cast bar's anchor points and the spell name's length
+- PF-30: the label's two alignments say what they line up
+
 ### test_layers.lua (14)
 
 - LAYERS names the HUD strata once, as MEDIUM
@@ -1591,7 +1656,7 @@ Total.
 - Cooldowns.MasterEnabled is false only for an explicit false
 - module readers answer what NS.MasterEnabled answers
 
-### test_cooldowns_refresh.lua (10)
+### test_cooldowns_refresh.lua (13)
 
 - Refresh does nothing while the master enable is off
 - Refresh does nothing before the first Rebuild
@@ -1603,6 +1668,9 @@ Total.
 - an unchanged record keeps its GCD attribution only while a GCD runs
 - a changed record is stamped with whose doing its transition was
 - Refresh closes its spellPoll bracket once and a stateEmit bracket per emit
+- an item's state reads the carried count with one GetItemCount call
+- with Show item count off, a moved count emits nothing and the record follows it in place
+- with Show item count on, a moved count emits and the payload carries it
 
 ### test_items.lua (25)
 
@@ -1847,7 +1915,7 @@ Total.
 - libs/LibKa0s/Options.lua takes no locale override, so none can be mis-passed
 - OptionsSetup: the Options descriptor is told the FOLDER name, and `info` is declared iff an IdList draws it
 - General's Reset all settings tooltip says it is the same act as Profiles -> Reset Profile
-- the General page's strip reads Master controls, Simulator, Window, Skin, with Skin last
+- the General page's strip reads Master controls, Advanced, Window, Skin, with Skin last
 - the panel's schema reader hands back a stored FALSE as false, not nil
 - the landing page is drawn by the library's BuildLandingPage, logo and commands
 - the descriptor queues the font preload and the skin picker's warm on the idle queue
@@ -1859,7 +1927,7 @@ Total.
 - the degraded stub keeps the global reset real
 - the degraded stub opens no panel and says so once
 - the linked-Focus note is plain text naming the band's Link to Target
-- the General page draws Master controls, the Simulator, Window and Skin tabs, with no empty Units tab
+- the General page draws Master controls, Advanced, Window and Skin tabs, with no empty Units tab
 - a linked Focus page draws the full strip and only the link note, plus its alwaysPerUnit rows
 - the Units band is one row: picker and enable, plus link and copy for Focus
 - the band's acts carry each row's label and body, and the copy act its own
@@ -2526,7 +2594,7 @@ Total.
 | test_event_routes.lua | 13 |
 | test_locale.lua | 17 |
 | test_units.lua | 26 |
-| test_schema.lua | 46 |
+| test_schema.lua | 47 |
 | test_schema_store.lua | 10 |
 | test_database.lua | 27 |
 | test_color_shape.lua | 28 |
@@ -2563,6 +2631,8 @@ Total.
 | test_icongrid_apply.lua | 15 |
 | test_icongrid_visibility.lua | 23 |
 | test_icongrid_render.lua | 46 |
+| test_settings_coverage.lua | 41 |
+| test_settings_review.lua | 17 |
 | test_layers.lua | 14 |
 | test_icongrid_curves.lua | 13 |
 | test_icongrid_curve_link.lua | 6 |
@@ -2584,7 +2654,7 @@ Total.
 | test_debug_secrets.lua | 8 |
 | test_cooldowns.lua | 22 |
 | test_cooldowns_gates.lua | 23 |
-| test_cooldowns_refresh.lua | 10 |
+| test_cooldowns_refresh.lua | 13 |
 | test_items.lua | 25 |
 | test_settings_log.lua | 20 |
 | test_settings_spells.lua | 4 |
@@ -2638,4 +2708,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2116** |
+| **Total** | **2178** |

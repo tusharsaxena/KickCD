@@ -554,6 +554,13 @@ function IconGrid:ApplyGeneral(inst)
     local profile = NS.db and NS.db.profile
     if not profile then return end
     grid:SetScale(profile.scale or 1.0)
+    -- SC-6: a moved Frame strata, then the band root's level again (frame-layering-§3); the label
+    -- re-sets its own on the CONFIG_CHANGED that brought this here (modules/UnitLabel.lua).
+    local strata = NS.Util.HudStrata(NS.Const.LAYERS.STRATA.HUD)
+    if grid:GetFrameStrata() ~= strata then
+        grid:SetFrameStrata(NS.Util.HudStrata(NS.Const.LAYERS.STRATA.HUD))
+        grid:SetFrameLevel(UIParent:GetFrameLevel() + NS.Const.LAYERS.LEVEL.HUD.GRID)
+    end
     -- The Master alpha is also the grid fader's resting alpha (EnsureGrid), read live; while a fade
     -- runs the fader owns the alpha and ends it there, so it is written only when none does.
     if not NS.Fade.Fading(inst.fader) then grid:SetAlpha(profile.alpha or 1.0) end
@@ -574,6 +581,9 @@ local function onDragStop(inst, frame)
     frame:StopMovingOrSizing()
     if NS.db and NS.db.profile then
         NS.Units.SetAnchor(inst.unit, "icons", NS.Util.SaveAnchor(frame))
+        -- SC-5: an open page's X/Y position rows read the anchor, so they follow the drop.
+        local Hs = NS.Settings and NS.Settings.Helpers
+        if Hs and Hs.RefreshScalars then Hs.RefreshScalars() end
     end
     -- A drop is a move, which fires no script, and with no place.onDrop the library does not
     -- re-place after one either: the strip decides its side again (PS-KC).
@@ -603,7 +613,8 @@ function IconGrid:EnsureGrid(inst)
     local grid = CreateFrame("Frame", frameName, UIParent)
     inst.grid = grid
     grid:SetSize(48, 48)
-    grid:SetFrameStrata(NS.Const.LAYERS.STRATA.HUD)
+    -- The player's Frame strata (SC-6), MEDIUM by default as it always was.
+    grid:SetFrameStrata(NS.Util.HudStrata(NS.Const.LAYERS.STRATA.HUD))
     -- The grid's band root, explicit (frame-layering-§3): the cast bar's band
     -- (HUD.CASTBAR) is placed over it, so the two never tie (KIC-Z05).
     grid:SetFrameLevel(UIParent:GetFrameLevel() + NS.Const.LAYERS.LEVEL.HUD.GRID)
@@ -692,7 +703,7 @@ function IconGrid:DisableUnit(unit)
     -- A unit switched off fades out (LibKa0s#98); in the secret-mask mode it hides at once
     -- (core/FadeSetup.lua, THE SECRET MASK).
     if inst.grid then
-        if NS.Fade.Masked() then NS.Fade.HideNow(inst.fader, inst.grid)
+        if NS.Fade.Masked(inst.unit) then NS.Fade.HideNow(inst.fader, inst.grid)
         else NS.Fade.Hide(inst.fader, inst.grid) end
     end
     -- Only a live instance going down is an edge; OnDisable walks every unit.
@@ -862,7 +873,7 @@ end
 
 function IconGrid:OnSpellState(_evt, payload)
     -- Payload contract per docs/message-bus.md:
-    --   { spellID, ready, isActive, cdObject, chargeCdObject, charges, rebuild }
+    --   { spellID, ready, isActive, cdObject, chargeCdObject, charges, count, rebuild }
     -- The player's cooldown state applies to every live unit's icon for
     -- that spell, so fan out to each enabled instance's active pool. We
     -- only update icons currently in the active pool — Cooldowns may watch

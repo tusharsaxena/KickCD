@@ -166,10 +166,18 @@ profile.
 
 `sim.stepDelay` (R3-SIM-KC) is the seconds `/kcd sim` waits between two steps as it plays: 0.5 to 10
 in 0.5 s steps, default 1, the same path, range and default as AbsorbTracker's and DpsRace's. Its row
-is the General page's Simulator tab (`settings/General.lua`), with `modules/Sim.lua`'s validator, so
+is under *Simulator* on the General page's Advanced tab (`settings/General.lua`; its own one-row tab until PF-2 of the 2026-12-25 settings review), with `modules/Sim.lua`'s validator, so
 `/kcd set sim.stepDelay` refuses a value the slider cannot make. `NS.SimHost.DelayAfter` reads it at each
 step, so a change lands from the next one. Its section, `sim`, is one no module reacts to. Adding it
 moved no stored path and needed no step: AceDB merges the declared default into every profile.
+
+## `general.strata` — Frame strata (General > Advanced)
+
+`general.strata` (string, default `"MEDIUM"`; `"BACKGROUND"`, `"LOW"`, `"MEDIUM"`, `"HIGH"`, the
+player set `LAYERS.STRATA.CHOICES` in `core/Constants.lua`) is the strata every HUD display draws in:
+the icon grids, the cast bars and the labels parented to the grids (SC-6, settings-coverage/2026-12-24).
+`NS.Util.HudStrata(LAYERS.STRATA.HUD)` reads it and answers MEDIUM for anything else, which is what the
+HUD always drew in, so the key is additive and needs no migration.
 
 ## `general.*` — the fade (General > Window)
 
@@ -201,6 +209,11 @@ units[unit] = {
     enabled = true|false,    -- per-unit sub-enable; master `enabled` still wins (NS.Units.IsEnabled)
     link    = false|true,    -- target is always false (never linked); focus defaults true
                               -- (mirror target's icons/castbar live — see core/Units.lua)
+    visibility = "general",   -- SC-8 (settings-coverage/2026-12-24): Unit visibility, the unit's
+                              -- own mode over General visibility (`visibility`): "general" (the
+                              -- default, follow General visibility) | "always" | "in_combat" |
+                              -- "target_casting" | "target_casting_interruptible". Per unit, never
+                              -- link-resolved (NS.Units.VisibilityMode). Additive, no migration.
     label = { show = true, text = "Target"|"Focus",    -- identity FontString rendered by
                               -- modules/UnitLabel.lua. Both are stored per-unit, but
                               -- only `text` is READ per-unit (NS.Units.Label(unit));
@@ -214,6 +227,9 @@ units[unit] = {
     anchors = {
         icons   = { point, relativePoint, x, y },  -- vs UIParent
         castbar = { point, relativePoint, x, y },  -- cast bar in FREE anchor mode
+        -- SC-5 (settings-coverage/2026-12-24): x and y are schema rows too
+        -- (X / Y position (px), -2000..2000), defaulting to the shipped anchor
+        -- (0, 120 Target / 260 Focus); a drag still writes the whole snapshot.
     },
     icons = {
         -- Sizing
@@ -234,14 +250,19 @@ units[unit] = {
         -- feeds the CURVE, so it is part of curveSignature -- see options-ui-§17.
         readyAlpha, cooldownAlpha, cooldownTint, useClassColorCooldownTint,
         suppressGCDSwipe,
+        showCooldownSwipe,       -- SC-4 (settings-coverage/2026-12-24): the radial
+                                 -- swipe on cooldown and recharge; default true
+        dimTextWithIcon,         -- SC-27: true dims the whole button (its text with
+                                 -- it), as before; false writes the dim to the art
+                                 -- and border only; default true
         -- Border. The composed block (options-ui-§16); borderTexture keeps its
         -- shipped name while the composer calls that leaf `borderStyle`.
         borderShow, borderTexture, borderColor, useClassColorBorder, borderSize,
         borderTextureFromSkin,   -- "Use the skin's border": style AND thickness
                                  -- follow the skin's icon family (see the v5 -> v6
                                  -- migration below); default true
-        -- Annotations. chargesOffsetX/Y are the charges badge's inset from the
-        -- icon's bottom-right corner, in pixels (positive X = right, positive
+        -- Annotations. chargesOffsetX/Y are the charges badge's inset from its
+        -- anchor point (bottom-right by default, SC-7), in pixels (positive X = right, positive
         -- Y = up). They WERE the hardcoded `-2, 2` in modules/IconGrid_Render's
         -- SetPoint call; the defaults are those exact numbers, so an untouched
         -- profile draws the badge exactly where it always did, and the render
@@ -255,7 +276,25 @@ units[unit] = {
         cooldownTextFontFromSkin,  -- "Use the skin's font" (hud.font); default true
         cooldownTextColorFromSkin, -- "Use the skin's color" (hud.text); default true
         cooldownTextShadowFromSkin, -- "Use the skin's shadow" (hud.shadow); default true
+        cooldownTextOffsetX, cooldownTextOffsetY, -- SC-1: the countdown's shift
+                                 -- from the icon's CENTER, px, -32..32 (the render
+                                 -- clamps); defaults 0, 0, where it always sat
         showCharges, chargesOffsetX, chargesOffsetY,
+        -- SC-7: chargesAnchor, the badge's point on the icon, one of the nine
+        -- Const.CHARGES_ANCHORS tokens, default "BOTTOMRIGHT"; the two offsets
+        -- above are measured from it (an unknown token reads as BOTTOMRIGHT).
+        chargesAnchor,
+        showItemCount,           -- SC-31: an item's carried count in the badge
+                                 -- (a secret count reads as none); default false
+        -- SC-2: the badge's composed font block, under its own Charges font
+        -- heading. chargesSize defaults to NS.CHARGES_FONT_SIZE, NumberFontNormal's
+        -- size read at load (14 if the template answers nothing), which is what
+        -- the badge drew from the template before; the face, color and shadow
+        -- follow the skin through their companions, defaults true.
+        chargesFont, chargesSize, chargesColor, useClassColorCharges,
+        chargesFlags,                -- "@skin", as the other HUD flags
+        chargesShadow,
+        chargesFontFromSkin, chargesColorFromSkin, chargesShadowFromSkin,
         -- Per-slot ready glow (LibCustomGlow). Trigger ∈
         --   { never, always, target_casting, target_casting_interruptible }
         -- Type ∈ { button, proc, pixel, autocast }.
@@ -286,7 +325,14 @@ units[unit] = {
     castbar = {
         enabled,                                -- sub-module enable (master + unit enable still win)
         width, height, iconSize, iconPosition,  -- "LEFT" | "RIGHT" | "OFF"
+        scale,                                  -- SC-26: the bar's own scale, 0.5-2, default 1
+        alpha,                                  -- SC-26: its resting opacity, 0-1, default 1;
+                                                --   the interruptible mask's "true" arm
         showSpark, showName, showTime,
+        holdAfterEnd,                           -- SC-9: seconds held after the cast's own end,
+                                                --   0-3, default 0 (hide at once)
+        timeFormat,                             -- SC-3: "remaining_total" (default, 2.1 / 3.0)
+                                                --   | "remaining" (2.1); cached per cast
         -- The composed font block (options-ui-§16). fontShadow, textColor and
         -- useClassColorText arrived with it; textColor governs the CAST TIME
         -- text (the spell name's color is per-state, below) and is labeled
