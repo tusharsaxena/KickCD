@@ -155,13 +155,15 @@ and open a PR with only the Development group installed.
 - **The seed check: Python 3.8+, the network, and wago.tools.** `tools/seeds/seeds.py` re-validates
   `defaults/Spells.lua` against one pinned Retail build of the client's DB2 tables (KickCD#39,
   `clients-§10`), driven by `/dev-copilot:validate-seeds KickCD retail` through
-  [docs/validate-seeds.md](docs/validate-seeds.md). Python **3.8** or newer, **standard library
+  [docs/validate-seeds.md](docs/validate-seeds.md). With `--flavor forever` the same tool, through
+  `tools/seeds/forever.py`, derives `defaults/Spells_Forever.lua` from one pinned WoW Forever build
+  (`/dev-copilot:validate-seeds KickCD forever`). Python **3.8** or newer, **standard library
   only** (`argparse`, `csv`, `gzip`, `json`, `urllib`, …), so no `pip install` and no virtualenv;
   3.8 is the floor because the file's `from __future__ import annotations` is what lets it write
   `dict | None` annotations on an older interpreter. A run that is not `--replay` needs HTTPS to
   **wago.tools** (a community site that extracts each build's tables; the tool sends the
   `KickCD-seed-validation` User-Agent, because the site answers urllib's default with HTTP 403) and
-  caches about 75 MB a build in the git-ignored `tools/seeds/.cache/`. A frozen bundle under
+  caches about 75 MB a Retail build (about 20 MB a Forever one) in the git-ignored `tools/seeds/.cache/`. A frozen bundle under
   `docs/seed-research/` replays offline. Its tests are `python3 -m unittest discover -s tools/seeds
   -p 'test_*.py'`, offline, and they **are** part of `CLAUDE.md`'s green gate (SF-GATE-01), so a
   contributor needs `python3` 3.8+ (Ubuntu 24.04 ships it; `python3 --version`) even without
