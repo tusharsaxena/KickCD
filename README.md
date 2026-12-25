@@ -42,22 +42,45 @@ _[Watch on YouTube](https://youtu.be/-rUhkVdmZfo)_
 
 ## Usage
 
+### Getting started
+
 A fresh install puts an icon grid and a placeholder cast bar on screen for your target, and a second pair for your focus. KickCD starts unlocked, and unlocked is its preview: every grid and bar stays up so you have something to drag. There's no separate test mode. `/kcd lock` starts the real behavior, and `/kcd unlock` brings the preview back.
 
-Setting it up takes four steps, in this order.
+Setting it up takes four steps, in this order: place the sets, check your spells, pick when it shows, and make it look right.
 
-- Place the sets. While unlocked, drag each icon grid where you want it. The cast bar is anchored to its grid's primary icon and moves with it; to drag it on its own, set **Anchor mode** to *Free (drag to move)* on Units → Cast bar → Size and position. If a grid ends up off the edge, `/kcd resetposition` brings both grids back. Each drag strip ends in three marks: `?` explains the strip, the gear (or a right-click on the strip) opens that grid's or bar's settings, and the X turns it off. The X on a grid turns off the whole unit, the X on a cast bar just that bar, and your settings are kept; the tooltip says how to bring it back.
-- Check your spells. The grid starts from a list for your class and spec, and shows only what you can cast right now, so it changes when you respec. On the Spells page you add to that list, disable rows you never use, or drag a row by its handle to reorder the icons. Enable more than the grid has room for and the extras are left off, with one warning in chat.
-- Pick when it shows. Once you lock, a set only appears while its unit is casting something you can interrupt. **General visibility** on General → Master controls changes that to always, in combat only, or any cast. The ready glow has its own trigger on Units → Icons → Ready glow.
-- Make it look right. The Units page's rail holds Icons, Cast bar and Text label, and the band across the top picks which unit you're editing. Beside the picker are **Enable this unit** and, for Focus, **Link to Target** and **Copy from Target**. Focus copies your target's look until you untick **Link to Target**. Text label renames, restyles or hides the "Target" and "Focus" tags beside each grid.
+### Positions and drag strips
 
-The minimap button opens the settings on a left-click, and a right-click gives you a menu with **Enabled**, **Locked** and **Sim mode**, plus **Open settings** and **Open skin selector**. `/kcd disable` turns the addon off and `/kcd enable` turns it back on. `/kcd resetall` puts every page, position and spec's spell list back to defaults, so keep it for a real fresh start. `/kcd list` prints every setting and its value.
+While unlocked, drag each icon grid where you want it. The cast bar is anchored to its grid's primary icon and moves with it; to drag it on its own, set **Anchor mode** to *Free (drag to move)* on Units → Cast bar → Size and position. If a grid ends up off the edge, `/kcd resetposition` brings both grids back.
+
+Each drag strip ends in three marks: `?` explains the strip, the gear (or a right-click on the strip) opens that grid's or bar's settings, and the X turns it off. The X on a grid turns off the whole unit, the X on a cast bar just that bar, and your settings are kept; the tooltip says how to bring it back.
+
+### The spell list
+
+The grid starts from a list for your class and spec, and shows only what you can cast right now, so it changes when you respec. On the Spells page you add to that list, disable rows you never use, or drag a row by its handle to reorder the icons. Enable more than the grid has room for and the extras are left off, with one warning in chat.
+
+### Visibility
+
+Once you lock, a set only appears while its unit is casting something you can interrupt. **General visibility** on General → Master controls changes that to always, in combat only, or any cast. The ready glow has its own trigger on Units → Icons → Ready glow.
+
+### The Units page and skins
+
+The Units page's rail holds Icons, Cast bar and Text label, and the band across the top picks which unit you're editing. Beside the picker are **Enable this unit** and, for Focus, **Link to Target** and **Copy from Target**. Focus copies your target's look until you untick **Link to Target**. Text label renames, restyles or hides the "Target" and "Focus" tags beside each grid.
 
 `/kcd skin` opens the skin picker, the same window that greets each new profile. Hover over a skin or select it and the grids, cast bars and settings wear it at once; **Apply** keeps it, and closing the picker any other way puts your own skin back. While it's open the grids are unlocked so you can see them, the eye button locks and unlocks them, and closing it restores the lock. Unlocking is a saved setting, so a `/reload` with the picker open leaves the grids unlocked until `/kcd lock`.
 
-`/kcd sim` opens a step panel and runs one of five made-up fights against your real grid and cast bar: `pull`, a Mythic+ pull (a dungeon pull on WoW Forever); `boss`, a kick rotation where one cast gets pushed back; `miss`, a caster whose shield breaks and goes back up while your kick is on cooldown; `leave`, a party member leaving mid-pull; and `item`, the first item on your list used beside your kick, gone, back and ready again (it needs an item on the list). Start one with `/kcd sim start pull` (or the others) or from the panel, and it plays on its own, one step a second; you can pause it and click any step to play up to it, and **Simulation step delay (seconds)** on the General page's Advanced tab changes the pace. Unlocking only shows the bar's interruptible colors, so `miss` is the way to check your Non-interruptible ones. A cyan **Simulation** strip sits along the top of each grid while it runs. During a session the grids and cast bars fade in and out with the General page's Window tab, so `miss` is also where you can watch the interruptible-spell visibility fade: the shielded cast never shows, even mid-fade. `/kcd sim stop` takes the session's grids and bars away at once, along with the strip. Nothing is cast, sent or saved, and the simulated party only narrates in chat, because KickCD tracks your cooldowns, not theirs. It won't start in combat, in a group or instance, or while the grids are unlocked, and combat, a loading screen, joining a group, unlocking or a profile change stops it. The **Sim mode** box on Master controls and the minimap menu's **Sim mode** open and close the same panel.
+### The minimap button
 
-Everything else is on the addon's page under Settings → AddOns, and `/kcd` on its own opens it. `/kcd help` (or `/kickcd help`) lists every command.
+The minimap button opens the settings on a left-click, and a right-click gives you a menu with **Enabled**, **Locked** and **Sim mode**, plus **Open settings** and **Open skin selector**. `/kcd disable` turns the addon off and `/kcd enable` turns it back on. `/kcd resetall` puts every page, position and spec's spell list back to defaults, so keep it for a real fresh start. `/kcd list` prints every setting and its value.
+
+### The simulator
+
+`/kcd sim` opens a step panel and runs one of five made-up fights against your real grid and cast bar: `pull`, a Mythic+ pull (a dungeon pull on WoW Forever); `boss`, a kick rotation where one cast gets pushed back; `miss`, a caster whose shield breaks and goes back up while your kick is on cooldown; `leave`, a party member leaving mid-pull; and `item`, the first item on your list used beside your kick, gone, back and ready again (it needs an item on the list). The **Sim mode** box on Master controls and the minimap menu's **Sim mode** open and close the same panel.
+
+Start one with `/kcd sim start pull` (or the others) or from the panel, and it plays on its own, one step a second; you can pause it and click any step to play up to it, and **Simulation step delay (seconds)** on the General page's Advanced tab changes the pace. Unlocking only shows the bar's interruptible colors, so `miss` is the way to check your Non-interruptible ones. A cyan **Simulation** strip sits along the top of each grid while it runs. During a session the grids and cast bars fade in and out with the General page's Window tab, so `miss` is also where you can watch the interruptible-spell visibility fade: the shielded cast never shows, even mid-fade. `/kcd sim stop` takes the session's grids and bars away at once, along with the strip.
+
+Nothing is cast, sent or saved, and the simulated party only narrates in chat, because KickCD tracks your cooldowns, not theirs. It won't start in combat, in a group or instance, or while the grids are unlocked, and combat, a loading screen, joining a group, unlocking or a profile change stops it.
+
+Everything else is on the addon's page under Settings → AddOns, which `/kcd` on its own opens, and `/kcd help` (or `/kickcd help`) lists every command.
 
 ## How interrupt tracking works
 
@@ -129,7 +152,7 @@ KickCD wears one of nine skins, Ka0s Default to start with (WoW Forever on the W
 | How do I move the grids or cast bars? | Run `/kcd unlock`, drag, then `/kcd lock`; one lock covers every unit. A cast bar drags only when set to move freely, otherwise it follows its grid. `/kcd resetposition` puts both icon grids back; a free cast bar stays put until `/kcd resetall`. |
 | Where do my spell defaults come from, and why isn't every spell there? | Each class and spec (on WoW Forever, each class) comes with a starter list, set up the first time you use that character. The grid then shows only the spells you can cast right now, so spells from talents you didn't pick, spells you haven't learned and pet abilities without a pet are hidden. To start over, use `/kcd spells resetall` (all specs) or `/kcd spells reset` (one spec). |
 | Can I add my own spells? | Yes, in Settings → Spells or with `/kcd spells add`. On Retail, for the spec you're currently playing, you can only add spells the game already tracks as cooldowns. On WoW Forever you can add anything you or your pet knows. |
-| Does it track items or trinkets? | Yes, your own. On the Spells page, set **Add type** to **Item** and type the item's id or name or shift-click its link, or use `/kcd spells add item:<id>`. A trinket, potion or healthstone then shows its cooldown on the grid while you carry or wear it, and **Show item count** (Units → Icons → Annotations, with Show charges on) adds how many you carry. Items track your own cooldown only, never a party member's. |
+| Does it track items or trinkets? | Yes, your own. On the Spells page, set **Add type** to **Item** and type the item's id or name or shift-click its link, or use `/kcd spells add item:id`. A trinket, potion or healthstone then shows its cooldown on the grid while you carry or wear it, and **Show item count** (Units → Icons → Annotations, with Show charges on) adds how many you carry. Items track your own cooldown only, never a party member's. |
 | Why won't the settings panel open in combat? | The game blocks it mid-fight. Run `/kcd config` again once combat ends. |
 | Are there per-character settings? | Yes, see Settings → Profiles. Every character starts on a shared default, and you can split off a per-character, per-class, per-realm or per-faction profile whenever you like. `/kcd profile` lists your profiles, and `/kcd profile name` switches to one without opening the panel. |
 | Does the fill direction change for channels? | Yes. A channel drains the way the matching cast would fill, so a bar that fills to the right during a cast drains to the left during a channel. |
