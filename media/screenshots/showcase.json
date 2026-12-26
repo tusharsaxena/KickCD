@@ -264,43 +264,43 @@
   "published": {
     "curseforge": {
       "projectId": 1530802,
-      "date": "2026-12-12",
+      "date": "2026-12-27",
       "images": [
         {
-          "id": 2385091,
-          "file": "showcase.gif",
+          "id": 2505189,
+          "file": "showcase.webp",
           "title": "KickCD: Is this cast worth a kick?",
-          "url": "https://media.forgecdn.net/attachments/2385/91/kickcd-showcase-gif.gif"
+          "url": "https://media.forgecdn.net/attachments/2505/189/kickcd-showcase-webp.webp"
         },
         {
-          "id": 2385092,
+          "id": 2505190,
           "file": "01-hero.jpg",
           "title": "Is this cast worth a kick?",
-          "url": "https://media.forgecdn.net/attachments/2385/92/kickcd-showcase-01-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/190/kickcd-showcase-01-jpg.jpg"
         },
         {
-          "id": 2385093,
+          "id": 2505191,
           "file": "02-cast-bar.jpg",
           "title": "See the cast, know your kick",
-          "url": "https://media.forgecdn.net/attachments/2385/93/kickcd-showcase-02-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/191/kickcd-showcase-02-jpg.jpg"
         },
         {
-          "id": 2385094,
+          "id": 2505192,
           "file": "03-target-focus.jpg",
           "title": "Two casters, one glance",
-          "url": "https://media.forgecdn.net/attachments/2385/94/kickcd-showcase-03-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/192/kickcd-showcase-03-jpg.jpg"
         },
         {
-          "id": 2385095,
+          "id": 2505193,
           "file": "04-cooldown.jpg",
           "title": "Every kick, ready or not",
-          "url": "https://media.forgecdn.net/attachments/2385/95/kickcd-showcase-04-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/193/kickcd-showcase-04-jpg.jpg"
         },
         {
-          "id": 2385096,
+          "id": 2505194,
           "file": "05-skins.jpg",
           "title": "Nine skins, one click",
-          "url": "https://media.forgecdn.net/attachments/2385/96/kickcd-showcase-05-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/194/kickcd-showcase-05-jpg.jpg"
         }
       ]
     }

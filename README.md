@@ -8,7 +8,7 @@
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
 ![Tests](https://img.shields.io/badge/Tests-2185%2F2185_passing-green)
 
-![KickCD: Is this cast worth a kick?](https://media.forgecdn.net/attachments/2385/91/kickcd-showcase-gif.gif)
+![KickCD: Is this cast worth a kick?](https://media.forgecdn.net/attachments/2505/189/kickcd-showcase-webp.webp)
 
 KickCD answers one question: is this cast worth a kick? It watches two enemy units, your target and your focus. Each one gets a grid of your own interrupts and cast-stopping crowd control, and every icon runs its cooldown timer and looks clearly ready or not ready. Each one also gets a cast bar showing what that unit is casting (the spell's icon, its name and the time left), colored by whether the cast can be interrupted at all. The grid comes already filled in for your class and spec (on WoW Forever, for your class, with each ability at the highest rank you know), so it's useful before you've opened a single settings page.
 
@@ -20,23 +20,23 @@ Supports Retail and WoW Forever.
 
 **_Is this cast worth a kick?_**
 
-![Is this cast worth a kick?](https://media.forgecdn.net/attachments/2385/92/kickcd-showcase-01-jpg.jpg)
+![Is this cast worth a kick?](https://media.forgecdn.net/attachments/2505/190/kickcd-showcase-01-jpg.jpg)
 
 **_See the cast, know your kick_**
 
-![See the cast, know your kick](https://media.forgecdn.net/attachments/2385/93/kickcd-showcase-02-jpg.jpg)
+![See the cast, know your kick](https://media.forgecdn.net/attachments/2505/191/kickcd-showcase-02-jpg.jpg)
 
 **_Two casters, one glance_**
 
-![Two casters, one glance](https://media.forgecdn.net/attachments/2385/94/kickcd-showcase-03-jpg.jpg)
+![Two casters, one glance](https://media.forgecdn.net/attachments/2505/192/kickcd-showcase-03-jpg.jpg)
 
 **_Every kick, ready or not_**
 
-![Every kick, ready or not](https://media.forgecdn.net/attachments/2385/95/kickcd-showcase-04-jpg.jpg)
+![Every kick, ready or not](https://media.forgecdn.net/attachments/2505/193/kickcd-showcase-04-jpg.jpg)
 
 **_Nine skins, one click_**
 
-![Nine skins, one click](https://media.forgecdn.net/attachments/2385/96/kickcd-showcase-05-jpg.jpg)
+![Nine skins, one click](https://media.forgecdn.net/attachments/2505/194/kickcd-showcase-05-jpg.jpg)
 
 _[Watch on YouTube](https://youtu.be/-rUhkVdmZfo)_
 
