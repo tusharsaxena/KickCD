@@ -1008,3 +1008,41 @@ test("the cast bar's spell icon is cropped at the library's 0.08, through the li
     assertEqual(l, NS.ICON_CROP); assertEqual(t, NS.ICON_CROP)
     assertEqual(r, 1 - NS.ICON_CROP); assertEqual(b, 1 - NS.ICON_CROP)
 end)
+
+-- ── SC-3's Remaining format on Retail's secret durations (test and sim re-look 2026-12-26, TS-6) ──
+
+test("SC-3 Remaining (Retail): the tick hands the secret remaining duration to SetFormattedText and raises nothing", function()
+    -- red under: a format chosen from the duration (`if d:GetRemainingDuration() < 10`), or any
+    -- compare, arithmetic or concatenation on it: the kit's typed secrets trap each one
+    local inst = T.load(true, true, function(m)
+        T.retailClient(m)
+        T.typedSecrets(m)
+    end)
+    local NS, Castbar = inst.NS, inst.NS:GetModule("Castbar")
+    makeVisible(NS)
+    local c = NS.Units.Castbar("target")
+    local wasShow, wasFormat = c.showTime, c.timeFormat
+    c.showTime, c.timeFormat = true, "remaining"
+    local ok, err = pcall(function()
+        local remaining = T.secret(2.5)
+        local d = {
+            GetTotalDuration     = function() return T.secret(4) end,
+            GetElapsedDuration   = function() return T.secret(1.5) end,
+            GetRemainingDuration = function() return remaining end,
+        }
+        local bar = Castbar:GetInstance("target")
+        Castbar:Start(bar, castRecord({ duration = d }))
+        local seen = {}
+        bar.frame.timeText.SetFormattedText = function(_, fmt, ...)
+            seen[#seen + 1] = { fmt = fmt, n = select("#", ...), a = (...) }
+        end
+        bar.frame:_run("OnUpdate")
+        assertEqual(#seen, 1, "one countdown write per tick")
+        assertEqual(seen[1].fmt, "%.1f", "Remaining writes the one number")
+        assertEqual(seen[1].n, 1)
+        assertTrue(seen[1].a == remaining, "the secret went to the C side as it came")
+        assertTrue(T.isSecret(seen[1].a))
+    end)
+    c.showTime, c.timeFormat = wasShow, wasFormat
+    if not ok then error(err, 0) end
+end)

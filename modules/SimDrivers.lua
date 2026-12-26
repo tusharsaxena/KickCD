@@ -304,8 +304,17 @@ function D.KickBranch(key, kickID)
     return "land"
 end
 
+--- End enemy `key`'s `cast` as an interrupt does, on every unit showing it: CHANNEL_STOP for a
+--- channel, else the client's pair, INTERRUPTED then STOP, so a bar held by SC-9 meets the pair's
+--- second end in a session as it does live (PBR-KC-1; test and sim re-look 2026-12-26, TS-2).
+local function fireInterrupted(key, cast)
+    if cast.isChannel then return fireCast("UNIT_SPELLCAST_CHANNEL_STOP", key, cast) end
+    fireCast("UNIT_SPELLCAST_INTERRUPTED", key, cast)
+    fireCast("UNIT_SPELLCAST_STOP", key, cast)
+end
+
 --- The kick lands: spend it, fire the player's cast and the cooldown update(s), then end the
---- enemy's cast with INTERRUPTED (or CHANNEL_STOP) on every unit showing it.
+--- enemy's cast with INTERRUPTED and STOP (or CHANNEL_STOP) on every unit showing it.
 local function kickLands(key, kickID)
     local cast = castOf(key)
     local charged = spend(kickID, D.KICK_CD)
@@ -313,7 +322,7 @@ local function kickLands(key, kickID)
     fire("SPELL_UPDATE_COOLDOWN")
     if charged then fire("SPELL_UPDATE_CHARGES") end
     W.EndCast(key)
-    fireCast(cast.isChannel and "UNIT_SPELLCAST_CHANNEL_STOP" or "UNIT_SPELLCAST_INTERRUPTED", key, cast)
+    fireInterrupted(key, cast)
     return L["kicked %s"]:format(enemyName(key))
 end
 
@@ -337,7 +346,7 @@ local KICK_REFUSED = {
 }
 
 EVENTS.Kick = { "UNIT_SPELLCAST_SUCCEEDED", "SPELL_UPDATE_COOLDOWN", "SPELL_UPDATE_CHARGES",
-    "UNIT_SPELLCAST_INTERRUPTED", "UNIT_SPELLCAST_CHANNEL_STOP" }
+    "UNIT_SPELLCAST_INTERRUPTED", "UNIT_SPELLCAST_STOP", "UNIT_SPELLCAST_CHANNEL_STOP" }
 function DRIVERS.Kick(step)
     local key, kickID = step.enemy, resolveSpell("kick")
     local branch, left = D.KickBranch(key, kickID)
@@ -356,7 +365,7 @@ local function member(key)
     return row.name or tostring(key), spec or "?", row.spell or row.kick
 end
 
-EVENTS.PartyKick = { "UNIT_SPELLCAST_INTERRUPTED", "UNIT_SPELLCAST_CHANNEL_STOP" }
+EVENTS.PartyKick = { "UNIT_SPELLCAST_INTERRUPTED", "UNIT_SPELLCAST_STOP", "UNIT_SPELLCAST_CHANNEL_STOP" }
 function DRIVERS.PartyKick(step)
     local name, spec, spell = member(step.member)
     local key = step.enemy
@@ -367,7 +376,7 @@ function DRIVERS.PartyKick(step)
     end
     say(L["%s (%s) interrupts %s with %s."]:format(name, spec, enemyName(key), spellName(spell)))
     W.EndCast(key)
-    fireCast(cast.isChannel and "UNIT_SPELLCAST_CHANNEL_STOP" or "UNIT_SPELLCAST_INTERRUPTED", key, cast)
+    fireInterrupted(key, cast)
     return L["%s interrupts"]:format(name)
 end
 
@@ -453,10 +462,11 @@ local function itemLockedFor(it)
     return nil
 end
 
-EVENTS.ItemUse = { "BAG_UPDATE_COOLDOWN" }
+EVENTS.ItemUse = { "BAG_UPDATE_COOLDOWN", "BAG_UPDATE_DELAYED" }
 --- You use your item: its cooldown starts (D.ITEM_CD at the pace) and BAG_UPDATE_COOLDOWN fires, the
---- client's signal for an item cooldown. No item, an item not carried and one still cooling each
---- narrate and fire nothing.
+--- client's signal for an item cooldown, then BAG_UPDATE_DELAYED for the stack the use took one from
+--- (re-look 2026-12-26, TS-1). No item, an item not carried and one still cooling each narrate and
+--- fire nothing.
 function DRIVERS.ItemUse()
     local id, it = yourItem()
     if not id then
@@ -475,6 +485,7 @@ function DRIVERS.ItemUse()
     end
     W.UseItem(id, D.ITEM_CD * D.Pace())
     fire("BAG_UPDATE_COOLDOWN")
+    fire("BAG_UPDATE_DELAYED")
     say(L["You use %s."]:format(name))
     return L["%s used"]:format(name)
 end

@@ -11,9 +11,11 @@ local _, NS = ...
 --            shared by key, so target and focus can be the same mob
 --   spells   [id] = { start, duration, offGcd, maxCharges, charges, chargeStart, chargeDuration,
 --                     recharge }
---   items    [itemID] = { owned, worn, start, duration } -- the player's listed items, every one
---                     carried (or worn) and ready from the prepare on (test and sim re-look 2026-12-14,
---                     TS-1); an item the table does not hold answers the live client
+--   items    [itemID] = { owned, worn, count, start, duration } -- the player's listed items, every
+--                     one carried (or worn) and ready from the prepare on (test and sim re-look
+--                     2026-12-14, TS-1); an unworn item is a stack of ITEM_STACK that a use takes one
+--                     from, never below 1, and a worn one is 1 (re-look 2026-12-26, TS-1); an item the
+--                     table does not hold answers the live client
 --   gcd      nil|{ start, duration }
 --   combat   true while the simulation has put the player in combat
 --   timers   [id] = the expiry handle NS.Sim:After answered ("gcd" for the GCD)
@@ -242,18 +244,27 @@ end
 --- The timer key an item's cooldown runs under (a spell's is its number).
 local function itemTimer(id) return "item:" .. tostring(id) end
 
---- Item `id` is one the session answers for: carried, or worn when `worn`, its cooldown ready.
+-- An unworn item's stack at the prepare: big enough that a use shows the count move (SC-31's badge,
+-- re-look 2026-12-26 TS-1), one digit at every badge size.
+W.ITEM_STACK = 3
+
+--- Item `id` is one the session answers for: carried (a stack of W.ITEM_STACK), or worn when `worn`
+--- (one), its cooldown ready.
 function W.AddItem(id, worn)
     local w = world()
     if not (w and id ~= nil) then return end
-    w.items[id] = { owned = true, worn = worn and true or false }
+    worn = worn and true or false
+    w.items[id] = { owned = true, worn = worn, count = worn and 1 or W.ITEM_STACK }
 end
 
---- Item `id` goes on a `dur`-second cooldown now; its expiry fires BAG_UPDATE_COOLDOWN.
+--- Item `id` goes on a `dur`-second cooldown now; its expiry fires BAG_UPDATE_COOLDOWN. An unworn
+--- item's stack loses one, never below 1, so a later step still has the item (a worn one, a trinket,
+--- consumes nothing).
 function W.UseItem(id, dur)
     local w = world()
     local it = w and w.items[id]
     if not it then return end
+    if not it.worn and it.count > 1 then it.count = it.count - 1 end
     it.start, it.duration = now(), tonumber(dur) or 0
     local key = itemTimer(id)
     cancel(w, key)
@@ -422,7 +433,7 @@ function P.GetItemCount(fallback, id, ...)
     local w = world()
     local it = w and w.items[id]
     if not it then return fallback(id, ...) end
-    return it.owned and 1 or 0
+    return it.owned and it.count or 0
 end
 
 function P.IsEquippedItem(fallback, id, ...)

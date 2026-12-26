@@ -20,7 +20,8 @@ local _, NS = ...
 --   leave  a roster change no handler reads, then a target swap onto a cast already in progress
 --          (the cast bar snaps through Castbar:Reevaluate)
 --   item   your item beside your kick: the first enabled item row on your list, used (its cooldown
---          and BAG_UPDATE_COOLDOWN), gone and back (BAG_UPDATE_DELAYED, or PLAYER_EQUIPMENT_CHANGED for
+--          and BAG_UPDATE_COOLDOWN, then BAG_UPDATE_DELAYED as a stack of 3 drops to 2, which Show item
+--          count draws; a worn item stays 1), gone and back (BAG_UPDATE_DELAYED, or PLAYER_EQUIPMENT_CHANGED for
 --          a worn one), then ready again, while a channel holds the grid open. It names
 --          no item id: it drives the player's own row (modules/Sim.lua's Host.ResolveItem), and the
 --          start refuses a list with no item

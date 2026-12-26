@@ -291,7 +291,7 @@ test("SimWorld items: a listed item reads carried and ready; an unlisted one ans
         assertTrue(world.items[ITEM] ~= nil, "the world holds the listed item")
         local r = pack(C.GetItemCooldown(ITEM))
         assertEqual(r[1], 0); assertEqual(r[2], 0); assertEqual(r[3], true)
-        assertEqual(C.GetItemCount(ITEM), 1, "carried, though the live client has none")
+        assertEqual(C.GetItemCount(ITEM), NS.SimWorld.ITEM_STACK, "carried (a stack, TS-1 2026-12-26), though the live client has none")
         assertEqual(C.IsEquippedItem(ITEM), false)
         assertTrue(NS.Items.Owned(ITEM))
         assertFalse((NS.Items.Cooldown(ITEM)), "ready")

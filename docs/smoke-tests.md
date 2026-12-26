@@ -1489,6 +1489,22 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   caster under **Always** → its bar still fades in and out over a second (FADE-6 unchanged). Fail: a
   bar (or a grid) still drawing the session's cast for any part of a second after the stop, or a Lua
   error. Client: both. Result: pass (owner-marked 2026-12-17)
+- **SIM-32. The item count moves in `item` (test and sim re-look 2026-12-26, TS-1).** Units →
+  Target → Icons → Annotations: tick **Show item count** (Show charges on). Track a Healthstone or a
+  potion on your list, `/kcd lock`, no target. `/kcd sim start item` → once the item shows, its badge
+  reads **3**; on *You use your item* it drops to **2** as the cooldown starts; on *You no longer have
+  your item* the icon goes; on *You have your item again, still cooling* it is back at **2**. With a
+  trinket you wear tracked instead, the badge reads **1** throughout. Fail: a badge that reads 1 and 0
+  only, a count that never moves on the use, or a Lua error. Client: both. Result: ruled passed (owner, 2026-12-26)
+- **SIM-33. The cast bar hold inside a session (test and sim re-look 2026-12-26, TS-2 and TS-3).**
+  Units → Target → Cast bar → General: set **Hold after a cast ends** to **1.0**. General visibility
+  **Always**, `/kcd lock`, no target. `/kcd sim start pull` → each cast your kick or a party kick
+  interrupts on the Target bar stays frozen where it stopped for about a second, then goes; a recast
+  replaces a frozen bar at once. Start again, pause, and click steps until *Interrupt Shadowcaster
+  with your kick* has played (the bar is frozen); `/kcd sim stop` straight away → the frozen bar goes
+  at once with the strip and does not come back a second later. Fail: a kicked bar that hides at
+  once with the hold set, a frozen bar that outlives the stop or reappears after it, or a Lua error.
+  Client: both. Result: ruled passed (owner, 2026-12-26)
 
 ## DIAG
 
@@ -2516,6 +2532,11 @@ The perf and loads run of 2026-12-19 (Ka0sAddonsCommonTasks `docs/2026-12-19-PER
 PL-R-KickCD) makes the Spells page draw only what moved, times its renders, and moves the first-run
 skin picker off the login and regen frames. It adds PL-1 – 13 ([Frame budgets](#frame-budgets-2026-12-20)).
 Owed: PL-1 – 13.
+
+The test and sim mode re-look of 2026-12-26 (`docs/test-sim/2026-12-26/`) gives the 2026-12-24
+settings a session view: in `item` a carried item is a stack of 3 that a use takes one from, so
+**Show item count** moves (TS-1); a kick ends a cast with the client's pair of end events, and a held
+bar survives the pair and the stop (TS-2, TS-3). It adds SIM-32 and SIM-33. Owed: SIM-32, SIM-33.
 
 ## Help glyph (2026-11-27)
 

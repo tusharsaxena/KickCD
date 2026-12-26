@@ -226,7 +226,7 @@ addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["General"],
     path  = "units."..unit..".castbar.holdAfterEnd", type = "number",
     label = L["Hold after a cast ends (seconds, 0 = hide at once)"],
-    desc = L["How long the bar stays, frozen where it stopped, after a cast finishes, fails or is interrupted. A new cast replaces it at once, and a target or focus change still hides it at once. Default: 0 seconds."],
+    desc = L["How long the bar stays, frozen where it stopped, after a cast finishes, fails or is interrupted. A new cast replaces it at once, and a target or focus change still hides it at once. Watch it with /kcd sim start pull. Default: 0 seconds."],
     default = 0, min = 0, max = 3, step = 0.1, fmt = "%.1f s",
 }
 
