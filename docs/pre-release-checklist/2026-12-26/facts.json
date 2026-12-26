@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/KickCD",
   "addon": "KickCD",
-  "head": "eb10cc1925879bba50d0cc2ec4fc92e064c72482",
+  "head": "039a55358614511ec0b560c0d24a48cb6c134989",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -11,9 +11,7 @@
     "current": "master",
     "default": "master",
     "dirty": [],
-    "record": [
-      "?? docs/pre-release-checklist/"
-    ],
+    "record": [],
     "upstream": "origin/master",
     "ahead": 0,
     "behind": 0,
@@ -26,7 +24,7 @@
     "date": "2026-12-17",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 61,
+  "commits_since_tag": 64,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 471,
@@ -861,10 +859,10 @@
     "note": "whether each number is the current Live one is judged by the command (wow-bump-interface, clients-§1)"
   },
   "version": {
-    "toc": "2.1.0",
+    "toc": "2.2.0",
     "at_tag": "2.1.0",
-    "readme_top": "2.1.0",
-    "readme_top_date": "2026-12-17"
+    "readme_top": "2.2.0",
+    "readme_top_date": "2026-12-26"
   },
   "proposal": {
     "base": "2.1.0",
@@ -897,6 +895,24 @@
       }
     ],
     "commits": [
+      {
+        "sha": "039a553586",
+        "subject": "Release 2.2.0",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "2faa8d5a39",
+        "subject": "REL: perf ceiling: simStartPull re-set from the release battery's arguments",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "bd7aa562eb",
+        "subject": "REL: refused release run 20261226-111400 (simStartPull bytes over by 0.8%, run noise)",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "79b9274079",
         "subject": "REL: smoke rows ruled passed by the owner (2026-12-26)",
@@ -2023,6 +2039,11 @@
     "last_commit_date": "2026-12-12",
     "visual_candidates": [
       {
+        "sha": "039a553586",
+        "date": "2026-12-26",
+        "subject": "Release 2.2.0"
+      },
+      {
         "sha": "71f81759b5",
         "date": "2026-12-26",
         "subject": "TS3-1 + TS3-2 + TS3-3 + TS3-4 + TS3-5 + TS3-6: test and sim re-look 2026-12-26"
@@ -2240,6 +2261,7 @@
       "media/logos/*.jpg"
     ],
     "player_files_changed": [
+      "KickCD.toc",
       "README.md",
       "core/Compat.lua",
       "core/Constants.lua",

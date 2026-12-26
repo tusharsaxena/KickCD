@@ -1,28 +1,29 @@
 # KickCD: pre-release checklist, 2026-12-26
 
-Standard v2.142.0 (sibling checkout, clean, HEAD 10ff37b = `git ls-remote origin master`). HEAD eb10cc1 on
-master. Last release 2.1.0-release (2026-12-17), 61 commits since (74 with merges). Run as
-`/dev-copilot:bump-version` Step 0b with `interface=120107`: B4 and B15 are owed to later steps of that
-command, B12 to its Step 4 and B14 to after the bump is merged and pushed.
+Standard v2.142.0 (fetched; the sibling checkout is clean at 10ff37b = `git ls-remote origin master`).
+HEAD 039a553 ("Release 2.2.0") on master, pushed. Last release 2.1.0-release (2026-12-17), 64 commits
+since. Run as releasing-§4 step 7 with `interface=120107`. Since the morning's run at eb10cc1, three commits
+landed: bd7aa56 (a refused battery's bundle), 2faa8d5 (the simStartPull perf ceilings in tests/perf.lua) and
+039a553 (the bump: TOC, `NS.VERSION`, the README's 2.2.0 row, the release bundle and the morning record).
 
 | Id | Check | State | Evidence |
 |---|---|---|---|
-| releasing-§2.B1 | Clean, current default branch | pass | on master (default); porcelain empty (record left out); `git fetch` ok, 0 behind / 0 ahead origin/master |
-| releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:44 v1.142.0 = newest remote tag v1.142.0 |
-| releasing-§2.B3 | Standard reference current | pass | three places present (KickCD.toc:12 `## X-Standard:`, README standard badge, CLAUDE.md `## Standards compliance (read first)`); quirks stamps v2.142.0 = current (docs/midnight-quirks.md:5, docs/forever-quirks.md:5) |
-| releasing-§2.B4 | Four-suite battery | owed — Step 2 | bump-version's Step 2 battery decides both halves; commit gate not run here |
-| releasing-§2.B5 | Interface numbers current | pass | KickCD.toc:1 `120107, 16001` (Retail · Forever shape); Retail 120107 = the owner's confirmed Live number (`interface=120107`); Forever 16001 = clients-§1; README badges 12.1.7 / 1.60.1 match |
+| releasing-§2.B1 | Clean, current default branch | pass | on master (default); `branch.dirty` empty (record left out); `git fetch` ok, 0 behind and 0 ahead of origin/master |
+| releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:44 v1.142.0 = newest remote tag v1.142.0; byte identity proved by the commit gate (B4) |
+| releasing-§2.B3 | Standard reference current | pass | three places present (KickCD.toc:12 `## X-Standard:`, the README standard badge, CLAUDE.md `## Standards compliance (read first)`); quirks stamps v2.142.0 = current (docs/midnight-quirks.md:5, docs/forever-quirks.md:5) |
+| releasing-§2.B4 | Four-suite battery | pass | check: `ka0s-bounded lua tests/run.lua` 2185 passed / 0 failed / 1 skipped, `KA0S_KIT_CLIENT=forever` 2175 passed / 0 failed / 11 skipped, `ka0s-bounded luacheck .` 0 warnings / 0 errors in 193 files, seed tests 56 OK, at 039a553. Bump: docs/automated-tests/20261226-113815/manifest.json (release 2.2.0, at 2faa8d5, verdict green): lint 0/0 in 193 files, tests 2185 passed / 0 failed / 1 skipped, perf 57/57 budgets, complexity pass with 0 warnings (max CCN 15), `blindFiles` 0 |
+| releasing-§2.B5 | Interface numbers current | pass | KickCD.toc:1 `120107, 16001` (Retail · Forever shape); Retail 120107 = the owner's confirmed Live number (`interface=120107`); Forever 16001 = clients-§1; README badges 12.1.7 and 1.60.1 match |
 | releasing-§2.B6 | Quirks catalogs current | pass | docs/midnight-quirks.md and docs/forever-quirks.md present and expected for retail+forever, both stamped v2.142.0 |
-| releasing-§2.B7 | Loads clean on each client | pass | docs/smoke-tests.md:2646 REL-LOAD-1 `Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)`, both on/after 2026-12-17 |
-| releasing-§2.B8 | No smoke debt since the tag | pass | 49 checks new since tag, `smoke.blocking` empty |
-| releasing-§2.B9 | No open critical/high bug | pass | `timeout 30 gh issue list --repo tusharsaxena/KickCD --state open --label bug --label severity:critical` and `severity:high`: both `[]` |
-| releasing-§2.B10 | Changed schema has upgrade test | n/a | `schema.changed` false: SCHEMA_VERSION 10 at tag and HEAD (core/Database.lua:51), no migration file changed |
-| releasing-§2.B11 | Changed hot paths have a fresh capture | pass (owner waiver) | hot-path code changed since the tag (list below) and the newest capture, docs/perf-analysis/20261210-120710 (2026-12-10), predates it; the owner waived B11 for this release in KickCD (no fresh in-game capture; Ka0sAddonsCommonTasks docs/2026-12-26-RELEASE/00_PLAN.md, Rulings) |
-| releasing-§2.B12 | Version named everywhere | owed — Step 4 | TOC 2.1.0 = tag 2.1.0; written by the bump |
-| releasing-§2.B13 | No doc drift outside the README | pass | SD-FIN-10 deep sync e4684ee (2026-12-25); since then README, quirks stamps, smoke rows and TS3 (71f8175), which updated docs/testing.md and docs/test-cases.md with its cases; report-only re-scan: the two reworded tooltips (settings/Icons.lua:495, settings/Castbar.lua:229) are quoted in no doc, the sim item scenario's stack of 3 is described in docs/testing.md:302 and modules/SimScenario.lua:23; no count claim or comment citation found stale |
-| releasing-§2.B14 | CurseForge page matches the repo | owed — after the bump | published (KickCD.toc:13 `## X-Curse-Project-ID: 1530802`); docs/curseforge.json present at HEAD; `/dev-copilot:wow-update-curseforge-project apply` once the bump is merged and pushed |
-| releasing-§2.B15 | Test and sim re-look | owed — Step 1b | asked and recorded by bump-version Step 1b |
-| releasing-§2.B16 | README passes wow-readme check | pass | README.md 214 lines, counter rows below, every rule passes (detail below) |
+| releasing-§2.B7 | Loads clean on each client | pass | docs/smoke-tests.md:2646 REL-LOAD-1 `Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)`, both on or after 2026-12-17 |
+| releasing-§2.B8 | No smoke debt since the tag | pass | 49 checks new since the tag, `smoke.blocking` empty |
+| releasing-§2.B9 | No open critical/high bug | pass | `timeout 30 gh issue list --repo tusharsaxena/KickCD --state open --label bug --label severity:critical` and the same with `severity:high`: both `[]` |
+| releasing-§2.B10 | Changed schema has upgrade test | n/a | `schema.changed` false: SCHEMA_VERSION 10 at the tag and at HEAD (core/Database.lua:51), no migration file changed |
+| releasing-§2.B11 | Changed hot paths have a fresh capture | pass (owner waiver) | hot-path code changed since the tag (list below) and the newest capture, docs/perf-analysis/20261210-120710 (2026-12-10), predates it; the owner waived B11 for this release in KickCD (no fresh in-game capture; Ka0sAddonsCommonTasks docs/2026-12-26-RELEASE/00_PLAN.md, Rulings). The three commits since the morning run change no handler (2faa8d5 is tests/perf.lua, 039a553 only `NS.VERSION`) |
+| releasing-§2.B12 | Version named everywhere | pass | KickCD.toc:5 `## Version: 2.2.0`; core/KickCD.lua:37 `NS.VERSION = "2.2.0"`; README.md:196 top Version History row `2.2.0`, dated 2026-12-26; no README badge carries the version (the CurseForge badge is live); no doc names 2.1.0 as the current version |
+| releasing-§2.B13 | No doc drift outside the README | pass | morning re-scan (SD-FIN-10 e4684ee plus the release fixes) still holds; since eb10cc1: tests/perf.lua's simStartPull ceilings (2faa8d5, cited by no doc outside the frozen automated-tests bundles), the version strings (039a553) and generated bundles; report-only re-scan found no count claim, citation or version mention stale |
+| releasing-§2.B14 | CurseForge page matches the repo | pass | published (KickCD.toc:13 `## X-Curse-Project-ID: 1530802`); docs/curseforge.json present at HEAD (last changed e3db2a5, 2026-12-13); the lead ran `/dev-copilot:wow-update-curseforge-project apply` after the push (Ka0sAddonsCommonTasks docs/2026-12-26-RELEASE/CF_SYNC.md, table row KickCD 1530802): save PUT answered 200 with the 2.2.0 row, the public page shows 2.2.0 dated 2026-12-26, name, slug and summary equal the repo, no other managed source changed since the 2026-12-24/25 sync; README unchanged since that pass. No browser opened by this run (the lead's instruction) |
+| releasing-§2.B15 | Test and sim re-look | pass | docs/automated-tests/20261226-113815/ANALYSIS.md, *Preview and simulation data*: Answer Refreshed (71f8175, TS3-1 to TS3-6, docs/test-sim/2026-12-26/) |
+| releasing-§2.B16 | README passes wow-readme check | pass | README.md 215 lines; the morning's full check passed (rules below) and the only README change since is the 2.2.0 Version History row (039a553), which keeps the row shape (`<br>` separators only, no numbered list, no placeholder); counter re-run, rows below; tests badge 2185/2185 = docs/test-cases.md:2718 Total |
 | releasing-§2.W1 | Older smoke debt | warn | 67 older checks not cleared: 59 blank, 7 no Result line, 1 failed (list below) |
 | releasing-§2.W2 | Open lesser bugs and enhancements | warn | bug medium 0, bug low 0; enhancement 1: #2 Cast bar background animation (severity:low) |
 | releasing-§2.W3 | Screenshots older than the look | warn | media/screenshots/ last 2026-12-12; visual commits since the tag (list below) |
@@ -37,11 +38,11 @@ command, B12 to its Step 4 and B14 to after the bump is merged and pushed.
 - modules/SimDrivers.lua (TS3): sim-only event delivery, runs only in a sim session.
 - Judged not hot: core/DebugLogSetup.lua and libs/LibKa0s/DebugLogTiming.lua (long-frame watch OnUpdate set only while logging is on, libs/LibKa0s/DebugLogTiming.lua:209); libs/LibKa0s/TooltipBlock.lua's OnShow hook runs only on tooltips a block watches, and KickCD creates no TooltipBlock.
 
-Waived by the owner for this release; no capture owed before the bump.
+Waived by the owner for this release.
 
 ## B16: README check (wow-readme check, Steps 0-2)
 
-README.md 214 lines, CRLF. Usage outline (counter):
+README.md 215 lines, CRLF. Usage outline (counter, re-run on HEAD):
 
 | # | Sub-section | Words |
 |---|---|---|
@@ -59,9 +60,9 @@ README.md 214 lines, CRLF. Usage outline (counter):
 Rules: H1, badge row and keep-in-sync (tests 2185/2185 = docs/test-cases.md:2718 Total), description and
 clients sentence, Usage (split, budgets: every row within 300, no lead, first-run first, headings, no table,
 skin sentence, configuration line naming `/kcd`, `/kcd config` and `/kcd help`), How it works, FAQ,
-Troubleshooting, Reporting a bug (fixed text, `/kcd`), Issues, Version History shape, Credits, no library
-inventory, no numbered lists, no angle-bracket placeholders (README.md:196 now `item:id`), links, slash
-parity (settings CLI, perf and version excepted by the owner's ruling of 2026-12-26): pass. No finding.
+Troubleshooting, Reporting a bug (fixed text, `/kcd`), Issues, Version History shape (2.2.0 row on top,
+README.md:196), Credits, no library inventory, no numbered lists, no angle-bracket placeholders, links,
+slash parity (settings CLI, perf and version excepted by the owner's ruling of 2026-12-26): pass. No finding.
 
 ## W1: older smoke debt (67)
 

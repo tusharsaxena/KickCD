@@ -1,14 +1,14 @@
 # KickCD: pre-release check, 2026-12-26
 
-- Standard: v2.142.0 (sibling checkout, clean, HEAD 10ff37b = `git ls-remote origin master`)
-- HEAD: eb10cc1 on master (the bump then landed on 2faa8d5, after two REL commits made by the bump's Step 2: bd7aa56 recorded a refused battery, 2faa8d5 re-set the simStartPull perf ceilings; neither touches a row below)
-- Last release: 2.1.0-release (2026-12-17), 61 commits since (74 with merges)
-- Run as `/dev-copilot:bump-version` Step 0b (B4 owed to Step 2, B12 to Step 4, B15 to Step 1b, B14 after the bump), `interface=120107`
+- Standard: v2.142.0 (fetched from raw.githubusercontent.com; the sibling checkout is clean at 10ff37b = `git ls-remote origin master`)
+- HEAD: 039a553 ("Release 2.2.0") on master, pushed (0 ahead, 0 behind origin/master)
+- Last release: 2.1.0-release (2026-12-17), 64 commits since
+- Run as releasing-§4 step 7 (the re-run after the bump, its merge and push and the CurseForge sync): `/dev-copilot:wow-pre-release-check KickCD interface=120107 commit`. The `bump` and `after bump` rows evaluate now.
 
 Verdict: ready
 
-Proposed version: 2.2.0 (minor, set by 1d03e7d "PIL-BLD-KC: icon settings", d09c85e "PIL-BLD-KC: cast bar and position settings", 85926ce "PIL-BLD-KC: Advanced tab and unit visibility"); the owner confirms it
+Proposed version: 2.2.0 (minor, set by 1d03e7d "PIL-BLD-KC: icon settings", d09c85e "PIL-BLD-KC: cast bar and position settings", 85926ce "PIL-BLD-KC: Advanced tab and unit visibility"). The owner ruled 2.2.0 for every addon on 2026-12-26 and the bump wrote it (see 03_VERSION.md).
 
-Next: releasing-§4 step 4, the bump: `/dev-copilot:bump-version 2.2.0`
+Next: releasing-§4 step 7's push of this record to master, then step 8, the `2.2.0-release` tag on master's head. Both wait for the owner's ask, and so does pushing the tag (step 9).
 
-Blockers: 11 passed / 0 blocking / 4 owed (B4 battery, B12, B14, B15) / 1 n/a (B10) / 0 not evaluated. B11 passed by the owner's waiver for this release (00_PLAN ruling, 2026-12-26). Warnings raised: 3 (W1, W2, W3).
+Blockers: 15 passed (B11 on the owner's waiver for this release) / 0 blocking / 0 owed / 1 n/a (B10) / 0 not evaluated. Warnings raised: 3 (W1, W2, W3).
