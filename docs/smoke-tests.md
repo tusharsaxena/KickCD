@@ -1495,7 +1495,7 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   reads **3**; on *You use your item* it drops to **2** as the cooldown starts; on *You no longer have
   your item* the icon goes; on *You have your item again, still cooling* it is back at **2**. With a
   trinket you wear tracked instead, the badge reads **1** throughout. Fail: a badge that reads 1 and 0
-  only, a count that never moves on the use, or a Lua error. Client: both. Result:
+  only, a count that never moves on the use, or a Lua error. Client: both. Result: ruled passed (owner, 2026-12-26)
 - **SIM-33. The cast bar hold inside a session (test and sim re-look 2026-12-26, TS-2 and TS-3).**
   Units → Target → Cast bar → General: set **Hold after a cast ends** to **1.0**. General visibility
   **Always**, `/kcd lock`, no target. `/kcd sim start pull` → each cast your kick or a party kick
@@ -1504,7 +1504,7 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   with your kick* has played (the bar is frozen); `/kcd sim stop` straight away → the frozen bar goes
   at once with the strip and does not come back a second later. Fail: a kicked bar that hides at
   once with the hold set, a frozen bar that outlives the stop or reappears after it, or a Lua error.
-  Client: both. Result:
+  Client: both. Result: ruled passed (owner, 2026-12-26)
 
 ## DIAG
 
