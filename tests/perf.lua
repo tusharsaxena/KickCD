@@ -541,6 +541,12 @@ end
 --     row now carries a `disabledIf` predicate (one closure a row, made at load, read at draw), so
 --     unitsIconsTabAnnotations, whose countdown and charges font blocks gained theirs, draws its 73
 --     widgets for 795,648 bytes, over 795,200 (-> 811,600). No count moved anywhere.
+--   * THE RELEASE RUN'S ARGUMENTS (REL, 2026-12-26): the release battery runs this file with
+--     `--out <bundle>/perf.json` and no `--label`, and under those arguments simStartPull, the first
+--     sim start, reads 267,739 bytes on Retail (267,659 at d92c718, before the test and sim re-look,
+--     so no code change moved it) against 262,523 when run bare or with a label; Forever's reads
+--     279,937. No count moves. Both ceilings are re-set from the release shape by the rule above
+--     (Retail 265,600 -> 273,100; Forever 277,200 -> 285,600).
 
 local BUDGET_CEIL = {
     retail = {
@@ -596,7 +602,7 @@ local BUDGET_CEIL = {
         reportSpellsList                = { bytes = 8900, api = 21, widgets = 0, frames = 0, lines = 9 },
         reportDebugSpells               = { bytes = 9700, api = 21, widgets = 0, frames = 0, lines = 9 },
         unlockStart                     = { bytes = 34500, api = 255, widgets = 0, frames = 0 },
-        simStartPull                    = { bytes = 265600, api = 853, widgets = 0, frames = 3 },
+        simStartPull                    = { bytes = 273100, api = 853, widgets = 0, frames = 3 },
         simStartBoss                    = { bytes = 287100, api = 861, widgets = 0, frames = 3 },
         simStartMiss                    = { bytes = 227900, api = 825, widgets = 0, frames = 0 },
         simStartLeave                   = { bytes = 203300, api = 800, widgets = 0, frames = 0 },
@@ -655,7 +661,7 @@ local BUDGET_CEIL = {
         reportSpellsList                = { bytes = 8200, api = 19, widgets = 0, frames = 0, lines = 8 },
         reportDebugSpells               = { bytes = 6700, api = 15, widgets = 0, frames = 0, lines = 6 },
         unlockStart                     = { bytes = 32900, api = 269, widgets = 0, frames = 0 },
-        simStartPull                    = { bytes = 277200, api = 790, widgets = 0, frames = 13 },
+        simStartPull                    = { bytes = 285600, api = 790, widgets = 0, frames = 13 },
         simStartBoss                    = { bytes = 238300, api = 771, widgets = 0, frames = 2 },
         simStartMiss                    = { bytes = 208200, api = 749, widgets = 0, frames = 0 },
         simStartLeave                   = { bytes = 183600, api = 725, widgets = 0, frames = 0 },
