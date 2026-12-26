@@ -34,7 +34,7 @@ LibStub("AceAddon-3.0"):NewAddon(
     "AceEvent-3.0")
 
 -- Public version stamp.
-NS.VERSION = "2.1.0"
+NS.VERSION = "2.2.0"
 
 -- Fresh AceEvent-embedded table for a message-bus / event RECEIVER (architecture-§4).
 -- Any consumer that is NOT itself an AceAddon module (which already gets its
