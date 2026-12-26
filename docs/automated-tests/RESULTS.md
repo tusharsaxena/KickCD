@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261226-111400`](20261226-111400/) | `eb10cc1` | clean | 2.1.0 → 2.2.0 | 0/0 | 193 | 2185/1/2186 | fail (budgets 56/57) | 46251 | 6426 | 6.7 | 2.1 | 15 | 0 | **amber** |
 | [`20261217-224055`](20261217-224055/) | `1d2cdf2` | clean | 2.0.0 → 2.1.0 | 0/0 | 190 | 2069/1/2070 | pass | 43289 | 6017 | 6.7 | 2.1 | 15 | 0 | **green** |
 | [`20261210-233344`](20261210-233344/) | `5244d70` | clean | 1.5.0 → 2.0.0 | 0/0 | 184 | 1997/1/1998 | pass | 41113 | 5699 | 6.7 | 2.1 | 15 | 0 | **green** |
 | [`20261210-021712`](20261210-021712/) | `8d16829` | clean | 1.5.0 | 0/0 | 184 | 1996/1/1997 | pass | 41101 | 5698 | 6.7 | 2.1 | 15 | 0 | **green** |
@@ -64,18 +65,18 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**2070 cases** — 2069 passed, 0 failed, 1 skipped. The generated inventory
-[`20261217-224055/test-cases.md`](20261217-224055/test-cases.md) is the authority on which cases existed at this run;
+**2186 cases** — 2185 passed, 0 failed, 1 skipped. The generated inventory
+[`20261226-111400/test-cases.md`](20261226-111400/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **1998 → 2070** since the previous run.
+Moved **2070 → 2186** since the previous run.
 
 **1 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
 
 ## Lint
 
-**0 warnings / 0 errors over 190 files** (`luacheck .`).
+**0 warnings / 0 errors over 193 files** (`luacheck .`).
 
 Read that figure with its scope attached: `.luacheckrc` excludes 5 path(s) from it — `libs/`, `docs/audits/`, `_dev/`, `tests/_kit/`, `docs/reviews/` —
 so nothing under them is in the count above. A `0/0` that never moves is partly a statement about
@@ -85,25 +86,89 @@ to whoever thinks to open `.luacheckrc`.
 ## Perf
 
 **7 scenarios** from `tests/perf.lua`; the measurements are in
-[`20261217-224055/perf.json`](20261217-224055/perf.json).
+[`20261226-111400/perf.json`](20261226-111400/perf.json).
 
 | `scenario` | `iters` | `ms/iter` | `api/iter` | `book/iter` | `bytes/iter` |
 |---|---|---|---|---|---|
-| `spellPoll` | 2000 | 0.03016 | 18.0 | 6.0 | 4992.2 |
-| `spellState` | 2000 | 0.00071 | 0.0 | 0.0 | 1.5 |
-| `iconApply` | 2000 | 0.00023 | 0.0 | 0.0 | 0.0 |
-| `probeOverheadOff` | 2000 | 0.00023 | 0.0 | 0.0 | 0.0 |
-| `probeOverheadOn` | 2000 | 0.00044 | 0.0 | 0.0 | 0.1 |
-| `castStart` | 2000 | 0.01904 | 0.0 | 0.0 | 208.3 |
-| `cdText` | 2000 | 0.00375 | 2.0 | 0.0 | 800.0 |
+| `spellPoll` | 2000 | 0.02804 | 18.0 | 6.0 | 4992.2 |
+| `spellState` | 2000 | 0.00110 | 0.0 | 0.0 | 1.5 |
+| `iconApply` | 2000 | 0.00038 | 0.0 | 0.0 | 0.0 |
+| `probeOverheadOff` | 2000 | 0.00038 | 0.0 | 0.0 | 0.0 |
+| `probeOverheadOn` | 2000 | 0.00071 | 0.0 | 0.0 | 0.1 |
+| `castStart` | 2000 | 0.02128 | 0.0 | 0.0 | 208.3 |
+| `cdText` | 2000 | 0.00495 | 2.0 | 0.0 | 800.0 |
+
+**Frame budgets: 56 of 57 checks within budget** (`performance-§13`; the kit's
+`perf_budget.lua`: ms against the budget times the machine factor, the other figures against
+their ceilings).
+
+| Check | Kind | Result | Figures |
+|---|---|---|---|
+| `debugConsoleFirstOpen` | open | ok | `ms=0.865/100 bytes=150489/150800 api=93/94 frames=16/17 widgets=0/0` |
+| `debugConsoleReopen` | frame | ok | `ms=0.031/32 bytes=1012/1100 api=3/4 frames=0/0 widgets=0/0` |
+| `perfPanelFirstOpen` | open | ok | `ms=0.542/100 bytes=164302/168300 api=110/110 frames=13/14 widgets=0/0` |
+| `perfPanelReopen` | frame | ok | `ms=0.057/32 bytes=7828/8000 api=3/4 frames=0/0 widgets=0/0` |
+| `simPanelFirstOpen` | open | ok | `ms=1.655/100 bytes=602621/614200 api=272/275 frames=45/46 widgets=0/0` |
+| `simPanelReopen` | frame | ok | `ms=0.204/32 bytes=30831/31500 api=3/4 frames=0/0 widgets=0/0` |
+| `skinPickerFirstOpen` | open | ok | `ms=1.609/100 bytes=359466/365900 api=363/368 frames=19/20 widgets=5/6` |
+| `skinPickerReopen` | frame | ok | `ms=1.040/32 bytes=118853/121300 api=274/280 frames=0/0 widgets=5/6` |
+| `aboutPageFirstOpen` | open | ok | `ms=0.403/100 bytes=285660/294700 api=2/4 frames=0/0 widgets=29/30` |
+| `generalPageFirstOpen` | open | ok | `ms=0.478/100 bytes=325198/352400 api=8/9 frames=6/7 widgets=22/23` |
+| `generalTabAdvanced` | transition | ok | `ms=0.341/32 bytes=149436/152500 api=1/2 frames=0/0 widgets=12/13` |
+| `generalTabWindow` | transition | ok | `ms=0.261/32 bytes=102810/124600 api=9/10 frames=0/0 widgets=7/8` |
+| `generalTabAppearance` | transition | ok | `ms=1.299/32 bytes=567870/576000 api=1/2 frames=0/0 widgets=48/49` |
+| `generalTabMastercontrols` | transition | ok | `ms=0.686/32 bytes=226091/237800 api=1/2 frames=0/0 widgets=20/21` |
+| `unitsPageFirstOpen` | open | ok | `ms=0.729/100 bytes=248412/517800 api=13/13 frames=11/11 widgets=7/38` |
+| `unitsPageReshow` | repaint | ok | `ms=0.027/32 bytes=704/800 api=1/2 frames=0/0 widgets=0/0` |
+| `unitsIconsTabSizeandlayout` | transition | ok | `ms=1.694/32 bytes=501300/510800 api=1/2 frames=0/0 widgets=35/36` |
+| `unitsIconsTabAppearance` | transition | ok | `ms=1.387/32 bytes=416551/511800 api=5/6 frames=0/0 widgets=38/39` |
+| `unitsIconsTabAnnotations` | transition | ok | `ms=2.695/32 bytes=795648/811600 api=9/10 frames=0/0 widgets=73/74` |
+| `unitsIconsTabReadyglow` | transition | ok | `ms=1.948/32 bytes=869511/887000 api=1/2 frames=0/0 widgets=61/63` |
+| `unitsIconsTabVisibility` | transition | ok | `ms=1.084/32 bytes=269831/275300 api=1/2 frames=0/0 widgets=5/6` |
+| `unitsCastbarTabSizeandposition` | transition | ok | `ms=1.472/32 bytes=410584/416500 api=1/2 frames=0/0 widgets=37/38` |
+| `unitsCastbarTabText` | transition | ok | `ms=2.015/32 bytes=550019/570900 api=5/6 frames=0/0 widgets=52/53` |
+| `unitsCastbarTabInterruptible` | transition | ok | `ms=1.818/32 bytes=563884/657300 api=7/8 frames=0/0 widgets=54/56` |
+| `unitsCastbarTabNoninterruptible` | transition | ok | `ms=1.884/32 bytes=563888/656000 api=7/8 frames=0/0 widgets=54/56` |
+| `unitsCastbarTabGeneral` | transition | ok | `ms=1.050/32 bytes=181622/518800 api=1/2 frames=0/0 widgets=13/13` |
+| `unitsLabelTabPlacement` | transition | ok | `ms=2.081/32 bytes=617998/762500 api=1/2 frames=0/0 widgets=26/27` |
+| `unitsLabelTabFont` | transition | ok | `ms=1.550/32 bytes=242713/579500 api=5/6 frames=0/0 widgets=21/22` |
+| `unitsLabelTabGeneral` | transition | ok | `ms=0.753/32 bytes=121740/124000 api=1/2 frames=0/0 widgets=6/7` |
+| `unitsRailCastbar` | transition | ok | `ms=1.246/32 bytes=182342/508100 api=2/3 frames=0/0 widgets=13/13` |
+| `unitsRailLabel` | transition | ok | `ms=0.812/32 bytes=98404/98800 api=2/3 frames=0/0 widgets=6/7` |
+| `unitsRailIcons` | transition | ok | `ms=1.079/32 bytes=107623/387800 api=2/3 frames=0/0 widgets=5/36` |
+| `unitsBandSwitch` | transition | ok | `ms=0.951/32 bytes=132720/164400 api=1/2 frames=0/0 widgets=8/13` |
+| `spellsFirstOpen` | open | ok | `ms=4.747/100 bytes=1074456/1079100 api=135/138 rows=6/7 frames=23/24 widgets=66/67` |
+| `spellsReshow` | repaint | ok | `ms=0.043/32 bytes=704/800 api=1/2 rows=0/0 frames=0/0 widgets=0/0` |
+| `spellsDirtyShow` | transition | ok | `ms=3.254/32 bytes=649724/897900 api=42/49 rows=6/7 frames=0/0 widgets=64/65` |
+| `spellsEditToggle` | transition | ok | `ms=4.040/32 bytes=100362/102400 api=591/603 rows=0/0 frames=0/0 widgets=0/0` |
+| `spellsGameEvent` | frame | ok | `ms=2.714/32 bytes=90313/90400 api=541/552 rows=0/0 frames=0/0 widgets=0/0` |
+| `spellsListChange` | transition | ok | `ms=3.275/32 bytes=97169/99200 api=577/595 rows=0/0 frames=0/0 widgets=0/0` |
+| `spellsKindSwitch` | transition | ok | `ms=1.062/32 bytes=123885/126500 api=16/17 rows=0/0 frames=0/0 widgets=9/10` |
+| `spellsReshow25` | repaint | ok | `ms=0.066/32 bytes=704/800 api=1/2 rows=0/0 frames=0/0 widgets=0/0` |
+| `spellsDirtyShow25` | transition | ok | `ms=5.816/32 bytes=2292985/3332100 api=118/146 rows=25/26 frames=0/0 widgets=235/239` |
+| `spellsEditToggle25` | transition | ok | `ms=6.217/32 bytes=282438/288100 api=1853/1891 rows=0/0 frames=0/0 widgets=0/0` |
+| `spellsGameEvent25` | frame | ok | `ms=8.745/32 bytes=278870/284500 api=1858/1896 rows=0/0 frames=0/0 widgets=0/0` |
+| `spellsListChange25` | transition | ok | `ms=8.425/32 bytes=298482/304500 api=1951/2016 rows=0/0 frames=0/0 widgets=0/0` |
+| `spellsKindSwitch25` | transition | ok | `ms=0.890/32 bytes=121069/123600 api=16/17 rows=0/0 frames=0/0 widgets=9/10` |
+| `reportDiagnostics` | frame | ok | `ms=3.600/32 bytes=206793/212900 api=123/129 frames=1/2 lines=82/85 widgets=0/0` |
+| `reportList` | frame | ok | `ms=2.437/32 bytes=259323/263100 api=0/0 frames=0/0 lines=395/396 widgets=0/0` |
+| `reportProfile` | frame | ok | `ms=0.115/32 bytes=1773/1900 api=0/0 frames=0/0 lines=3/4 widgets=0/0` |
+| `reportSpellsList` | frame | ok | `ms=0.382/32 bytes=8860/8900 api=20/21 frames=0/0 lines=8/9 widgets=0/0` |
+| `reportDebugSpells` | frame | ok | `ms=0.293/32 bytes=9573/9700 api=20/21 frames=0/0 lines=8/9 widgets=0/0` |
+| `unlockStart` | transition | ok | `ms=1.269/32 bytes=33809/34500 api=250/255 frames=0/0 widgets=0/0` |
+| `simStartPull` | transition | **OVER** | `ms=4.114/32 bytes=267739/265600 api=836/853 frames=2/3 widgets=0/0 over=bytes` |
+| `simStartBoss` | transition | ok | `ms=5.376/32 bytes=284182/287100 api=844/861 frames=2/3 widgets=0/0` |
+| `simStartMiss` | transition | ok | `ms=4.357/32 bytes=225551/227900 api=808/825 frames=0/0 widgets=0/0` |
+| `simStartLeave` | transition | ok | `ms=6.395/32 bytes=201446/203300 api=784/800 frames=0/0 widgets=0/0` |
+| `simStartItem` | transition | ok | `ms=4.039/32 bytes=213430/215400 api=799/815 frames=0/0 widgets=0/0` |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261217-224055`](20261217-224055/) — **this run's measurement, not its diff.** Max CCN **15** across 6017
-functions, **0** of them warned on; 9 file(s) in the 1000–1500 band and 0 over the 1500 cap
+Current as of [`20261226-111400`](20261226-111400/) — **this run's measurement, not its diff.** Max CCN **15** across 6426
+functions, **0** of them warned on; 10 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
 Every row below is generated from this run's own `lizard` output. **The `Disposition` column is
@@ -122,15 +187,16 @@ None.
 
 | Band | File | LOC | Disposition |
 |---|---|---|---|
-| 1000–1500 (on notice) | `core/KickCD.lua` | 1122 | Accepted, newly crossed: 994 → 1107 since `d88fbe5`; 488 NLOC in 93 functions (max CCN 15), the rest comments and blanks. Watch: peel a seam before the next sizable addition, not after. Carried forward at the 2.1.0 release run (second release run: 2.0.0, 2.1.0) |
-| 1000–1500 (on notice) | `locales/enUS.lua` | 1067 | Accepted, newly crossed: 886 → 1012; a flat locale table (556 `L[...]` keys, no control flow), growth is string count, not tangle. Carried forward at the 2.1.0 release run (second release run: 2.0.0, 2.1.0) |
-| 1000–1500 (on notice) | `modules/Castbar.lua` | 1003 | Accepted, newly crossed at the 2.1.0 release run: 980 → 1003 with the fade (FF-2); 451 NLOC in 39 functions (avg CCN 5.1, max 14), one per-unit cast bar manager, the rest comments and blanks. Watch: peel a seam before the next sizable addition |
-| 1000–1500 (on notice) | `modules/IconGrid.lua` | 1105 | Accepted — 475 NLOC in 60 functions; the rest is comments and blanks, one cohesive per-unit grid manager already peeled twice. Carried forward at the 2.1.0 release run (second release run: 2.0.0, 2.1.0) |
-| 1000–1500 (on notice) | `modules/IconGrid_Render.lua` | 1094 | Accepted, newly crossed: 980 → 1090; 446 NLOC in 42 functions (max CCN 14), already the render half peeled off `modules/IconGrid.lua`. Carried forward at the 2.1.0 release run (second release run: 2.0.0, 2.1.0) |
-| 1000–1500 (on notice) | `settings/Spells.lua` | 1048 | Accepted, newly crossed: 969 → 1002; 386 NLOC in 55 functions (max CCN 12), one settings page's composer. Carried forward at the 2.1.0 release run (second release run: 2.0.0, 2.1.0) |
-| 1000–1500 (on notice) | `tests/test_castbar_frame.lua` | 1001 | Accepted, newly crossed: 704 → 1001; case count, not tangle: 796 NLOC in 104 functions, max CCN 4. Carried forward at the 2.1.0 release run (second release run: 2.0.0, 2.1.0) |
-| 1000–1500 (on notice) | `tests/test_schema.lua` | 1126 | Accepted — case count, not tangle: 648 NLOC of individual schema cases. Carried forward at the 2.1.0 release run (second release run: 2.0.0, 2.1.0) |
-| 1000–1500 (on notice) | `tests/test_settings_spells_editor.lua` | 1018 | Accepted, newly crossed at the 2.1.0 release run: 982 → 1018 with the item rows (KC-5, TS-7); case count, not tangle: 715 NLOC in 102 functions, max CCN 7. Split by topic (spell rows, item rows) if it grows toward the cap |
+| 1000–1500 (on notice) | `core/KickCD.lua` | 1140 | Accepted, newly crossed: 994 → 1107 since `d88fbe5`; 488 NLOC in 93 functions (max CCN 15), the rest comments and blanks. Watch: peel a seam before the next sizable addition, not after. Carried forward at the 2.1.0 release run (second release run: 2.0.0, 2.1.0) |
+| 1000–1500 (on notice) | `locales/enUS.lua` | 1170 | Accepted, newly crossed: 886 → 1012; a flat locale table (556 `L[...]` keys, no control flow), growth is string count, not tangle. Carried forward at the 2.1.0 release run (second release run: 2.0.0, 2.1.0) |
+| 1000–1500 (on notice) | `modules/Castbar.lua` | 1055 | Accepted, newly crossed at the 2.1.0 release run: 980 → 1003 with the fade (FF-2); 451 NLOC in 39 functions (avg CCN 5.1, max 14), one per-unit cast bar manager, the rest comments and blanks. Watch: peel a seam before the next sizable addition |
+| 1000–1500 (on notice) | `modules/IconGrid.lua` | 1116 | Accepted — 475 NLOC in 60 functions; the rest is comments and blanks, one cohesive per-unit grid manager already peeled twice. Carried forward at the 2.1.0 release run (second release run: 2.0.0, 2.1.0) |
+| 1000–1500 (on notice) | `modules/IconGrid_Render.lua` | 1160 | Accepted, newly crossed: 980 → 1090; 446 NLOC in 42 functions (max CCN 14), already the render half peeled off `modules/IconGrid.lua`. Carried forward at the 2.1.0 release run (second release run: 2.0.0, 2.1.0) |
+| 1000–1500 (on notice) | `settings/Spells.lua` | 1289 | Accepted, newly crossed: 969 → 1002; 386 NLOC in 55 functions (max CCN 12), one settings page's composer. Carried forward at the 2.1.0 release run (second release run: 2.0.0, 2.1.0) |
+| 1000–1500 (on notice) | `tests/perf.lua` | 1061 |  |
+| 1000–1500 (on notice) | `tests/test_castbar_frame.lua` | 1048 | Accepted, newly crossed: 704 → 1001; case count, not tangle: 796 NLOC in 104 functions, max CCN 4. Carried forward at the 2.1.0 release run (second release run: 2.0.0, 2.1.0) |
+| 1000–1500 (on notice) | `tests/test_schema.lua` | 1167 | Accepted — case count, not tangle: 648 NLOC of individual schema cases. Carried forward at the 2.1.0 release run (second release run: 2.0.0, 2.1.0) |
+| 1000–1500 (on notice) | `tests/test_settings_spells_editor.lua` | 1050 | Accepted, newly crossed at the 2.1.0 release run: 982 → 1018 with the item rows (KC-5, TS-7); case count, not tangle: 715 NLOC in 102 functions, max CCN 7. Split by topic (spell rows, item rows) if it grows toward the cap |
 
 `lizard` counts every `and`/`or` short-circuit as a decision, so in Lua a run of
 `t.k = rec.k or D.k` defaulting lines scores high with no visible branching at all: a large CCN
