@@ -41,7 +41,7 @@ WHAT THIS IS
                      a cast. The file's header makes CC a curation call (PvE-biased, priority
                      order), so a CC candidate is a proposal for the owner, not a conclusion.
 
-THE STEPS (docs/validate-seeds.md is the contract /dev-copilot:validate-seeds runs)
+THE STEPS (docs/validate-seeds.md is the contract /dev-copilot:wow-validate-seeds runs)
     python3 tools/seeds/seeds.py status --flavor <flavor>
     python3 tools/seeds/seeds.py derive --flavor <flavor> --bundle docs/seed-research/<date>-<flavor> --date <date> [--build <v>] [--replay]
     python3 tools/seeds/seeds.py check  --flavor <flavor> --bundle docs/seed-research/<date>-<flavor>
@@ -1093,7 +1093,7 @@ def bundles(root: Path, suffix: str = BUNDLE_SUFFIX) -> list:
 
 def status_line(live: str, found: list) -> str:
     """`CURRENT <build> (<bundle>)` or `NEW <build> ...`; the first word is what
-    /dev-copilot:validate-seeds reads."""
+    /dev-copilot:wow-validate-seeds reads."""
     if not found:
         return "NEW %s (no bundle yet)" % live
     last = found[-1]

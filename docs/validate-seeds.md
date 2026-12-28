@@ -1,6 +1,6 @@
 # Seed validation: Ka0s KickCD
 
-The seed-validation contract `/dev-copilot:validate-seeds KickCD <flavor>` runs. The command supplies
+The seed-validation contract `/dev-copilot:wow-validate-seeds KickCD <flavor>` runs. The command supplies
 the loop (clean tree, one date, status, derive, rule, apply, gate, hand-back) and its standing rules.
 This file supplies KickCD's procedure: the tool, the files it writes, the precedent a ruling follows
 and the gate. The headings below are the interface the command reads, so keep their names.
