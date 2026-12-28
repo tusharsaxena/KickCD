@@ -154,10 +154,10 @@ and open a PR with only the Development group installed.
   license to track — `media/fonts/` used to hold a duplicate here and no longer exists.
 - **The seed check: Python 3.8+, the network, and wago.tools.** `tools/seeds/seeds.py` re-validates
   `defaults/Spells.lua` against one pinned Retail build of the client's DB2 tables (KickCD#39,
-  `clients-§10`), driven by `/dev-copilot:validate-seeds KickCD retail` through
+  `clients-§10`), driven by `/dev-copilot:wow-validate-seeds KickCD retail` through
   [docs/validate-seeds.md](docs/validate-seeds.md). With `--flavor forever` the same tool, through
   `tools/seeds/forever.py`, derives `defaults/Spells_Forever.lua` from one pinned WoW Forever build
-  (`/dev-copilot:validate-seeds KickCD forever`). Python **3.8** or newer, **standard library
+  (`/dev-copilot:wow-validate-seeds KickCD forever`). Python **3.8** or newer, **standard library
   only** (`argparse`, `csv`, `gzip`, `json`, `urllib`, …), so no `pip install` and no virtualenv;
   3.8 is the floor because the file's `from __future__ import annotations` is what lets it write
   `dict | None` annotations on an older interpreter. A run that is not `--replay` needs HTTPS to

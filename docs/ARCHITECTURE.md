@@ -428,7 +428,7 @@ when in doubt, which fetches the living standard and writes a fresh one.
 | `curseforge.json` | The CurseForge-only project settings (categories, flags, relations, logo hash) that `/dev-copilot:wow-update-curseforge-project` manages; absent keys are unmanaged |
 | `icon-grid.md` | The icon grid: layout, render, and the C-side alpha curves |
 | `skins.md` | How KickCD wears a skin: the `core/SkinSetup.lua` seam, the `skin.*` keys and the Skin tab, the "Use the skin's ..." companions, the one-time HUD style reset, the first-run picker, and what a skin never touches (moved out of `## Skins`, KCD-12) |
-| `validate-seeds.md` | The seed-validation contract `/dev-copilot:validate-seeds KickCD retail` (and `forever`) runs: the tool, its files, the ruling precedent, each flavor's steps and the gate |
+| `validate-seeds.md` | The seed-validation contract `/dev-copilot:wow-validate-seeds KickCD retail` (and `forever`) runs: the tool, its files, the ruling precedent, each flavor's steps and the gate |
 | `seed-research/` | Frozen per-build bundles written by `tools/seeds/seeds.py` (`SOURCES.md`, `candidates.json`, `RULINGS.md`, a hand-written `ANALYSIS.md`, gzipped `raw/` tables); the dated bundles are not enumerated |
 
 ## Documented deviations
