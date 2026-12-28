@@ -4,7 +4,8 @@
 -- calls C1-C5, C8). KickCD's HUD displays, the icon grids and the cast bars, fade in on show and
 -- out on hide through the library's fader (LibKa0s-Widgets-1.0, WidgetsFade.lua), with the three
 -- settings the General page's Window tab writes: `general.fade`, `general.fadeIn` and
--- `general.fadeOut` (settings/General.lua, defaults/Profile.lua).
+-- `general.fadeOut` (settings/General.lua, defaults/Profile.lua). The same table answers Tool window
+-- scale, `general.toolScale` (LibKa0s#167), the size of the library's own windows.
 --
 -- WHAT THIS FILE OWNS
 --   NS.Fade.Register()     W.RegisterFade("KickCD", <the profile's general table>), from

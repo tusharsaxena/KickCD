@@ -465,7 +465,10 @@ local DEFAULT_PROFILE = {
     -- every existing profile, so no schema step.
     -- strata: SC-6 (settings-coverage/2026-12-24), General > Advanced > Frame strata for every HUD
     -- display, MEDIUM as it always drew (core/Constants.lua LAYERS.STRATA).
-    general = { fade = true, fadeIn = 0.2, fadeOut = 0.2, strata = "MEDIUM" },
+    general = {
+        fade = true, fadeIn = 0.2, fadeOut = 0.2, strata = "MEDIUM",
+        toolScale = 1,   -- the scale of the library's own windows (Tool window scale)
+    },
 
     -- Per-unit widgets. Appearance (icons/castbar) is duplicated per unit;
     -- Focus defaults to link=true so it mirrors Target's appearance live

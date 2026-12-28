@@ -5,7 +5,7 @@
 -- the icon grids (modules/IconGrid.lua, IconGrid_Visibility.lua) and the cast bars
 -- (modules/Castbar.lua, Castbar_Frame.lua). The General page's Window tab writes the three
 -- settings (`general.fade`, `general.fadeIn`, `general.fadeOut`), which the library reads for these
--- displays and for its own windows.
+-- displays and for its own windows, and `general.toolScale`, the size of its own windows (LibKa0s#167).
 --
 -- The kit's mock sets LIBKA0S_FADE_MODE = "instant", so every other suite sees a show or hide
 -- complete inside its call. These cases switch the fader to "live" and step it by hand
@@ -66,6 +66,43 @@ test("the Window tab carries the library's three fade rows at general.*, default
     assertEqual(fade.panel, "general")
     local d = NS.DEFAULT_PROFILE.general
     assertEqual(d.fade, true); near(d.fadeIn, 0.2); near(d.fadeOut, 0.2)
+end)
+
+-- LK-167 (LibKa0s#167, v1.148.0): FadeRows' opt-in fourth row, the size of the library's own windows.
+test("window tab: Tool window scale is the fourth row, 0.5 to 2, default 1", function()
+    -- red under: FadeRows without `toolScale = true` (three rows), or a profile default without the key
+    local inst = T.load(true, true)
+    local NS, W = inst.NS, inst.mocks.LibStub("LibKa0s-Widgets-1.0")
+    local rows = {}
+    for _, r in ipairs(NS.Settings.Schema) do
+        if r.panel == "general" and r.group == "Window" then rows[#rows + 1] = r end
+    end
+    assertEqual(#rows, 4, "the Window tab holds four rows")
+    local row = rows[4]
+    assertEqual(row.path, "general.toolScale"); assertEqual(row.type, "number")
+    assertEqual(row.label, "Tool window scale")
+    assertEqual(row.default, 1); assertEqual(row.min, 0.5); assertEqual(row.max, 2); assertEqual(row.step, 0.05)
+    assertNil(row.disabledIf, "the fade switch does not dim it")
+    assertEqual(NS.db.profile.general.toolScale, 1, "stored in the profile")
+    assertEqual(W.ToolScale("KickCD"), 1, "the fade source answers it")
+    NS.Settings.Store.Set("general.toolScale", 1.5)
+    assertEqual(W.ToolScale("KickCD"), 1.5, "a write reaches the library")
+end)
+
+test("window tab: a new Tool window scale reaches the open debug console at once", function()
+    -- red under: a host onChange in place of the library's (the console keeps its size until reopened)
+    local inst = T.load(true, true)
+    local NS = inst.NS
+    NS.DebugLog:Show()
+    local f = NS.DebugLog._frameForTest
+    assertTrue(f ~= nil and f:IsShown(), "the console is open")
+    local got = {}
+    f.SetScale = function(_, s) got[#got + 1] = s end
+    f.GetScale = function() return got[#got] or 1 end
+    NS.Settings.Store.Set("general.toolScale", 1.5)
+    assertEqual(#got, 1, "resized while open"); assertEqual(got[1], 1.5, "the new scale")
+    NS.Settings.Store.Set("general.toolScale", 1)
+    assertEqual(#got, 2, "and back"); assertEqual(got[2], 1, "the default")
 end)
 
 test("the owner's fade config is the live profile's Window tab, for KickCD's displays and the library's windows", function()

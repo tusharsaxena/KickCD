@@ -36,7 +36,7 @@ check in the WoW Forever theme names its client (`Client: Retail.`, `Client: WoW
 | DIAG-1 – 51 | Debug and diagnostics | both | `/kcd debug` subcommands, the report verbs in the console with one chat pointer, the traces, the console and its chrome, the perf panel, `/kcd diagnostics`, resizing the console, copy window and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own Slash and Lifecycle lines, state lines at enable, Clear re-arming the gates, the interrupt dump's secret sentinel, no line under any window title, the library windows' header band, their settings marks opening KickCD's panel, the perf report's client line, the console folding to its title bar |
 | DEGRADED-1 – 17 | Library-absent install | both | `libs/LibKa0s` renamed aside: fallbacks, refusals, the shared cause clause, restore, plain sub-help rows, the interrupt dump's sentinel, the HUD on its stored picks, the reports in chat |
 | SKIN-1 – 50 | Skins | both | The skinning rollout: Ka0s Default's one HUD change (O2), the one-time reset per profile, the Skin tab, each skin live on the HUD, the "Use the skin's ..." boxes, the settings pages and tool surfaces on the skin, the font and texture overrides, Ignore fonts (the HUD included), EllesmereUI on and off, the copy, profiles, combat, the first-run skin picker and its preview, Apply, gear, stand-down, combat and cross-addon queue, then LibKa0s v1.82.0: the Font outline, From skin flags and their one-time step, `/kcd skin`, HUD and window width parity, picked HUD fonts kept off the skin, a stored pick of the deleted Friz, the skin list closing on an outside press, the Spells page's icons cropped and edged, the round 6 picker copy and its unlock eye, the Font shadow row following its skin box, the charges badge's shadow |
-| FADE-1 – 10 | [Fade](#fade) | both | The General page's Window tab, the icon grids and cast bars fading in and out, a reversal by a second toggle, 0 s and the switch off, the interruptible-only mode's mask, the library's windows on KickCD's settings, a stand-down |
+| FADE-1 – 12 | [Fade](#fade) | both | The General page's Window tab, the icon grids and cast bars fading in and out, a reversal by a second toggle, 0 s and the switch off, the interruptible-only mode's mask, the library's windows on KickCD's settings, a stand-down, Tool window scale, the default a composed row's tooltip says |
 | PL-1 – 13 | [Frame budgets](#frame-budgets-2026-12-20) | both | The Spells page drawing only what moved (in-place edits, list changes, the Type pick, the known marks, a kept tree, the re-seed on close, an item name healed on show), the `[TIMING]` lines and the diagnostics `timing` section, the first-run skin picker waiting for idle after login and for the frame after combat; review fixes: an item's carried mark and the add box's suggestions after a hide, and `/kcd skin` left up by the idle start |
 | IR-1 – 7 | [Icon crop and the pooled Spells list](#icon-crop-and-the-pooled-spells-list-2026-12-22) | both | Game icon art cropped 0.08 through LibKa0s (cast bar, icon grid, Spells rows, spec picker), the Icon zoom floor and its 0.08 slider minimum, the Spells rows on the pooled reorder list (drag, list changes, a full redraw, a drag over a hide), the library windows' titles unclipped |
 | SCOV-1 – 15 | [Settings coverage](#settings-coverage-2026-12-24) | both | The settings the 2026-12-24 coverage run built, each at a new path whose default draws what KickCD drew before |
@@ -79,7 +79,7 @@ check in the WoW Forever theme names its client (`Client: Retail.`, `Client: WoW
 
 Which checks to run for a partial change:
 
-- **The fade, or `core/FadeSetup.lua`, or a show or hide of a grid or cast bar:** FADE-1 – 10.
+- **The fade, or `core/FadeSetup.lua`, or a show or hide of a grid or cast bar:** FADE-1 – 12.
 - **Border dropdown, or `settings/OptionsSetup.lua`'s live wiring:** PANEL-19, PANEL-23, PANEL-30 and
   PANEL-39.
 - **LibKa0s re-vendor, or a seam file** (`core/CoreSetup.lua`, `core/DebugLogSetup.lua`,
@@ -2301,6 +2301,20 @@ through `miss`) and SIM-31 (a stop mid-cast).
 - **FADE-10. A unit switched off fades out.** Visibility **Always**, `/kcd lock`, Fade-out 1, Focus
   enabled with a focus target. Units → Focus → untick **Enable this unit** → the focus grid fades
   out; tick it → it fades in. Result: pass (owner-marked 2026-12-16)
+- **FADE-11. Tool window scale (RV-KC, LibKa0s#167).** Settings → General → Window → a fourth row, **Tool window
+  scale**, 0.5 to 2, at 1. Set it to 1.5 with the debug console open (`/kcd debug`) → the console grows around
+  its own center. Open the copy window (the console's **Copy**), the performance panel (`/kcd perf`), the
+  Simulation step panel (`/kcd sim`) and the skin picker (`/kcd skin`) → all are larger, and each opens where it
+  did before. The icon grids and cast bars do not change size. Fold the console → its title bar stays put. Set
+  the row back to 1 → every open one returns to its size. At scale 2, on the smallest screen you use, the
+  console's title bar and close mark can still be reached; drag it, `/reload`, open it → it is on screen.
+  **Fail:** a window that jumps, one that opens somewhere else or off screen, a close mark out of reach, or a
+  Lua error. Result:
+- **FADE-12. A composed row's tooltip says its default (RV-KC, LibKa0s#168).** Hover three rows the library
+  composes: General → Master controls → Master scale ("Default: 1."), General → Master controls → General
+  visibility ("Default: When the tracked unit is casting an interruptible spell.") and General → Window →
+  Fade-in duration ("Default: 0.2 seconds."). Each tooltip gives the default once, and before any "Needs ..."
+  line. **Fail:** no default, the default twice, or a Lua error. Result:
 
 ## Non-English client
 
@@ -2537,6 +2551,10 @@ The test and sim mode re-look of 2026-12-26 (`docs/test-sim/2026-12-26/`) gives 
 settings a session view: in `item` a carried item is a stack of 3 that a use takes one from, so
 **Show item count** moves (TS-1); a kick ends a cast with the client's pair of end events, and a held
 bar survives the pair and the stop (TS-2, TS-3). It adds SIM-32 and SIM-33. Owed: SIM-32, SIM-33.
+
+The LibKa0s v1.148.0 re-vendor (2026-12-28; `docs/revendor/2026-12-28-v1.148.0/`, RV-KC of Ka0sAddonsCommonTasks
+`docs/2026-12-28-ISSUE_BATCH/`) adds FADE-11 (Tool window scale) and FADE-12 (the default a composed row's
+tooltip says). Owed: FADE-11, FADE-12.
 
 ## Help glyph (2026-11-27)
 

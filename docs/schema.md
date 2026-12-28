@@ -179,11 +179,13 @@ the icon grids, the cast bars and the labels parented to the grids (SC-6, settin
 `NS.Util.HudStrata(LAYERS.STRATA.HUD)` reads it and answers MEDIUM for anything else, which is what the
 HUD always drew in, so the key is additive and needs no migration.
 
-## `general.*` — the fade (General > Window)
+## `general.*` — the fade and Tool window scale (General > Window)
 
 `general.fade` (bool, default true), `general.fadeIn` and `general.fadeOut` (seconds, 0 to 1 in 0.05
-steps, default 0.2; 0 is no fade) are the Window tab's three rows, emitted by the library's
-`O.FadeRows{ base = "general" }` (LibKa0s v1.134.0, LibKa0s#98) with its labels, ranges and defaults.
+steps, default 0.2; 0 is no fade) are the Window tab's three fade rows, and `general.toolScale` (0.5 to 2 in
+0.05 steps, default 1; LibKa0s#167) its Tool window scale, the size of the library's own windows for KickCD,
+emitted by the library's `O.FadeRows{ base = "general", toolScale = true }` (LibKa0s v1.134.0 and v1.148.0)
+with its labels, ranges and defaults.
 `core/FadeSetup.lua` registers the profile's `general` table as the owner's fade config
 (`W.RegisterFade("KickCD", fn)`), and the library reads it at every show and hide of the icon grids,
 the cast bars and its own windows, so a write needs no onChange. Their section, `window`, is one no
