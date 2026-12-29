@@ -2309,12 +2309,12 @@ through `miss`) and SIM-31 (a stop mid-cast).
   the row back to 1 → every open one returns to its size. At scale 2, on the smallest screen you use, the
   console's title bar and close mark can still be reached; drag it, `/reload`, open it → it is on screen.
   **Fail:** a window that jumps, one that opens somewhere else or off screen, a close mark out of reach, or a
-  Lua error. Result:
+  Lua error. Result: pass (owner-marked 2026-12-29)
 - **FADE-12. A composed row's tooltip says its default (RV-KC, LibKa0s#168).** Hover three rows the library
   composes: General → Master controls → Master scale ("Default: 1."), General → Master controls → General
   visibility ("Default: When the tracked unit is casting an interruptible spell.") and General → Window →
   Fade-in duration ("Default: 0.2 seconds."). Each tooltip gives the default once, and before any "Needs ..."
-  line. **Fail:** no default, the default twice, or a Lua error. Result:
+  line. **Fail:** no default, the default twice, or a Lua error. Result: pass (owner-marked 2026-12-29)
 
 ## Non-English client
 
