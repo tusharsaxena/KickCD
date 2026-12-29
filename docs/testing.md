@@ -245,7 +245,7 @@ to hidden with the resting alpha put back, a show during a fade-out reversing it
 and the switch off as instant, and the interruptible-only mode keeping an uninterruptible cast at
 alpha 0 through the fade-in (through the mock's `SetAlphaFromBoolean`) with no fade-out at the cast's
 end. It also pins the Window tab's four rows (a Tool window scale write resizing the open debug
-console, LibKa0s#167) and that `W.FadeConfig("KickCD")` reads the live
+console, LibKa0s#167; its tooltip naming the windows KickCD opens, LibKa0s#179) and that `W.FadeConfig("KickCD")` reads the live
 profile, and (test and sim re-look 2026-12-16, TS-3) runs the masked fade on Retail with the kit's
 typed secrets (`T.retailClient`, `T.typedSecrets`): every fade step of the grid and the cast bar
 hands `SetAlphaFromBoolean` the cast's very `Kit.secret`, and nothing raises. The simulator's suites

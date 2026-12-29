@@ -36,7 +36,7 @@ check in the WoW Forever theme names its client (`Client: Retail.`, `Client: WoW
 | DIAG-1 – 51 | Debug and diagnostics | both | `/kcd debug` subcommands, the report verbs in the console with one chat pointer, the traces, the console and its chrome, the perf panel, `/kcd diagnostics`, resizing the console, copy window and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own Slash and Lifecycle lines, state lines at enable, Clear re-arming the gates, the interrupt dump's secret sentinel, no line under any window title, the library windows' header band, their settings marks opening KickCD's panel, the perf report's client line, the console folding to its title bar |
 | DEGRADED-1 – 17 | Library-absent install | both | `libs/LibKa0s` renamed aside: fallbacks, refusals, the shared cause clause, restore, plain sub-help rows, the interrupt dump's sentinel, the HUD on its stored picks, the reports in chat |
 | SKIN-1 – 50 | Skins | both | The skinning rollout: Ka0s Default's one HUD change (O2), the one-time reset per profile, the Skin tab, each skin live on the HUD, the "Use the skin's ..." boxes, the settings pages and tool surfaces on the skin, the font and texture overrides, Ignore fonts (the HUD included), EllesmereUI on and off, the copy, profiles, combat, the first-run skin picker and its preview, Apply, gear, stand-down, combat and cross-addon queue, then LibKa0s v1.82.0: the Font outline, From skin flags and their one-time step, `/kcd skin`, HUD and window width parity, picked HUD fonts kept off the skin, a stored pick of the deleted Friz, the skin list closing on an outside press, the Spells page's icons cropped and edged, the round 6 picker copy and its unlock eye, the Font shadow row following its skin box, the charges badge's shadow |
-| FADE-1 – 12 | [Fade](#fade) | both | The General page's Window tab, the icon grids and cast bars fading in and out, a reversal by a second toggle, 0 s and the switch off, the interruptible-only mode's mask, the library's windows on KickCD's settings, a stand-down, Tool window scale, the default a composed row's tooltip says |
+| FADE-1 – 13 | [Fade](#fade) | both | The General page's Window tab, the icon grids and cast bars fading in and out, a reversal by a second toggle, 0 s and the switch off, the interruptible-only mode's mask, the library's windows on KickCD's settings, a stand-down, Tool window scale, the default a composed row's tooltip says, the windows the scale tooltip names |
 | PL-1 – 13 | [Frame budgets](#frame-budgets-2026-12-20) | both | The Spells page drawing only what moved (in-place edits, list changes, the Type pick, the known marks, a kept tree, the re-seed on close, an item name healed on show), the `[TIMING]` lines and the diagnostics `timing` section, the first-run skin picker waiting for idle after login and for the frame after combat; review fixes: an item's carried mark and the add box's suggestions after a hide, and `/kcd skin` left up by the idle start |
 | IR-1 – 7 | [Icon crop and the pooled Spells list](#icon-crop-and-the-pooled-spells-list-2026-12-22) | both | Game icon art cropped 0.08 through LibKa0s (cast bar, icon grid, Spells rows, spec picker), the Icon zoom floor and its 0.08 slider minimum, the Spells rows on the pooled reorder list (drag, list changes, a full redraw, a drag over a hide), the library windows' titles unclipped |
 | SCOV-1 – 15 | [Settings coverage](#settings-coverage-2026-12-24) | both | The settings the 2026-12-24 coverage run built, each at a new path whose default draws what KickCD drew before |
@@ -2315,6 +2315,10 @@ through `miss`) and SIM-31 (a stop mid-cast).
   visibility ("Default: When the tracked unit is casting an interruptible spell.") and General → Window →
   Fade-in duration ("Default: 0.2 seconds."). Each tooltip gives the default once, and before any "Needs ..."
   line. **Fail:** no default, the default twice, or a Lua error. Result: pass (owner-marked 2026-12-29)
+- **FADE-13. The scale tooltip names KickCD's own windows (R2-KC, LibKa0s#179).** Settings → General → Window →
+  hover **Tool window scale**. The tooltip reads "Scales this addon's debug console, copy, simulator, performance
+  and skin picker windows. Separate from Master scale. Default: 1." **Fail:** an export or an icon window named,
+  one of those five missing, or a Lua error. Result:
 
 ## Non-English client
 
@@ -2555,6 +2559,9 @@ bar survives the pair and the stop (TS-2, TS-3). It adds SIM-32 and SIM-33. Owed
 The LibKa0s v1.148.0 re-vendor (2026-12-28; `docs/revendor/2026-12-28-v1.148.0/`, RV-KC of Ka0sAddonsCommonTasks
 `docs/2026-12-28-ISSUE_BATCH/`) adds FADE-11 (Tool window scale) and FADE-12 (the default a composed row's
 tooltip says). Owed: FADE-11, FADE-12.
+
+The LibKa0s v1.149.0 re-vendor (2026-12-29; `docs/revendor/2026-12-29-v1.149.0/`, R2-KC of Ka0sAddonsCommonTasks
+`docs/2026-12-29-ISSUE_BATCH_2/`) adds FADE-13 (the windows Tool window scale's tooltip names). Owed: FADE-13.
 
 ## Help glyph (2026-11-27)
 
