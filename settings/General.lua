@@ -355,7 +355,15 @@ add{
 -- | Skin (options-ui-§30: Window after the addon's own General tabs, before Skin). Its own section,
 -- `window`, which no module listens for. On the degraded path the stub answers no rows and the
 -- tab is not drawn.
-H.AddComposed(H.FadeRows{ base = "general", toolScale = true }, { panel = "general", section = "window" })
+--
+-- The scale row's tooltip names what TOOL_SCALE lists (LibKa0s#179): the library windows KickCD opens and
+-- no others, so an export window or an icon browser added here one day joins the list. masterScale because
+-- Master controls hold a Master scale row.
+local TOOL_SCALE = {
+    windows = { "debugConsole", "copy", "simulator", "performance", "skinPicker" },
+    masterScale = true,
+}
+H.AddComposed(H.FadeRows{ base = "general", toolScale = TOOL_SCALE }, { panel = "general", section = "window" })
 
 -- ── The Skin tab (skinning-§3) ─────────────────────────────────────────────
 --

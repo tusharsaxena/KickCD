@@ -1509,10 +1509,11 @@ Total.
 - the cast bar's spell icon is cropped at the library's 0.08, through the library
 - SC-3 Remaining (Retail): the tick hands the secret remaining duration to SetFormattedText and raises nothing
 
-### test_fade.lua (17)
+### test_fade.lua (18)
 
 - the Window tab carries the library's three fade rows at general.*, defaults on, 0.2 s, 0.2 s
 - window tab: Tool window scale is the fourth row, 0.5 to 2, default 1
+- window tab: Tool window scale's tooltip names this addon's own tool windows and Master scale
 - window tab: a new Tool window scale reaches the open debug console at once
 - the owner's fade config is the live profile's Window tab, for KickCD's displays and the library's windows
 - the icon grid fades in to its Master alpha and out to hidden
@@ -2659,7 +2660,7 @@ Total.
 | test_castbar.lua | 8 |
 | test_castbar_helpers.lua | 33 |
 | test_castbar_frame.lua | 63 |
-| test_fade.lua | 17 |
+| test_fade.lua | 18 |
 | test_castbar_skin.lua | 49 |
 | test_castbar_debug.lua | 19 |
 | test_debug_secrets.lua | 8 |
@@ -2719,4 +2720,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2189** |
+| **Total** | **2190** |

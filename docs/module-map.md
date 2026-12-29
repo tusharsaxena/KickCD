@@ -339,7 +339,7 @@ KickCD (AceAddon)
                         sim.stepDelay under Simulator (folded in from its own
                         one-row tab, PF-2 of the 2026-12-25 settings review),
                         and the Window tab's four rows,
-                        O.FadeRows{ base = "general", toolScale = true }
+                        O.FadeRows{ base = "general", toolScale = TOOL_SCALE }
                         at general.fade / fadeIn / fadeOut / toolScale, section "window", LibKa0s#98, are
                         declared ahead of the eight skin rows). Master
                         controls (8): the CANONICAL block
