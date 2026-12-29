@@ -294,6 +294,19 @@ test("nesting is declared for every bucket that runs inside another", function()
     assertTrue(inst.NS.Perf ~= nil)
 end)
 
+-- Two passes over the poll, the second with a material change forced so it actually publishes; see the
+-- bucket-reached case above for why an untouched table emits nothing.
+local function pollTwice(Cooldowns)
+    if not (Cooldowns and Cooldowns.Refresh) then return end
+    Cooldowns:Refresh()
+    local id = firstWatchedSpell(Cooldowns)
+    local prev = id and Cooldowns.watched[id]
+    if type(prev) == "table" then
+        prev.ready, prev.isActive = not prev.ready, not prev.isActive
+        Cooldowns:Refresh()
+    end
+end
+
 test("the nesting the descriptor declares is the nesting a run OBSERVES", function()
     -- The other half of performance-§3, and the half a source read cannot give
     -- you. A `within` is the author's CLAIM about containment; `observedWithin`
@@ -307,17 +320,7 @@ test("the nesting the descriptor declares is the nesting a run OBSERVES", functi
     P.on = true
 
     local Cooldowns = NS2:GetModule("Cooldowns", true)
-    if Cooldowns and Cooldowns.Refresh then
-        Cooldowns:Refresh()
-        -- Force a material change so the poll actually publishes; see the
-        -- bucket-reached case above for why an untouched table emits nothing.
-        local id = firstWatchedSpell(Cooldowns)
-        local prev = id and Cooldowns.watched[id]
-        if type(prev) == "table" then
-            prev.ready, prev.isActive = not prev.ready, not prev.isActive
-            Cooldowns:Refresh()
-        end
-    end
+    pollTwice(Cooldowns)
 
     local buckets = P.__buckets and P.__buckets() or {}
     P.on = false

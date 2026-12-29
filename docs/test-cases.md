@@ -1509,9 +1509,11 @@ Total.
 - the cast bar's spell icon is cropped at the library's 0.08, through the library
 - SC-3 Remaining (Retail): the tick hands the secret remaining duration to SetFormattedText and raises nothing
 
-### test_fade.lua (15)
+### test_fade.lua (17)
 
 - the Window tab carries the library's three fade rows at general.*, defaults on, 0.2 s, 0.2 s
+- window tab: Tool window scale is the fourth row, 0.5 to 2, default 1
+- window tab: a new Tool window scale reaches the open debug console at once
 - the owner's fade config is the live profile's Window tab, for KickCD's displays and the library's windows
 - the icon grid fades in to its Master alpha and out to hidden
 - a show during the grid's fade-out reverses it, and the grid is never hidden
@@ -1890,7 +1892,7 @@ Total.
 - TitleCaseToken returns an empty string for nil rather than erroring
 - every shipped class token produces a non-empty display name
 
-### test_options_panel.lua (34)
+### test_options_panel.lua (35)
 
 - the canvas frame carries OnCommit, OnDefault and OnRefresh from the library
 - OnDefault reaches a defaultsOnClick parked AFTER the panel is built
@@ -1926,6 +1928,7 @@ Total.
 - the panel's schema reader hands back a stored FALSE as false, not nil
 - the landing page is drawn by the library's BuildLandingPage, logo and commands
 - the descriptor queues the font preload and the skin picker's warm on the idle queue
+- a composed row's tooltip says its default once
 
 ### test_options_panel_degraded.lua (11)
 
@@ -2521,12 +2524,13 @@ Total.
 - diagnostics contract: both forms run while the addon is disabled
 - diagnostics contract: no other name runs the report
 
-### test_lizard_sighted.lua (8)
+### test_lizard_sighted.lua (9)
 
 - lizard sighted: every hazard lizard loses a function over is neutralized
 - lizard sighted: fields, strings, comments and look-alike names come through unchanged
 - lizard sighted: a method definition is rewritten to its dot form with self
 - lizard sighted: no line is added or removed, CRLF included
+- lizard sighted: a multi-line loop header keeps its line count
 - lizard sighted: countFunctions counts the keyword, not strings, comments or longer names
 - lizard sighted: listedCounts reads the per-file table, once per file
 - lizard sighted: parity names every file whose counts differ, and only those
@@ -2655,7 +2659,7 @@ Total.
 | test_castbar.lua | 8 |
 | test_castbar_helpers.lua | 33 |
 | test_castbar_frame.lua | 63 |
-| test_fade.lua | 15 |
+| test_fade.lua | 17 |
 | test_castbar_skin.lua | 49 |
 | test_castbar_debug.lua | 19 |
 | test_debug_secrets.lua | 8 |
@@ -2671,7 +2675,7 @@ Total.
 | test_spell_registry.lua | 30 |
 | test_refuse_in_combat.lua | 6 |
 | test_settings_widgets.lua | 20 |
-| test_options_panel.lua | 34 |
+| test_options_panel.lua | 35 |
 | test_options_panel_degraded.lua | 11 |
 | test_skinsetup.lua | 14 |
 | test_skin_settings.lua | 15 |
@@ -2708,11 +2712,11 @@ Total.
 | test_eol.lua | 2 |
 | test_layout_cap.lua | 13 |
 | test_diagnostics_contract.lua | 8 |
-| test_lizard_sighted.lua | 8 |
+| test_lizard_sighted.lua | 9 |
 | test_skin_values.lua | 3 |
 | test_skin_switch.lua | 23 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2185** |
+| **Total** | **2189** |

@@ -15,7 +15,7 @@
 -- companions per unit and moved the font and bar texture picks' defaults to the Ka0s picks.
 -- R3-SIM-KC (the 2026-11-02 smoke round 3) added sim.stepDelay, the simulator's step delay.
 -- FF-2 (the 2026-12-15 fade run, LibKa0s#98) added the Window tab's general.fade, general.fadeIn
--- and general.fadeOut. The 2026-12-24 settings coverage run (PIL-BLD-KC, docs/settings-coverage/
+-- and general.fadeOut; RV-KC (LibKa0s#167) its general.toolScale. The 2026-12-24 settings coverage run (PIL-BLD-KC, docs/settings-coverage/
 -- 2026-12-24/) added the settings the owner ruled in, each at a new path with today's value as its
 -- default.
 
@@ -59,6 +59,7 @@ local PIN = {
     "general.fadeIn number 0.20000000000000001 0 1 0.050000000000000003",
     "general.fadeOut number 0.20000000000000001 0 1 0.050000000000000003",
     "general.strata string \"MEDIUM\" nil nil nil",
+    "general.toolScale number 1 0.5 2 0.050000000000000003",
     "global.minimap.shown bool true nil nil nil",
     "locked bool false nil nil nil",
     "scale number 1 0.5 2 0.050000000000000003",

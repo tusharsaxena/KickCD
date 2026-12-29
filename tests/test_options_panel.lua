@@ -559,7 +559,8 @@ test("libs/LibKa0s/Options.lua takes no locale override, so none can be mis-pass
     -- OptionsSkinPickerRows) twenty, and OptionsHeader (v1.93.0, the header block out of OptionsTabs) twenty-one,
     -- and OptionsSkinPickerQueue (v1.105.0, the picker's apply queue) twenty-two, and
     -- OptionsComposeMaster (v1.109.0, the Master controls composers out of OptionsCompose) twenty-three, and
-    -- OptionsIconChooser (v1.124.0, the icon chooser row) twenty-four: the count below moved, and the
+    -- OptionsIconChooser (v1.124.0, the icon chooser row) twenty-four, and OptionsDefaultLine and
+    -- OptionsWindowTab (v1.148.0, a composed row's default sentence and the Window tab's rows) twenty-six: the count below moved, and the
     -- derived scan already covered it.
     local lib = T.mocks.LibStub("LibKa0s-Options-1.0", true)
     assertTrue(type(rawget(lib, "STRINGS")) == "table",
@@ -580,8 +581,8 @@ test("libs/LibKa0s/Options.lua takes no locale override, so none can be mis-pass
             scanned = scanned + 1
         end
     end
-    assertEqual(scanned, 24,
-        "the major is twenty-four files at LibKa0s v1.124.0 (OptionsIconChooser joined OptionsComposeMaster of v1.109.0) -- a count that moved means a file "
+    assertEqual(scanned, 26,
+        "the major is twenty-six files at LibKa0s v1.148.0 (OptionsDefaultLine and OptionsWindowTab joined) -- a count that moved means a file "
         .. "joined or left it, and this case is where that is noticed")
 
     -- ...and the descriptor this addon passes must not pretend otherwise.
@@ -787,4 +788,31 @@ test("the descriptor queues the font preload and the skin picker's warm on the i
     assertTrue(Stepper ~= nil and type(Stepper.IdleState) == "function", "the Stepper major is loaded")
     assertTrue(Stepper.IdleState("LibKa0s-Options.fonts") ~= nil, "the font preload is queued (or ran)")
     assertTrue(Stepper.IdleState("LibKa0s-Options.skinPicker") ~= nil, "the picker's warm is queued (or ran)")
+end)
+
+-- LibKa0s#168 (v1.148.0): a composed row's tooltip says its default, worked out at the hover. The
+-- library adds nothing to words that already hold "Default: ", so this addon's own must not.
+test("a composed row's tooltip says its default once", function()
+    -- red under: a default typed into a composed row's words, or a schema that rebuilds rows without defaultAfter
+    local function hover(path)
+        local w = (renderRow(path))
+        local tip, said = T.mocks.GameTooltip, nil
+        local saved = rawget(tip, "AddLine")
+        rawset(tip, "AddLine", function(_, text) said = said or text end)
+        w:__fire("OnEnter")
+        rawset(tip, "AddLine", saved)
+        return tostring(said)
+    end
+    for path, want in pairs({
+        ["scale"] = "Default: 1.",
+        ["units.target.castbar.fontSize"] = "Default: 10.",
+        ["general.fadeIn"] = "Default: 0.2 seconds.",
+        ["general.toolScale"] = "Default: 1.",
+        ["visibility"] = "Default: When the tracked unit is casting an interruptible spell.",
+    }) do
+        local said = hover(path)
+        local _, n = said:gsub("Default: ", "")
+        assertEqual(n, 1, path .. ": " .. said)
+        assertTrue(said:find(want, 1, true) ~= nil, path .. ": " .. said)
+    end
 end)

@@ -41,7 +41,7 @@ local SECTIONS = {
     -- The simulator's pace (R3-SIM-KC): a section no module reacts to, because modules/Sim.lua
     -- reads sim.stepDelay at each step.
     sim = true,
-    -- The Window tab's three fade rows (LibKa0s#98, settings/General.lua): a section no module
+    -- The Window tab's rows (LibKa0s#98 and #167, settings/General.lua): a section no module
     -- reacts to, because the library reads general.fade / fadeIn / fadeOut at every show and hide.
     window = true,
 }
@@ -279,7 +279,7 @@ end)
 -- media block: Icons > Appearance and Annotations one each, Cast bar > Text one, each state two
 -- (the bar texture's and the border's), Text label > Font one. Simulator precedes Appearance, so Skin
 -- is the strip's last tab (skinning-§3; settings rework 2026-12-09, D1). The Window tab's three fade
--- rows (O.FadeRows, LibKa0s#98) sit between them. The 2026-12-24 settings coverage run
+-- rows and Tool window scale (O.FadeRows, LibKa0s#98 and #167) sit between them. The 2026-12-24 settings coverage run
 -- (PIL-BLD-KC) added Appearance's Show cooldown swipe and Dim text with the icon (SC-4, SC-27), and
 -- Annotations' two countdown offsets (SC-1), Show item count and Charges anchor point (SC-31, SC-7)
 -- and the charges badge's composed font block under its own Charges font heading (SC-2, nine rows);
@@ -290,7 +290,7 @@ end)
 -- review of 2026-12-25 (PF-2) folded the one-row Simulator tab into Advanced as its own subsection,
 -- so Advanced holds two rows under two headings and no stored path moved.
 local STRIP = {
-    general = { { "Master controls", 8 }, { "Units", 3 }, { "Advanced", 2 }, { "Window", 3 }, { "Appearance", 8 } },
+    general = { { "Master controls", 8 }, { "Units", 3 }, { "Advanced", 2 }, { "Window", 4 }, { "Appearance", 8 } },
     icons   = {
         { "Visibility", 1 }, { "Size and layout", 12 }, { "Appearance", 14 }, { "Annotations", 27 },
         { "Ready glow", 36 },
@@ -1036,7 +1036,7 @@ local TAB_SINGLE_SUBJECT = {
         ["Appearance"] = "the skin this addon wears (skinning-§3). Every row is skipRender: the "
             .. "library's O.AppearanceTab draws the whole tab, its own headings included, so the "
             .. "rows carry no subgroup.",
-        ["Window"] = "the fade (LibKa0s#98): the library's three O.FadeRows rows, one subject, so "
+        ["Window"] = "how windows show (LibKa0s#98, #167): the library's four O.FadeRows rows, one subject, so "
             .. "the rows carry no subgroup.",
     },
     icons = {

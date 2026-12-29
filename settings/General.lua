@@ -3,7 +3,7 @@
 -- General canvas panel. FOUR tabs, in strip order: Master controls, Advanced (Frame strata, SC-6
 -- of the 2026-12-24 settings coverage run, under Displays; and the one sim.stepDelay slider,
 -- R3-SIM-KC, under Simulator, folded in from its own one-row tab by the 2026-12-25 settings
--- review, PF-2), Window (the library's three fade rows, O.FadeRows, LibKa0s#98),
+-- review, PF-2), Window (the library's three fade rows and Tool window scale, O.FadeRows, LibKa0s#98 and #167),
 -- then Skin (skinning-§3, the library's O.AppearanceTab, keyed "Appearance" and labeled "Skin";
 -- last, as the page has no Keybindings tab). The strip follows each group's first declared row,
 -- so the Advanced and Window rows are declared ahead of the skin rows.
@@ -145,6 +145,8 @@ if visibilityRow then
         "always", "in_combat", "target_casting", "target_casting_interruptible",
     }
     visibilityRow.tooltip = L["When KickCD's displays (icon grids, cast bars and labels) are shown. A unit's own Unit visibility (Units > Icons > Visibility) can override it. Enable KickCD still wins: off hides everything."]
+    -- The library's default sentence goes after these words (LibKa0s#168).
+    visibilityRow.defaultAfter = visibilityRow.tooltip
 end
 
 -- ── The three composed rows that carry this addon's own behavior ──────────
@@ -347,12 +349,13 @@ add{
 -- sliders disabled while the fade is off. Their words, ranges and defaults are the library's; the
 -- paths are `general.fade`, `general.fadeIn` and `general.fadeOut` (defaults/Profile.lua), which
 -- core/FadeSetup.lua registers as the owner's fade config, so the library reads them at every show
--- and hide and a write needs no onChange. The group is the library's "Window". Declared after the
+-- and hide and a write needs no onChange. `toolScale` adds the fourth, Tool window scale (LibKa0s#167;
+-- `general.toolScale`, 0.5 to 2, 1), whose own onChange resizes the library's open windows. The group is the library's "Window". Declared after the
 -- Advanced rows and before the skin rows, so the strip reads Master controls | Advanced | Window
 -- | Skin (options-ui-§30: Window after the addon's own General tabs, before Skin). Its own section,
 -- `window`, which no module listens for. On the degraded path the stub answers no rows and the
 -- tab is not drawn.
-H.AddComposed(H.FadeRows{ base = "general" }, { panel = "general", section = "window" })
+H.AddComposed(H.FadeRows{ base = "general", toolScale = true }, { panel = "general", section = "window" })
 
 -- ── The Skin tab (skinning-§3) ─────────────────────────────────────────────
 --

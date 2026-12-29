@@ -547,15 +547,21 @@ end
 --     so no code change moved it) against 262,523 when run bare or with a label; Forever's reads
 --     279,937. No count moves. Both ceilings are re-set from the release shape by the rule above
 --     (Retail 265,600 -> 273,100; Forever 277,200 -> 285,600).
+--   * LIBKA0S v1.148.0 (RV-KC, 2026-12-28): the library's windows read the tool window scale as they
+--     show, one or two frame calls and 144 to 328 bytes each: debugConsoleFirstOpen, debugConsoleReopen,
+--     perfPanelFirstOpen, simPanelReopen, reportSpellsList and reportDebugSpells, on both clients. The
+--     Window tab's fourth row, Tool window scale, moves the mock AceGUI's table-resize shift (fix 1
+--     above) onto unitsLabelTabGeneral (121,740 -> 424,844 bytes, no count moved; without the row it is
+--     within its old 124,000 again). Re-set from the release shape by the rule above.
 
 local BUDGET_CEIL = {
     retail = {
-        debugConsoleFirstOpen           = { bytes = 150800, api = 94, widgets = 0, frames = 17 },
-        debugConsoleReopen              = { bytes = 1100, api = 4, widgets = 0, frames = 0 },
-        perfPanelFirstOpen              = { bytes = 168300, api = 110, widgets = 0, frames = 14 },
+        debugConsoleFirstOpen           = { bytes = 153900, api = 97, widgets = 0, frames = 17 },
+        debugConsoleReopen              = { bytes = 1200, api = 4, widgets = 0, frames = 0 },
+        perfPanelFirstOpen              = { bytes = 168300, api = 115, widgets = 0, frames = 14 },
         perfPanelReopen                 = { bytes = 8000, api = 4, widgets = 0, frames = 0 },
         simPanelFirstOpen               = { bytes = 614200, api = 275, widgets = 0, frames = 46 },
-        simPanelReopen                  = { bytes = 31500, api = 4, widgets = 0, frames = 0 },
+        simPanelReopen                  = { bytes = 31500, api = 6, widgets = 0, frames = 0 },
         skinPickerFirstOpen             = { bytes = 365900, api = 368, widgets = 6, frames = 20 },
         skinPickerReopen                = { bytes = 121300, api = 280, widgets = 6, frames = 0 },
         aboutPageFirstOpen              = { bytes = 294700, api = 4, widgets = 30, frames = 0 },
@@ -578,7 +584,7 @@ local BUDGET_CEIL = {
         unitsCastbarTabGeneral          = { bytes = 518800, api = 2, widgets = 13, frames = 0 },
         unitsLabelTabPlacement          = { bytes = 762500, api = 2, widgets = 27, frames = 0 },
         unitsLabelTabFont               = { bytes = 579500, api = 6, widgets = 22, frames = 0 },
-        unitsLabelTabGeneral            = { bytes = 124000, api = 2, widgets = 7, frames = 0 },
+        unitsLabelTabGeneral            = { bytes = 433400, api = 2, widgets = 7, frames = 0 },
         unitsRailCastbar                = { bytes = 508100, api = 3, widgets = 13, frames = 0 },
         unitsRailLabel                  = { bytes = 98800, api = 3, widgets = 7, frames = 0 },
         unitsRailIcons                  = { bytes = 387800, api = 3, widgets = 36, frames = 0 },
@@ -599,8 +605,8 @@ local BUDGET_CEIL = {
         reportDiagnostics               = { bytes = 212900, api = 129, widgets = 0, frames = 2, lines = 85 },
         reportList                      = { bytes = 263100, api = 0, widgets = 0, frames = 0, lines = 396 },
         reportProfile                   = { bytes = 1900, api = 0, widgets = 0, frames = 0, lines = 4 },
-        reportSpellsList                = { bytes = 8900, api = 21, widgets = 0, frames = 0, lines = 9 },
-        reportDebugSpells               = { bytes = 9700, api = 21, widgets = 0, frames = 0, lines = 9 },
+        reportSpellsList                = { bytes = 9200, api = 21, widgets = 0, frames = 0, lines = 9 },
+        reportDebugSpells               = { bytes = 10000, api = 21, widgets = 0, frames = 0, lines = 9 },
         unlockStart                     = { bytes = 34500, api = 255, widgets = 0, frames = 0 },
         simStartPull                    = { bytes = 273100, api = 853, widgets = 0, frames = 3 },
         simStartBoss                    = { bytes = 287100, api = 861, widgets = 0, frames = 3 },
@@ -609,12 +615,12 @@ local BUDGET_CEIL = {
         simStartItem                    = { bytes = 215400, api = 815, widgets = 0, frames = 0 },
     },
     forever = {
-        debugConsoleFirstOpen           = { bytes = 146100, api = 96, widgets = 0, frames = 17 },
-        debugConsoleReopen              = { bytes = 1100, api = 4, widgets = 0, frames = 0 },
-        perfPanelFirstOpen              = { bytes = 161000, api = 112, widgets = 0, frames = 14 },
+        debugConsoleFirstOpen           = { bytes = 146100, api = 99, widgets = 0, frames = 17 },
+        debugConsoleReopen              = { bytes = 1200, api = 4, widgets = 0, frames = 0 },
+        perfPanelFirstOpen              = { bytes = 161000, api = 117, widgets = 0, frames = 14 },
         perfPanelReopen                 = { bytes = 8000, api = 4, widgets = 0, frames = 0 },
         simPanelFirstOpen               = { bytes = 591600, api = 293, widgets = 0, frames = 46 },
-        simPanelReopen                  = { bytes = 31500, api = 4, widgets = 0, frames = 0 },
+        simPanelReopen                  = { bytes = 31500, api = 6, widgets = 0, frames = 0 },
         skinPickerFirstOpen             = { bytes = 354300, api = 383, widgets = 6, frames = 20 },
         skinPickerReopen                = { bytes = 119700, api = 293, widgets = 6, frames = 0 },
         aboutPageFirstOpen              = { bytes = 294700, api = 4, widgets = 30, frames = 0 },
@@ -637,7 +643,7 @@ local BUDGET_CEIL = {
         unitsCastbarTabGeneral          = { bytes = 518800, api = 2, widgets = 13, frames = 0 },
         unitsLabelTabPlacement          = { bytes = 762500, api = 2, widgets = 27, frames = 0 },
         unitsLabelTabFont               = { bytes = 579500, api = 6, widgets = 22, frames = 0 },
-        unitsLabelTabGeneral            = { bytes = 124000, api = 2, widgets = 7, frames = 0 },
+        unitsLabelTabGeneral            = { bytes = 433400, api = 2, widgets = 7, frames = 0 },
         unitsRailCastbar                = { bytes = 508100, api = 3, widgets = 13, frames = 0 },
         unitsRailLabel                  = { bytes = 98800, api = 3, widgets = 7, frames = 0 },
         unitsRailIcons                  = { bytes = 387800, api = 3, widgets = 36, frames = 0 },
@@ -658,8 +664,8 @@ local BUDGET_CEIL = {
         reportDiagnostics               = { bytes = 161700, api = 126, widgets = 0, frames = 2, lines = 81 },
         reportList                      = { bytes = 263100, api = 0, widgets = 0, frames = 0, lines = 396 },
         reportProfile                   = { bytes = 1900, api = 0, widgets = 0, frames = 0, lines = 4 },
-        reportSpellsList                = { bytes = 8200, api = 19, widgets = 0, frames = 0, lines = 8 },
-        reportDebugSpells               = { bytes = 6700, api = 15, widgets = 0, frames = 0, lines = 6 },
+        reportSpellsList                = { bytes = 8500, api = 19, widgets = 0, frames = 0, lines = 8 },
+        reportDebugSpells               = { bytes = 7000, api = 15, widgets = 0, frames = 0, lines = 6 },
         unlockStart                     = { bytes = 32900, api = 269, widgets = 0, frames = 0 },
         simStartPull                    = { bytes = 285600, api = 790, widgets = 0, frames = 13 },
         simStartBoss                    = { bytes = 238300, api = 771, widgets = 0, frames = 2 },

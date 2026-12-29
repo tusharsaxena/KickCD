@@ -44,7 +44,7 @@ test("with LibKa0s absent the schema loads complete BAR the composed blocks", fu
     assertNil(degraded.mocks.LibStub("LibKa0s-Options-1.0", true),
         "sanity: the degraded load must not have the major")
 
-    -- The Window tab's three fade rows (O.FadeRows, LibKa0s#98) are composed too, but carry no
+    -- The Window tab's four rows (O.FadeRows, LibKa0s#98 and #167) are composed too, but carry no
     -- `order`: their fingerprint is the `window` section settings/General.lua stamps on them, which
     -- no hand-written row uses. The stub's FadeRows answers no rows.
     local function isComposed(row) return row.order ~= nil or row.section == "window" end
