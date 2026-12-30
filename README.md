@@ -10,7 +10,7 @@
 
 ![KickCD: Is this cast worth a kick?](https://media.forgecdn.net/attachments/2505/189/kickcd-showcase-webp.webp)
 
-KickCD answers one question: is this cast worth a kick? It watches two enemy units, your target and your focus. Each one gets a grid of your own interrupts and cast-stopping crowd control, and every icon runs its cooldown timer and looks clearly ready or not ready. Each one also gets a cast bar showing what that unit is casting (the spell's icon, its name and the time left), colored by whether the cast can be interrupted at all. The grid comes already filled in for your class and spec (on WoW Forever, for your class, with each ability at the highest rank you know), so it's useful before you've opened a single settings page.
+KickCD answers one question: is this cast worth a kick? It watches two enemy units, your target and your focus. Each one gets a grid of your own interrupts and cast-stopping crowd control, and every icon runs its cooldown timer and looks clearly ready or not ready. Each one also gets a cast bar showing what that unit is casting (the spell's name and the time left, plus its icon if you turn it on), colored by whether the cast can be interrupted at all. The grid comes already filled in for your class and spec (on WoW Forever, for your class, with each ability at the highest rank you know), so it's useful before you've opened a single settings page.
 
 Focus tracking is on out of the box and copies your target set's styling, so the second pair takes no setting up. Both sets move, resize and lock together. If you don't want focus, switch it off. If you want it to look nothing like your target set, unlink it.
 
@@ -135,7 +135,7 @@ The primary anchor sets where the block of secondary icons sits relative to the 
 
 #### Fading (General → Window)
 
-The icon grids and cast bars fade in when they appear and fade out when they go, and so do the debug console, the simulator's step panel and the copy windows. **Fade windows and displays** turns it on or off, and the two sliders set how long each way takes, from 0 to 1 second (0.2 to start with; 0 means no fade). A grid fades in to your Master alpha, not past it. With General visibility on the interruptible-spell choice, a cast you can't interrupt still never shows, even mid-fade, and a set disappears at once when its cast ends.
+The icon grids and cast bars fade in when they appear and fade out when they go, and so do the debug console, the simulator's step panel and the copy windows. **Fade windows and displays** turns it on or off, and the two sliders set how long each way takes, from 0 to 1 second (0.2 to start with; 0 means no fade). A grid fades in to your **Master opacity**, not past it. With General visibility on the interruptible-spell choice, a cast you can't interrupt still never shows, even mid-fade, and a set disappears at once when its cast ends.
 
 #### Skins (General → Skin)
 

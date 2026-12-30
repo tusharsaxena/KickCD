@@ -928,6 +928,22 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "README:Tool window scale",
+      "asked_by": "readme",
+      "apply_in": "readme",
+      "kind": "readme",
+      "question": "Add one sentence about Tool window scale to the README's Fading paragraph, which describes the General page's Window tab?",
+      "evidence": "README.md:138; settings/General.lua:366",
+      "before": "The README covers the tab's fade switch and its two fade sliders. It never mentions the fourth setting, Tool window scale, which is new since 2.2.0.",
+      "after": "The paragraph ends with: On the same tab, **Tool window scale** makes the debug console and the copy, simulator, performance and skin picker windows bigger or smaller, from half to double size, without touching your grids.",
+      "recommendation": "Yes. It is one sentence about a setting this release adds.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
