@@ -285,7 +285,7 @@ test("DISABLED: a debounced set-log line is settled, its timer canceled, with th
 end)
 
 test("DISABLED: the cast bar's hold timer is canceled with the addon", function()
-    -- Step 4 for SC-9's *Hold after a cast ends*, up to 3 seconds. The hold used to be a
+    -- Step 4 for SC-9's *Hold after a cast*, up to 3 seconds. The hold used to be a
     -- C_Timer.After guarded by a token: the stand-down dropped the token, and the callback still
     -- woke once to find nothing to do (KICKCD-F-01).
     --

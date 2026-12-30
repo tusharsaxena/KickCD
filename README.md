@@ -6,7 +6,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-2204%2F2204_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-2206%2F2206_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![KickCD: Is this cast worth a kick?](https://media.forgecdn.net/attachments/2505/189/kickcd-showcase-webp.webp)
 
@@ -123,7 +123,7 @@ By default the bar is anchored to the grid's primary icon and moves with it; you
 
 Orientation is horizontal or vertical, and growth direction picks which way the bar fills: right or left when it's horizontal, up or down when it's vertical. Auto-size to icon grid, at the head of Size and position, matches the bar's length to the grid and keeps it matched, so adding, removing or disabling icons resizes the bar in place. The bar's other dimension stays wherever you set it. Size and position also holds the bar's scale and opacity.
 
-**Hold after a cast ends**, on the General tab, keeps the bar up, frozen where it stopped, for up to 3 seconds after a cast finishes, fails or is interrupted. It starts at 0, which hides the bar at once, and a new cast, or a target or focus change, still replaces or hides it straight away.
+**Hold after a cast**, on the General tab, keeps the bar up, frozen where it stopped, for up to 3 seconds after a cast finishes, fails or is interrupted. It starts at 0, which hides the bar at once, and a new cast, or a target or focus change, still replaces or hides it straight away.
 
 #### Cast bar colors (Units → Cast bar → Interruptible and Non-interruptible)
 

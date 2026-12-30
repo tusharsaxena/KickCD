@@ -331,3 +331,25 @@ test("SR-1: every slider can be dragged back to its own default", function()
     end
     assertTrue(seen > 100, "the number rows were walked, saw " .. seen)
 end)
+
+-- red under: either label back at "Hold after a cast ends (seconds, 0 = hide at once)", 50
+-- characters, or any row label in the schema grown past the budget of options-ui-§35.
+test("SR-2: the cast bar's hold row fits the label budget, and so does every other row", function()
+    for _, unit in ipairs({ "target", "focus" }) do
+        assertEqual(Store.FindRow("units." .. unit .. ".castbar.holdAfterEnd").label,
+            L["Hold after a cast (seconds, 0 = off)"])
+    end
+    for _, row in ipairs(NS.Settings.Schema) do
+        -- Characters, not bytes: count every byte that does not continue a UTF-8 sequence.
+        local _, chars = tostring(row.label or ""):gsub("[^\128-\191]", "")
+        assertTrue(chars <= 40, row.path .. "'s label is " .. chars .. " characters: " .. tostring(row.label))
+    end
+end)
+
+-- red under: the tooltip back at "Show this unit's cast bar.", which does not say what stops.
+test("SR-3: Enable cast bar says what stops while it is off", function()
+    for _, unit in ipairs({ "target", "focus" }) do
+        assertEqual(tip("units." .. unit .. ".castbar.enabled"),
+            L["Turn this unit's cast bar on. While it is off, no bar is drawn and the other Cast bar settings do nothing. Default: on."])
+    end
+end)

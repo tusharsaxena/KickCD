@@ -820,7 +820,7 @@ L["Icon position"]               = "Icon position"
 L["Icon size (px)"]              = "Icon size (px)"
 L["Show spark"]                  = "Show spark"
 -- SC-9 (settings-coverage/2026-12-24)
-L["Hold after a cast ends (seconds, 0 = hide at once)"] = "Hold after a cast ends (seconds, 0 = hide at once)"
+L["Hold after a cast (seconds, 0 = off)"] = "Hold after a cast (seconds, 0 = off)"
 L["How long the bar stays, frozen where it stopped, after a cast finishes, fails or is interrupted. A new cast replaces it at once, and a target or focus change still hides it at once. Watch it with /kcd sim start pull. Default: 0 seconds."] =
     "How long the bar stays, frozen where it stopped, after a cast finishes, fails or is interrupted. A new cast replaces it at once, and a target or focus change still hides it at once. Watch it with /kcd sim start pull. Default: 0 seconds."
 L["Spell name"]                  = "Spell name"
@@ -1127,8 +1127,6 @@ L["Show the seconds left on each icon's cooldown, over the icon. Default: on."] 
     "Show the seconds left on each icon's cooldown, over the icon. Default: on."
 L["Show the spark on the bar's leading edge. Default: on."] =
     "Show the spark on the bar's leading edge. Default: on."
-L["Show this unit's cast bar. Default: on."] =
-    "Show this unit's cast bar. Default: on."
 L["Show this unit's identity label. Default: on."] =
     "Show this unit's identity label. Default: on."
 L["Text shown on this unit's label. Default: %s."] =
@@ -1145,6 +1143,8 @@ L["The point of the primary icon the secondary block is pinned to. Default: Righ
     "The point of the primary icon the secondary block is pinned to. Default: Right middle."
 L["Track this unit: its icon grid, cast bar and label. Off hides all three. Default: on."] =
     "Track this unit: its icon grid, cast bar and label. Off hides all three. Default: on."
+L["Turn this unit's cast bar on. While it is off, no bar is drawn and the other Cast bar settings do nothing. Default: on."] =
+    "Turn this unit's cast bar on. While it is off, no bar is drawn and the other Cast bar settings do nothing. Default: on."
 L["Vertical offset of the secondary block from the anchor, in pixels. Positive moves it down, the opposite of the addon's other Y offsets. Default: 0 px."] =
     "Vertical offset of the secondary block from the anchor, in pixels. Positive moves it down, the opposite of the addon's other Y offsets. Default: 0 px."
 L["Vertical offset from the icon's anchor point, in pixels (positive = up). Default: -1 px."] =

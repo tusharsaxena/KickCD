@@ -126,7 +126,7 @@ add{
     panel = "castbar", section = "castbar", unit = unit, group = L["General"],
     path  = "units."..unit..".castbar.enabled", type = "bool",
     label = L["Enable cast bar"],
-    desc = L["Show this unit's cast bar. Default: on."],
+    desc = L["Turn this unit's cast bar on. While it is off, no bar is drawn and the other Cast bar settings do nothing. Default: on."],
     default = true,
     solo    = true,
 }
@@ -225,7 +225,7 @@ addDep{
 addDep{
     panel = "castbar", section = "castbar", unit = unit, group = L["General"],
     path  = "units."..unit..".castbar.holdAfterEnd", type = "number",
-    label = L["Hold after a cast ends (seconds, 0 = hide at once)"],
+    label = L["Hold after a cast (seconds, 0 = off)"],
     desc = L["How long the bar stays, frozen where it stopped, after a cast finishes, fails or is interrupted. A new cast replaces it at once, and a target or focus change still hides it at once. Watch it with /kcd sim start pull. Default: 0 seconds."],
     default = 0, min = 0, max = 3, step = 0.1, fmt = "%.1f s",
 }

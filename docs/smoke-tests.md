@@ -41,7 +41,7 @@ check in the WoW Forever theme names its client (`Client: Retail.`, `Client: WoW
 | IR-1 – 7 | [Icon crop and the pooled Spells list](#icon-crop-and-the-pooled-spells-list-2026-12-22) | both | Game icon art cropped 0.08 through LibKa0s (cast bar, icon grid, Spells rows, spec picker), the Icon zoom floor and its 0.08 slider minimum, the Spells rows on the pooled reorder list (drag, list changes, a full redraw, a drag over a hide), the library windows' titles unclipped |
 | SCOV-1 – 15 | [Settings coverage](#settings-coverage-2026-12-24) | both | The settings the 2026-12-24 coverage run built, each at a new path whose default draws what KickCD drew before |
 | SREV-1 – 10 | [Settings review](#settings-review-2026-12-25) | both | The 2026-12-25 settings review: the Simulator tab folded into General > Advanced, dependent rows grayed while their parent is off, the reworded labels and tooltips |
-| SREV-11 | [Settings review of 2026-12-30](#settings-review-2026-12-30) | both | The Auto cast frequency sliders reaching their default |
+| SREV-11 – 12 | [Settings review of 2026-12-30](#settings-review-2026-12-30) | both | The Auto cast frequency sliders reaching their default, the reworded Cast bar > General rows |
 | GLYPH-1 | [Help glyph](#help-glyph-2026-11-27) | both | The drag strips' **?** help mark drawn as the Phosphor glyph |
 | WT-1 | [Window titles](#window-titles-2026-12-18) | both | Window title bars reading the addon's name without the brand word |
 | REL-LOAD-1 | [Release load check](#release-load-check) | both | The release build loading clean on each client (`releasing-§2.B7`) |
@@ -1511,7 +1511,7 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   trinket you wear tracked instead, the badge reads **1** throughout. Fail: a badge that reads 1 and 0
   only, a count that never moves on the use, or a Lua error. Client: both. Result: ruled passed (owner, 2026-12-26)
 - **SIM-33. The cast bar hold inside a session (test and sim re-look 2026-12-26, TS-2 and TS-3).**
-  Units → Target → Cast bar → General: set **Hold after a cast ends** to **1.0**. General visibility
+  Units → Target → Cast bar → General: set **Hold after a cast** to **1.0**. General visibility
   **Always**, `/kcd lock`, no target. `/kcd sim start pull` → each cast your kick or a party kick
   interrupts on the Target bar stays frozen where it stopped for about a second, then goes; a recast
   replaces a frozen bar at once. Start again, pause, and click steps until *Interrupt Shadowcaster
@@ -2604,8 +2604,8 @@ gains `friend`, so its owner pass of 2026-12-16 is withdrawn. Owed: SIM-4, SIM-3
 The LibKa0s v1.151.0 re-vendor (2026-12-31; `docs/revendor/2026-12-31-v1.151.0/`) makes Label text a save
 box. It adds LABEL-19 and LABEL-20. Owed: LABEL-19, LABEL-20.
 
-The settings review of 2026-12-30 (`docs/settings/2026-12-30/`) adds SREV-11.
-Owed: SREV-11.
+The settings review of 2026-12-30 (`docs/settings/2026-12-30/`) adds SREV-11 and SREV-12.
+Owed: SREV-11, SREV-12.
 
 ## Help glyph (2026-11-27)
 
@@ -2678,7 +2678,7 @@ clients. Owner reported pass, 2026-12-25.
 | SCOV-6 | List an item you carry several of (`/kcd spells add item:5512` with Healthstones, or a potion stack): with **Show item count** off (the default) no number shows. Tick it (Icons → Annotations → Charges): the badge shows how many you carry, and it follows when you use or loot one. Untick **Show charges**: the row grays out. | owner reported pass (2026-12-25) |
 | SCOV-7 | Icons → Annotations → Charges font: the block reads the skin's font, size and color by default (unchanged look). Untick **Use the skin's font** and pick another face, set Font size 20, a color and Font shadow: the charges number takes each at once; the countdown is untouched. Switch the skin with the box ticked again: the number follows the skin. `/reload` → kept. | owner reported pass (2026-12-25) |
 | SCOV-8 | Units → Target → Cast bar → Text → Cast time: set **Cast time format** to *Remaining (2.1)*; on a target dummy cast the time reads `2.1`, not `2.1 / 3.0`, from the next frame, and the unlocked preview reads `0.0`. Untick **Show cast time**: the format row grays out. Back to *Remaining / total*: exactly as before. | owner reported pass (2026-12-25) |
-| SCOV-9 | Cast bar → General: with **Hold after a cast ends** at 0 (the default) the bar hides the moment a cast ends, as before. Set it to 1.0: an interrupted, failed or finished cast leaves the bar frozen where it stopped for one second, then it hides; a new cast replaces it at once; changing target during the hold hides it at once. | owner reported pass (2026-12-25) |
+| SCOV-9 | Cast bar → General: with **Hold after a cast** at 0 (the default) the bar hides the moment a cast ends, as before. Set it to 1.0: an interrupted, failed or finished cast leaves the bar frozen where it stopped for one second, then it hides; a new cast replaces it at once; changing target during the hold hides it at once. | owner reported pass (2026-12-25) |
 | SCOV-10 | Cast bar → Size and position → Size: set **Cast bar scale** to 1.5 and **Cast bar opacity** to 50% on Target: the bar grows and shows at half opacity at once, also through its fade-in; a non-interruptible cast in the *casting an interruptible spell* visibility still hides it. Master scale and Master alpha still leave the bar alone. Back to 1.00 / 100%: exactly as before. | owner reported pass (2026-12-25) |
 | SCOV-11 | Icons → Size and layout → Position: type **X position (px)** 200 for Target: the grid jumps 200 px right. `/kcd unlock` and drag it with the panel open: both sliders follow the drop. Master controls → *Reset position*: the grid and the sliders go back (0, 120). Link Focus to Target and pick Focus: the Icons strip stays live and Size and layout shows Focus's own two position sliders over the link note. | owner reported pass (2026-12-25) |
 | SCOV-12 | Cast bar → Size and position: with Anchor mode *Anchored to primary icon* no X/Y position rows show; pick *Free*: **X position (px)** and **Y position (px)** appear and move the bar; a drag updates them. | owner reported pass (2026-12-25) |
@@ -2718,6 +2718,7 @@ moves: an existing profile keeps every value. Run each on both clients.
 | ID | Check | Result |
 |---|---|---|
 | SREV-11 | Units → Target → Icons → Ready glow: set the primary trigger to *Always* and the primary style to *Auto cast sparkles*. On a profile that never moved it, **Primary frequency (laps per second)** reads 0.125 and the sparkles look as before. Drag it away, then drag it back: it stops at 0.100, 0.125 and 0.150, so 0.125 can be picked by dragging. Do the same with the secondary style and **Secondary frequency (laps per second)**, and once on Focus (unlinked). Fail: a drag that jumps from 0.100 to 0.150. | |
+| SREV-12 | Units → Target → Cast bar → General: the hold row reads **Hold after a cast (seconds, 0 = off)** on one line, at the value it had before the update. Hover **Enable cast bar**: "Turn this unit's cast bar on. While it is off, no bar is drawn and the other Cast bar settings do nothing. Default: on." Untick it: the bar goes and the other rows gray, as before; tick it again. The same on Focus. | |
 
 ## Release load check
 
