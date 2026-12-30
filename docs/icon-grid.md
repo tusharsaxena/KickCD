@@ -28,7 +28,7 @@ While the addon is unlocked each grid carries a **drag strip** — on Ka0s Defau
 
 The strip is **not this addon's widget**: it is `LibKa0s-Widgets-1.0`'s `lib.DragHandle` (`libs/LibKa0s/WidgetsDragHandle.lua`), shared with AuraMaster's container handles and ConsumableMaster's macro bar. It is built once in `EnsureGrid`, parented to the grid — so it inherits the master scale and alpha and hides with the grid for free — and it is **shown and hidden by `ApplyLock`**, the same call that registers and unregisters the drag, so the affordance and the ability can never disagree. Without LibKa0s the strip is simply absent and the grid drags exactly as it did before.
 
-Its width is its own label plus what the widget keeps clear on each side; it is deliberately *not* floored at the grid's width, because `ApplyLock` is not re-run after every pass that can change the grid's footprint and a grid-derived width would go stale.
+Its width follows the grid's, and does not go stale on the passes that change the grid's footprint without re-running `ApplyLock`: the library measures the strip again on the block's size change and on every `Place` the host calls.
 
 ## The simulation's sign
 

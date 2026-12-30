@@ -17,9 +17,9 @@ KickCD has three kinds of debug output:
 The report and the topics are why this page exists (`documentation-§3`, Tier 2: debug surfaces
 beyond the LibKa0s default console). The console and the report's frame are the library's, and
 their contract lives in LibKa0s's
-[`docs/api/DebugLog/version-20.3.1-docs.md`](https://github.com/tusharsaxena/LibKa0s/blob/master/docs/api/DebugLog/version-20.3.1-docs.md)
-(DebugLog minor 20 with its diagnostics file at minor 3 and its gates file at minor 1, as vendored at
-LibKa0s v1.75.0). This page
+[`docs/api/DebugLog/version-28.19.2.7.1-docs.md`](https://github.com/tusharsaxena/LibKa0s/blob/master/docs/api/DebugLog/version-28.19.2.7.1-docs.md)
+(DebugLog minor 28, with its diagnostics file at minor 19, its gates file at minor 2, its window file
+at minor 7 and its timing file at minor 1, as vendored at LibKa0s v1.150.0). This page
 covers only what KickCD adds on top.
 
 ## The console
@@ -35,7 +35,7 @@ What KickCD supplies, all in `core/DebugLogSetup.lua`:
 - **The flag is ours, and session-only.** It is `NS.State.debug`: off at login, never written to
   SavedVariables, and reset by every `/reload`. There is no schema row for it. The General page's
   "Debug console" checkbox shows and hides the window; it does not set the flag.
-- **The buffer is the library's** (`lib.MAX_BUFFER`, 3000 lines at LibKa0s v1.60.0). The copy
+- **The buffer is the library's** (`lib.MAX_BUFFER`, 3000 lines at LibKa0s v1.150.0). The copy
   window pastes out of it, so a long capture keeps only its newest lines. Nothing in this addon sets
   or repeats the number.
 - **The `[Init]` line** opens a session when the flag goes on:
@@ -78,6 +78,8 @@ and the stub says so once. It renders no line of its own (`debug-logging-§3`).
 | `Events` | `core/CoreSetup.lua`, `core/Events.lua` | Each event name the client refused to register; during a simulation, a delivered handler that raised, `handler for <event> failed: <error>`, and once per session `deliver: AceEvent registry unreadable` when the delivery cannot read AceEvent's registry |
 | `Launcher` | LibKa0s-Launcher-1.0, through `core/LauncherSetup.lua`'s `debug` and `debugAtEnable` sinks | Launcher registration (or the missing library that skipped it), held for the first enable, and the minimap button shown or hidden |
 | `Cfg` | LibKa0s-Options-1.0, through `settings/OptionsSetup.lua`'s `debug` sink | The settings panel opening and registering, including an open refused, a register parked in combat and its `register flushed (combat ended)`; each act the combat lock refuses, `<what> refused (in combat)`, once per combat (a write, Defaults, a button, a tab; the Units page's `section <key>` and `defaults grid/<entry>` among them) |
+| `Sim` | `modules/Sim.lua`, and LibKa0s-Sim-1.0 through the `debug` sink it and `core/SimSetup.lua` pass | What the simulator could not do: a step, a scenario's timeline or a panel callback that raised |
+| `TIMING` | LibKa0s-DebugLog-1.0's timing file, for this addon's timed opens (`settings/Spells.lua`) and long-frame watch (`core/DebugLogSetup.lua`) | Each timed open with its milliseconds, parts and heap; each long frame, with the last work before it |
 
 A new tag is a one-word string at the call site. Add its row here in the same change. The report's
 own tags are listed with its sections below; the report writes them through the ungated append, not
@@ -134,7 +136,8 @@ even when nothing changed. The addon keeps no signature of its own.
 - **The 0.1 s cooldown ticker and the cast bar's `OnUpdate`.** They repaint and decide nothing.
 - **`ADDON_RESTRICTION_STATE_CHANGED`.** KickCD does not register it; secret values are handled
   per read (see [midnight-quirks.md](midnight-quirks.md)).
-- **Held work.** KickCD owns no secure frame and defers nothing to combat's end; the settings
+- **Held work.** KickCD owns no secure frame. It holds one thing of its own to combat's end, the
+  first-run skin picker (`core/SkinSetup.lua`), and writes no line for it; the settings
   panel's parked registration is the library's `Cfg` line, and so is its flush when combat ends.
 - **`/kcd debug on`, `off`, `toggle` or `window` with the DebugLog module missing.** That module is
   the log, so there is nowhere to write the refusal; the chat line is the record.
@@ -199,8 +202,10 @@ tag shown.
 | End marker | `Diag` | the library | `==== Ka0s KickCD diagnostics end: N line(s) ====`, counting both markers |
 
 **The topics are reused, not copied.** `Cooldowns:DebugDump(emit)`, `Castbar:DebugDump(unit, emit)`
-and `Compat.DebugInterrupt(unit, emit)` take an optional line sink. The slash topics pass none, so
-their lines go to chat; the report passes one that writes into the report under the section's tag.
+and `Compat.DebugInterrupt(unit, emit)` take an optional line sink. A slash topic
+passes the one `D:Report` hands it, which writes into the console ([The report
+verbs](#the-report-verbs-debug-logging-15)); the report passes one that writes into the report under
+the section's tag.
 One dump backs both surfaces, so they cannot drift apart.
 
 **Reading it.** Start with `state`. `stood down=true` means the addon is off, and the runtime
@@ -217,13 +222,13 @@ sections below it say so rather than describe released machinery. Then:
 
 **Stood down.** While the addon is disabled every section still runs. `cooldowns`, `icongrid`,
 `castbar` and `unitlabel` each print one `stood down: …` line rather than an empty list that reads
-like a bug. `state`, `settings`, `units`, `spells`, `cmcache`, `interrupt`, `events`, `perf` and `sim`
-print in full.
+like a bug. `state`, `settings`, `units`, `spells`, `cmcache`, `interrupt`, `events`, `perf`, `sim`
+and `timing` print in full.
 
 **Caps.**
 
 - The whole report: at most `min(lib.DIAG_MAX_LINES, lib.MAX_BUFFER - 100)` lines, markers
-  included. That is **1200** at LibKa0s v1.60.0 (`min(1200, 3000 - 100)`), so a full report leaves at
+  included. That is **1200** at LibKa0s v1.150.0 (`min(1200, 3000 - 100)`), so a full report leaves at
   least 1800 lines of trace above it in a full console. Two lines stay reserved for the `truncated`
   line and the end marker, so a capped report still ends properly. KickCD's report is far smaller:
   its suite holds it to 200 lines on a default profile.
