@@ -306,3 +306,28 @@ test("PF-30: the label's two alignments say what they line up", function()
     assertTrue(tip(LB .. "style.justifyH"):find("Which side of the label", 1, true) == 1, tip(LB .. "style.justifyH"))
     assertTrue(tip(LB .. "style.justifyV"):find("Which edge of the label", 1, true) == 1, tip(LB .. "style.justifyV"))
 end)
+
+-- ── The 2026-12-30 settings review (docs/settings/2026-12-30/) ────────────────────────────────
+
+-- red under: Const.GLOW_KNOBS' AutocastFrequency back at a step of 0.05, whose stops skip its
+-- default of 0.125, or any later number row whose default sits between two of its own stops.
+test("SR-1: every slider can be dragged back to its own default", function()
+    for _, unit in ipairs({ "target", "focus" }) do
+        for _, slot in ipairs({ "primary", "secondary" }) do
+            local row = Store.FindRow("units." .. unit .. ".icons." .. slot .. "GlowAutocastFrequency")
+            assertEqual(row.step, 0.025)
+            assertEqual(row.default, 0.125, "the default is unchanged")
+            assertEqual(row.min, 0.05, "the range is unchanged")
+            assertEqual(row.max, 2, "the range is unchanged")
+        end
+    end
+    local seen = 0
+    for _, row in ipairs(NS.Settings.Schema) do
+        if row.type == "number" and row.step and row.step > 0 and row.min and type(row.default) == "number" then
+            local stops = (row.default - row.min) / row.step
+            assertTrue(math.abs(stops - math.floor(stops + 0.5)) < 1e-6, row.path .. "'s default is off its own steps")
+            seen = seen + 1
+        end
+    end
+    assertTrue(seen > 100, "the number rows were walked, saw " .. seen)
+end)

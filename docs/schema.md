@@ -388,7 +388,7 @@ units[unit] = {
         --             <slot>GlowPixelThickness     1-6 / 1,        1
         --             <slot>GlowPixelBorder        bool,           true
         --   autocast: <slot>GlowAutocastParticles  1-12 / 1,       4
-        --             <slot>GlowAutocastFrequency  0.05-2 / 0.05,  0.125
+        --             <slot>GlowAutocastFrequency  0.05-2 / 0.025, 0.125
         --             <slot>GlowAutocastScale      0.5-3 / 0.1,    1
         --   pixel, autocast, proc:
         --             <slot>GlowXOffset, <slot>GlowYOffset  -10-10 / 1, 0
