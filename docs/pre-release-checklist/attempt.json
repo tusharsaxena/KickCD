@@ -792,7 +792,7 @@
       "kind": "debug",
       "question": "Keep a one-line summary of a migration at login and write it when logging is next turned on (DC-5)?",
       "evidence": "core/Database_Migrations.lua:117",
-      "before": "No line can be read after a login, because logging is always off then; four steps and the first seeding have no line at all.",
+      "before": "No line can be read after a login, because logging is always off then; three steps and the first seeding have no line at all.",
       "after": "[Migrate] at login: schema v3 -> v10; 1 color, 1 font flag, 2 spec keys; 40 spell lists seeded. Nothing is held when nothing changed.",
       "recommendation": "Yes. It is the only trace of what an update did to a profile.",
       "changes_files": true,
