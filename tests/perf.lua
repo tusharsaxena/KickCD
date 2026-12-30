@@ -553,6 +553,9 @@ end
 --     Window tab's fourth row, Tool window scale, moves the mock AceGUI's table-resize shift (fix 1
 --     above) onto unitsLabelTabGeneral (121,740 -> 424,844 bytes, no count moved; without the row it is
 --     within its old 124,000 again). Re-set from the release shape by the rule above.
+--   * TEST AND SIM RE-LOOK (2026-12-30): the `friend` scenario's start, a new check. simStartFriend
+--     reads 220,145 bytes and 804 API calls on Retail, 188,032 and 718 on Forever, set by the rule
+--     above from the release shape. No other check moved.
 
 local BUDGET_CEIL = {
     retail = {
@@ -613,6 +616,7 @@ local BUDGET_CEIL = {
         simStartMiss                    = { bytes = 227900, api = 825, widgets = 0, frames = 0 },
         simStartLeave                   = { bytes = 203300, api = 800, widgets = 0, frames = 0 },
         simStartItem                    = { bytes = 215400, api = 815, widgets = 0, frames = 0 },
+        simStartFriend                  = { bytes = 224600, api = 821, widgets = 0, frames = 0 },
     },
     forever = {
         debugConsoleFirstOpen           = { bytes = 146100, api = 99, widgets = 0, frames = 17 },
@@ -672,6 +676,7 @@ local BUDGET_CEIL = {
         simStartMiss                    = { bytes = 208200, api = 749, widgets = 0, frames = 0 },
         simStartLeave                   = { bytes = 183600, api = 725, widgets = 0, frames = 0 },
         simStartItem                    = { bytes = 195700, api = 740, widgets = 0, frames = 0 },
+        simStartFriend                  = { bytes = 191800, api = 733, widgets = 0, frames = 0 },
     },
 }
 

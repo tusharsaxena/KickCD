@@ -140,15 +140,20 @@ end)
 test("TruncateName passes a SECRET name through without measuring it", function()
     -- `#name` and string.sub on a secret error in tainted scope. Dropping the
     -- truncation for that frame is the documented degradation.
-    local secret = setmetatable({}, {
-        __len      = function() error("# on a secret cast name", 0) end,
-        __tostring = function() error("tostring() on a secret cast name", 0) end,
-        __concat   = function() error("concat on a secret cast name", 0) end,
-    })
-    local prev = mocks.issecretvalue
-    mocks.issecretvalue = function(v) return rawequal(v, secret) end
-    local out = Castbar.TruncateName(secret, 5)
-    mocks.issecretvalue = prev
+    -- Lua 5.1 never calls a table's __len, so the kit's secret cannot trap `#`: the case asks instead
+    -- that the guard was consulted about this very value.
+    -- red under: the IsSecret guard dropped from truncateName
+    local secret = T.secret("Chaos Bolt")
+    local restore = T.installSecretValue(mocks)
+    local isSecret, asked = mocks.issecretvalue, false
+    mocks.issecretvalue = function(v)
+        if rawequal(v, secret) then asked = true end
+        return isSecret(v)
+    end
+    local ok, out = pcall(Castbar.TruncateName, secret, 5)
+    restore()
+    assertTrue(ok, "a secret name was read: " .. tostring(out))
+    assertTrue(asked, "the name was measured without asking whether it is secret")
     assertTrue(rawequal(out, secret), "a secret name must be returned verbatim")
 end)
 

@@ -32,7 +32,7 @@ check in the WoW Forever theme names its client (`Client: Retail.`, `Client: WoW
 | FOCUS-1 – 19 | Focus tracking | both | The second instance, independent gating, link, unlink, copy styling, per-unit alpha and tint |
 | LABEL-1 – 18 | Text label | both | Every label control, visibility follow, the drag strip clearing the label, rapid changes, the class color in the preview and after a target or focus swap, a large font growing away from the grid |
 | SPELLS-1 – 29 | Spell lists | both | Spec, talent and pet rebuilds, the Spells page and `/kcd spells`, resets, racials, the two ids the 2026-11-15 seed check corrected, WoW Forever's default lists, its ranks as one row, Feral Charge's forms an existing Forever profile's seed, the Forever add gate, the Forever Spells page and words, and items on the list (the Spells page's Item type, the cooldown on the grid while carried or worn, `/kcd spells` with `item:<id>`, secret values in combat) |
-| SIM-1 – 31 | Simulator | both | `/kcd sim`: the duration probe, the party of sample characters, refusals, the four scenarios, the docked sim strip on the grids and a free cast bar, auto-stops, destructive refusals, stand-down, diagnostics, the step panel pinned up for the session, target and focus casting together, the step delay slider, a slow pace keeping the story, the Master controls Sim mode box, the box ticked while the step panel is open or a sim runs, every start path showing the step panel, the party read from the library alone, the sim strip docked on the hidden drag strip, the spell-list resets refusing during a session, a pushed-back cast, no real name in test or sim mode, your item in the `item` scenario, your real items after the stop, the sim strip over a large label, a session under live fades, a stop mid-cast taking the cast bar with it |
+| SIM-1 – 35 | Simulator | both | `/kcd sim`: the duration probe, the party of sample characters, refusals, the four scenarios, the docked sim strip on the grids and a free cast bar, auto-stops, destructive refusals, stand-down, diagnostics, the step panel pinned up for the session, target and focus casting together, the step delay slider, a slow pace keeping the story, the Master controls Sim mode box, the box ticked while the step panel is open or a sim runs, every start path showing the step panel, the party read from the library alone, the sim strip docked on the hidden drag strip, the spell-list resets refusing during a session, a pushed-back cast, no real name in test or sim mode, your item in the `item` scenario, your real items after the stop, the sim strip over a large label, a session under live fades, a stop mid-cast taking the cast bar with it, the item count moving, the cast bar hold, a friendly caster and a kick you cannot use, an empowered cast (Retail) |
 | DIAG-1 – 51 | Debug and diagnostics | both | `/kcd debug` subcommands, the report verbs in the console with one chat pointer, the traces, the console and its chrome, the perf panel, `/kcd diagnostics`, resizing the console, copy window and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own Slash and Lifecycle lines, state lines at enable, Clear re-arming the gates, the interrupt dump's secret sentinel, no line under any window title, the library windows' header band, their settings marks opening KickCD's panel, the perf report's client line, the console folding to its title bar |
 | DEGRADED-1 – 17 | Library-absent install | both | `libs/LibKa0s` renamed aside: fallbacks, refusals, the shared cause clause, restore, plain sub-help rows, the interrupt dump's sentinel, the HUD on its stored picks, the reports in chat |
 | SKIN-1 – 50 | Skins | both | The skinning rollout: Ka0s Default's one HUD change (O2), the one-time reset per profile, the Skin tab, each skin live on the HUD, the "Use the skin's ..." boxes, the settings pages and tool surfaces on the skin, the font and texture overrides, Ignore fonts (the HUD included), EllesmereUI on and off, the copy, profiles, combat, the first-run skin picker and its preview, Apply, gear, stand-down, combat and cross-addon queue, then LibKa0s v1.82.0: the Font outline, From skin flags and their one-time step, `/kcd skin`, HUD and window width parity, picked HUD fonts kept off the skin, a stored pick of the deleted Friz, the skin list closing on an outside press, the Spells page's icons cropped and edged, the round 6 picker copy and its unlock eye, the Font shadow row following its skin box, the charges badge's shadow |
@@ -1228,10 +1228,10 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   entry and no key binding for it (as smoked; the launcher's *Sim mode* entry and the Master controls
   *Sim mode* box came later, see SIM-17). Result: pass (owner, 2026-10-23)
 - **SIM-4. The panel, the usage and the auto-run (KC-05, SM-KC-4, SM-KC-15).** `/kcd set visibility
-  always`, then `/kcd sim` → chat prints `Simulation: idle. Scenarios: pull, boss, miss, leave, item.` and the
+  always`, then `/kcd sim` → chat prints `Simulation: idle. Scenarios: pull, boss, miss, leave, item, friend.` and the
   usage lines (`start <scenario>`, `run`, `step`, `pause`, `resume`, `restart`, `stop`, `status`,
   `panel`), and the step panel opens docked beside the Target grid with the `pull` steps previewed and
-  inert. Read those lines against README's *Simulator* paragraph: they agree on the five scenarios, on
+  inert. Read those lines against README's *Simulator* paragraph: they agree on the six scenarios, on
   nothing being cast, sent or saved, and on `/kcd sim stop` ending it. Press the panel's Start →
   `Simulation started (Mythic+ pull, several kickers): nothing is cast, nothing is saved, and your
   settings are not touched.`, and the run plays a step about every second on its own, each with
@@ -1239,7 +1239,7 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   run pauses, every step up to the clicked one plays, and it waits. The panel's Resume → it plays on to
   `Simulation finished: /kcd sim stop ends it.` `/kcd sim stop`, then `/kcd sim start boss` → it too
   plays on its own. Drag the panel, `/kcd sim stop`, `/reload` and `/kcd sim` → the panel is docked
-  again (its position was session-only). `/kcd sim stop`, `/kcd reset visibility`. Result: pass (owner-marked 2026-12-16)
+  again (its position was session-only). `/kcd sim stop`, `/kcd reset visibility`. Result:
 - **SIM-5. Each refusal prints its one line and starts nothing (KC-05, SM-KC-5).** Run
   `/kcd sim start pull` in each state below → exactly the line shown, no `Simulation started`, no
   strip, no step played, and the grid shows your real cooldowns:
@@ -1505,6 +1505,25 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   at once with the strip and does not come back a second later. Fail: a kicked bar that hides at
   once with the hold set, a frozen bar that outlives the stop or reappears after it, or a Lua error.
   Client: both. Result: ruled passed (owner, 2026-12-26)
+- **SIM-34. A friendly caster, and a kick you cannot use (test and sim re-look 2026-12-30, TS-2 and
+  TS-3).** General visibility **When the tracked unit is casting an interruptible spell** (the
+  default), `/kcd lock`, no target. Units → Target → Icons → Ready glow: set **Primary glow trigger**
+  and **Secondary glow trigger** to *Always*. `/kcd sim start friend`, pause on the step panel and
+  click the steps one by one. At *Samplemender starts a heal: nothing to kick* (a second name follows
+  on WoW Forever) → no grid and no cast bar. At *Shadowcaster starts a cast* → the grid and the bar
+  come up and your kick glows. At *Your kick cannot be used* → your kick's glow goes out, with no
+  swipe and no countdown. At the kick step after it → chat says *your kick cannot be used right now*
+  and the cast bar carries on. At *Your kick can be used again* → the glow is back. At the next kick
+  step → the cast bar ends and your kick starts its cooldown. `/kcd sim stop`, then set both glow
+  triggers back. Fail: an icon or a bar during the heal, a glow on the kick while it cannot be used,
+  a swipe at that step, a refused kick that ends the cast, or a Lua error. Client: both. Result:
+- **SIM-35. An empowered cast in `friend` (test and sim re-look 2026-12-30, TS-1; Retail only).** The
+  set-up of SIM-34. `/kcd sim start friend` and play to *Shadowcaster starts an empowered cast* → the
+  Target bar shows Eternity Surge and runs down as a channel does. At the party kick after it → the
+  bar goes, and chat names the party member who kicked. Start again, pause at the empowered cast and
+  wait five seconds → the bar runs out and goes by itself. On WoW Forever `friend` ends with your kick
+  and has no such step. Fail: no bar for the empowered cast, a bar left on screen after it ends, or a
+  Lua error. Client: Retail. Result:
 
 ## DIAG
 
@@ -2562,6 +2581,11 @@ tooltip says). Owed: FADE-11, FADE-12.
 
 The LibKa0s v1.149.0 re-vendor (2026-12-29; `docs/revendor/2026-12-29-v1.149.0/`, R2-KC of Ka0sAddonsCommonTasks
 `docs/2026-12-29-ISSUE_BATCH_2/`) adds FADE-13 (the windows Tool window scale's tooltip names). Owed: FADE-13.
+
+The test and sim mode re-look of 2026-12-30 (`docs/test-sim/2026-12-30/`) adds a sixth scenario,
+`friend`: a friendly caster the grid stays closed for (TS-2), a kick that is off cooldown but cannot
+be used (TS-3) and, on Retail, an empowered cast (TS-1). It adds SIM-34 and SIM-35. SIM-4's listing
+gains `friend`, so its owner pass of 2026-12-16 is withdrawn. Owed: SIM-4, SIM-34, SIM-35.
 
 ## Help glyph (2026-11-27)
 

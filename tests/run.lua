@@ -548,6 +548,7 @@ _G.KICKCD_TEST = Kit.expose{
     secret = Kit.secret,
     isSecret = Kit.isSecret,
     reveal = Kit.reveal,
+    installSecretValue = Kit.installSecretValue,
 }
 
 -- ---------------------------------------------------------------------------

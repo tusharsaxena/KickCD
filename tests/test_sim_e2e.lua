@@ -162,16 +162,17 @@ end
 
 -- ── the module ──────────────────────────────────────────────────────────────
 
-test("SimScenario: the four #38 scenarios and `item` fill NS.SimHost.SCENARIOS in order, each labeled", function()
+test("SimScenario: the four #38 scenarios, `item` and `friend` fill NS.SimHost.SCENARIOS in order, each labeled", function()
     local ctx = fresh()
     local NS = ctx.NS
     local sc = NS.SimHost.SCENARIOS
-    assertEqual(table.concat(sc.names, ","), "pull,boss,miss,leave,item")
+    assertEqual(table.concat(sc.names, ","), "pull,boss,miss,leave,item,friend")
     assertEqual(sc.defs.pull.label, NS.L["Mythic+ pull, several kickers"])
     assertEqual(sc.defs.boss.label, NS.L["Boss kick rotation"])
     assertEqual(sc.defs.miss.label, NS.L["Kick on cooldown, uninterruptible cast"])
     assertEqual(sc.defs.leave.label, NS.L["Party member leaves mid-pull"])
     assertEqual(sc.defs.item.label, NS.L["Your item beside your kick"])
+    assertEqual(sc.defs.friend.label, NS.L["A friendly caster, then a kick you cannot use"])
     -- Re-pinned at AD-87-KC: the party is four of the library's sample characters (below), each
     -- with its class's kick.
     local P = NS.SimScenario.PARTY
@@ -247,7 +248,7 @@ end)
 test("SimScenario: every timeline is pure: two calls answer equal steps and fire nothing", function()
     local ctx = fresh()
     local NS = ctx.NS
-    for _, name in ipairs({ "pull", "boss", "miss", "leave", "item" }) do
+    for _, name in ipairs({ "pull", "boss", "miss", "leave", "item", "friend" }) do
         local a, b = timelineOf(ctx, name), timelineOf(ctx, name)
         assertTrue(#a > 0, name .. " is empty")
         assertTrue(a ~= b and a[1] ~= b[1], name .. " shares its tables between calls")
@@ -531,6 +532,95 @@ test("Sim e2e item: your item is drawn carried and ready, cools on use, leaves a
     assertNil(gi.pool.active[ITEM_KEY], "the session's carried item outlived the stop")
 end)
 
+-- ── friend: a friendly caster, then a kick you cannot use (re-look 2026-12-30) ─
+
+test("Sim e2e friend: a friendly cast opens nothing, an unusable kick is not ready, an empowered cast is kicked", function()
+    local ctx = fresh({ visibility = "target_casting_interruptible" })
+    local NS = ctx.NS
+    NS.db.profile.units.target.icons.primaryGlowTrigger = "always"
+    NS.db.profile.units.target.icons.secondaryGlowTrigger = "always"
+    local function glowing()
+        local icon = NS:GetModule("IconGrid"):GetInstance("target").pool.active[KICK]
+        assertTrue(icon ~= nil, "your kick is not drawn")
+        return icon._glowKind ~= nil
+    end
+    play(ctx, "friend", function(steps)
+        local c = {}
+        c[nth(steps, "CastStart", 1)] = function(_, _, from)
+            -- red under (TS-2): the healer added hostile (SimDrivers' enemy() dropping row.hostile)
+            assertTrue(ctx.delivered("UNIT_SPELLCAST_START", "target", from) ~= nil, "the heal fired no START")
+            assertTrue(NS.Compat.UnitCastingInfo("target") ~= nil, "the healer is not casting")
+            assertFalse(ctx.grid("target"):IsShown(), "a friendly cast opened the grid")
+            assertNil(ctx.bar("target").current, "a friendly cast is on the bar")
+        end
+        c[nth(steps, "CastStart", 2)] = function()
+            assertTrue(ctx.grid("target"):IsShown(), "the enemy's cast did not open the grid")
+            assertTrue(ctx.state(KICK).ready, "your kick is not ready before the step")
+            assertTrue(glowing(), "a ready kick does not glow under Always")
+        end
+        c[nth(steps, "Usable", 1)] = function(_, played, from)
+            -- red under (TS-3): P.IsSpellUsable answering usable whatever the world says
+            assertTrue(ctx.delivered("SPELL_UPDATE_USABLE", nil, from) ~= nil, "no SPELL_UPDATE_USABLE")
+            assertFalse(ctx.state(KICK).ready, "an unusable kick reads ready")
+            assertFalse(ctx.state(KICK).isActive, "an unusable kick shows a cooldown")
+            assertFalse(glowing(), "an unusable kick still glows")
+            assertEqual(played.detail, NS.L["not usable"])
+        end
+        c[nth(steps, "Kick", 1)] = function(_, _, from)
+            assertEqual(#ctx.events, from - 1, "a refused kick fired an event")
+            assertTrue(ctx.said(ctx.simLine("%s: your kick cannot be used right now.",
+                (NS.Compat.GetSpellInfo(KICK)))), "the refusal was not said")
+            assertTrue(ctx.bar("target").current ~= nil, "the cast ended without a kick")
+        end
+        c[nth(steps, "Usable", 2)] = function()
+            assertTrue(ctx.state(KICK).ready, "your kick did not come back")
+            assertTrue(glowing(), "the usable kick does not glow again")
+        end
+        c[nth(steps, "Kick", 2)] = function()
+            assertTrue(ctx.state(KICK).isActive, "the kick did not land")
+            assertNil(ctx.bar("target").current, "the kicked cast is still on the bar")
+        end
+        c[nth(steps, "EmpowerStart")] = function(_, _, from)
+            -- red under (TS-1): no EmpowerStart driver, or one firing CHANNEL_START
+            assertTrue(ctx.delivered("UNIT_SPELLCAST_EMPOWER_START", "target", from) ~= nil, "no EMPOWER_START")
+            assertNil(ctx.delivered("UNIT_SPELLCAST_CHANNEL_START", "target", from), "CHANNEL_START fired too")
+            local cur = ctx.bar("target").current
+            assertTrue(cur ~= nil and cur.isChannel == true, "the empowered cast is not on the bar")
+            assertEqual((select(9, NS.Compat.UnitChannelInfo("target"))), true, "isEmpowered")
+        end
+        c[nth(steps, "PartyKick")] = function(_, _, from)
+            assertTrue(ctx.delivered("UNIT_SPELLCAST_EMPOWER_STOP", "target", from) ~= nil, "no EMPOWER_STOP")
+            assertNil(ctx.delivered("UNIT_SPELLCAST_CHANNEL_STOP", "target", from), "CHANNEL_STOP fired too")
+            assertNil(ctx.bar("target").current, "the kicked empowered cast is still on the bar")
+        end
+        return c
+    end)
+end)
+
+test("Sim friend: the empowered cast left alone ends on its own time with EMPOWER_STOP", function()
+    -- red under: stopEvent answering CHANNEL_STOP for an empowered cast
+    local ctx = fresh({ visibility = "always" })
+    local NS = ctx.NS
+    assertTrue(NS.Sim:Start{ scenario = "friend", seed = 0 })
+    for _ = 1, nth(NS.Sim:Steps(), "EmpowerStart") do NS.Sim:Step(); ctx.env.advance(0) end
+    local from = #ctx.events + 1
+    ctx.env.advance(NS.SimScenario.CHANNEL + 0.1)
+    assertTrue(ctx.delivered("UNIT_SPELLCAST_EMPOWER_STOP", "target", from) ~= nil, "no EMPOWER_STOP")
+    assertNil(ctx.bar("target").current, "the bar outlived the cast")
+    NS.Sim:Stop()
+    ctx.env.advance(0)
+end)
+
+test("SimScenario: the friendly caster is the library's healer, never a name of our own", function()
+    -- red under: a typed name, or an ally with no `hostile = false`
+    local ctx = fresh()
+    local ally = ctx.NS.SimScenario.ENEMIES.ally
+    local sample = sampleRow(ctx, ally.name)
+    assertTrue(sample ~= nil and sample.classFile == "PRIEST", tostring(ally.name) .. " is not the sample healer")
+    assertEqual(ally.hostile, false)
+    assertNil(rawget(ctx.NS.L, ally.name), "a sample name must not be a locale key")
+end)
+
 -- ── the auto-run a typed start arms (LibKa0s v1.76.0, LK-01) ────────────────
 
 test("Sim e2e auto-run: `start pull` plays every step at the step delay, then FINISHED", function()
@@ -584,7 +674,7 @@ end
 test("Sim pace: at a step delay of 4 s no kick lands on a cast that has already run out", function()
     -- red under: casts of a fixed 3 s and a 15 s kick cooldown, so at 4 s a step the pull's kick met
     -- casterA's cast a second after it ended and still printed 'kicked' (the round's review, R3-FIX).
-    for _, name in ipairs({ "pull", "boss", "miss", "leave" }) do
+    for _, name in ipairs({ "pull", "boss", "miss", "leave", "friend" }) do
         local _, kicks = runAtPace(name, 4)
         assertTrue(#kicks > 0, name .. ": no kick played")
         for i, k in ipairs(kicks) do
@@ -608,6 +698,11 @@ test("Sim pace: at 4 s the story holds: the pull's kick lands and is still cooli
     assertEqual(miss[4].branch, "immune", "the shield that came up is still up, on a cast still live")
     local _, leave = runAtPace("leave", 1)
     assertEqual(leave[1].branch, "land", "the leave scenario's kick meets its cast at the default pace")
+    for _, delay in ipairs({ 1, 4 }) do
+        local _, friend = runAtPace("friend", delay)
+        assertEqual(friend[1].branch, "unusable", "friend's first kick at " .. delay)
+        assertEqual(friend[2].branch, "land", "friend's second kick meets its cast at " .. delay)
+    end
 end)
 
 -- ── fades live (test and sim re-look 2026-12-16: TS-1, TS-2) ────────────────

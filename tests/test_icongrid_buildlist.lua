@@ -195,17 +195,19 @@ test("a SECRET icon texture is skipped instead of erroring the whole build", fun
     -- SetTexture rejects a secret from tainted execution. Blanking one icon is
     -- survivable; aborting mid-list leaves a half-built grid.
     local gi, IconGrid, _, mocks = withList({ entry(1766), entry(47528) })
-    local secret = setmetatable({}, {
-        __tostring = function() error("tostring() on a secret texture", 0) end,
-    })
+    local secret = T.secret(136048)
+    local restore = T.installSecretValue(mocks)
     mocks.C_Spell.GetSpellTexture = function(id)
         if id == 47528 then return secret end
         return 12345
     end
-    mocks.issecretvalue = function(v) return rawequal(v, secret) end
     IconGrid:BuildActiveList(gi)
+    restore()
     assertEqual(#gi.ordered, 2, "every icon must still be built")
-    mocks.issecretvalue = function() return false end
+    -- red under: applySpellTexture without its IsSecret check
+    for _, btn in ipairs(gi.ordered) do
+        assertFalse(rawequal(btn.icon:GetTexture(), secret), "the secret reached SetTexture")
+    end
 end)
 
 test("a plain texture IS applied to the icon widget", function()

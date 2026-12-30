@@ -183,8 +183,8 @@ local function deepEqual(a, b)
 end
 
 --- Play scenario `name` to its end on a Forever `class` player knowing `learn`; answers the printed
---- lines and whether KickCDDB came out as it went in.
-local function playForever(class, learn, name, setup)
+--- lines and whether KickCDDB came out as it went in. `each(NS, step)` runs after every step.
+local function playForever(class, learn, name, setup, each)
     local env = S.load({ forever = { class = class, learn = learn } })
     env.advance(100)
     local NS = env.NS
@@ -204,6 +204,7 @@ local function playForever(class, learn, name, setup)
         local played = NS.Sim:Step()
         assertTrue(played ~= nil and played.detail ~= nil, ("%s step %d did not play"):format(name, i))
         env.advance(0)
+        if each then each(NS, played) end
     end
     NS.Sim:Stop()
     env.advance(0)
@@ -241,6 +242,30 @@ test("Sim (Forever): `item` plays to its end for a Mage and a Warrior, your item
         assertTrue(said:find(NS.L["[sim] %s"]:format(NS.L["You use %s."]:format("Healthstone")), 1, true) ~= nil,
             who[1] .. ": the item was not used")
         assertTrue(same, who[1] .. " item: the session changed KickCDDB")
+    end
+end)
+
+test("Sim (Forever): `friend` plays to its end with no empowered step, every known rank of your kick unusable at once", function()
+    -- red under: the EmpowerStart step or its driver on WoW Forever (clients-§4; re-look 2026-12-30,
+    -- TS-1), or a Usable step that marks the resolved rank alone, which leaves the row usable
+    -- through a lower rank (core/SpellRanks.lua, TS-3)
+    for _, who in ipairs({ { "MAGE", { 2139, 118 } }, { "WARRIOR", { 6552, 72, 12809 } },
+        { "SHAMAN", { 8042, 8044, 8045 } } }) do
+        local seen = {}
+        local lines, same, NS = playForever(who[1], who[2], "friend", nil, function(NS, step)
+            seen[step.kind] = true
+            if step.kind == "Usable" then
+                assertEqual(NS.SpellRanks.IsUsable((NS.SimHost.ResolveStoredSpells())), step.usable,
+                    who[1] .. ": the kick's usability")
+            end
+        end)
+        assertTrue(seen.Usable and not seen.EmpowerStart, who[1] .. ": the step kinds")
+        assertNil(NS.SimDrivers.DRIVERS.EmpowerStart, "the driver exists on WoW Forever")
+        for kind, events in pairs(NS.SimDrivers.EVENTS) do
+            assertNil(table.concat(events, ","):find("EMPOWER", 1, true), kind .. " names an EMPOWER event")
+        end
+        assertEqual(NS.SimScenario.ENEMIES.ally.name, "Samplemender Mockbrook", "the healer, named whole")
+        assertTrue(#lines > 0 and same, who[1] .. " friend")
     end
 end)
 

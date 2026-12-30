@@ -896,6 +896,38 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "SIM:2026-12-16:U-1",
+      "asked_by": "sim",
+      "apply_in": "sim",
+      "kind": "other",
+      "question": "Should the simulator panel's late close notice be reported to LibKa0s as an issue?",
+      "evidence": "libs/LibKa0s/SimPanel.lua:716",
+      "before": "When you close the simulator's step panel with its own close mark and a fade-out is set, the Sim mode box stays ticked until the fade ends.",
+      "after": "LibKa0s has an issue asking for the box to untick as soon as the panel starts to close; KickCD itself does not change.",
+      "recommendation": "Yes: a yes means reporting it upstream, done by the main session. KickCD needs no change and can release without it.",
+      "changes_files": false,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "SIM:2026-12-16:U-2",
+      "asked_by": "sim",
+      "apply_in": "sim",
+      "kind": "other",
+      "question": "Should the wrong version labels in LibKa0s's simulator document be reported to LibKa0s as an issue?",
+      "evidence": "../LibKa0s/docs/api/Sim/version-9.3.14.9-docs.md:236",
+      "before": "The document labels several older entries as what changed at version 9.3.13.7, so a reader dates them wrongly.",
+      "after": "LibKa0s has an issue asking for each entry to name the version it came from; KickCD itself does not change.",
+      "recommendation": "Yes: a yes means reporting it upstream, done by the main session. It is documentation only and does not hold a release.",
+      "changes_files": false,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,

@@ -356,6 +356,15 @@ L["%s is gone"] =
     "%s is gone"
 L["%s is back"] =
     "%s is back"
+-- The `friend` scenario's drivers (test and sim re-look 2026-12-30).
+L["%s empowers %s"] =
+    "%s empowers %s"
+L["%s: your kick cannot be used right now."] =
+    "%s: your kick cannot be used right now."
+L["not usable"] =
+    "not usable"
+L["usable again"] =
+    "usable again"
 -- The scenarios (modules/SimScenario.lua, KC-08): the enemies, each scenario's label and every
 -- step label. The party is the library's sample characters, whose names are data and never a
 -- locale key (preview-mode, Sample characters; AD-87-KC). The role words "your kick" and
@@ -377,6 +386,18 @@ L["Kick on cooldown, uninterruptible cast"] =
     "Kick on cooldown, uninterruptible cast"
 L["Party member leaves mid-pull"] =
     "Party member leaves mid-pull"
+L["A friendly caster, then a kick you cannot use"] =
+    "A friendly caster, then a kick you cannot use"
+L["Target %s, a friend"] =
+    "Target %s, a friend"
+L["%s starts a heal: nothing to kick"] =
+    "%s starts a heal: nothing to kick"
+L["Your kick cannot be used"] =
+    "Your kick cannot be used"
+L["Your kick can be used again"] =
+    "Your kick can be used again"
+L["%s starts an empowered cast"] =
+    "%s starts an empowered cast"
 L["Interrupt %s with your kick"] =
     "Interrupt %s with your kick"
 L["%s interrupts %s"] =

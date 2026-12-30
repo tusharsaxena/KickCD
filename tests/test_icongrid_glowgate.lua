@@ -105,15 +105,13 @@ test("a SECRET interruptibility reading defeats the short-circuit", function()
     -- the cache is deliberately bypassed and every event re-iterates.
     local loaded = T.load(true, true)
     local IconGrid = loaded.NS:GetModule("IconGrid")
-    local SECRET = setmetatable({}, { __tostring = function() return "<secret>" end })
-    local prev = loaded.mocks.issecretvalue
-    loaded.mocks.issecretvalue = function(v) return rawequal(v, SECRET) end
+    T.typedSecrets(loaded.mocks)
+    local SECRET = T.secret(false)
     local inst, counts = makeInstance(2)
     setCast(loaded.mocks, true, SECRET)
     IconGrid:RefreshAllGlows(inst)
     IconGrid:RefreshAllGlows(inst)
     IconGrid:RefreshAllGlows(inst)
-    loaded.mocks.issecretvalue = prev
     assertEqual(counts.glow, 6, "a secret gate must re-run iteration every call")
 end)
 
@@ -122,9 +120,8 @@ test("the debug line dedups on the printed label", function()
     -- the dedup a boss would log an identical line per cast.
     local loaded = T.load(true, true)
     local IconGrid = loaded.NS:GetModule("IconGrid")
-    local SECRET = setmetatable({}, { __tostring = function() return "<secret>" end })
-    local prev = loaded.mocks.issecretvalue
-    loaded.mocks.issecretvalue = function(v) return rawequal(v, SECRET) end
+    T.typedSecrets(loaded.mocks)
+    local SECRET = T.secret(false)
     local inst = makeInstance(1)
     setCast(loaded.mocks, true, SECRET)
     loaded.NS.State.debug = true
@@ -136,7 +133,6 @@ test("the debug line dedups on the printed label", function()
     local logged = loaded.NS.DebugLog:BufferSize() - before
     local line = loaded.NS.DebugLog:LastLine()
     loaded.NS.State.debug = false
-    loaded.mocks.issecretvalue = prev
     assertEqual(logged, 1, "three identical gates must log once")
     assertTrue(line:find("secret (combat-tainted)", 1, true) ~= nil,
         "the secret state gets its own label; got: " .. tostring(line))

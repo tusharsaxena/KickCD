@@ -83,16 +83,16 @@ test("real name: the unlocked preview (KickCD's test mode) never names the playe
     assertNoLeaks(guard, "the unlocked preview")
 end)
 
-test("real name: the four Retail scenarios never name the player", function()
-    for _, name in ipairs({ "pull", "boss", "miss", "leave" }) do
+test("real name: the four Retail scenarios and `friend` never name the player", function()
+    for _, name in ipairs({ "pull", "boss", "miss", "leave", "friend" }) do
         local env, guard = guarded({ client = "retail" })
         play(env, name)
         assertNoLeaks(guard, "Retail scenario " .. name)
     end
 end)
 
-test("real name: the four WoW Forever scenarios never name the player, surname included", function()
-    for _, name in ipairs({ "pull", "boss", "miss", "leave" }) do
+test("real name: the four WoW Forever scenarios and `friend` never name the player, surname included", function()
+    for _, name in ipairs({ "pull", "boss", "miss", "leave", "friend" }) do
         local env, guard = guarded({ forever = { class = "MAGE", learn = { 2139, 118 } } })
         play(env, name)
         assertNoLeaks(guard, "Forever scenario " .. name)

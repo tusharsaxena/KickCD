@@ -6,7 +6,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-2190%2F2190_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-2196%2F2196_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![KickCD: Is this cast worth a kick?](https://media.forgecdn.net/attachments/2505/189/kickcd-showcase-webp.webp)
 
@@ -74,11 +74,11 @@ The minimap button opens the settings on a left-click, and a right-click gives y
 
 ### The simulator
 
-`/kcd sim` opens a step panel and runs one of five made-up fights against your real grid and cast bar: `pull`, a Mythic+ pull (a dungeon pull on WoW Forever), where a cast bar hold keeps each kicked cast frozen a moment; `boss`, a kick rotation where one cast gets pushed back; `miss`, a caster whose shield breaks and goes back up while your kick is on cooldown; `leave`, a party member leaving mid-pull; and `item`, the first item on your list used beside your kick, gone, back and ready again (it needs an item on the list; with **Show item count** on, the use takes one off the badge). The **Sim mode** box on Master controls and the minimap menu's **Sim mode** open and close the same panel.
+`/kcd sim` opens a step panel and runs one of six made-up fights against your real grid and cast bar: `pull`, a Mythic+ pull (a dungeon pull on WoW Forever), where a cast bar hold keeps each kicked cast frozen a moment; `boss`, a kick rotation where one cast gets pushed back; `miss`, a caster whose shield breaks and goes back up while your kick is on cooldown; `leave`, a party member leaving mid-pull; `friend`, a friendly cast, then a kick you can't use yet (on Retail an Evoker's empowered cast too); and `item`, the first item on your list used beside your kick, gone, back and ready again (it needs an item on the list; with **Show item count** on, the use takes one off the badge). **Sim mode** on Master controls or in the minimap menu opens and closes the same panel.
 
-Start one with `/kcd sim start pull` or from the panel, and it plays on its own, one step a second; you can pause it and click any step to play up to it, and **Simulation step delay (seconds)** on the General page's Advanced tab changes the pace. Unlocking shows only the interruptible colors; `miss` shows your Non-interruptible ones. A cyan **Simulation** strip sits along the top of each grid while it runs. During a session the grids and bars fade with the General page's Window tab, and under interruptible-spell visibility the shielded cast in `miss` never shows, even mid-fade. `/kcd sim stop` takes the session's grids, bars and strip away at once.
+Start one with `/kcd sim start pull` or from the panel; it plays on its own, one step a second, and you can pause it or click any step to play up to it. **Simulation step delay (seconds)** on the General page's Advanced tab changes the pace. Unlocking shows only the interruptible colors; `miss` shows your Non-interruptible ones. A cyan **Simulation** strip sits along the top of each grid while it runs. Grids and bars fade as usual, and under interruptible-spell visibility the shielded cast in `miss` never shows, even mid-fade. `/kcd sim stop` takes the session's grids, bars and strip away at once.
 
-Nothing is cast, sent or saved, and the simulated party only narrates in chat, because KickCD tracks your cooldowns, not theirs. It won't start in combat, in a group or instance, or while the grids are unlocked, and combat, a loading screen, joining a group, unlocking or a profile change stops it.
+Nothing is cast, sent or saved, and the simulated party only narrates in chat, because KickCD tracks your cooldowns, not theirs. It won't start in combat, in a group or instance, or while unlocked, and combat, a loading screen, joining a group, unlocking or a profile change stops it.
 
 Everything else is on the addon's page under Settings → AddOns, which `/kcd` on its own (or `/kcd config`) opens, and `/kcd help` (or `/kickcd help`) lists every command.
 

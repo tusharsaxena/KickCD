@@ -729,7 +729,7 @@ Total.
 - Sim interference: the watch target registers only while a session runs
 - Sim diagnostics: the sim section says idle, then names the running session
 
-### test_sim_drivers.lua (38)
+### test_sim_drivers.lua (39)
 
 - SimDrivers: the module publishes DRIVERS and EVENTS, one EVENTS row per driver
 - TOC: modules/SimDrivers.lua loads between modules/SimWorld.lua and modules/Sim.lua
@@ -747,6 +747,7 @@ Total.
 - SimDrivers Kick (a): no cast narrates, fires nothing, and answers `no cast`
 - SimDrivers Kick (b): an uninterruptible cast narrates and fires nothing
 - SimDrivers Kick (d): lands: cooldown, then SUCCEEDED, SPELL_UPDATE_COOLDOWN, then INTERRUPTED and STOP per unit
+- SimDrivers Kick: an empowered cast ends with UNIT_SPELLCAST_EMPOWER_STOP, which the Fires lines name
 - SimDrivers Kick (d): a channel ends with UNIT_SPELLCAST_CHANNEL_STOP
 - SimDrivers Kick (c): on cooldown narrates the seconds left, fires nothing, and the cast goes on
 - SimDrivers Kick (d): a charge spell spends a charge and also fires SPELL_UPDATE_CHARGES
@@ -770,9 +771,9 @@ Total.
 - SimDrivers item count (TS3-1): with Show item count on, a use takes one from an unworn stack of 3; a worn item reads 1
 - SimDrivers item count (TS3-1): a use never takes an unworn stack below 1
 
-### test_sim_e2e.lua (21)
+### test_sim_e2e.lua (24)
 
-- SimScenario: the four #38 scenarios and `item` fill NS.SimHost.SCENARIOS in order, each labeled
+- SimScenario: the four #38 scenarios, `item` and `friend` fill NS.SimHost.SCENARIOS in order, each labeled
 - SimScenario: each party member is a library sample character, its name never localized
 - SimScenario: without LibKa0s the party is empty, and the load raises nothing
 - TOC: modules/SimScenario.lua loads straight after modules/Sim.lua, under a LOAD-BEARING comment
@@ -783,6 +784,9 @@ Total.
 - Sim e2e miss: the shield refuses a kick, breaks, the kick lands, the shield comes up, the cast completes
 - Sim e2e leave: the roster update reaches no handler; the target swap snaps onto the cast
 - Sim e2e item: your item is drawn carried and ready, cools on use, leaves and comes back, and is ready again
+- Sim e2e friend: a friendly cast opens nothing, an unusable kick is not ready, an empowered cast is kicked
+- Sim friend: the empowered cast left alone ends on its own time with EMPOWER_STOP
+- SimScenario: the friendly caster is the library's healer, never a name of our own
 - Sim e2e auto-run: `start pull` plays every step at the step delay, then FINISHED
 - Sim pace: at a step delay of 4 s no kick lands on a cast that has already run out
 - Sim pace: at 4 s the story holds: the pull's kick lands and is still cooling; miss refuses on cooldown
@@ -794,7 +798,7 @@ Total.
 - Sim e2e hold (TS3-2): a party kick ends a cast with the same pair
 - Sim e2e hold (TS3-3): `stop` during a held bar hides it, drops the hold, and its timer shows nothing
 
-### test_sim_clients.lua (21)
+### test_sim_clients.lua (22)
 
 - Sim (Forever): the party is the samples with a Forever kick, Counterspell and Shield Bash
 - Sim (Forever): a party member is named whole, First Surname (forever-quirks-§4)
@@ -812,6 +816,7 @@ Total.
 - Sim (Forever): the prepare leaves an on-GCD kick on the global cooldown
 - Sim (Forever): all four stories play to their end for a Mage and a Warrior
 - Sim (Forever): `item` plays to its end for a Mage and a Warrior, your item cooling and ready again
+- Sim (Forever): `friend` plays to its end with no empowered step, every known rank of your kick unusable at once
 - Sim (Forever): the pull narrates the whole names and Counterspell
 - Sim (Forever): with no usable spell the refusal speaks of the class
 - Cast routes (Retail): both filters route the empowered cast
@@ -901,12 +906,13 @@ Total.
 - TS-4: with fades live, `/kcd sim panel` closing the idle panel unticks the box at once, mid fade-out
 - Reset all settings stops a running sim and never starts an idle one
 
-### test_sim_start_panel.lua (9)
+### test_sim_start_panel.lua (10)
 
 - sim start panel: `/kcd sim start <scenario>` starts and shows the pinned step panel
 - sim start panel: the panel is asked once per start, by the library alone
 - sim start panel: the bare `/kcd sim` shows the panel and starts nothing
 - sim start panel: a typed start after the player closed the panel shows it again
+- sim start panel: a session's panel takes the Tool window scale, live too, and the grid does not
 - sim start panel: a Restart after the panel was hidden mid-run shows it again
 - sim start panel: the panel's Start starts with the panel up and pinned
 - sim start panel: the Master controls Sim mode box opens the panel, and its Start runs pinned
@@ -922,8 +928,8 @@ Total.
 
 - real name: the check is live on this host, a planted read of the player's name is caught
 - real name: the unlocked preview (KickCD's test mode) never names the player
-- real name: the four Retail scenarios never name the player
-- real name: the four WoW Forever scenarios never name the player, surname included
+- real name: the four Retail scenarios and `friend` never name the player
+- real name: the four WoW Forever scenarios and `friend` never name the player, surname included
 - real name: `item` never names the player on either client (test and sim re-look 2026-12-14, TS-REV)
 
 ### test_sample_names.lua (3)
@@ -2623,14 +2629,14 @@ Total.
 | test_sim_world.lua | 21 |
 | test_sim_session.lua | 25 |
 | test_sim_interference.lua | 13 |
-| test_sim_drivers.lua | 38 |
-| test_sim_e2e.lua | 21 |
-| test_sim_clients.lua | 21 |
+| test_sim_drivers.lua | 39 |
+| test_sim_e2e.lua | 24 |
+| test_sim_clients.lua | 22 |
 | test_probe.lua | 23 |
 | test_client_shape.lua | 10 |
 | test_sim_marker.lua | 24 |
 | test_sim_checkbox.lua | 14 |
-| test_sim_start_panel.lua | 9 |
+| test_sim_start_panel.lua | 10 |
 | test_sim_panel_header.lua | 2 |
 | test_sim_real_name.lua | 5 |
 | test_sample_names.lua | 3 |
@@ -2720,4 +2726,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2190** |
+| **Total** | **2196** |

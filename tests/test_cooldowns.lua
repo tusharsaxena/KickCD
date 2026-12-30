@@ -342,10 +342,9 @@ test("a secret charge count still emits on every poll (the conservative rule)", 
     -- Secret charges cannot be compared, so the badge is fed on every poll;
     -- Icon:Apply renders only the badge for such an emit.
     local inst = T.load(true, true)
-    local SECRET = setmetatable({}, {})
-    inst.mocks.issecretvalue = function(v) return v == SECRET end
+    T.typedSecrets(inst.mocks)
     local emits = emitsAcross(inst, 3, function()
-        return { ready = true, isActive = false, charges = SECRET }
+        return { ready = true, isActive = false, charges = T.secret(2) }   -- a fresh secret each poll
     end)
     assertEqual(emits, 3, "every poll with a secret charge count must emit")
 end)
