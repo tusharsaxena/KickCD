@@ -13,8 +13,8 @@
       "recommendation": "Yes. It is a small change and the only audit finding that blocks the release.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -29,8 +29,8 @@
       "recommendation": "Yes. Text and comments only.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -45,8 +45,8 @@
       "recommendation": "Yes, before the next release run. If you prefer GitHub issues, file them and the cells will point there.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -61,8 +61,8 @@
       "recommendation": "Yes, but it can wait until after the release.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -77,8 +77,8 @@
       "recommendation": "Yes. A one-number change with its test and a smoke row.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -93,8 +93,8 @@
       "recommendation": "Yes. Wording only.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -109,8 +109,8 @@
       "recommendation": "Yes. Wording only.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -125,8 +125,8 @@
       "recommendation": "Leave. The row is easy to find where it is, and a player would not notice the change.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "leave",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -141,8 +141,8 @@
       "recommendation": "Yes. It affects every addon, and it does not hold up this release.",
       "changes_files": false,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -157,8 +157,8 @@
       "recommendation": "No. It is the ghoul's own stun and the sheet does not list it.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "no",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -173,8 +173,8 @@
       "recommendation": "No. It is the ghoul's own stun and the sheet does not list it.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "no",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -189,8 +189,8 @@
       "recommendation": "No. It interrupts, but only from a ghoul in Dark Transformation, and Mind Freeze already leads the list.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "no",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -205,8 +205,8 @@
       "recommendation": "Leave it until you have checked in game which Wailing Arrow a Dark Ranger casts. DB2 shows 355589 only on the class line and puts 392060 on no talent node.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "leave",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -221,8 +221,8 @@
       "recommendation": "Leave it until you have checked in game which Wailing Arrow a Dark Ranger casts. DB2 shows 355589 only on the class line and puts 392060 on no talent node.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "leave",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -237,8 +237,8 @@
       "recommendation": "Leave it until you have checked in game which Wailing Arrow a Dark Ranger casts. DB2 shows 355589 only on the class line and puts 392060 on no talent node.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "leave",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -253,8 +253,8 @@
       "recommendation": "Yes. The talent node is open to this spec, the Arcane list ships the same id, and KickCD hides it when it is not talented.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -269,8 +269,8 @@
       "recommendation": "Yes. The talent node is open to this spec, the Arcane list ships the same id, and KickCD hides it when it is not talented.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -285,8 +285,8 @@
       "recommendation": "No. It works only on undead, aberrations and demons, and Turn Undead was rejected for WoW Forever's lists for the same reason.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "no",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -301,8 +301,8 @@
       "recommendation": "No. DB2 has only a class-line row for it, so it is most likely a leftover no paladin can learn.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "no",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -317,8 +317,8 @@
       "recommendation": "No. It works only on undead, aberrations and demons, and Turn Undead was rejected for WoW Forever's lists for the same reason.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "no",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -333,8 +333,8 @@
       "recommendation": "No. DB2 has only a class-line row for it, so it is most likely a leftover no paladin can learn.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "no",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -349,8 +349,8 @@
       "recommendation": "No. It works only on undead, aberrations and demons, and Turn Undead was rejected for WoW Forever's lists for the same reason.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "no",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -365,8 +365,8 @@
       "recommendation": "No. DB2 has only a class-line row for it, so it is most likely a leftover no paladin can learn.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "no",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -381,8 +381,8 @@
       "recommendation": "No. The sheet does not list it, and it is a long control rather than a quick stop. Say yes if you want it beside Mind Control, which all three priest lists ship.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "no",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -397,8 +397,8 @@
       "recommendation": "No. The sheet does not list it, and it is a long control rather than a quick stop. Say yes if you want it beside Mind Control, which all three priest lists ship.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "no",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -413,8 +413,8 @@
       "recommendation": "No. The sheet does not list it, and it is a long control rather than a quick stop. Say yes if you want it beside Mind Control, which all three priest lists ship.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "no",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -429,8 +429,8 @@
       "recommendation": "Yes. It is a talent this spec can take that stops a cast, and you accepted Gouge for WoW Forever's Rogue list.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -445,8 +445,8 @@
       "recommendation": "Yes. It is a talent this spec can take that stops a cast, and you accepted Gouge for WoW Forever's Rogue list.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -461,8 +461,8 @@
       "recommendation": "Yes. It is a talent this spec can take that stops a cast, and you accepted Gouge for WoW Forever's Rogue list.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -477,8 +477,8 @@
       "recommendation": "Yes. The talent node is open to Enhancement and the Elemental and Restoration lists ship the same id.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -493,8 +493,8 @@
       "recommendation": "No. The lists track the Felhunter and Felguard only, and Seduction was also turned down on WoW Forever.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "no",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -509,8 +509,8 @@
       "recommendation": "No. The lists track the Felhunter and Felguard only, and Seduction was also turned down on WoW Forever.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "no",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -525,8 +525,8 @@
       "recommendation": "No. The lists track the Felhunter and Felguard only, and Seduction was also turned down on WoW Forever.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "no",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -541,8 +541,8 @@
       "recommendation": "Leave it until you have checked in game which Wailing Arrow a Dark Ranger casts. DB2 shows 355589 only on the class line and puts 392060 on no talent node.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "leave",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -557,8 +557,8 @@
       "recommendation": "Leave it until you have checked in game which Wailing Arrow a Dark Ranger casts. DB2 shows 355589 only on the class line and puts 392060 on no talent node.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "leave",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -573,8 +573,8 @@
       "recommendation": "No. The category is informational only, so nothing a player sees depends on it.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "no",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -589,8 +589,8 @@
       "recommendation": "No. The category is informational only, so nothing a player sees depends on it.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "no",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -605,8 +605,8 @@
       "recommendation": "No. The category is informational only, so nothing a player sees depends on it.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "no",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -621,8 +621,8 @@
       "recommendation": "Yes. Two builds in a row give no paladin any way to learn it. Keeping it is harmless too, since KickCD hides a spell the player does not know.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -637,8 +637,8 @@
       "recommendation": "Yes. Two builds in a row give no paladin any way to learn it. Keeping it is harmless too, since KickCD hides a spell the player does not know.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -653,8 +653,8 @@
       "recommendation": "Yes. Two builds in a row give no paladin any way to learn it. Keeping it is harmless too, since KickCD hides a spell the player does not know.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -669,8 +669,8 @@
       "recommendation": "Yes. Two builds in a row grant Silence to Shadow only, and the Shadow list keeps it.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -685,8 +685,8 @@
       "recommendation": "Yes. Two builds in a row put it on no talent node. Keeping it is harmless too, since KickCD hides a spell the player does not know.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -701,8 +701,8 @@
       "recommendation": "Yes. Two builds in a row put it on no talent node. Keeping it is harmless too, since KickCD hides a spell the player does not know.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -717,8 +717,8 @@
       "recommendation": "Yes. DB2 shows damage and a slow, and slows are outside what the lists track.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -733,8 +733,8 @@
       "recommendation": "Yes. One small change; an unsafe line always blocks the release.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -749,8 +749,8 @@
       "recommendation": "Yes. The cost is almost nothing today, but the rule has no exception and the fix is one argument.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -765,8 +765,8 @@
       "recommendation": "Yes. It answers \"my cast bar never shows\", and docs/debug.md already claims it is logged.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -781,8 +781,8 @@
       "recommendation": "Yes. It answers \"my icons never show\"; it still writes only on a change after that.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -797,8 +797,8 @@
       "recommendation": "Yes. It is the only trace of what an update did to a profile.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -813,8 +813,8 @@
       "recommendation": "Yes. It affects every color setting.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -829,8 +829,8 @@
       "recommendation": "Yes.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -845,8 +845,8 @@
       "recommendation": "Yes. The standard asks for a line at each state change the addon reacts to.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -861,8 +861,8 @@
       "recommendation": "Yes.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -877,8 +877,8 @@
       "recommendation": "Yes. It halves the busiest lines in normal play and loses nothing.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -893,8 +893,8 @@
       "recommendation": "Yes. Lines for these would flood the log or repeat a line that is already there.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -909,8 +909,8 @@
       "recommendation": "Yes: a yes means reporting it upstream, done by the main session. KickCD needs no change and can release without it.",
       "changes_files": false,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -925,8 +925,8 @@
       "recommendation": "Yes: a yes means reporting it upstream, done by the main session. It is documentation only and does not hold a release.",
       "changes_files": false,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -941,8 +941,8 @@
       "recommendation": "Yes. It is one sentence about a setting this release adds.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     }
   ],
