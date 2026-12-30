@@ -284,6 +284,47 @@ test("DISABLED: a debounced set-log line is settled, its timer canceled, with th
     assertTrue(NS.DebugLog:FindLine("[Set] locked = false"), "the pending line was logged, not lost")
 end)
 
+test("DISABLED: the cast bar's hold timer is canceled with the addon", function()
+    -- Step 4 for SC-9's *Hold after a cast ends*, up to 3 seconds. The hold used to be a
+    -- C_Timer.After guarded by a token: the stand-down dropped the token, and the callback still
+    -- woke once to find nothing to do (KICKCD-F-01).
+    --
+    -- red under: arm the hold with C_Timer.After again, or drop the cancel from Castbar:Stop
+    local inst = baseline()
+    local NS, mocks = inst.NS, inst.mocks
+    NS.db.profile.locked, NS.db.profile.visibility = true, "always"
+    NS.db.profile.units.target.castbar.holdAfterEnd = 3
+    mocks.UnitExists = function() return true end
+    mocks.UnitIsDead = function() return false end
+    mocks.UnitCanAttack = function() return true end
+    mocks.UnitCastingInfo = function()
+        return "Polymorph", "d", "tex", 1, 4, false, "cast-1", false, 118
+    end
+    mocks.UnitCastingDuration = function()
+        return {
+            GetTotalDuration     = function() return 3 end,
+            GetElapsedDuration   = function() return 1 end,
+            GetRemainingDuration = function() return 2 end,
+        }
+    end
+    local CB = NS:GetModule("Castbar")
+    local bar = CB:GetInstance("target")
+    CB:Reevaluate(bar)
+    assertTrue(bar.current ~= nil, "sanity: the cast started")
+    mocks.__flushTimers()
+    mocks.UnitCastingInfo = function() return nil end
+    CB:OnCastStop("UNIT_SPELLCAST_STOP", "target")
+    -- The cast's OnUpdate leaves the live set as the hold's timer joins it, so a live count alone
+    -- would not say which one is there: look for the hold's own delay on the queue.
+    local held = 0
+    for _, t in ipairs(mocks.__timers) do if t.delay == 3 then held = held + 1 end end
+    assertEqual(held, 1, "sanity: the ended cast armed its 3 second hold")
+    assertTrue(bar.frame:IsShown(), "sanity: the held bar is on screen")
+
+    setEnabled(inst, false, true)
+    assertEqual(#mocks.__timers(), 0, "a disabled addon must leave the cast bar's hold canceled")
+end)
+
 test("DISABLED: every frame that was on screen is off it", function()
     -- Step 5, and it is enforced at the SOURCE rather than by hiding: the show ladders' first rung
     -- asks the latch (NS.IsDown), so a combat transition, a target swap or a settings change cannot

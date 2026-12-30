@@ -921,10 +921,10 @@ test("Sim e2e hold (TS3-2): your kick ends the cast with the client's pair, and 
         if ctx.events[i] == stopped then sAt = i end
     end
     assertTrue(iAt < sAt, "INTERRUPTED comes first, STOP second")
-    assertTrue(bar.holdToken ~= nil, "the pair's second end dropped the hold")
+    assertTrue(bar.holdTimer ~= nil, "the pair's second end dropped the hold")
     assertTrue(bar.frame:IsShown(), "the held bar hid at the kick")
     ctx.env.advance(1.6)
-    assertNil(bar.holdToken, "the hold outlived its 1.5 s")
+    assertNil(bar.holdTimer, "the hold outlived its 1.5 s")
     assertFalse(bar.frame:IsShown(), "the bar stayed after its hold ended")
     NS.Sim:Stop()
     ctx.env.advance(0)
@@ -940,18 +940,18 @@ test("Sim e2e hold (TS3-2): a party kick ends a cast with the same pair", functi
 end)
 
 test("Sim e2e hold (TS3-3): `stop` during a held bar hides it, drops the hold, and its timer shows nothing", function()
-    -- red under: an EndCast whose timer runs Stop without the token check, or a stop re-sync that
+    -- red under: a Castbar:Stop that leaves the hold's timer armed, or a stop re-sync that
     -- skips Stop on a unit with no cast (the held bar outlives the session)
     local ctx, bar = pullToFirstKick(3)
     local NS = ctx.NS
-    assertTrue(bar.holdToken ~= nil and bar.frame:IsShown(), "sanity: the kicked cast's bar is held")
+    assertTrue(bar.holdTimer ~= nil and bar.frame:IsShown(), "sanity: the kicked cast's bar is held")
     NS.Sim:Step()
     ctx.env.advance(0)
-    assertTrue(bar.holdToken ~= nil, "sanity: the party kick on the focus cast left the target's hold alone")
+    assertTrue(bar.holdTimer ~= nil, "sanity: the party kick on the focus cast left the target's hold alone")
     NS.Sim:RunVerb("stop")
     ctx.env.advance(0)
     assertFalse(NS.Sim:IsActive(), "the session did not stop")
-    assertNil(bar.holdToken, "the stop left the hold armed")
+    assertNil(bar.holdTimer, "the stop left the hold armed")
     assertFalse(bar.frame:IsShown(), "the held bar outlived the stop")
     local CB = NS:GetModule("Castbar")
     local stops, realStop = 0, CB.Stop

@@ -52,7 +52,8 @@ which is what makes "the set is empty" falsifiable in the useful direction.
   `SPELL_UPDATE_COOLDOWN` arms Cooldowns' coalescing throttle, and the case deliberately does not
   flush the queue before asserting — a flush would fire the pending timer and empty the queue either
   way. `baseline()` records step 1's `T_on`, the armed-timer count, and the re-enable case asserts
-  the stand-up comes back to it.
+  the stand-up comes back to it. The cast bar's hold after a cast ends has a case of its own, armed
+  by ending a real cast (KICKCD-F-01).
 - **The launcher's grayed entries are clicked anyway.** Step 8 checks *Locked* and *Sim mode* are
   both grayed while disabled, then `Click`s and `ForceClick`s each: zero writes, and no sim panel.
 
@@ -263,7 +264,7 @@ record it), the text dim on the art rather than the button, the item count on th
 secret count read as none, and the badge's font size read from `NumberFontNormal` at load. For
 the cast bar: the time format at the per-frame text and read from the cast's cache rather than the
 profile (a seam write refreshes it mid-cast), the hold armed at the cast's own end and canceled by a
-new cast (with `C_Timer.After` captured, not run), and the scale and opacity at `SetScale` and the
+new cast (with `C_Timer.NewTimer` captured, not run), and the scale and opacity at `SetScale` and the
 mask's alpha. For the positions: the rows' per-unit defaults, a typed X at the grid's `SetPoint`, a
 drag writing the keys the rows read, and the free cast bar's rows shown only while Free. Through the
 settings rework of the same day: Unit visibility's default following General visibility on both units,
@@ -331,7 +332,7 @@ Totem (192058) "your CC".
 | `item`, your item beside your kick (TS-1, TS-2; a Healthstone listed that the live client does not carry) | the world's item answers through `Items.Owned` / `Items.Cooldown`; `ItemUse`'s `BAG_UPDATE_COOLDOWN` through `Cooldowns`; `ItemGone` / `ItemBack`'s `BAG_UPDATE_DELAYED` through both modules' `OnItemsChanged`; the item `Expire`; the stop's bag-event cleanup | the item's icon drawn and ready from the first step, and its step label naming the item; cooling after the use; icon and watched state gone, then back still cooling; your kick landing beside it; ready after the expiry; no icon once the session stops |
 | `friend`, a friendly caster, then a kick you cannot use (re-look 2026-12-30, TS-1 to TS-3; visibility `target_casting_interruptible`, glow trigger *Always*) | a friendly unit's `UNIT_SPELLCAST_START` into the visibility gate and `Castbar`; `SPELL_UPDATE_USABLE` through `Cooldowns`' refresh to the ready glow; Retail's `UNIT_SPELLCAST_EMPOWER_START` / `_STOP` through both cast filters | the grid hidden and no bar for the healer's cast, both up for the enemy's; your kick not ready, not active and its glow out while unusable; the refused kick delivering nothing and leaving the cast; ready and glowing again, then landing; the empowered cast on the bar as a channel, ended by `_EMPOWER_STOP` on a party kick and on its own time |
 | fades live (TS-1, TS-2 of the test and sim re-look 2026-12-16; the fader live at 1 s each way, stepped with `W.FadeStep`, restored with `W.FadeMode(nil)`) | `miss` under the interruptible-only visibility; `pull` under *Always*; `/kcd sim stop` mid-cast under both; the stop's step (d) finishing the re-sync's fade-outs | `miss`: the grid and the target bar at alpha 0 through the uninterruptible cast's fade-in, at 1 after the shield breaks, ramping on the second cast and dropping to 0 at the step after the shield comes up mid-fade, hidden with no fade-out at the completion; `pull`: the first cast's bar fading in from 0 and the kick fading it out to hidden; the stop: the bar hidden, no fade running and no strip, under *Always* (red before step (d)) and the masked mode |
-| hold (TS-2, TS-3 of the test and sim re-look 2026-12-26; Target's `holdAfterEnd` 1.5 or 3 s, visibility *Always*) | `pull` to its first kick: `UNIT_SPELLCAST_INTERRUPTED` then `_STOP` into `Castbar:EndCast` (PBR-KC-1); the hold's `C_Timer.After`; `/kcd sim stop` during the hold | both end events delivered for `target` in that order, `holdToken` kept and the frame shown after the pair, gone after the hold; after the stop no `holdToken`, the frame hidden, and the stale timer calling no `Stop` |
+| hold (TS-2, TS-3 of the test and sim re-look 2026-12-26; Target's `holdAfterEnd` 1.5 or 3 s, visibility *Always*) | `pull` to its first kick: `UNIT_SPELLCAST_INTERRUPTED` then `_STOP` into `Castbar:EndCast` (PBR-KC-1); the hold's `C_Timer.NewTimer`; `/kcd sim stop` during the hold | both end events delivered for `target` in that order, `holdTimer` kept and the frame shown after the pair, gone after the hold; after the stop no `holdTimer`, the frame hidden, and the canceled timer calling no `Stop` |
 | every scenario | the session's end | `FINISHED` on the last step; KickCDDB byte-identical after the stop (H4); no live timer once the stop has drained and the grid's lazy ticker has passed; `timeline(def, {seed = 0})` pure |
 
 ## Verifying the vendored copies

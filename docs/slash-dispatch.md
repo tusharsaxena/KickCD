@@ -86,7 +86,8 @@ setting changed while the addon was off has to come back as it is now):
   Each module's `Resume` **is** its start-up path, and `OnEnable` is a two-line front door onto it, so
   the login path and the stand-up path cannot drift.
 - **Every timer** — Cooldowns' coalescing throttle (which is why `Util.Throttle` hands back a
-  canceller), IconGrid's 0.1s cooldown ticker, and the cast bar's `OnUpdate`, this addon's one
+  canceller), IconGrid's 0.1s cooldown ticker, the cast bar's hold after a cast ends (up to 3 s, a
+  `C_Timer.NewTimer` handle `Castbar:Stop` cancels), and the cast bar's `OnUpdate`, this addon's one
   true 60 Hz handler. Two one-shots outside the modules go too, both on cancelable handles
   because `C_Timer.After` returns none to cancel (KCD-3): the skin notice's 5 s combat retry, armed
   by the library's `O.SkinNoticeArm` (LibKa0s v1.129.0) and put out by its `Cancel`

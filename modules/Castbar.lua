@@ -717,8 +717,18 @@ local function holdSeconds(c)
     return s
 end
 
+--- SC-9: cancel the hold's timer, where one is armed. The handle on `inst.holdTimer` is what says
+--- a bar is held, and it is a NewTimer because a stand-down must be able to cancel it
+--- (slash-commands-§7); C_Timer.After hands back nothing to cancel.
+local function cancelHold(inst)
+    local timer = inst.holdTimer
+    if not timer then return end
+    inst.holdTimer = nil
+    timer:Cancel()
+end
+
 function Castbar:Start(inst, rec)
-    inst.holdToken = nil   -- SC-9: a new cast replaces a held bar at once
+    cancelHold(inst)   -- SC-9: a new cast replaces a held bar at once
     if not rec then return self:Stop(inst) end
     if not rec.duration then
         -- No CastingDuration object available — pre-12.0 client, or the API
@@ -752,12 +762,12 @@ end
 
 --- SC-9: the cast's own end (STOP, FAILED, INTERRUPTED, CHANNEL_STOP). With a hold above 0 the
 --- bar stays, frozen where the cast ended, for that long, then Stop runs; a new cast (Start) or
---- any other Stop (a target change, a stand-down) cancels the hold by dropping its token. At 0,
+--- any other Stop (a target change, a stand-down) cancels the hold's timer (cancelHold). At 0,
 --- and while unlocked or stood down, it is Stop, as before. The client ends an interrupted or
 --- failed cast with a pair of end events (INTERRUPTED or FAILED, and STOP, in either order), so a
 --- bar already held ignores the pair's second: only Start or another Stop drops the hold (PBR-KC-1).
 function Castbar:EndCast(inst)
-    if inst.holdToken ~= nil then return end
+    if inst.holdTimer then return end
     local hold = inst.current and inst.frame and holdSeconds(cfg(inst)) or 0
     local locked = NS.db and NS.db.profile and NS.db.profile.locked ~= false
     if hold <= 0 or not locked or (NS.IsDown and NS.IsDown()) or not _G.C_Timer then
@@ -765,15 +775,14 @@ function Castbar:EndCast(inst)
     end
     inst.current = nil
     inst.frame:SetScript("OnUpdate", nil)
-    local token = {}
-    inst.holdToken = token
-    _G.C_Timer.After(hold, function()
-        if inst.holdToken == token then self:Stop(inst) end
+    inst.holdTimer = _G.C_Timer.NewTimer(hold, function()
+        inst.holdTimer = nil
+        self:Stop(inst)
     end)
 end
 
 function Castbar:Stop(inst)
-    inst.holdToken = nil
+    cancelHold(inst)
     inst.current = nil
     local frame = inst.frame
     if not frame then return end
