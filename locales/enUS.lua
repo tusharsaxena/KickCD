@@ -929,7 +929,7 @@ L["Alignment"]                   = "Alignment"
 L["Attach to"]                   = "Attach to"
 L["Icon grid"]                   = "Icon grid"
 L["Label anchor point"]          = "Label anchor point"
-L["Attached widget anchor point"] = "Attached widget anchor point"
+L["Attached display anchor point"] = "Attached display anchor point"
 L["Horizontal alignment"]        = "Horizontal alignment"
 L["Vertical alignment"]          = "Vertical alignment"
 L["Rotation (degrees)"]          = "Rotation (degrees)"
@@ -1137,6 +1137,10 @@ L["The cast bars keep their own Cast bar scale (Units > Cast bar > Size and posi
     "The cast bars keep their own Cast bar scale (Units > Cast bar > Size and position)."
 L["The point of the cast bar pinned to the primary icon. Default: Top left."] =
     "The point of the cast bar pinned to the primary icon. Default: Top left."
+L["The point of the display chosen in Attach to that the label is pinned to. Default: Top."] =
+    "The point of the display chosen in Attach to that the label is pinned to. Default: Top."
+L["The point of the label pinned to that display. Default: Bottom."] =
+    "The point of the label pinned to that display. Default: Bottom."
 L["The point of the primary icon the cast bar is pinned to. Default: Bottom left."] =
     "The point of the primary icon the cast bar is pinned to. Default: Bottom left."
 L["The point of the primary icon the secondary block is pinned to. Default: Right middle."] =
@@ -1161,22 +1165,18 @@ L["When to show the glow on the primary icon. Default: Never."] =
     "When to show the glow on the primary icon. Default: Never."
 L["Where to place the spell icon, or hide it entirely. Off hides the icon; so does Icon size 0. Default: Off."] =
     "Where to place the spell icon, or hide it entirely. Off hides the icon; so does Icon size 0. Default: Off."
+L["Which display the label is attached to, the icon grid or the cast bar. Default: Icon grid."] =
+    "Which display the label is attached to, the icon grid or the cast bar. Default: Icon grid."
 L["Which edge of the label the text lines up with, top to bottom, when the label wraps or is rotated. Default: Middle."] =
     "Which edge of the label the text lines up with, top to bottom, when the label wraps or is rotated. Default: Middle."
 L["Which layer the icon grids, cast bars and labels draw in, all three together. A higher layer draws over a lower one."] =
     "Which layer the icon grids, cast bars and labels draw in, all three together. A higher layer draws over a lower one."
-L["Which point of the label attaches. Default: Bottom."] =
-    "Which point of the label attaches. Default: Bottom."
-L["Which point of the widget chosen in Attach to the label attaches to. Default: Top."] =
-    "Which point of the widget chosen in Attach to the label attaches to. Default: Top."
 L["Which side of the label the text lines up with when the label wraps or is rotated. Default: Center."] =
     "Which side of the label the text lines up with when the label wraps or is rotated. Default: Center."
 L["Which side the cast bar fills toward. Options change with Orientation: horizontal gives Right / Left, vertical gives Up / Down. Default: Right."] =
     "Which side the cast bar fills toward. Options change with Orientation: horizontal gives Right / Left, vertical gives Up / Down. Default: Right."
 L["Which way new icons are added to the secondary block: the first direction fills a line, and the second picks where the next line starts. Default: First down then right."] =
     "Which way new icons are added to the secondary block: the first direction fills a line, and the second picks where the next line starts. Default: First down then right."
-L["Which widget the label anchors to. Default: Icon grid."] =
-    "Which widget the label anchors to. Default: Icon grid."
 L["Width and height of each secondary icon, as a share of the primary icon's size. Default: 50%."] =
     "Width and height of each secondary icon, as a share of the primary icon's size. Default: 50%."
 L["Width and height of the primary icon, in pixels. Default: 64 px."] =

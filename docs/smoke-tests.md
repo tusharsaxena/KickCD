@@ -41,7 +41,7 @@ check in the WoW Forever theme names its client (`Client: Retail.`, `Client: WoW
 | IR-1 – 7 | [Icon crop and the pooled Spells list](#icon-crop-and-the-pooled-spells-list-2026-12-22) | both | Game icon art cropped 0.08 through LibKa0s (cast bar, icon grid, Spells rows, spec picker), the Icon zoom floor and its 0.08 slider minimum, the Spells rows on the pooled reorder list (drag, list changes, a full redraw, a drag over a hide), the library windows' titles unclipped |
 | SCOV-1 – 15 | [Settings coverage](#settings-coverage-2026-12-24) | both | The settings the 2026-12-24 coverage run built, each at a new path whose default draws what KickCD drew before |
 | SREV-1 – 10 | [Settings review](#settings-review-2026-12-25) | both | The 2026-12-25 settings review: the Simulator tab folded into General > Advanced, dependent rows grayed while their parent is off, the reworded labels and tooltips |
-| SREV-11 – 12 | [Settings review of 2026-12-30](#settings-review-2026-12-30) | both | The Auto cast frequency sliders reaching their default, the reworded Cast bar > General rows |
+| SREV-11 – 13 | [Settings review of 2026-12-30](#settings-review-2026-12-30) | both | The Auto cast frequency sliders reaching their default, the reworded Cast bar > General and Text label > Placement rows |
 | GLYPH-1 | [Help glyph](#help-glyph-2026-11-27) | both | The drag strips' **?** help mark drawn as the Phosphor glyph |
 | WT-1 | [Window titles](#window-titles-2026-12-18) | both | Window title bars reading the addon's name without the brand word |
 | REL-LOAD-1 | [Release load check](#release-load-check) | both | The release build loading clean on each client (`releasing-§2.B7`) |
@@ -437,9 +437,9 @@ you had before the update is still yours.
 - **PANEL-35. Units > Text label after item 020.** The rail entry reads `Text label`; its Font tab
   ends in `Use the skin's font` (SKIN-7), and its color row reads `Font color` | `Use class color`,
   with the companion `Use the skin's color` naming *Font color* in its tooltip. Placement →
-  `Position` (`Attach to` alone, `Attached widget anchor point` | `Label anchor point`, `X offset (px)`
+  `Position` (`Attach to` alone, `Attached display anchor point` | `Label anchor point`, `X offset (px)`
   | `Y offset (px)`) then `Alignment` (`Horizontal alignment` | `Vertical alignment`, `Rotation
-  (degrees)`). Hover `Attached widget anchor point` → it says *"the widget chosen in Attach to"*. With
+  (degrees)`). Hover `Attached display anchor point` → it says *"the display chosen in Attach to"*. With
   Focus linked and picked → Text label > General shows `Label text` above the note; rename Focus's
   label → the Focus tag on screen changes, Target's does not, Focus stays linked. Swap the two anchor
   points' values, `/reload` → kept, and the label sits where they say. (Amended by KC-05, 2026-10-29:
@@ -2604,8 +2604,8 @@ gains `friend`, so its owner pass of 2026-12-16 is withdrawn. Owed: SIM-4, SIM-3
 The LibKa0s v1.151.0 re-vendor (2026-12-31; `docs/revendor/2026-12-31-v1.151.0/`) makes Label text a save
 box. It adds LABEL-19 and LABEL-20. Owed: LABEL-19, LABEL-20.
 
-The settings review of 2026-12-30 (`docs/settings/2026-12-30/`) adds SREV-11 and SREV-12.
-Owed: SREV-11, SREV-12.
+The settings review of 2026-12-30 (`docs/settings/2026-12-30/`) adds SREV-11 to SREV-13.
+Owed: SREV-11, SREV-12, SREV-13.
 
 ## Help glyph (2026-11-27)
 
@@ -2719,6 +2719,7 @@ moves: an existing profile keeps every value. Run each on both clients.
 |---|---|---|
 | SREV-11 | Units → Target → Icons → Ready glow: set the primary trigger to *Always* and the primary style to *Auto cast sparkles*. On a profile that never moved it, **Primary frequency (laps per second)** reads 0.125 and the sparkles look as before. Drag it away, then drag it back: it stops at 0.100, 0.125 and 0.150, so 0.125 can be picked by dragging. Do the same with the secondary style and **Secondary frequency (laps per second)**, and once on Focus (unlinked). Fail: a drag that jumps from 0.100 to 0.150. | |
 | SREV-12 | Units → Target → Cast bar → General: the hold row reads **Hold after a cast (seconds, 0 = off)** on one line, at the value it had before the update. Hover **Enable cast bar**: "Turn this unit's cast bar on. While it is off, no bar is drawn and the other Cast bar settings do nothing. Default: on." Untick it: the bar goes and the other rows gray, as before; tick it again. The same on Focus. | |
+| SREV-13 | Units → Target → Text label → Placement → Position: the anchor rows read **Attached display anchor point** and **Label anchor point**, each on one line. Hover **Attach to**: "Which display the label is attached to, the icon grid or the cast bar." Hover the two anchor rows: "The point of the display chosen in Attach to that the label is pinned to." and "The point of the label pinned to that display." Each keeps its default and "Needs Show label" at the end. The label sits where it did before the update. | |
 
 ## Release load check
 

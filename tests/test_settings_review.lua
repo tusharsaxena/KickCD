@@ -353,3 +353,24 @@ test("SR-3: Enable cast bar says what stops while it is off", function()
             L["Turn this unit's cast bar on. While it is off, no bar is drawn and the other Cast bar settings do nothing. Default: on."])
     end
 end)
+
+-- red under: any of the three tooltips or the middle label back at the programmer's word "widget".
+test("SR-4: the label's attach and anchor rows name the display it is pinned to", function()
+    for _, unit in ipairs({ "target", "focus" }) do
+        local S = "units." .. unit .. ".label.style."
+        assertEqual(Store.FindRow(S .. "attach").label, L["Attach to"])
+        assertEqual(Store.FindRow(S .. "relPoint").label, L["Attached display anchor point"])
+        assertEqual(Store.FindRow(S .. "point").label, L["Label anchor point"])
+        for leaf, want in pairs({
+            attach   = L["Which display the label is attached to, the icon grid or the cast bar. Default: Icon grid."],
+            relPoint = L["The point of the display chosen in Attach to that the label is pinned to. Default: Top."],
+            point    = L["The point of the label pinned to that display. Default: Bottom."],
+        }) do
+            assertTrue(tip(S .. leaf):find(want, 1, true) == 1, leaf .. " reads: " .. tip(S .. leaf))
+        end
+    end
+    for _, row in ipairs(NS.Settings.Schema) do
+        local words = (tostring(row.label or "") .. " " .. tostring(row.desc or row.tooltip or "")):lower()
+        assertFalse(words:find("widget", 1, true) ~= nil, row.path .. " says 'widget' to a player")
+    end
+end)

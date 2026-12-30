@@ -1180,7 +1180,7 @@ Total.
 - PBR-KC-3 Cast bar scale and the hold use the glossary pattern and the label's unit
 - PBR-KC-4 the charges anchor tooltip says the offsets are not mirrored
 
-### test_settings_review.lua (20)
+### test_settings_review.lua (21)
 
 - PF-14: the countdown's font block grays and says Needs Show cooldown text, the pair excepted
 - PF-15: the charges offsets and font block gray while Show charges is off, each with its tail
@@ -1202,6 +1202,7 @@ Total.
 - SR-1: every slider can be dragged back to its own default
 - SR-2: the cast bar's hold row fits the label budget, and so does every other row
 - SR-3: Enable cast bar says what stops while it is off
+- SR-4: the label's attach and anchor rows name the display it is pinned to
 
 ### test_layers.lua (14)
 
@@ -2663,7 +2664,7 @@ Total.
 | test_icongrid_visibility.lua | 23 |
 | test_icongrid_render.lua | 46 |
 | test_settings_coverage.lua | 42 |
-| test_settings_review.lua | 20 |
+| test_settings_review.lua | 21 |
 | test_layers.lua | 14 |
 | test_icongrid_curves.lua | 13 |
 | test_icongrid_curve_link.lua | 6 |
@@ -2740,4 +2741,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2206** |
+| **Total** | **2207** |
