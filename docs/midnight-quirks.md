@@ -2,7 +2,7 @@
 
 Catalog of WoW Midnight (Interface 12.0.x) behaviors that bite the addon. **Read this before touching cooldown, cast, or visibility code.** When something breaks at patch time, this is where to look first.
 
-<!-- BEGIN VENDORED: quirks catalog v2.151.0 (source: WowAddonStandards) -->
+<!-- BEGIN VENDORED: quirks catalog v2.153.1 (source: WowAddonStandards) -->
 > Part of the **[Ka0s WoW Addon Standard](https://github.com/tusharsaxena/WowAddonStandards/blob/master/standards/STANDARDS.md)** — the split standard. This section is vendored whole into the `docs/midnight-quirks.md` of every addon that ships on Retail (§1), so its links are absolute. Cross-references use the `filename-§N` form (see the index's section map).
 
 ## Client quirks
@@ -149,7 +149,12 @@ data is secret, and in 12.1 it is secret wholesale"; two repos, with OutfitterRe
 formatter instance (`CreateAbbreviatedNumberFormatter`, `CreateNumericRuleFormatter`) is documented
 `AllowedWhenUntainted`, and its `:FormatNumber(n)` raises on a secret from addon code, which is always
 tainted. `AbbreviateNumbers` is `AllowedWhenTainted`: it formats a secret, and takes a
-`CreateAbbreviateConfig` object for its ladder; without one it drops the decimals from 10M up ("24M").
+ladder of its own through its second argument, an **options table** that holds the config:
+`AbbreviateNumbers(v, { config = CreateAbbreviateConfig(tiers) })`. Without one it drops the decimals from
+10M up ("24M"). Two mistakes fail without an error: the config passed bare is ignored, and the tiers must run
+**largest first**. A value below every tier is written raw, decimals and all, and a breakpoint of 0 is
+refused, so end the list in a tier just above 0 (`1e-9`). *Measured:* a live DPS of 251 / 13 drew
+`19.3076923076...` in Combat Trail, which passed the config bare and smallest first (2026-12-30).
 *Measured:* the owner's in-combat screenshot, 2026-11-13 (12.1.5): the live figures read `24M` and
 `363477`, served by `AbbreviateNumbers` and `FloorToNearestString`, not by an instance. *Cost:* a raise per
 secret cell per refresh, caught or not, and a cell that falls back to a bare figure. *Do:* format a plain
