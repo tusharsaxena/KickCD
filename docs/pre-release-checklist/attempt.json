@@ -1,0 +1,72 @@
+{
+  "after": "2.2.0-release",
+  "questions": [
+    {
+      "id": "KICKCD-F-01",
+      "asked_by": "audit",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Fix the cast bar's hold timer so turning KickCD off cancels it (05_EXECUTION_PLAN.md row P1; slash-commands-§7, a failed MUST, graded Medium)?",
+      "evidence": "modules/Castbar.lua:770",
+      "before": "With Hold after a cast ends above 0, a one-shot C_Timer.After of up to 3 seconds stays armed after /kcd disable. It wakes once and does nothing, but it cannot be canceled, and no test covers it.",
+      "after": "The hold uses a C_Timer.NewTimer handle that a new cast, any other stop and the stand-down all cancel, with a new case in tests/test_disabled.lua. Nothing changes on screen.",
+      "recommendation": "Yes. It is a small change and the only audit finding that blocks the release.",
+      "changes_files": true,
+      "blocks_release": true,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "KICKCD-F-02",
+      "asked_by": "audit",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Correct six stale statements in the docs and code comments, and name one missing folder in the documentation map (05_EXECUTION_PLAN.md row P3; documentation-§5 and documentation-§3, a failed MUST, graded Low)?",
+      "evidence": "docs/ARCHITECTURE.md:191",
+      "before": "The docs describe one NewTimer where there are five and name three retired settings commands; KickCD.toc mentions a private frame that is gone; a comment counts five subscriptions where there are seven; two Fixed by design rows cite the wrong line. The documentation map leaves out docs/pre-release-checklist/.",
+      "after": "Each statement matches the code, the two rows name a function or call instead of a line number, and the map names the folder.",
+      "recommendation": "Yes. Text and comments only.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "KICKCD-F-03",
+      "asked_by": "audit",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Turn the seven watch-list files that have been Accepted for three releases into tracked entries under the id KICKCD-F-03 with you as owner (05_EXECUTION_PLAN.md row P2; automated-tests-§4 and performance-§10, a failed MUST, graded Low)?",
+      "evidence": "docs/automated-tests/RESULTS.md:193",
+      "before": "Seven files of 1048 to 1289 lines read Accepted at 2.0.0, 2.1.0 and 2.2.0, and the record says each is owed a fix or a tracked id before the next release.",
+      "after": "Each of the seven Disposition cells names KICKCD-F-03, its owner and where the file would be split. No file is split now; settings/Spells.lua goes first when it is next worked on.",
+      "recommendation": "Yes, before the next release run. If you prefer GitHub issues, file them and the cells will point there.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "KICKCD-E-06",
+      "asked_by": "audit",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Shorten docs/ARCHITECTURE.md by moving its Settings schema and Module map detail into the docs that already cover them (05_EXECUTION_PLAN.md row P4; documentation-§3, a missed SHOULD, graded Low)?",
+      "evidence": "docs/ARCHITECTURE.md:244",
+      "before": "The hub is 525 lines against a guideline of roughly 400, down from 661 at the last audit.",
+      "after": "Both sections become a short summary with one link each, to docs/schema.md and docs/module-map.md, and the hub is about 430 lines.",
+      "recommendation": "Yes, but it can wait until after the release.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    }
+  ],
+  "version": null,
+  "waivers": [],
+  "interface": null
+}
