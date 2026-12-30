@@ -500,7 +500,7 @@ end
 --
 -- The anchor is named non-setting state owned by NS.Units (architecture-§5).
 -- This writes it directly rather than through NS.Units.SetAnchor, and
--- docs/ARCHITECTURE.md -> Settings schema lists it as one of that state's
+-- docs/schema.md -> Named non-setting state lists it as one of that state's
 -- writers, which is what makes the direct write compliant.
 local function defaultGridAnchor(unit)
     local u = NS.DEFAULT_PROFILE and NS.DEFAULT_PROFILE.units

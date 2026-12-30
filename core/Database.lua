@@ -125,7 +125,7 @@ end
 -- Every lookup of one spec's spell list goes through these two helpers, so
 -- the `db.profile.spells[CLASS][specID]` walk lives in one place. They only
 -- find or create a list. Every write to one is a verb further down this
--- file ("The registry writer"), and docs/ARCHITECTURE.md -> Settings schema
+-- file ("The registry writer"), and docs/schema.md -> The spell-list registry
 -- names this module as the one writer (architecture-§5).
 --
 -- The split between read-only and lazy-create matters: getActiveList in

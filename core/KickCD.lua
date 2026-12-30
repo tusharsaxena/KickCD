@@ -810,7 +810,7 @@ end
 -- creates one, and write it only through core/Database.lua's verbs (AddSpell,
 -- RemoveSpell, SetSpellEnabled, SetSpellCategory, ResetSpellList,
 -- ResetAllSpells). Database is the spell lists' one writer: see the Writer line
--- under docs/ARCHITECTURE.md -> Settings schema (architecture-§5).
+-- under docs/schema.md -> The spell-list registry (architecture-§5).
 
 local function getSpellList(class, spec)
     if not NS.Database then return nil end
