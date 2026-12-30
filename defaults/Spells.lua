@@ -23,7 +23,7 @@
 -- AoE Slow are intentionally excluded since neither category stops casts):
 -- https://docs.google.com/spreadsheets/d/1lXIRuETd3s3wxLHE8mOwhXtz0xm71ayhrlYxwi6herU/edit?gid=2092737897
 --
--- Re-validated against wago.tools Retail build 12.1.5.70783 on 2026-11-15 by
+-- Re-validated against wago.tools Retail build 12.1.7.71586 on 2026-12-30 by
 -- tools/seeds/seeds.py (docs/validate-seeds.md, KickCD#39), which writes its ruled changes here;
 -- the rulings are tools/seeds/rulings_retail.json, the evidence docs/seed-research/.
 

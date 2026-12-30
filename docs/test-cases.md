@@ -166,7 +166,7 @@ Total.
 - Forever lists: every entry is the stored shape, in the closed category set, enabled
 - Forever lists: War Stomp is in the four classes a Tauren plays, as a racial, and the racial table names it
 - Forever lists: every shipped entry is an accepted ruling, and every accepted ruling is shipped
-- Retail lists: defaults/Spells.lua is byte-identical to the port's base (333cd49)
+- Retail lists: defaults/Spells.lua is the text its last Retail seed run pinned
 - Retail lists: the Forever file touches neither Retail table, and every Forever list is a SPEC_FOREVER key
 - Forever lists: the TOC loads defaults/Spells_Forever.lua straight after defaults/Spells.lua
 
