@@ -1,4 +1,4 @@
-Status: building
+Status: closed
 Lenses: coverage, layout, words
 
 # Settings review 2026-12-30: plan
@@ -31,8 +31,8 @@ tooltips (D-2, D-3), on Target and Focus alike.
 
 | Decision | Findings | Ruling | Files | Test | Smoke row | Status | Commit |
 |---|---|---|---|---|---|---|---|
-| D-1 | SR-1 | fix | `core/Constants.lua` | `tests/test_settings_review.lua` SR-1 | SREV-11 | done | the SR-1 commit |
-| D-2 | SR-2, SR-3 | fix | `settings/Castbar.lua`, `locales/enUS.lua` | `tests/test_settings_review.lua` SR-2, SR-3 | SREV-12 | done | the SR-2 + SR-3 commit |
-| D-3 | SR-4 | fix | `settings/Label.lua`, `locales/enUS.lua` | `tests/test_settings_review.lua` SR-4 | SREV-13 | done | the SR-4 commit |
+| D-1 | SR-1 | fix | `core/Constants.lua` | `tests/test_settings_review.lua` SR-1 | SREV-11 | done | `be57114` |
+| D-2 | SR-2, SR-3 | fix | `settings/Castbar.lua`, `locales/enUS.lua` | `tests/test_settings_review.lua` SR-2, SR-3 | SREV-12 | done | `627af1d` |
+| D-3 | SR-4 | fix | `settings/Label.lua`, `locales/enUS.lua` | `tests/test_settings_review.lua` SR-4 | SREV-13 | done | `ed6a2f9` |
 | D-4 | SL-1 | later | none | none | none | left | |
-| D-5 | U-1 | report upstream | none here | none | none | handed off on 2026-12-31 | `d98ccaa` |
+| D-5 | U-1 | report upstream | none here | none | none | reported as LibKa0s#187 | `d98ccaa` |
