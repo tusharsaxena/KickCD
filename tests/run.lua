@@ -318,6 +318,7 @@ local SUITES = {
     -- The one-time skin notice on a stood-down addon: no window, no retry armed (KCD-1).
     "test_skin_notice",
     "test_grid",
+    "test_savebox",
     "test_settings_layout_guard",
     "test_settings_refreshers",
     "test_flow_traces",

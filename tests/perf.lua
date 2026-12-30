@@ -556,6 +556,11 @@ end
 --   * TEST AND SIM RE-LOOK (2026-12-30): the `friend` scenario's start, a new check. simStartFriend
 --     reads 220,145 bytes and 804 API calls on Retail, 188,032 and 718 on Forever, set by the rule
 --     above from the release shape. No other check moved.
+--   * LIBKA0S v1.151.0 (the pre-release re-vendor, 2026-12-31): Label text is a save box, so drawing its
+--     row makes the library's few more closures: unitsRailLabel reads 98,900 bytes on both clients,
+--     over 98,800 (98,404 before). The diagnostics report is one line longer (78 -> 79 lines on Forever):
+--     162,526 bytes there, over 161,700, and 212,722 on Retail, 178 under its ceiling. The three
+--     ceilings are re-set by the rule above. No API, frame or widget count moved in the first.
 
 local BUDGET_CEIL = {
     retail = {
@@ -589,7 +594,7 @@ local BUDGET_CEIL = {
         unitsLabelTabFont               = { bytes = 579500, api = 6, widgets = 22, frames = 0 },
         unitsLabelTabGeneral            = { bytes = 433400, api = 2, widgets = 7, frames = 0 },
         unitsRailCastbar                = { bytes = 508100, api = 3, widgets = 13, frames = 0 },
-        unitsRailLabel                  = { bytes = 98800, api = 3, widgets = 7, frames = 0 },
+        unitsRailLabel                  = { bytes = 100900, api = 3, widgets = 7, frames = 0 },
         unitsRailIcons                  = { bytes = 387800, api = 3, widgets = 36, frames = 0 },
         unitsBandSwitch                 = { bytes = 164400, api = 2, widgets = 13, frames = 0 },
         spellsFirstOpen                 = { bytes = 1079100, api = 138, widgets = 67, frames = 24, rows = 7 },
@@ -605,7 +610,7 @@ local BUDGET_CEIL = {
         spellsGameEvent25               = { bytes = 284500, api = 1896, widgets = 0, frames = 0, rows = 0 },
         spellsListChange25              = { bytes = 304500, api = 2016, widgets = 0, frames = 0, rows = 0 },
         spellsKindSwitch25              = { bytes = 123600, api = 17, widgets = 10, frames = 0, rows = 0 },
-        reportDiagnostics               = { bytes = 212900, api = 129, widgets = 0, frames = 2, lines = 85 },
+        reportDiagnostics               = { bytes = 217000, api = 129, widgets = 0, frames = 2, lines = 85 },
         reportList                      = { bytes = 263100, api = 0, widgets = 0, frames = 0, lines = 396 },
         reportProfile                   = { bytes = 1900, api = 0, widgets = 0, frames = 0, lines = 4 },
         reportSpellsList                = { bytes = 9200, api = 21, widgets = 0, frames = 0, lines = 9 },
@@ -649,7 +654,7 @@ local BUDGET_CEIL = {
         unitsLabelTabFont               = { bytes = 579500, api = 6, widgets = 22, frames = 0 },
         unitsLabelTabGeneral            = { bytes = 433400, api = 2, widgets = 7, frames = 0 },
         unitsRailCastbar                = { bytes = 508100, api = 3, widgets = 13, frames = 0 },
-        unitsRailLabel                  = { bytes = 98800, api = 3, widgets = 7, frames = 0 },
+        unitsRailLabel                  = { bytes = 100900, api = 3, widgets = 7, frames = 0 },
         unitsRailIcons                  = { bytes = 387800, api = 3, widgets = 36, frames = 0 },
         unitsBandSwitch                 = { bytes = 164400, api = 2, widgets = 13, frames = 0 },
         spellsFirstOpen                 = { bytes = 917600, api = 122, widgets = 58, frames = 21, rows = 6 },
@@ -665,7 +670,7 @@ local BUDGET_CEIL = {
         spellsGameEvent25               = { bytes = 114500, api = 980, widgets = 0, frames = 0, rows = 0 },
         spellsListChange25              = { bytes = 134200, api = 1100, widgets = 0, frames = 0, rows = 0 },
         spellsKindSwitch25              = { bytes = 109200, api = 13, widgets = 10, frames = 0, rows = 0 },
-        reportDiagnostics               = { bytes = 161700, api = 126, widgets = 0, frames = 2, lines = 81 },
+        reportDiagnostics               = { bytes = 165800, api = 126, widgets = 0, frames = 2, lines = 81 },
         reportList                      = { bytes = 263100, api = 0, widgets = 0, frames = 0, lines = 396 },
         reportProfile                   = { bytes = 1900, api = 0, widgets = 0, frames = 0, lines = 4 },
         reportSpellsList                = { bytes = 8500, api = 19, widgets = 0, frames = 0, lines = 8 },

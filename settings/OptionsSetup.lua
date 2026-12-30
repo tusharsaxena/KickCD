@@ -443,6 +443,11 @@ if not lib then
         -- objects and a later fill. Both are reached only while a tabbed page renders, which never
         -- happens here, so the same inert no-op applies.
         "KeepOwn", "KeepDefer",
+        -- The save box, new at LibKa0s v1.151.0 (OptionsSaveBox minor 1): a text row's Save button,
+        -- its state and its unsaved text. All three act on a widget a page drew, which never happens
+        -- here, so the same inert no-op applies; SaveBoxState answers nil, as it does live for a
+        -- widget that is no save box.
+        "SaveBox", "SaveBoxState", "DropSaveDrafts",
     }) do
         Helpers[name] = function() end
     end
@@ -606,4 +611,10 @@ NS.OpenOptionsPanel    = function() Helpers.OpenOptionsPanel() end
 -- show. A single-setting write (`/kcd set`, `/kcd reset`, a widget) does NOT come
 -- here: Helpers.SetAndRefresh ends in the scalar RefreshScalars, and `/kcd
 -- resetall` is the library's RestoreAllDefaults, which sweeps on its own.
-NS.RefreshOptionsPanel = function() Helpers.RefreshAllPanels() end
+--
+-- The unsaved text first (LibKa0s v1.151.0): what was typed into a Label text box and not stored
+-- belonged to the profile as it was, and the library leaves forgetting it to the host.
+NS.RefreshOptionsPanel = function()
+    Helpers.DropSaveDrafts()
+    Helpers.RefreshAllPanels()
+end
