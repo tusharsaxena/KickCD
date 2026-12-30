@@ -12,8 +12,9 @@
 --
 -- Written by tools/seeds/seeds.py --flavor forever (docs/validate-seeds.md, `## Flavor: forever`),
 -- which writes its ruled changes here; the rulings are tools/seeds/rulings_forever.json, the
--- evidence docs/seed-research/. Seeded against wago.tools WoW Forever build 1.60.1.71037 on
--- 2026-11-23 (docs/seed-research/2026-11-23-forever/), then ordered by hand: the tool puts
+-- evidence docs/seed-research/. Seeded against wago.tools WoW Forever build 1.60.1.71619 on
+-- 2026-12-30 (docs/seed-research/2026-12-30-forever/; the first run, 1.60.1.71037 on 2026-11-23,
+-- filled the lists and this one changed none), then ordered by hand: the tool puts
 -- interrupts first and each group in id order, and the priority order is curation. Membership is
 -- the owner's rulings R6 and R7 of 2026-11-23: the research's core list per class plus Rogue
 -- Gouge and Warrior Intercept, with War Stomp in each class a Tauren plays (a shared profile
