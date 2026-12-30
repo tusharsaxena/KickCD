@@ -110,12 +110,11 @@ end
 --- skin picker and the one-shot timers. Split out of standDown for the CCN 15 ceiling (KCD-4).
 local function standDownOutsideModules()
     -- The Spells editor is a settings page rather than an AceAddon module, so it
-    -- is not in standDown's module loop -- but its five subscriptions (two bus messages,
-    -- three game events) are registrations
-    -- like any other and slash-commands-§7 does not carve the settings layer out of "actually
-    -- UNREGISTERED". The PAGE survives (it still opens, still draws, still
-    -- writes); what goes is its reaction to game events. settings/Spells.lua
-    -- argues the line in full.
+    -- is not in standDown's module loop -- but its subscriptions (its bus messages
+    -- and `PANEL_EVENTS`) are registrations like any other and slash-commands-§7
+    -- does not carve the settings layer out of "actually UNREGISTERED". The PAGE
+    -- survives (it still opens, still draws, still writes); what goes is its
+    -- reaction to game events. settings/Spells.lua argues the line in full.
     local sp = NS.Settings and NS.Settings.SpellsPanel
     if sp and sp.StandDown then sp.StandDown() end
     -- The Cooldown Manager cache's invalidator (core/SpellInput.lua) is the same
