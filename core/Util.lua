@@ -4,7 +4,7 @@
 -- Small, dependency-free helpers shared across modules:
 --   * Color {r,g,b,a} unpacking
 --   * Frame anchor save + restore (point/relativePoint/x/y), and the drag strips' tooltip placement
---   * Throttle wrapper using C_Timer.After to coalesce setting writes
+--   * Throttle wrapper using C_Timer.NewTimer to coalesce setting writes
 --   * print() with the addon's chat prefix
 
 local _, NS = ...
