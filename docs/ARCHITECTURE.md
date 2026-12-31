@@ -248,7 +248,7 @@ The addon's strata and levels are declared once, in `NS.Const.LAYERS` (`core/Con
 header comment is the full stack with its numbers; every `SetFrameStrata` and `SetFrameLevel` reads it,
 relative to the frame's parent (frame-layering, standard v2.88.0; `tests/test_layers.lua`). The tiers:
 
-- **HUD (`MEDIUM`)**, one band per unit over `UIParent`, bottom to top: the icon grid (each icon
+- **HUD (`MEDIUM` by default)**, one band per unit over `UIParent`, bottom to top: the icon grid (each icon
   ordered swipe < border < glow < countdown and charges); the cast bar, above its grid (fill < border
   < spark and text); the unit label, over both; the two drag handles (edit chrome, the band's top);
   and, while a simulation runs, the library's sim strip on each grid and free cast bar
@@ -262,7 +262,9 @@ relative to the frame's parent (frame-layering, standard v2.88.0; `tests/test_la
   pullouts (`FULLSCREEN_DIALOG`), the reorder ghost and tooltips (`TOOLTIP`), the Settings panel
   (`HIGH`), StaticPopups (`DIALOG`) and the LibDBIcon minimap button (`MEDIUM` / 8, fixed).
 
-KickCD has no player-chosen strata setting.
+The player moves the whole HUD tier with *Frame strata* (General > Advanced, `general.strata`:
+Background, Low, Medium or High), read through `NS.Util.HudStrata`; see
+[schema.md](schema.md#generalstrata--frame-strata-general--advanced).
 
 ## Skins
 
