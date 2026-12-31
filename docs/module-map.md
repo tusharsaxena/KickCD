@@ -186,7 +186,7 @@ KickCD (AceAddon)
 │                       published as IconGrid.LayoutMath. Pure parsers are unit-
 │                       tested headlessly; layoutBlock positions the buttons
 │   ├── IconGrid_Render.lua — Icon prototype + CreateIconWidget (its spell
-│                       tooltip beside the display: TipGroup / PlaceIconTip), cooldown /
+│                       tooltip beside the display: TipGroup), cooldown /
 │                       glow rendering, alpha/tint/GCD-suppress curves run
 │                       C-side; exposes IconGrid.CreateIconWidget /
 │                       IconGrid.BuildCurves back to core, plus the pure
