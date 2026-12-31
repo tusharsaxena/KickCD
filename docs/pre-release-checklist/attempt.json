@@ -944,6 +944,38 @@
       "answer": "yes, as recommended",
       "date": "2026-12-31",
       "applied": false
+    },
+    {
+      "id": "DOCS:core/Util.lua:C_Timer.After",
+      "asked_by": "docs",
+      "apply_in": "docs",
+      "kind": "docs",
+      "question": "Correct the header comment in core/Util.lua that names the wrong timer call?",
+      "evidence": "core/Util.lua:7",
+      "before": "Throttle wrapper using C_Timer.After to coalesce setting writes",
+      "after": "Throttle wrapper using C_Timer.NewTimer to coalesce setting writes",
+      "recommendation": "Yes. Comment only; the code has used the cancelable NewTimer for a while and keeps After only as a fallback.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "DEAD:modules/IconGrid_Render.lua:PlaceIconTip",
+      "asked_by": "docs",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Remove the unused export IconGrid.PlaceIconTip?",
+      "evidence": "modules/IconGrid_Render.lua:1160",
+      "before": "The file publishes IconGrid.PlaceIconTip, and nothing in the addon or its tests reads it. The local function behind it is used.",
+      "after": "The export line is gone and docs/module-map.md no longer names it. The local function stays, and nothing changes in game.",
+      "recommendation": "Yes. One line, no behavior change.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
