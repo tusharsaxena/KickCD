@@ -698,27 +698,34 @@ add{
     values  = GLOW_TRIGGER_VALUES, sorting = GLOW_TRIGGER_VALUES_ORDER,
 }
 
+-- Every row below does nothing while its slot's trigger is Never, so each
+-- one ends its tooltip with that trigger's label (options-ui-§21, §32).
+local GLOW_TRIGGER_LABEL = {
+    primary   = L["Primary glow trigger"],
+    secondary = L["Secondary glow trigger"],
+}
+
 -- Style row -------------------------------------------------------
-add{
+add(needs({
     panel = "icons", section = "icons", unit = unit, group = L["Ready glow"],
     subgroup = L["Effect"],
     path  = "units."..unit..".icons.primaryGlowType", type = "string",
     label = L["Primary glow style"],
-    desc = L["Visual style of the primary-icon glow. Not read while Primary glow trigger is Never. Default: Pixel border."],
+    desc = L["Visual style of the primary-icon glow. Default: Pixel border."],
     default = "pixel",
     values  = GLOW_TYPE_VALUES, sorting = GLOW_TYPE_VALUES_ORDER,
     disabledIf = styleOff("primary"),
-}
-add{
+}, GLOW_TRIGGER_LABEL.primary))
+add(needs({
     panel = "icons", section = "icons", unit = unit, group = L["Ready glow"],
     subgroup = L["Effect"],
     path  = "units."..unit..".icons.secondaryGlowType", type = "string",
     label = L["Secondary glow style"],
-    desc = L["Visual style of the secondary-icon glow. Not read while Secondary glow trigger is Never. Default: Pixel border."],
+    desc = L["Visual style of the secondary-icon glow. Default: Pixel border."],
     default = "pixel",
     values  = GLOW_TYPE_VALUES, sorting = GLOW_TYPE_VALUES_ORDER,
     disabledIf = styleOff("secondary"),
-}
+}, GLOW_TRIGGER_LABEL.secondary))
 
 -- Color rows ------------------------------------------------------
 -- The two swatches STOP mirroring each other across a line here, and that is
@@ -729,7 +736,8 @@ add{
 --     [Secondary glow color] | [Use class color]
 --
 -- Never dimmed, even under trigger Never: a color pair carries no
--- `disabledIf`, on either half (options-ui-§17, the composer's rule).
+-- `disabledIf`, on either half (options-ui-§17, the composer's rule). Each
+-- row still ends with the trigger it needs, through `needs`.
 --
 -- Player-scoped, for the reason the cooldown tint above gives: a ready glow
 -- fires on the PLAYER'S OWN interrupt being off cooldown. The tracked unit's
@@ -740,7 +748,8 @@ H.AddComposed(H.ColorPair{
     key        = "primaryGlowColor", label = L["Primary glow color"],
     defaults   = { primaryGlowColor = { r = 1, g = 1, b = 0, a = 1 } },
     classColor = { source = "player" },
-    extra      = { SkinRow(PREFIX .. "primaryGlowColorFromSkin", L["Use the skin's color"], L["Primary glow color"]) },
+    needs      = GLOW_TRIGGER_LABEL.primary,
+    extra      = { needs(SkinRow(PREFIX .. "primaryGlowColorFromSkin", L["Use the skin's color"], L["Primary glow color"]), GLOW_TRIGGER_LABEL.primary) },
 }, STAMP)
 H.AddComposed(H.ColorPair{
     prefix     = PREFIX, page = "icons", group = L["Ready glow"],
@@ -748,7 +757,8 @@ H.AddComposed(H.ColorPair{
     key        = "secondaryGlowColor", label = L["Secondary glow color"],
     defaults   = { secondaryGlowColor = { r = 1, g = 1, b = 0, a = 1 } },
     classColor = { source = "player" },
-    extra      = { SkinRow(PREFIX .. "secondaryGlowColorFromSkin", L["Use the skin's color"], L["Secondary glow color"]) },
+    needs      = GLOW_TRIGGER_LABEL.secondary,
+    extra      = { needs(SkinRow(PREFIX .. "secondaryGlowColorFromSkin", L["Use the skin's color"], L["Secondary glow color"]), GLOW_TRIGGER_LABEL.secondary) },
 }, STAMP)
 
 -- Style knobs -----------------------------------------------------
@@ -856,7 +866,7 @@ for _, knob in ipairs(NS.Const.GLOW_KNOBS) do
     local shownWhen = pickedStyles(knob.styles)
     local desc = text.desc .. " " .. knobDefault(knob, text)
     for i, slot in ipairs({ "primary", "secondary" }) do
-        add{
+        add(needs({
             panel = "icons", section = "icons", unit = unit, group = L["Ready glow"],
             subgroup = text.heading,
             path  = PREFIX .. slot .. "Glow" .. knob.leaf, type = knob.kind,
@@ -866,7 +876,7 @@ for _, knob in ipairs(NS.Const.GLOW_KNOBS) do
             min = knob.min, max = knob.max, step = knob.step, fmt = text.fmt,
             disabledIf = knobOff(slot, knob.styles),
             shownWhen = shownWhen,
-        }
+        }, GLOW_TRIGGER_LABEL[slot]))
     end
 end
 

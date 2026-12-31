@@ -374,3 +374,32 @@ test("SR-4: the label's attach and anchor rows name the display it is pinned to"
         assertFalse(words:find("widget", 1, true) ~= nil, row.path .. " says 'widget' to a player")
     end
 end)
+
+-- ── The 2026-12-31 settings review, second pass (docs/settings/2026-12-31-2/) ─────────────────
+
+-- red under: any Ready glow row but the triggers without its own slot's tail, the other slot's
+-- trigger named instead, or a tail before the default sentence. Never is the default trigger, so on a
+-- new profile the knobs are gray with their style already picked.
+test("Ready glow: every row under a trigger ends by naming its own slot's trigger", function()
+    for _, unit in ipairs({ "target", "focus" }) do
+        local prefix = "units." .. unit .. ".icons."
+        local seen = { primary = 0, secondary = 0 }
+        for _, row in ipairs(NS.Settings.Schema) do
+            local path = tostring(row.path)
+            if row.group == L["Ready glow"] and path:sub(1, #prefix) == prefix
+                and not path:find("GlowTrigger$") then
+                local slot = path:lower():find("secondary", 1, true) and "secondary" or "primary"
+                local trigger = L[slot == "primary" and "Primary glow trigger" or "Secondary glow trigger"]
+                local t = tip(path)
+                assertTrue(endsWith(t, " " .. L["Needs %s."]:format(trigger)), path .. " reads: " .. t)
+                assertFalse(t:find("Not read while " .. trigger, 1, true) ~= nil, path .. " says it one way only")
+                seen[slot] = seen[slot] + 1
+            end
+        end
+        -- The style, the color with its two companions, and the thirteen knobs.
+        assertEqual(seen.primary, 17, unit .. "'s primary rows")
+        assertEqual(seen.secondary, 17, unit .. "'s secondary rows")
+    end
+    assertEqual(tip(I .. "primaryGlowPixelLines"),
+        "Number of lines running around the icon. Pixel style only. Default: 8. Needs Primary glow trigger.")
+end)

@@ -1155,10 +1155,10 @@ L["Vertical offset from the icon's anchor point, in pixels (positive = up). Defa
     "Vertical offset from the icon's anchor point, in pixels (positive = up). Default: -1 px."
 L["Vertical offset from the anchor, in pixels (positive = up). Default: 12 px."] =
     "Vertical offset from the anchor, in pixels (positive = up). Default: 12 px."
-L["Visual style of the primary-icon glow. Not read while Primary glow trigger is Never. Default: Pixel border."] =
-    "Visual style of the primary-icon glow. Not read while Primary glow trigger is Never. Default: Pixel border."
-L["Visual style of the secondary-icon glow. Not read while Secondary glow trigger is Never. Default: Pixel border."] =
-    "Visual style of the secondary-icon glow. Not read while Secondary glow trigger is Never. Default: Pixel border."
+L["Visual style of the primary-icon glow. Default: Pixel border."] =
+    "Visual style of the primary-icon glow. Default: Pixel border."
+L["Visual style of the secondary-icon glow. Default: Pixel border."] =
+    "Visual style of the secondary-icon glow. Default: Pixel border."
 L["When to show the glow on secondary icons. Default: Never."] =
     "When to show the glow on secondary icons. Default: Never."
 L["When to show the glow on the primary icon. Default: Never."] =

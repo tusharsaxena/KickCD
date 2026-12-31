@@ -42,6 +42,7 @@ check in the WoW Forever theme names its client (`Client: Retail.`, `Client: WoW
 | SCOV-1 – 15 | [Settings coverage](#settings-coverage-2026-12-24) | both | The settings the 2026-12-24 coverage run built, each at a new path whose default draws what KickCD drew before |
 | SREV-1 – 10 | [Settings review](#settings-review-2026-12-25) | both | The 2026-12-25 settings review: the Simulator tab folded into General > Advanced, dependent rows grayed while their parent is off, the reworded labels and tooltips |
 | SREV-11 – 13 | [Settings review of 2026-12-30](#settings-review-2026-12-30) | both | The Auto cast frequency sliders reaching their default, the reworded Cast bar > General and Text label > Placement rows |
+| SREV-14 | [Settings review of 2026-12-31](#settings-review-2026-12-31) | both | The Ready glow rows saying which glow trigger they need |
 | GLYPH-1 | [Help glyph](#help-glyph-2026-11-27) | both | The drag strips' **?** help mark drawn as the Phosphor glyph |
 | WT-1 | [Window titles](#window-titles-2026-12-18) | both | Window title bars reading the addon's name without the brand word |
 | REL-LOAD-1 | [Release load check](#release-load-check) | both | The release build loading clean on each client (`releasing-§2.B7`) |
@@ -2629,6 +2630,8 @@ gains `friend`, so its owner pass of 2026-12-16 is withdrawn. Owed: SIM-4, SIM-3
 The settings review of 2026-12-30 (`docs/settings/2026-12-30/`) adds SREV-11 to SREV-13.
 Owed: SREV-11, SREV-12, SREV-13.
 
+The settings review of 2026-12-31 (`docs/settings/2026-12-31-2/`) adds SREV-14. Owed: SREV-14.
+
 The owner's rulings of 2026-12-31 on the Retail seed run (`docs/seed-research/2026-12-30-retail/`)
 change eleven default lists in `defaults/Spells.lua` and drop the Nightborne racial. They add SPELLS-30
 to SPELLS-34. Owed: SPELLS-30, SPELLS-31, SPELLS-32, SPELLS-33, SPELLS-34.
@@ -2746,6 +2749,15 @@ moves: an existing profile keeps every value. Run each on both clients.
 | SREV-11 | Units → Target → Icons → Ready glow: set the primary trigger to *Always* and the primary style to *Auto cast sparkles*. On a profile that never moved it, **Primary frequency (laps per second)** reads 0.125 and the sparkles look as before. Drag it away, then drag it back: it stops at 0.100, 0.125 and 0.150, so 0.125 can be picked by dragging. Do the same with the secondary style and **Secondary frequency (laps per second)**, and once on Focus (unlinked). Fail: a drag that jumps from 0.100 to 0.150. | |
 | SREV-12 | Units → Target → Cast bar → General: the hold row reads **Hold after a cast (seconds, 0 = off)** on one line, at the value it had before the update. Hover **Enable cast bar**: "Turn this unit's cast bar on. While it is off, no bar is drawn and the other Cast bar settings do nothing. Default: on." Untick it: the bar goes and the other rows gray, as before; tick it again. The same on Focus. | |
 | SREV-13 | Units → Target → Text label → Placement → Position: the anchor rows read **Attached display anchor point** and **Label anchor point**, each on one line. Hover **Attach to**: "Which display the label is attached to, the icon grid or the cast bar." Hover the two anchor rows: "The point of the display chosen in Attach to that the label is pinned to." and "The point of the label pinned to that display." Each keeps its default and "Needs Show label" at the end. The label sits where it did before the update. | |
+
+## Settings review (2026-12-31)
+
+The change the owner ruled in on 2026-12-31 (`docs/settings/2026-12-31-2/04_PLAN.md`). Tooltips only: no
+label, saved value or graying changes. Run it on both clients.
+
+| ID | Check | Result |
+|---|---|---|
+| SREV-14 | Units → Target → Icons → Ready glow, both triggers at *Never* and both styles at *Pixel border*: the rows under Pixel border and Offset are gray. Hover **Primary lines**: "Number of lines running around the icon. Pixel style only. Default: 8. Needs Primary glow trigger." Hover **Secondary lines**: it ends "Needs Secondary glow trigger." Hover each glow style and each glow color with its **Use class color** and **Use the skin's color**: each ends by naming its own row's trigger, and the style no longer says "Not read while". Set Primary glow trigger to *Always*: the primary rows come live and the secondary ones stay gray, as before. The same on Focus (unlinked). Fail: a row that names the other slot's trigger, or none. | |
 
 ## Release load check
 
