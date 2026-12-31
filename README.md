@@ -131,7 +131,7 @@ Each tab sets the bar's look for that kind of cast, in four blocks: Fill, Spell 
 
 #### Icon grid layout (Units → Icons → Size and layout)
 
-The primary anchor sets where the block of secondary icons sits relative to the main icon. The grow direction sets the order they fill in, and Rows × Cols sets how many fit. Any anchor works with any grow direction.
+**Primary icon anchor point** sets where the block of secondary icons sits relative to the main icon. **Growth direction** sets the order they fill in, and **Rows** and **Columns** set how many fit. Any anchor point works with any growth direction.
 
 #### Fading (General → Window)
 
