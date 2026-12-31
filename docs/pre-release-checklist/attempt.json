@@ -957,8 +957,8 @@
       "recommendation": "Yes. Comment only; the code has used the cancelable NewTimer for a while and keeps After only as a fallback.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -973,8 +973,8 @@
       "recommendation": "Yes. One line, no behavior change.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     }
   ],
