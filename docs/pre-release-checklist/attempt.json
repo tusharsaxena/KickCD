@@ -992,6 +992,22 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "SETTINGS:words:Units.Icons/Ready glow needs trigger",
+      "asked_by": "settings",
+      "apply_in": "settings",
+      "kind": "settings",
+      "question": "Say on the Ready glow rows that they need the glow trigger (D-1)?",
+      "evidence": "settings/Icons.lua:854",
+      "before": "Primary glow trigger and Secondary glow trigger start at Never, which grays the style rows below them. A gray row such as Primary lines says only 'Pixel style only.', even though Pixel border is the style picked, so nothing on it says why it is gray.",
+      "after": "The glow style, color and knob rows end with 'Needs Primary glow trigger.' or 'Needs Secondary glow trigger.' in their tooltips. Tooltips only, for Target and Focus on both clients: no label, saved value or graying changes.",
+      "recommendation": "Yes. A small wording fix with its test and a smoke row; it does not hold up the release.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
