@@ -503,15 +503,23 @@ end
 
 local function say(line) NS.Util.print(line) end
 
+--- A refused act's one gated line, naming its guard (debug-logging-§8), in the shape
+--- core/KickCD.lua's own refusals have.
+local function logRefusal(fmt, ...)
+    if NS.State and NS.State.debug and NS.Debug then NS.Debug("Debug", fmt, ...) end
+end
+
 local VERBS = {
     start = function()
         local ok, why, line = P.Start()
         if ok then return say(L["probe started; /kcd probe stop ends it. The record is saved at logout."]) end
+        logRefusal("/kcd probe start refused: %s", why)
         say(line or L["probe not started: %s"]:format(why))
     end,
     stop = function()
         local ok, why = P.Stop()
         if ok then return say(P.StatusLine()) end
+        logRefusal("/kcd probe stop refused: %s", why)
         say(L["probe not stopped: %s"]:format(why))
     end,
     status = function() say(P.StatusLine()) end,
@@ -523,5 +531,6 @@ function P.OnVerb(word)
     word = word and tostring(word):lower():match("^%s*(%S*)") or ""
     local fn = VERBS[word ~= "" and word or "status"]
     if fn then return fn() end
+    logRefusal("/kcd probe refused: unknown subcommand '%s'", word)
     say(L["usage: /kcd probe start, stop, status or clear"])
 end

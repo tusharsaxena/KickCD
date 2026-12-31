@@ -507,3 +507,35 @@ test("Cooldowns:DebugDump writes every line through a caller's emit sink, and no
     local _, emptySink = spellsDump(true, true)
     assertEqual(emptySink[2], "  (no watched spells)")
 end)
+
+test("Rebuild collects its watched and skipped ids only while logging is on", function()
+    -- debug-logging-§9: id lists are built behind the flag. The spells watched are the same either way.
+    -- red under: Rebuild making the two lists on every pass
+    local inst = T.load(true, true)
+    local NS = inst.NS
+    local Cooldowns = NS:GetModule("Cooldowns")
+    inst.mocks.__flushTimers()
+    NS.db.profile.spells.HUNTER[NS.Const.SPEC.BEASTMASTERY] = {
+        { spellID = 1766, category = "interrupt", enabled = true },
+        { spellID = 47528, category = "interrupt", enabled = true },
+    }
+    local poll = Cooldowns.PollSpell
+    Cooldowns.PollSpell = function(self, id) if id ~= 47528 then return poll(self, id) end end
+    local real, watched, skipped = Cooldowns._logRebuild, nil, nil
+    Cooldowns._logRebuild = function(self, class, classID, spec, w, s)
+        watched, skipped = w, s
+        return real(self, class, classID, spec, w, s)
+    end
+    NS.State.debug = false
+    NS.DebugLog:Clear()
+    Cooldowns:Rebuild()
+    assertEqual(watched, nil, "no watched list with logging off")
+    assertEqual(skipped, nil, "no skipped list with logging off")
+    assertEqual(#NS.DebugLog.buffer, 0)
+    assertTrue(Cooldowns.watched[1766] ~= nil and Cooldowns.watched[47528] == nil, "the same spells are watched")
+    NS.State.debug = true
+    Cooldowns:Rebuild()
+    assertTrue(Cooldowns.watched[1766] ~= nil and Cooldowns.watched[47528] == nil, "and with logging on")
+    assertTrue(NS.DebugLog:FindLine("1 watched (1766); 1 skipped (47528)") ~= nil, "the line names both")
+    NS.State.debug = false
+end)

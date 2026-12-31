@@ -1023,7 +1023,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:unsafe:modules/Cooldowns.lua:Rebuild",
@@ -1039,7 +1039,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:unsafe:modules/Sim.lua:Refusal",
@@ -1055,7 +1055,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/Probe.lua:OnVerb",
@@ -1071,7 +1071,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     }
   ],
   "version": null,

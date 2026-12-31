@@ -70,7 +70,7 @@ and the stub says so once. It renders no line of its own (`debug-logging-§3`).
 | `Migrate` | `core/Database_Migrations.lua` | What the login changed, one line held for the first enable; with logging on, on a profile switch, copy or reset: each step that changed something, the spec-key migration (each resolved, unresolved or colliding entry), the spell lists seeded, and a step that raised |
 | `Set` | `settings/SchemaSetup.lua`, `core/Database.lua`, `core/KickCD.lua`, `settings/Slash.lua` | Every schema write (`<path> = <value>`, debounced), bulk-reset brackets, profile reset and copy; a host `/kcd lock`, `unlock`, `list`, `get`, `set`, `profile`, `reset`, `resetall` or `resetposition` refused because the db or the settings layer is not ready, or a `/kcd reset` given a retired page word |
 | `Profile` | `core/Database.lua` | Profile switches |
-| `Debug` | `core/KickCD.lua` | A `/kcd debug` word refused: an unknown subcommand (naming it), or a topic whose module is missing (`spells` with no Cooldowns module, `castbar` with no Castbar module, `interrupt` with no `Compat.DebugInterrupt`) |
+| `Debug` | `core/KickCD.lua`, `modules/Probe.lua` | A `/kcd debug` word refused: an unknown subcommand (naming it), or a topic whose module is missing (`spells` with no Cooldowns module, `castbar` with no Castbar module, `interrupt` with no `Compat.DebugInterrupt`); a `/kcd probe` start, stop or word refused (`/kcd probe start refused: already running`) |
 | `Spells` | `core/Database.lua`, `core/KickCD.lua`, `core/SpellInput.lua`, `settings/Spells.lua` | Spell-list edits and resets, a spell-list write or `/kcd spells` verb refused (naming the guard), a skipped cooldown-manager check, the cooldown-manager set each time it is built (with the site and message of any viewer call that raised), and an add the cooldown-manager gate refused |
 | `Cooldowns` | `modules/Cooldowns.lua` | Each watched-list rebuild (watched and skipped counts), a rebuild that watched nothing and why, and material state changes |
 | `IconGrid` | `modules/IconGrid.lua`, `modules/IconGrid_Visibility.lua` | Visibility decisions per unit, with the cast gate in the interruptible mode; the per-unit list summary (drawn, not castable, duplicate IDs skipped); the icons a small grid dropped; a unit enabled or disabled |
@@ -133,7 +133,7 @@ even when nothing changed: a grid that was already hidden says so on its next re
 | Loading screen | `State` | `PLAYER_ENTERING_WORLD`, from the tracker alone, for the four modules that refresh on it | No, one line per loading screen |
 | Held work | `State` | The first-run skin picker asked for in combat, and what became of it on the frame after combat | No |
 | Settings panel | `Open`, `Cfg` (library) | The panel opens, registers, or is refused (in combat, or the options layer missing); a registration parked in combat and flushed at its end; an act on an open panel the combat lock refused | No, once per combat per act |
-| Debug verbs | `Debug` | A `/kcd debug` word refused: an unknown subcommand, or a topic whose module is missing | No, user-driven |
+| Debug verbs | `Debug` | A `/kcd debug` word refused: an unknown subcommand, or a topic whose module is missing; a `/kcd probe` start or stop refused, with its guard, or an unknown probe word | No, user-driven |
 | Events | `Events` | The client refuses an event name, once per name per session; a simulated delivery's handler raises (one line per raise), or the delivery cannot read AceEvent's registry (once per session) | No, simulation-driven only |
 | Launcher | `Launcher` (library) | The minimap button shown or hidden; its state lines (`registered`, a broker library absent, no minimap table), written at login and held in the at-enable queue until logging is first turned on | No |
 
@@ -369,7 +369,8 @@ The alias of the top-level `/kcd probe` (KCD-7; `slash-commands-§2` reserves `p
 level): the `probe` rows of `core/KickCD.lua`'s `COMMANDS` and `DEBUG_COMMANDS`, both answered by `modules/Probe.lua` (the WoW Forever port,
 MKF-KC-16). It is not a report: it records client facts into `db.global.probe` inside `KickCDDB`
 while started, on a private AceEvent target that no simulated event reaches, and each verb answers one chat
-line (`probe: running, 12 entries (cap 500), forever 1.60.1 71037`). The kinds it records and the
+line (`probe: running, 12 entries (cap 500), forever 1.60.1 71037`). A refused start, stop or word is
+also one `Debug` line in the log. The kinds it records and the
 probes they answer are in [forever-probes.md](forever-probes.md). It stands down with the addon: disabling stops it, and a start while disabled refuses on the disabled line.
 
 **Use it when** a WoW Forever fact the port shipped a safe default for needs its answer from the

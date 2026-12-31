@@ -305,9 +305,12 @@ end
 --- The line is the missing-icon answer (debug-logging-§8): which spells the
 --- grid drew, which the list holds that the player cannot cast right now (an
 --- unpicked choice node, a pet spell with no pet), and which duplicate IDs it
---- skipped. `head` names the spec the list was read for, or why none was.
-local function logActiveList(inst, head, trace)
+--- skipped. The class and spec name what the list was read for, `note` why there
+--- is none; they are joined here, behind the gate, never at the call.
+local function logActiveList(inst, trace, classFile, specName, note)
     if not trace then return end
+    local head = note or ""
+    if classFile and specName then head = tostring(classFile) .. "/" .. tostring(specName) .. head end
     local shown = {}
     for i, btn in ipairs(inst.ordered) do shown[i] = tostring(btn.spellID) end
     local shownList   = table.concat(shown, ",")
@@ -395,16 +398,15 @@ function IconGrid:BuildActiveList(inst)
 
     local classFile, specName = getActiveSpecKey()
     if not (classFile and specName) then
-        return logActiveList(inst, "skipped: class/spec not resolved", trace)
+        return logActiveList(inst, trace, nil, nil, "skipped: class/spec not resolved")
     end
-    local head = tostring(classFile) .. "/" .. tostring(specName)
 
     -- Read-only lookup via Database:GetSpellList — never lazy-creates
     -- a per-spec table, so a class+spec the user has never customized
     -- doesn't pollute the saved-vars with an empty entry.
     local list = NS.Database and NS.Database:GetSpellList(classFile, specName)
     if not list then
-        return logActiveList(inst, head .. " (no stored list)", trace)
+        return logActiveList(inst, trace, classFile, specName, " (no stored list)")
     end
 
     -- Dedupe by spellID so pool.active stays strictly 1:1 with id.
@@ -415,7 +417,7 @@ function IconGrid:BuildActiveList(inst)
     -- updates while still being visible. Skip the duplicate; the summary
     -- line names it when debug logging is on (KickCD.State.debug).
     seedList(self, inst, list, trace)
-    logActiveList(inst, head, trace)
+    logActiveList(inst, trace, classFile, specName)
 end
 
 -- ---------------------------------------------------------------------------

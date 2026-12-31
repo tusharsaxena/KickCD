@@ -257,7 +257,7 @@ function Host.Refusal(opts)
     for i = 1, #CHECKS do
         local line, guard = CHECKS[i](opts or {})
         if line then
-            debug("start refused: %s", tostring(guard))
+            debug("start refused: %s", guard)
             return line
         end
     end
@@ -295,7 +295,7 @@ function Host.OnWatchEvent(event)
     local reason = Host.WATCH[event]
     if not reason or not NS.Sim:IsActive() then return end
     if reason == "group" and not inRealGroup() then return end
-    debug("real %s: stopping (%s)", tostring(event), reason)
+    debug("real %s: stopping (%s)", event, reason)
     NS.Sim:Stop(reason)
 end
 
@@ -347,7 +347,7 @@ function Host.Prepare(_, _, _, ready)
     -- stays up for the whole session beside the strips; the pinning listener below holds it there.
     -- The real world's interference: combat, a loading screen and a group now stop the session.
     Host.ArmWatch()
-    debug("world built: kick %s, cc %s", tostring(Host.kick), tostring(Host.cc))
+    debug("world built: kick %s, cc %s", Host.kick, Host.cc)
     ready()
 end
 

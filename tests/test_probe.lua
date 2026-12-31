@@ -326,3 +326,30 @@ test("Probe: Retail records the same start entry, stamped retail", function()
     assertEqual(s.entries[1].kind, "start")
     assertEqual(s.entries[1].gcd.answers, true, "61304 answers on Retail")
 end)
+
+test("Probe: a refused start, stop or word is one line in the log naming its guard, and none with logging off", function()
+    -- debug-logging-§8: a refusal names its guard in the pasted log, as every other /kcd refusal does.
+    -- red under: P.OnVerb and its verbs saying the reason in chat only
+    local inst = forever()
+    local log = inst.NS.DebugLog
+    local function refuseAll()
+        log:Clear()
+        slash(inst, "probe stop")
+        slash(inst, "probe start")
+        slash(inst, "debug probe start")
+        slash(inst, "probe nonsense")
+        slash(inst, "probe stop")
+    end
+    log:SetEnabled(false)
+    refuseAll()
+    assertEqual(#log.buffer, 0, "nothing is written with logging off")
+    log:SetEnabled(true)
+    refuseAll()
+    local said = {}
+    for _, line in ipairs(log.buffer) do said[#said + 1] = tostring(line):match("%[Debug%] .*$") end
+    assertEqual(#said, 3, "one line per refusal, none for a start or a stop that worked")
+    assertEqual(said[1], "[Debug] /kcd probe stop refused: not running")
+    assertEqual(said[2], "[Debug] /kcd probe start refused: already running")
+    assertEqual(said[3], "[Debug] /kcd probe refused: unknown subcommand 'nonsense'")
+    log:SetEnabled(false)
+end)

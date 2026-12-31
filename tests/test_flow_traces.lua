@@ -380,3 +380,41 @@ test("a loading screen is one line, from one handler", function()
     assertEqual(count(NS, "loading screen"), 1)
     assertTrue(NS.DebugLog:FindLine("[State] loading screen: spells, grids, cast bars and labels refreshed"))
 end)
+
+--- How many `tostring` calls `file` makes while `fn` runs.
+local function textsBuilt(file, fn)
+    local real, n = _G.tostring, 0
+    _G.tostring = function(...)
+        if debug.getinfo(2, "S").short_src:find(file, 1, true) then n = n + 1 end
+        return real(...)
+    end
+    local ok, err = pcall(fn)
+    _G.tostring = real
+    if not ok then error(err, 0) end
+    return n
+end
+
+test("an icon list rebuild builds no list text while logging is off, and the same line while it is on", function()
+    -- debug-logging-§4 and §9: the class and spec head is read by the debug line alone.
+    -- red under: BuildActiveList joining the head before it knows whether logging is on
+    local _, NS = listening()
+    local IconGrid, spells = NS:GetModule("IconGrid"), NS.db.profile.spells.HUNTER
+    local spec = NS.Const.SPEC.BEASTMASTERY
+    local gi = IconGrid:GetInstance("target")
+    local function build() return textsBuilt("IconGrid.lua", function() IconGrid:BuildActiveList(gi) end) end
+    spells[spec] = { entry(1766), entry(47528) }
+    NS.DebugLog:SetEnabled(false)
+    NS.DebugLog:Clear()
+    assertEqual(build(), 0, "texts built with logging off")
+    assertEqual(#gi.ordered, 2, "the grid still lists both spells")
+    spells[spec] = nil
+    assertEqual(build(), 0, "texts built with logging off and no stored list")
+    assertEqual(#NS.DebugLog.buffer, 0, "nothing is written with logging off")
+    NS.DebugLog:SetEnabled(true)
+    assertTrue(build() > 0, "sanity: the count sees the texts a listening console gets")
+    assertEqual(count(NS, "[IconGrid] [target] list HUNTER/" .. spec .. " (no stored list): 0 icon(s) ()"), 1)
+    spells[spec] = { entry(1766), entry(47528) }
+    build()
+    assertEqual(count(NS, "[IconGrid] [target] list HUNTER/" .. spec .. ": 2 icon(s) (1766,47528); 0 not castable"), 1)
+    NS.DebugLog:SetEnabled(false)
+end)

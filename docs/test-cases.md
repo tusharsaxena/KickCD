@@ -691,7 +691,7 @@ Total.
 - SimWorld.CanBuild: true with a duration constructor, false when NewDuration answers nil
 - SimWorld: the mutators are no-ops with no world installed
 
-### test_sim_session.lua (25)
+### test_sim_session.lua (26)
 
 - TOC: modules/Sim.lua loads straight after modules/SimDrivers.lua, under a LOAD-BEARING comment
 - Sim session: NS.Sim is the live instance bound to NS.SimSeam, not core/SimSetup.lua's stub
@@ -718,6 +718,7 @@ Total.
 - Host.DelayAfter reads the sim.stepDelay setting, else a step's wait, else 1 s (R3-SIM-KC)
 - Sim run: waits the sim.stepDelay setting between steps, and a change lands from the next step (R3-SIM-KC)
 - Sim stop: a listed item follows REAL possession again, whatever the session answered
+- Sim log: a refusal, a start and a real-world stop make no text while logging is off
 
 ### test_sim_interference.lua (13)
 
@@ -829,7 +830,7 @@ Total.
 - Cast routes (Forever): the empowered cast is absent by declaration, the rest kept
 - Util.AddClientRoutes: adds the routes only on a client the declaration names
 
-### test_probe.lua (23)
+### test_probe.lua (24)
 
 - Probe: a bare probe and `status` answer one line, stopped and empty before a start
 - Probe: start stamps the client, its build and the addon, and writes a start entry
@@ -854,6 +855,7 @@ Total.
 - Probe: a handler that raises is recorded as an error entry, never thrown
 - Probe: nothing is recorded while a simulation runs, and the start refuses during one
 - Probe: Retail records the same start entry, stamped retail
+- Probe: a refused start, stop or word is one line in the log naming its guard, and none with logging off
 
 ### test_client_shape.lua (10)
 
@@ -1639,7 +1641,7 @@ Total.
 - interrupt dump: a typed secret flag at position 8 is described as secret
 - cooldowns dump: a secret spell name is rendered secret, and every row still prints
 
-### test_cooldowns.lua (22)
+### test_cooldowns.lua (23)
 
 - SPELL_UPDATE_* burst coalesces to one Refresh per frame
 - Refresh logs one coalesced line only when a spell changed
@@ -1663,6 +1665,7 @@ Total.
 - debug spells prints a class/spec header then one sorted line per watched spell
 - debug spells says so when nothing is watched
 - Cooldowns:DebugDump writes every line through a caller's emit sink, and nothing to chat
+- Rebuild collects its watched and skipped ids only while logging is on
 
 ### test_cooldowns_gates.lua (23)
 
@@ -2176,7 +2179,7 @@ Total.
 - RefreshAllPanels never runs a refresher from a cleared render
 - ClearScroll is safe on a ctx that never rendered
 
-### test_flow_traces.lua (14)
+### test_flow_traces.lua (15)
 
 - OnProfileChanged logs a [Profile] line
 - BuildActiveList writes ONE list summary for an unchanged list, however often it rebuilds
@@ -2192,6 +2195,7 @@ Total.
 - an optional library that did not load is named when logging is first turned on
 - a cast that starts while the bar may not show says why, once per reason
 - a loading screen is one line, from one handler
+- an icon list rebuild builds no list text while logging is off, and the same line while it is on
 
 ### test_library_lines.lua (9)
 
@@ -2650,12 +2654,12 @@ Total.
 | test_interrupt_flag.lua | 5 |
 | test_sim_seam.lua | 9 |
 | test_sim_world.lua | 21 |
-| test_sim_session.lua | 25 |
+| test_sim_session.lua | 26 |
 | test_sim_interference.lua | 13 |
 | test_sim_drivers.lua | 39 |
 | test_sim_e2e.lua | 24 |
 | test_sim_clients.lua | 22 |
-| test_probe.lua | 23 |
+| test_probe.lua | 24 |
 | test_client_shape.lua | 10 |
 | test_sim_marker.lua | 24 |
 | test_sim_checkbox.lua | 14 |
@@ -2693,7 +2697,7 @@ Total.
 | test_castbar_skin.lua | 49 |
 | test_castbar_debug.lua | 19 |
 | test_debug_secrets.lua | 9 |
-| test_cooldowns.lua | 22 |
+| test_cooldowns.lua | 23 |
 | test_cooldowns_gates.lua | 23 |
 | test_cooldowns_refresh.lua | 13 |
 | test_items.lua | 25 |
@@ -2718,7 +2722,7 @@ Total.
 | test_grid.lua | 12 |
 | test_settings_layout_guard.lua | 1 |
 | test_settings_refreshers.lua | 5 |
-| test_flow_traces.lua | 14 |
+| test_flow_traces.lua | 15 |
 | test_library_lines.lua | 9 |
 | test_version.lua | 3 |
 | test_source_style.lua | 3 |
@@ -2749,4 +2753,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2219** |
+| **Total** | **2223** |

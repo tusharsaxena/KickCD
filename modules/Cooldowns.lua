@@ -334,6 +334,11 @@ local function isEnabled()
     return NS.MasterEnabled == nil or NS.MasterEnabled()
 end
 
+--- Append `id` to a debug id list, when there is one.
+local function noteID(list, id)
+    if list then list[#list + 1] = id end
+end
+
 --- Rebuild the watched-list from db.profile.spells[CLASS][SPEC] and emit
 --- one initial Ka0s_KickCD_SpellState per surviving spell. Skips spells the
 --- player doesn't know. Short-circuits to an empty watched-list when the
@@ -369,7 +374,9 @@ function Cooldowns:Rebuild()
     -- ordering, and Cooldowns just needs O(1) state lookup by spellID.
     -- Collected (not just counted) so the debug summary can name them: a
     -- pasted log then shows WHICH spells were dropped, not merely how many.
-    local watchedIDs, skippedIDs = {}, {}
+    -- Made only while the console is listening (debug-logging-§9 zero-alloc).
+    local watchedIDs, skippedIDs
+    if NS.State and NS.State.debug then watchedIDs, skippedIDs = {}, {} end
     for _, entry in ipairs(list) do
         if entry.enabled ~= false then
             -- The entry's key: its spellID, or "item:N" for an item row (core/Items.lua, KickCD#5).
@@ -377,7 +384,7 @@ function Cooldowns:Rebuild()
             local state = id ~= nil and self:PollSpell(id) or nil
             if state then
                 self.watched[id] = state
-                watchedIDs[#watchedIDs + 1] = id
+                noteID(watchedIDs, id)
                 -- BRACKETED AS `rebuildEmit`, a ROOT bucket, not `stateEmit`:
                 -- Rebuild runs on spell and spec changes, never inside
                 -- Refresh, so stateEmit's declared `within = "spellPoll"`
@@ -397,7 +404,7 @@ function Cooldowns:Rebuild()
                 })
                 if __e0 then Perf.Note("rebuildEmit", debugprofilestop() - __e0) end
             else
-                skippedIDs[#skippedIDs + 1] = id
+                noteID(skippedIDs, id)
             end
         end
     end
@@ -427,8 +434,8 @@ local REBUILD_GATE = "Cooldowns.rebuild"
 -- @param class        string  class file token, e.g. "SHAMAN"
 -- @param classID      number|nil  UnitClass()'s third return
 -- @param spec         number|nil  numeric specID
--- @param watchedIDs   table  array of spellIDs now being watched, in list order
--- @param skippedIDs   table  array of spellIDs skipped as unknown/unavailable
+-- @param watchedIDs   table|nil  spellIDs now being watched, in list order; nil with debug off
+-- @param skippedIDs   table|nil  spellIDs skipped as unknown/unavailable; nil with debug off
 function Cooldowns:_logRebuild(class, classID, spec, watchedIDs, skippedIDs)
     if not (NS.State and NS.State.debug) then return end
     watchedIDs = watchedIDs or {}
