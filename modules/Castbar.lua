@@ -683,13 +683,19 @@ end
 --- A target casting every few seconds for a whole dungeon is one `shown` line,
 --- not one per cast; the line that matters is the edge -- the first cast the
 --- visibility mode suppressed, or the first one the client gave no duration for.
---- The mode is read only behind the gate, and only for the suppressed label.
+--- The reason is read only behind the gate, and only for a cast that is not shown: the cast bar's
+--- own switch when that is off, else the visibility mode. Castbar_Events.lua's start handlers call
+--- it too, for a cast they never hand to Start.
 local function logCastOutcome(inst, outcome)
     if not (NS.State and NS.State.debug) then return end
     local changed, key = NS.DebugLog.DebugChanged, "Castbar.outcome." .. inst.unit
-    if outcome == "suppressed" then
-        changed(key, "Castbar", "[%s] cast suppressed: visibility %s", inst.unit,
-            tostring(NS.Units.VisibilityMode(inst.unit)))
+    if outcome == "suppressed" and cfg(inst).enabled == false then
+        changed(key, "Castbar", "[%s] cast not shown: cast bar off", inst.unit)
+    elseif outcome == "suppressed" then
+        changed(key, "Castbar", "[%s] cast not shown: visibility %s", inst.unit,
+            NS.Units.VisibilityMode(inst.unit))
+    elseif outcome == "nocast" then
+        changed(key, "Castbar", "[%s] cast not shown: the client returned no cast", inst.unit)
     elseif outcome == "noduration" then
         changed(key, "Castbar", "[%s] cast skipped: the client returned no duration object", inst.unit)
     else
@@ -1055,6 +1061,7 @@ Castbar.ForEachEnabled      = forEachEnabled
 Castbar.IsVisible           = isVisible
 Castbar.ApplyVisibilityMask = ApplyVisibilityMask
 Castbar.CacheCastConfig     = cacheCastConfig
+Castbar.LogCastOutcome      = logCastOutcome
 Castbar.HoldSeconds         = holdSeconds
 Castbar.HideBar             = hideBar
 

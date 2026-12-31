@@ -33,6 +33,7 @@ local cfg                 = Castbar.Cfg
 local forEachEnabled      = Castbar.ForEachEnabled
 local isVisible           = Castbar.IsVisible
 local ApplyVisibilityMask = Castbar.ApplyVisibilityMask
+local logCastOutcome      = Castbar.LogCastOutcome
 
 -- ---------------------------------------------------------------------------
 -- Event handlers
@@ -88,20 +89,23 @@ end
 -- the per-instance cast filter (already filtered to the instance's unit).
 -- Each resolves instances[unit]; a dispatch for a dead instance is a no-op.
 
+-- A start that ends here, before Start could say so, logs its own reason, once per change
+-- (debug-logging-§8: a bar that never shows is what the report is about).
+
 function Castbar:OnCastStart(_event, unit)
     local inst = instances[unit]
-    if inst and isVisible(inst) then
-        local rec = NS.Compat.GetCastingInfo(inst.unit)
-        if rec then self:Start(inst, rec) end
-    end
+    if not inst then return end
+    if not isVisible(inst) then return logCastOutcome(inst, "suppressed") end
+    local rec = NS.Compat.GetCastingInfo(inst.unit)
+    if rec then self:Start(inst, rec) else logCastOutcome(inst, "nocast") end
 end
 
 function Castbar:OnChannelStart(_event, unit)
     local inst = instances[unit]
-    if inst and isVisible(inst) then
-        local rec = NS.Compat.GetChannelInfo(inst.unit)
-        if rec then self:Start(inst, rec) end
-    end
+    if not inst then return end
+    if not isVisible(inst) then return logCastOutcome(inst, "suppressed") end
+    local rec = NS.Compat.GetChannelInfo(inst.unit)
+    if rec then self:Start(inst, rec) else logCastOutcome(inst, "nocast") end
 end
 
 function Castbar:OnCastStop(_event, unit)

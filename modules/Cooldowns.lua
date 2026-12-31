@@ -737,6 +737,9 @@ end
 
 function Cooldowns:OnPlayerEnteringWorld()
     self:Rebuild()
+    -- The loading-screen edge (debug-logging-§8, diagnosis), one line for the four modules that
+    -- refresh on it: here, because a rebuild is what the icons depend on.
+    NS.Debug("State", "loading screen: spells, grids, cast bars and labels refreshed")
 end
 
 --- The bag and equipment events (KickCD#5). A list with no item pays one walk of the list; a list
@@ -798,6 +801,19 @@ function Cooldowns:StateFor(spellID)
     return self.watched and self.watched[spellID]
 end
 
+-- Spells (numbers) first in id order, then items ("item:N" keys) by key: a mixed list cannot be
+-- sorted by `<` alone (KickCD#5).
+local function spellsThenItems(a, b)
+    local an, bn = type(a) == "number", type(b) == "number"
+    if an ~= bn then return an end
+    if an then return a < b end
+    return tostring(a) < tostring(b)
+end
+
+-- The dump's sorted ids, refilled on each run: the table is reused so the report stays inside its
+-- byte budget (tests/perf.lua, reportDebugSpells).
+local dumpIDs = {}
+
 --- /kickcd debug spells — print the watched-list with current state.
 --- `emit` is the line sink: omitted, every line goes to chat through
 --- NS.Util.print exactly as before; the diagnostics report passes its own
@@ -815,16 +831,10 @@ function Cooldowns:DebugDump(emit)
         return
     end
     -- Stable-ish output: collect IDs and sort.
-    local ids = {}
+    local ids = dumpIDs
+    for i = #ids, 1, -1 do ids[i] = nil end
     for id in pairs(self.watched) do ids[#ids + 1] = id end
-    -- Spells (numbers) first in id order, then items ("item:N" keys) by key: a mixed list cannot
-    -- be sorted by `<` alone (KickCD#5).
-    table.sort(ids, function(a, b)
-        local an, bn = type(a) == "number", type(b) == "number"
-        if an ~= bn then return an end
-        if an then return a < b end
-        return tostring(a) < tostring(b)
-    end)
+    table.sort(ids, spellsThenItems)
     -- charges may be secret in combat for charged spells; tostring on a
     -- secret returns a secret, which then trips string.format and
     -- table.concat downstream. Substitute a safe placeholder.
@@ -848,7 +858,7 @@ function Cooldowns:DebugDump(emit)
         -- We deliberately don't print remaining time — :GetRemainingDuration()
         -- is secret in combat and even tostring would error in tainted scope.
         p(("  [%s] %s ready=%s active=%s cdObj=%s chargeCdObj=%s charges=%s"):format(
-            tostring(id), name,
+            tostring(id), safeStr(name),   -- secret in combat, as every GetSpellInfo field can be
             tostring(s.ready),
             tostring(s.isActive),
             s.cdObject and "yes" or "nil",

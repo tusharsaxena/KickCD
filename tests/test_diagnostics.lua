@@ -334,6 +334,16 @@ test("the IconGrid and Castbar sections give saved and live anchors per unit", f
     assertTrue(find(lines, "[Castbar] target: anchor mode=") ~= nil, joined(lines))
 end)
 
+test("the IconGrid section counts what the grid draws, and what it dropped", function()
+    -- red under: the line counting every listed icon as laid out (DC-7 of docs/debug-coverage/2026-12-30)
+    local inst = fresh()
+    local g = inst.NS:GetModule("IconGrid"):PeekInstance("target")
+    g.ordered, g.dropped = { {}, {}, {}, {}, {}, {} }, 4
+    local lines = report(inst)
+    assertTrue(find(lines, "laid out=2 dropped=4") ~= nil, joined(lines))
+    assertTrue(find(lines, "[IconGrid] focus: enabled=") ~= nil and find(lines, "dropped=0") ~= nil, joined(lines))
+end)
+
 test("the IconGrid gate line names all three cached gate scalars, the raw cast state included", function()
     -- red under: the dump prints only casting/interruptible, so a friendly caster that moved the
     -- gate on the raw cast state (KC-03) reads as an unmoved gate

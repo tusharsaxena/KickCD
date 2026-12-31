@@ -202,8 +202,9 @@ local function iconGridUnit(out, grid, u)
     local inst = grid:PeekInstance(u)
     if not inst then return out:add("IconGrid", "%s: no instance", u) end
     local free, active = NS.Pool.CountsKeyed(inst.pool)
-    out:add("IconGrid", "%s: enabled=%s shown=%s icons active=%s free=%s laid out=%s handle=%s",
-        u, inst.enabled, shown(inst.grid), active, free, #inst.ordered, inst.handle ~= nil)
+    local dropped = inst.dropped or 0
+    out:add("IconGrid", "%s: enabled=%s shown=%s icons active=%s free=%s laid out=%s dropped=%s handle=%s",
+        u, inst.enabled, shown(inst.grid), active, free, #inst.ordered - dropped, dropped, inst.handle ~= nil)
     out:add("IconGrid", "%s: anchor saved=%s live=%s", u,
         savedAnchor(NS.Units.Anchor(u, "icons")), livePoint(inst.grid))
     out:add("IconGrid", "%s: last visible=%s gate casting=%s interruptible=%s any=%s", u,

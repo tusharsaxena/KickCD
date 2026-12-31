@@ -73,11 +73,20 @@ local function cancelSetTimer(path)
     if h and h.Cancel then h:Cancel() end
 end
 
+--- A stored value as its [Set] line shows it. A color is stored keyed ({ r =, g =, b =, a = }), so
+--- the named entries print too, sorted, as the diagnostics report prints them; a plain list keeps
+--- its short form. Only ever called with logging on (`debugEnabled`, below).
 local function fmtSetValue(v)
     if type(v) ~= "table" then return tostring(v) end
-    local parts = {}
+    local parts, named = {}, {}
     for i = 1, #v do parts[i] = tostring(v[i]) end
-    return "{" .. table.concat(parts, ",") .. "}"
+    for k, x in pairs(v) do
+        if type(k) == "string" then named[#named + 1] = k .. "=" .. tostring(x) end
+    end
+    if #named == 0 then return "{" .. table.concat(parts, ",") .. "}" end
+    table.sort(named)
+    for _, entry in ipairs(named) do parts[#parts + 1] = entry end
+    return "{" .. table.concat(parts, ", ") .. "}"
 end
 
 local function debugOn() return NS.State ~= nil and NS.State.debug == true end

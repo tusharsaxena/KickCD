@@ -33,7 +33,7 @@ check in the WoW Forever theme names its client (`Client: Retail.`, `Client: WoW
 | LABEL-1 – 20 | Text label | both | Every label control, visibility follow, the drag strip clearing the label, rapid changes, the class color in the preview and after a target or focus swap, a large font growing away from the grid |
 | SPELLS-1 – 34 | Spell lists | both | Spec, talent and pet rebuilds, the Spells page and `/kcd spells`, resets, racials, the two ids the 2026-11-15 seed check corrected, the lists the owner's 2026-12-31 seed rulings changed, WoW Forever's default lists, its ranks as one row, Feral Charge's forms an existing Forever profile's seed, the Forever add gate, the Forever Spells page and words, and items on the list (the Spells page's Item type, the cooldown on the grid while carried or worn, `/kcd spells` with `item:<id>`, secret values in combat) |
 | SIM-1 – 35 | Simulator | both | `/kcd sim`: the duration probe, the party of sample characters, refusals, the four scenarios, the docked sim strip on the grids and a free cast bar, auto-stops, destructive refusals, stand-down, diagnostics, the step panel pinned up for the session, target and focus casting together, the step delay slider, a slow pace keeping the story, the Master controls Sim mode box, the box ticked while the step panel is open or a sim runs, every start path showing the step panel, the party read from the library alone, the sim strip docked on the hidden drag strip, the spell-list resets refusing during a session, a pushed-back cast, no real name in test or sim mode, your item in the `item` scenario, your real items after the stop, the sim strip over a large label, a session under live fades, a stop mid-cast taking the cast bar with it, the item count moving, the cast bar hold, a friendly caster and a kick you cannot use, an empowered cast (Retail) |
-| DIAG-1 – 51 | Debug and diagnostics | both | `/kcd debug` subcommands, the report verbs in the console with one chat pointer, the traces, the console and its chrome, the perf panel, `/kcd diagnostics`, resizing the console, copy window and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own Slash and Lifecycle lines, state lines at enable, Clear re-arming the gates, the interrupt dump's secret sentinel, no line under any window title, the library windows' header band, their settings marks opening KickCD's panel, the perf report's client line, the console folding to its title bar |
+| DIAG-1 – 56 | Debug and diagnostics | both | `/kcd debug` subcommands, the report verbs in the console with one chat pointer, the traces, the console and its chrome, the perf panel, `/kcd diagnostics`, resizing the console, copy window and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own Slash and Lifecycle lines, state lines at enable, Clear re-arming the gates, the interrupt dump's secret sentinel, no line under any window title, the library windows' header band, their settings marks opening KickCD's panel, the perf report's client line, the console folding to its title bar |
 | DEGRADED-1 – 17 | Library-absent install | both | `libs/LibKa0s` renamed aside: fallbacks, refusals, the shared cause clause, restore, plain sub-help rows, the interrupt dump's sentinel, the HUD on its stored picks, the reports in chat |
 | SKIN-1 – 50 | Skins | both | The skinning rollout: Ka0s Default's one HUD change (O2), the one-time reset per profile, the Skin tab, each skin live on the HUD, the "Use the skin's ..." boxes, the settings pages and tool surfaces on the skin, the font and texture overrides, Ignore fonts (the HUD included), EllesmereUI on and off, the copy, profiles, combat, the first-run skin picker and its preview, Apply, gear, stand-down, combat and cross-addon queue, then LibKa0s v1.82.0: the Font outline, From skin flags and their one-time step, `/kcd skin`, HUD and window width parity, picked HUD fonts kept off the skin, a stored pick of the deleted Friz, the skin list closing on an outside press, the Spells page's icons cropped and edged, the round 6 picker copy and its unlock eye, the Font shadow row following its skin box, the charges badge's shadow |
 | FADE-1 – 13 | [Fade](#fade) | both | The General page's Window tab, the icon grids and cast bars fading in and out, a reversal by a second toggle, 0 s and the switch off, the interruptible-only mode's mask, the library's windows on KickCD's settings, a stand-down, Tool window scale, the default a composed row's tooltip says, the windows the scale tooltip names |
@@ -1599,7 +1599,8 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   secret (combat-tainted)` where the client hides the flag), at the stop one
   `[Cast] [target] cast gate: interruptible none (no hostile cast)`; one
   `[IconGrid] [target] visibility target_casting_interruptible: shown` or `…: hidden` each time the
-  grid's shown state actually changes; nothing on refreshes that move neither. Result: pass (owner-marked 2026-10-10)
+  grid's shown state actually changes; nothing on refreshes that move neither. (Since 2026-12-31 this mode joins the two
+  lines; DIAG-53 checks that.) Result: pass (owner-marked 2026-10-10)
 - **DIAG-12. The open trace.** `/kcd config` out of combat → one `[Open] settings panel` per open. Result: pass (owner-marked 2026-10-10)
 - **DIAG-13. The spell-list traces.** On the Spells page add, toggle, recategorize, drag, remove and
   reset a spec → exactly one write line each: `[Spells] add <id> to <CLASS>/<SPEC>: N spells`,
@@ -1801,6 +1802,28 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   mark still folds and expands. The copy window and the sim or perf step panel carry no minimize mark.
   Fail: a mark missing or drawn blank, the title bar jumping, a lost height or width, or a Lua error.
   Result: pending
+
+- **DIAG-52. A cast that shows no bar says why.** `/kcd debug on`, General visibility *In combat*,
+  out of combat, target something that casts → one
+  `[Castbar] [target] cast not shown: visibility in_combat`, and no more for its later casts. Set *Always* and
+  turn the Target cast bar off → at the next cast one `cast not shown: cast bar off`. Turn it back on →
+  `cast shown`. Result:
+- **DIAG-53. One line at each end of a cast, over a real pull.** General visibility *When the
+  tracked unit is casting an interruptible spell*, locked, `/kcd debug on`, console cleared; fight a
+  few casters → each interruptible cast writes `visibility target_casting_interruptible: shown (interruptible on)` (`interruptible
+  secret (combat-tainted)` where the client hides the flag) and then `: hidden`, with no
+  `[Cast] … cast gate` line between them unless the cast changed while it ran. Result:
+- **DIAG-54. A grid that is already hidden says so.** *In combat*, out of combat, logging off, the icons
+  hidden. `/kcd debug on`, then change target → one `[IconGrid] [target] visibility in_combat: hidden`.
+  `/kcd unlock` → `[IconGrid] [target] visibility: shown (unlocked)`; `/kcd lock` → the hidden line
+  again. Result:
+- **DIAG-55. What an update changed.** Log in for the first time with KickCD's saved file set aside →
+  `/kcd debug on` → after `[Init]`, one `[Migrate] at login: schema v0 -> v10; …; N spell lists seeded`.
+  `/reload`, `/kcd debug on` → no `[Migrate]` line. A loading screen with logging on → one
+  `[State] loading screen: …`. Put the saved file back afterwards. Result:
+- **DIAG-56. The cooldowns report in combat (secret names).** In combat against a target you can
+  interrupt, `/kcd debug spells` and `/kcd diagnostics` → every watched spell has its row, with its
+  name or `<secret>`, no `section cooldowns failed` line and no Lua error. Result:
 
 ## DEGRADED
 

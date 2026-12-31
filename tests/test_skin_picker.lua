@@ -206,6 +206,39 @@ test("Skin picker: in combat a start waits for PLAYER_REGEN_ENABLED, once", clea
     end)
 end))
 
+test("Skin picker: the hold and the showing after combat are one log line each", clean(function()
+    -- debug-logging-§8 diagnosis, deferred work (DC-9 of docs/debug-coverage/2026-12-30): held, and
+    -- why; then flushed. red under: no line at either end of the hold
+    inCombat(function(setCombat)
+        spying(function()
+            local buffer = NS.DebugLog.buffer
+            local function start() NS.MaybeShowSkinPicker(); NS.MaybeShowSkinPicker() end
+            local function lines()
+                local out = {}
+                for _, l in ipairs(NS.DebugLog.buffer) do
+                    if tostring(l):find("skin picker", 1, true) then out[#out + 1] = tostring(l):match("%[State%].*") end
+                end
+                return table.concat(out, " / ")
+            end
+            local before = #buffer
+            start(); NS.HideSkinPicker()
+            assertEqual(#NS.DebugLog.buffer, before, "nothing is written with logging off")
+            NS.State.debug = true
+            NS.DebugLog:Clear()
+            start()
+            local held = lines()
+            setCombat(false)
+            mocks.__fireEvent("PLAYER_REGEN_ENABLED")
+            mocks.__fireTimers()
+            local both = lines()
+            NS.State.debug = false
+            NS.DebugLog:Clear()
+            assertEqual(held, "[State] skin picker held: in combat")
+            assertEqual(both, "[State] skin picker held: in combat / [State] skin picker shown: combat ended")
+        end)
+    end)
+end))
+
 test("Skin picker: the combat edge shows it even while State still reads in combat", clean(function()
     -- red under: gating on NS.State.inCombat, which core/State.lua clears on the same edge, maybe
     -- after this handler: the held start would wait for the NEXT combat to end.

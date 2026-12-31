@@ -48,6 +48,11 @@ What KickCD supplies, all in `core/DebugLogSetup.lua`:
   and textures only`. The launcher's state lines (`[Launcher] registered`, or LibDataBroker-1.1 /
   LibDBIcon-1.0 absent) take the same queue through its descriptor's `debugAtEnable`. Each held line
   is written once, not on every enable edge.
+- **What the login changed waits there too.** Migrations run at login, when logging is off, so
+  `Database:Init` holds one line in the same queue:
+  `[Migrate] at login: schema v3 -> v10; 1 color, 1 font flag, 2 spec keys; 40 spell lists seeded`,
+  with `v6 -> v7 failed: <error>` in it when a step raised. A new install reads
+  `schema v0 -> v10` and its seeded lists. A login that changed nothing holds nothing.
 - **The sink is `NS.Debug(tag, fmt, ...)`**, bound bare to the library's gated `Debug`. A call with
   the flag off does nothing and allocates nothing.
 - **The report's brand and sections.** The descriptor's `brandName` is `Ka0s KickCD`, which both
@@ -62,18 +67,19 @@ and the stub says so once. It renders no line of its own (`debug-logging-§3`).
 | Tag | Emitted by | What it logs |
 |---|---|---|
 | `Init` | `core/DebugLogSetup.lua`, `core/Database_Migrations.lua` | The session summary; an optional library that did not load (held for the first enable); the color and font-flag migrations |
-| `Migrate` | `core/Database_Migrations.lua` | The spell-list spec-key migration (each resolved, unresolved or colliding entry), and a migration step that raised |
+| `Migrate` | `core/Database_Migrations.lua` | What the login changed, one line held for the first enable; with logging on, on a profile switch, copy or reset: each step that changed something, the spec-key migration (each resolved, unresolved or colliding entry), the spell lists seeded, and a step that raised |
 | `Set` | `settings/SchemaSetup.lua`, `core/Database.lua`, `core/KickCD.lua`, `settings/Slash.lua` | Every schema write (`<path> = <value>`, debounced), bulk-reset brackets, profile reset and copy; a host `/kcd lock`, `unlock`, `list`, `get`, `set`, `profile`, `reset`, `resetall` or `resetposition` refused because the db or the settings layer is not ready, or a `/kcd reset` given a retired page word |
 | `Profile` | `core/Database.lua` | Profile switches |
 | `Debug` | `core/KickCD.lua` | A `/kcd debug` word refused: an unknown subcommand (naming it), or a topic whose module is missing (`spells` with no Cooldowns module, `castbar` with no Castbar module, `interrupt` with no `Compat.DebugInterrupt`) |
 | `Spells` | `core/Database.lua`, `core/KickCD.lua`, `core/SpellInput.lua`, `settings/Spells.lua` | Spell-list edits and resets, a spell-list write or `/kcd spells` verb refused (naming the guard), a skipped cooldown-manager check, the cooldown-manager set each time it is built (with the site and message of any viewer call that raised), and an add the cooldown-manager gate refused |
 | `Cooldowns` | `modules/Cooldowns.lua` | Each watched-list rebuild (watched and skipped counts), a rebuild that watched nothing and why, and material state changes |
-| `IconGrid` | `modules/IconGrid.lua`, `modules/IconGrid_Visibility.lua` | Visibility decisions per unit; the per-unit list summary (drawn, not castable, duplicate IDs skipped); a unit enabled or disabled |
-| `Cast` | `modules/IconGrid_Visibility.lua` | The interruptible cast gate per unit |
-| `Castbar` | `modules/Castbar.lua` | A cast's outcome per unit when it changes (shown, suppressed by the visibility mode, skipped for no duration object); a unit enabled or disabled |
+| `IconGrid` | `modules/IconGrid.lua`, `modules/IconGrid_Visibility.lua` | Visibility decisions per unit, with the cast gate in the interruptible mode; the per-unit list summary (drawn, not castable, duplicate IDs skipped); the icons a small grid dropped; a unit enabled or disabled |
+| `Cast` | `modules/IconGrid_Visibility.lua` | The interruptible cast gate per unit, when the visibility line has not just said it |
+| `Castbar` | `modules/Castbar.lua` | A cast's outcome per unit when it changes: `cast shown`, `cast not shown: <reason>` (`visibility <mode>`, `cast bar off` or `the client returned no cast`), or skipped for no duration object; a unit enabled or disabled |
 | `Lifecycle` | LibKa0s-Lifecycle-1.0, through `core/LifecycleSetup.lua`'s `debug` sink | The addon standing down or up: `stood down: added <hold> (holds: <set>)`, `stood up: released <hold> (holds: none)` |
 | `Cmd` | LibKa0s-Slash-1.0, through `settings/Slash.lua`'s `debug` sink | A `/kcd` verb the dispatcher refused, `refused <verb>[ <arg>]: <guard>`: a feature verb while disabled, an unknown verb, `get` / `set` / `reset` usage or not-found, a `set` value it could not parse or the seam refused, a reset with no default, a profile switch refused (unavailable, already current, in combat, unknown profile) |
 | `Combat` | `core/State.lua` | Entering and leaving combat |
+| `State` | `modules/Cooldowns.lua`, `core/SkinSetup.lua` | A loading screen; the first-run skin picker held in combat, then shown (or why it was not) |
 | `Open` | `core/KickCD.lua` | The settings panel opening, or refused (in combat, or the options layer did not load) |
 | `Events` | `core/CoreSetup.lua`, `core/Events.lua` | Each event name the client refused to register; during a simulation, a delivered handler that raised, `handler for <event> failed: <error>`, and once per session `deliver: AceEvent registry unreadable` when the delivery cannot read AceEvent's registry |
 | `Launcher` | LibKa0s-Launcher-1.0, through `core/LauncherSetup.lua`'s `debug` and `debugAtEnable` sinks | Launcher registration (or the missing library that skipped it), held for the first enable, and the minimap button shown or hidden |
@@ -98,49 +104,62 @@ library decides those refusals and edges, and writes their lines through the `de
 descriptor is passed, which is `NS.Debug`. No host code writes them, and none repeats one: a
 refusal or an edge is one line, not two.
 
-**The change gates are the console's.** The watched-list, icon-list, cast-gate and cast-bar lines
-go through `NS.DebugLog.DebugChanged(key, tag, fmt, ...)` (LibKa0s-DebugLog-1.0's gates file),
-keyed per unit where the line is per unit, and a unit disabled forgets its key. Clearing the console
+**The change gates are the console's.** The watched-list, icon-list, dropped-icon, cast-gate and
+cast-bar lines go through `NS.DebugLog.DebugChanged(key, tag, fmt, ...)` (LibKa0s-DebugLog-1.0's
+gates file), keyed per unit where the line is per unit, and a unit disabled forgets its key. The
+visibility line uses `DebugOnce`, forgotten when the shown state or its reason changes, so that a
+gate flip in the middle of a cast stays the `Cast` line's. Clearing the console
 or turning logging on re-arms every gate, so the first pass after either writes where things stand
-even when nothing changed. The addon keeps no signature of its own.
+even when nothing changed: a grid that was already hidden says so on its next refresh.
 
 | Flow | Tag | Emitted when | Repeating path? |
 |---|---|---|---|
 | Session | `Init` | Logging is switched on: version, schema, profile, rejected events; then each optional library that did not load, held from load in the at-enable queue | No |
-| Migration | `Init`, `Migrate` | A migration step runs, converts something, or raises | No |
+| Migration | `Init`, `Migrate` | At login, one held line saying what changed; on a profile event with logging on, a step that ran, converted something or raised, and the lists seeded | No |
 | Settings | `Set`, `Profile` | Every schema write (debounced per path), a bulk reset or copy, a profile reset, copy or switch; a host settings verb refused (`/kcd <verb> refused: <guard>`) | Debounced, one line per settled value |
 | Spell list | `Spells` | An add, remove, move, enable, category change or reset; a write the writer refused (`<act> <id> in <class>/<spec> refused: <guard>`, from `core/Database.lua`, so the Spells page and `/kcd spells` share it); a `/kcd spells` verb refused before it reached the writer (`/kcd spells <verb> refused: <guard>`: parse, usage, no list, unknown category or subcommand, db not ready); an add the cooldown-manager gate refused; the gate skipped off the live spec or with no viewer API | No, user-driven |
 | Cooldown Manager | `Spells` | The set is built after a login, talent swap or spec change: its size, how many viewer calls raised, and each distinct `site: message` among them (up to three, then a `+N more` count) | No, memoized |
 | Watched list | `Cooldowns` | A rebuild whose class, spec, watched or skipped IDs differ from the last one logged, or a rebuild that watched nothing (no class/spec, no stored list) | Yes: change-gated on the console (`DebugChanged`) |
 | Cooldown state | `Cooldowns` | A poll that found a material change (ready, active, dropped), marked `(gcd)` when the global cooldown explains all of it | Yes: silent on a poll with no material change |
 | Icon list | `IconGrid` | A rebuild whose drawn, not-castable or duplicate IDs differ from the last one this unit logged, or a rebuild with no spec or no stored list | Yes: change-gated per unit on the console (`DebugChanged`) |
-| Visibility | `IconGrid` | A unit's grid flips between shown and hidden | Yes: change-gated per unit |
-| Cast gate | `Cast` | A unit's interruptible gate label changes | Yes: change-gated per unit on the console (`DebugChanged`) |
-| Cast bar | `Castbar` | A unit's cast outcome changes: shown, suppressed by the visibility mode, skipped for no duration object | Yes: change-gated per unit on the console (`DebugChanged`) |
+| Icons dropped | `IconGrid` | The number of icons past the grid's rows and columns changes, and when all fit again | Yes: change-gated per unit on the console (`DebugChanged`) |
+| Visibility | `IconGrid` | A unit's grid flips between shown and hidden, or the reason changes (`visibility <mode>`, or `visibility: shown (unlocked)` for the preview); in the interruptible mode the line ends in the gate, `shown (interruptible on)` | Yes: once per state and reason on the console (`DebugOnce`) |
+| Cast gate | `Cast` | A unit's interruptible gate label changes; in the interruptible mode only for a flip in the middle of a cast, since the visibility line says the rest | Yes: change-gated per unit on the console (`DebugChanged`) |
+| Cast bar | `Castbar` | A unit's cast outcome changes: shown, not shown with the reason, skipped for no duration object | Yes: change-gated per unit on the console (`DebugChanged`) |
 | Unit edges | `IconGrid`, `Castbar` | A unit is enabled or disabled (reconcile acts only on a mismatch) | No |
 | Stand-down | `Lifecycle` (library) | The addon stands down or back up, naming the hold that did it (`disabled`, or a perf hold) and the resulting set; a call that changes nothing writes nothing | No |
 | Slash refusals | `Cmd` (library) | A `/kcd` verb the dispatcher refused, naming the verb and the guard (the disabled gate, an unknown verb, `get` / `set` / `reset` usage, not-found or parse, a profile switch in combat) | No, user-driven |
 | Combat | `Combat` | `PLAYER_REGEN_DISABLED` / `_ENABLED` | No, one line per edge |
+| Loading screen | `State` | `PLAYER_ENTERING_WORLD`, from the tracker alone, for the four modules that refresh on it | No, one line per loading screen |
+| Held work | `State` | The first-run skin picker asked for in combat, and what became of it on the frame after combat | No |
 | Settings panel | `Open`, `Cfg` (library) | The panel opens, registers, or is refused (in combat, or the options layer missing); a registration parked in combat and flushed at its end; an act on an open panel the combat lock refused | No, once per combat per act |
 | Debug verbs | `Debug` | A `/kcd debug` word refused: an unknown subcommand, or a topic whose module is missing | No, user-driven |
 | Events | `Events` | The client refuses an event name, once per name per session; a simulated delivery's handler raises (one line per raise), or the delivery cannot read AceEvent's registry (once per session) | No, simulation-driven only |
 | Launcher | `Launcher` (library) | The minimap button shown or hidden; its state lines (`registered`, a broker library absent, no minimap table), written at login and held in the at-enable queue until logging is first turned on | No |
 
-**Deliberately not logged:**
+**Nothing to write a line for:**
 
-- **Target and focus changes.** Their effect is already a line: the `IconGrid` visibility line, the
-  `Cast` gate and the `Castbar` outcome all change-gate on what the swap did. A line per swap would
-  be one per tab-target in combat.
-- **Each cast start and stop.** The outcome line covers the edge; a target casting every few seconds
-  through a dungeon would otherwise evict the buffer.
-- **The 0.1 s cooldown ticker and the cast bar's `OnUpdate`.** They repaint and decide nothing.
 - **`ADDON_RESTRICTION_STATE_CHANGED`.** KickCD does not register it; secret values are handled
   per read (see [midnight-quirks.md](midnight-quirks.md)).
-- **Held work.** KickCD owns no secure frame. It holds one thing of its own to combat's end, the
-  first-run skin picker (`core/SkinSetup.lua`), and writes no line for it; the settings
-  panel's parked registration is the library's `Cfg` line, and so is its flush when combat ends.
+- **The settings panel's parked registration.** Its hold and its flush are the library's `Cfg` lines.
 - **`/kcd debug on`, `off`, `toggle` or `window` with the DebugLog module missing.** That module is
   the log, so there is nowhere to write the refusal; the chat line is the record.
+
+## Not traced on purpose
+
+The owner ruled these flows out on 2026-12-31 (`debug-logging-§8`;
+[debug-coverage/2026-12-30](debug-coverage/2026-12-30/03_FIX_LIST.md), DC-11). A line for any of them
+would flood the log or repeat one that is already there.
+
+| Flow | Why it has no line |
+|---|---|
+| Target and focus swaps | Their effect is a line: the visibility line, the cast gate and the cast bar's outcome all move on what the swap did. A line per swap would be one per tab-target in combat |
+| Each cast start and stop | The outcome line covers the change. A target casting every few seconds through a dungeon would push everything else out of the buffer |
+| The 0.1 s cooldown repaint and the cast bar's `OnUpdate` | They repaint and decide nothing |
+| The hold after a cast ends | A setting with a fixed length; the bar's outcome is already logged |
+| A unit label shown or hidden | It follows its display, whose own line says why |
+| Each icon's glow decision | It follows the cooldown and cast gate lines; one line per icon would flood the log |
+| Handle and label positions | Drawing geometry, which a screenshot shows better |
 
 ## `/kcd diagnostics`: the report (`debug-logging-§14`)
 
@@ -190,7 +209,7 @@ tag shown.
 | `spells` | `Spells` | this addon | The class and spec, the current spec's list with `off` on a disabled row and `unlearned` on a spell the player does not know (a tracked item, KickCD#5, prints as `item:N <name>`, with `not carried` while the player has none), and how many stored lists exist and how many differ from their defaults |
 | `cooldowns` | `Cooldowns` | this addon | The `/kcd debug spells` dump, routed into the report |
 | `cmcache` | `CMCache` | this addon | The Cooldown Manager cache's state and its spell count, read from the memo. Retail only: on WoW Forever the gate is absent and so is the section (MKF-KC-12) |
-| `icongrid` | `IconGrid` | this addon | Per unit: enabled, shown, active and free icons, laid-out count, handle; the saved anchor against the live one; the last visibility decision and the three cached glow-gate scalars (`casting`, `interruptible`, and `any`, the raw cast state the `target_casting` trigger reads) |
+| `icongrid` | `IconGrid` | this addon | Per unit: enabled, shown, active and free icons, how many are laid out and how many the grid dropped, handle; the saved anchor against the live one; the last visibility decision and the three cached glow-gate scalars (`casting`, `interruptible`, and `any`, the raw cast state the `target_casting` trigger reads) |
 | `castbar` | `Castbar` | this addon | Per unit: enabled, shown, casting; the anchor mode and the saved anchor against the live one; then the `/kcd debug castbar` dump for that unit |
 | `interrupt` | `Interrupt` | this addon | The `/kcd debug interrupt` dump, once for `target` and once for `focus` |
 | `unitlabel` | `UnitLabel` | this addon | Per unit: show, text, attach point, shown |
@@ -366,4 +385,4 @@ order, budget, read-only and stood-down behavior), the kit's shared `test_diagno
 run against `/kcd`'s own dispatcher, `tests/test_disabled.lua` (both forms while disabled),
 `tests/test_debuglog.lua`, `tests/test_debuglogsetup.lua`, `tests/test_castbar_debug.lua`,
 `tests/test_compat_debug.lua`, `tests/test_events.lua` and `tests/test_reports.lua` (the report verbs). The in-game checks are DIAG-27 – 33,
-DIAG-39 – 40, DIAG-17, DIAG-49, COMBAT-11, GRID-14, DEGRADED-9 and DEGRADED-17 of [smoke-tests.md](smoke-tests.md).
+DIAG-39 – 40, DIAG-17, DIAG-49, DIAG-52 – 56, COMBAT-11, GRID-14, DEGRADED-9 and DEGRADED-17 of [smoke-tests.md](smoke-tests.md).

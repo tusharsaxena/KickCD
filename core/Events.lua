@@ -46,7 +46,8 @@ end
 local CAST_FAMILY = "UNIT_SPELLCAST_"
 
 local function failed(event, err)
-    NS.Debug("Events", "handler for %s failed: %s", event, NS.SafeToString(err))
+    -- `err` as it came: the sink makes it text behind its gate (debug-logging-§4).
+    NS.Debug("Events", "handler for %s failed: %s", event, err)
 end
 
 --- Replay a UNIT_SPELLCAST_* event into every ARMED filter for its unit, as the filter frame's

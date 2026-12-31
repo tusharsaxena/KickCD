@@ -281,7 +281,7 @@ Total.
 - the [Init] line is unchanged when nothing was rejected
 - a frame RegisterEvent honors __badEvents
 
-### test_event_routes.lua (13)
+### test_event_routes.lua (14)
 
 - DeliverEvent: SPELL_UPDATE_COOLDOWN runs Cooldowns' OnCooldownEvent once and answers 1
 - DeliverEvent: PLAYER_TARGET_CHANGED runs every module that registered it, and counts them
@@ -296,6 +296,7 @@ Total.
 - EventRoutes: a target is recorded once, and a filter once per (module, unit)
 - DeliverEvent: an unreadable AceEvent registry answers 0 and says so once
 - each module's RegisterLifecycleEvents sits directly under its own doc block (KC-REV-6)
+- DeliverEvent: a raise builds nothing for the log while logging is off
 
 ### test_locale.lua (17)
 
@@ -409,7 +410,7 @@ Total.
 - degraded: Store.Set("enabled", false) writes through and takes the disabled hold, with no Lua error
 - degraded: Store.Set on any other composed path is refused
 
-### test_database.lua (27)
+### test_database.lua (32)
 
 - DEFAULT_PROFILE carries the expected top-level shape
 - OnInitialize built a live db with a merged profile
@@ -438,6 +439,11 @@ Total.
 - a raising OnInitialize fails T.load instead of passing silently
 - allowInitError keeps the OnInitialize raise on the instance for the case to assert
 - the v9 -> v10 step moves a stored Ka0s Friz Quadrata TT to Ka0s Ubuntu in every profile (R3-FRIZ)
+- a migration at login is one line, held until logging goes on
+- the first spell lists of a new install are counted in that line
+- a login that changes nothing holds nothing
+- a step that fails at login is named in that line, with its error
+- a profile switched to with logging on logs the lists it was given
 
 ### test_color_shape.lua (28)
 
@@ -981,7 +987,7 @@ Total.
 - the vendored DebugLog major falls THROUGH a key-returning locale table
 - DebugLogSetup: the library is told the FOLDER name, not just the frame name
 
-### test_diagnostics.lua (23)
+### test_diagnostics.lua (24)
 
 - `diagnostics` is a COMMANDS row and a `debug` word, and nothing else runs it
 - no source file under core, modules or settings spells a report alias
@@ -999,6 +1005,7 @@ Total.
 - the events section names every event this client refused
 - the runtime sections carry the three chat dumps, and chat receives none of them
 - the IconGrid and Castbar sections give saved and live anchors per unit
+- the IconGrid section counts what the grid draws, and what it dropped
 - the IconGrid gate line names all three cached gate scalars, the raw cast state included
 - a raising section costs exactly one line and the next section still runs
 - a raising interrupt dump for one unit costs one line and the other unit still reports
@@ -1030,7 +1037,7 @@ Total.
 - placeBlock TOP/CENTER geometry (block above primary)
 - placeBlock CENTER stacks both on the grid center
 
-### test_icongrid_layout_pass.lua (9)
+### test_icongrid_layout_pass.lua (10)
 
 - Layout returns at once when the instance has no grid frame
 - Layout re-reads the unit's config and binds every button, primary first
@@ -1041,6 +1048,7 @@ Total.
 - a truncated grid warns once per class/spec/cap, and re-arms when the cap changes
 - a pass with no truncation clears the dedup key so a later overflow warns again
 - the warning names ?/? when the player's class cannot be read
+- the icons a small grid drops are one line, on a change, and so is their return
 
 ### test_icongrid_apply.lua (15)
 
@@ -1060,7 +1068,7 @@ Total.
 - master scale and master alpha reach the grid frame
 - the icon zoom is floored at the library's crop at draw time, a tighter zoom standing
 
-### test_icongrid_visibility.lua (23)
+### test_icongrid_visibility.lua (27)
 
 - the visibility deciders are published for testing
 - visibilityMode reads the addon-wide setting
@@ -1085,6 +1093,10 @@ Total.
 - instanceCasting truth-tests the cast name without ever reading it
 - instanceCasting is false for a unit that doesn't exist
 - an empower start re-evaluates target_casting visibility
+- a grid already hidden says so on the first refresh after logging goes on, once
+- while unlocked the visibility line names the preview, not the mode
+- in the interruptible mode a cast is two lines, and the gate line is only for a flip inside it
+- the other modes keep the separate gate line
 
 ### test_icongrid_render.lua (46)
 
@@ -1614,7 +1626,7 @@ Total.
 - DebugDump says (no widget) before the frame has ever been built
 - DebugDump writes every line through a caller's emit sink, and nothing to chat
 
-### test_debug_secrets.lua (8)
+### test_debug_secrets.lua (9)
 
 - castbar dump: a secret notInterruptible is reported secret, never as a plain value
 - castbar dump: a plain flag still reports its value
@@ -1624,6 +1636,7 @@ Total.
 - interrupt dump: the header names the unit in full, First Surname on WoW Forever
 - interrupt dump: a secret canAttack is rendered secret, never branched on
 - interrupt dump: a typed secret flag at position 8 is described as secret
+- cooldowns dump: a secret spell name is rendered secret, and every row still prints
 
 ### test_cooldowns.lua (22)
 
@@ -1720,10 +1733,11 @@ Total.
 - Spells page: the Type switches the add box to items, and an item id adds an item row
 - Spells page: an item id the game does not have is refused and adds nothing
 
-### test_settings_log.lua (20)
+### test_settings_log.lua (21)
 
 - Store.Set logs one debounced [Set] line with the settled value
 - Store.Set formats an RGBA table compactly
+- Store.Set prints a color in the keyed shape it is stored in
 - ResetIconPosition restores units.target.anchors.icons to the default (Task 8 fix)
 - ResetIconPosition writes nothing when the defaults tree is absent (M4-18 / KICKCD-R-08)
 - the castbar page's Defaults logs ONE [Set] reset line counting the rows it changed
@@ -2089,7 +2103,7 @@ Total.
 - class follow: a focus swap repaints the Focus label's class color
 - class follow: a target swap reruns the cast bar's colors
 
-### test_skin_picker.lua (31)
+### test_skin_picker.lua (32)
 
 - Skin picker: the spec names this owner, its seams, General's Skin tab, and the unlock eye
 - Skin picker: the login queued the showing for idle on the unseen default profile
@@ -2097,6 +2111,7 @@ Total.
 - Skin picker: it shows after login, from NS:OnEnable's idle job, never in the login frame
 - Skin picker: the idle job on a seen profile leaves a picker the player opened
 - Skin picker: in combat a start waits for PLAYER_REGEN_ENABLED, once
+- Skin picker: the hold and the showing after combat are one log line each
 - Skin picker: the combat edge shows it even while State still reads in combat
 - Skin picker: a held start is dropped by HideSkinPicker
 - Skin picker: never while the addon is switched off
@@ -2169,7 +2184,7 @@ Total.
 - RefreshAllPanels never runs a refresher from a cleared render
 - ClearScroll is safe on a ctx that never rendered
 
-### test_flow_traces.lua (12)
+### test_flow_traces.lua (14)
 
 - OnProfileChanged logs a [Profile] line
 - BuildActiveList writes ONE list summary for an unchanged list, however often it rebuilds
@@ -2183,6 +2198,8 @@ Total.
 - the Cooldown Manager walk logs one build line, with the calls that raised
 - a refused spell-list write names its guard, once, from the writer or the verb
 - an optional library that did not load is named when logging is first turned on
+- a cast that starts while the bar may not show says why, once per reason
+- a loading screen is one line, from one handler
 
 ### test_library_lines.lua (9)
 
@@ -2623,12 +2640,12 @@ Total.
 | test_spells_page_clients.lua | 13 |
 | test_state.lua | 25 |
 | test_events.lua | 6 |
-| test_event_routes.lua | 13 |
+| test_event_routes.lua | 14 |
 | test_locale.lua | 17 |
 | test_units.lua | 26 |
 | test_schema.lua | 47 |
 | test_schema_store.lua | 10 |
-| test_database.lua | 27 |
+| test_database.lua | 32 |
 | test_color_shape.lua | 28 |
 | test_bus.lua | 13 |
 | test_compat.lua | 8 |
@@ -2656,12 +2673,12 @@ Total.
 | test_sample_names.lua | 3 |
 | test_debuglog.lua | 13 |
 | test_debuglogsetup.lua | 24 |
-| test_diagnostics.lua | 23 |
+| test_diagnostics.lua | 24 |
 | test_reports.lua | 9 |
 | test_icongrid_layout.lua | 8 |
-| test_icongrid_layout_pass.lua | 9 |
+| test_icongrid_layout_pass.lua | 10 |
 | test_icongrid_apply.lua | 15 |
-| test_icongrid_visibility.lua | 23 |
+| test_icongrid_visibility.lua | 27 |
 | test_icongrid_render.lua | 46 |
 | test_settings_coverage.lua | 42 |
 | test_settings_review.lua | 21 |
@@ -2683,12 +2700,12 @@ Total.
 | test_fade.lua | 18 |
 | test_castbar_skin.lua | 49 |
 | test_castbar_debug.lua | 19 |
-| test_debug_secrets.lua | 8 |
+| test_debug_secrets.lua | 9 |
 | test_cooldowns.lua | 22 |
 | test_cooldowns_gates.lua | 23 |
 | test_cooldowns_refresh.lua | 13 |
 | test_items.lua | 25 |
-| test_settings_log.lua | 20 |
+| test_settings_log.lua | 21 |
 | test_settings_spells.lua | 4 |
 | test_settings_spells_editor.lua | 43 |
 | test_settings_spells_grid.lua | 8 |
@@ -2704,13 +2721,13 @@ Total.
 | test_skin_fonts.lua | 26 |
 | test_skin_flip.lua | 33 |
 | test_class_color_follow.lua | 10 |
-| test_skin_picker.lua | 31 |
+| test_skin_picker.lua | 32 |
 | test_skin_notice.lua | 7 |
 | test_grid.lua | 12 |
 | test_savebox.lua | 6 |
 | test_settings_layout_guard.lua | 1 |
 | test_settings_refreshers.lua | 5 |
-| test_flow_traces.lua | 12 |
+| test_flow_traces.lua | 14 |
 | test_library_lines.lua | 9 |
 | test_version.lua | 3 |
 | test_source_style.lua | 3 |
@@ -2741,4 +2758,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2207** |
+| **Total** | **2224** |

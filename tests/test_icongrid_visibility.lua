@@ -304,3 +304,106 @@ test("an empower start re-evaluates target_casting visibility", function()
     end
     assertTrue(target.grid:IsShown(), "EMPOWER_START must re-evaluate and show the grid")
 end)
+
+-- ── The visibility line (docs/debug-coverage/2026-12-30, DC-4 and DC-10) ────
+
+--- An enabled instance of its own, locked, with both grids up and the cast API staged by hand.
+local function logging()
+    local fresh = T.load(true, true)
+    local ns, m = fresh.NS, fresh.mocks
+    m.__flushTimers()
+    ns.db.profile.locked = true
+    ns.State.inCombat = false
+    local cast = { on = false, nint = false }
+    m.UnitExists = function(u) return u == "target" end
+    m.UnitCanAttack = function() return true end
+    m.UnitChannelInfo = function() return nil end
+    m.UnitCastingInfo = function(u)
+        if cast.on and u == "target" then return "Bolt", "Bolt", 1, 0, 3000, false, "id", cast.nint, 686 end
+    end
+    local grid = ns:GetModule("IconGrid")
+    return ns, grid, cast, function() grid:OnUnitCastEvent("UNIT_SPELLCAST_START", "target") end
+end
+
+--- The buffered lines holding `needle`.
+local function lines(ns, needle)
+    local n = 0
+    for _, l in ipairs(ns.DebugLog.buffer) do
+        if tostring(l):find(needle, 1, true) then n = n + 1 end
+    end
+    return n
+end
+
+test("a grid already hidden says so on the first refresh after logging goes on, once", function()
+    -- red under: the line compared with inst.lastVisible, which the grid keeps with logging off
+    local ns, grid = logging()
+    ns.db.profile.visibility = "in_combat"
+    local t, f = grid:GetInstance("target"), grid:GetInstance("focus")
+    local function refresh() grid:RefreshVisibility(t); grid:RefreshVisibility(f) end
+    refresh()
+    assertEqual(#ns.DebugLog.buffer, 0, "nothing is written with logging off")
+    ns.State.debug = true
+    ns.DebugLog:Clear()
+    for _ = 1, 100 do refresh() end
+    assertEqual(lines(ns, "[IconGrid] [target] visibility in_combat: hidden"), 1)
+    assertEqual(lines(ns, "[IconGrid] [focus] visibility in_combat: hidden"), 1)
+    assertEqual(#ns.DebugLog.buffer, 2, "and nothing else in 100 refreshes")
+    ns.DebugLog:Clear()
+    refresh()
+    assertEqual(#ns.DebugLog.buffer, 2, "a Clear writes where it stands again")
+end)
+
+test("while unlocked the visibility line names the preview, not the mode", function()
+    -- red under: the line naming visibilityMode whatever decided it
+    local ns, grid = logging()
+    ns.db.profile.visibility = "in_combat"
+    ns.State.debug = true
+    ns.DebugLog:Clear()
+    local t = grid:GetInstance("target")
+    ns.db.profile.locked = false
+    for _ = 1, 5 do grid:RefreshVisibility(t) end
+    assertEqual(lines(ns, "[IconGrid] [target] visibility: shown (unlocked)"), 1)
+    assertEqual(lines(ns, "visibility in_combat"), 0)
+    ns.db.profile.locked = true
+    grid:RefreshVisibility(t)
+    assertEqual(lines(ns, "[IconGrid] [target] visibility in_combat: hidden"), 1)
+end)
+
+test("in the interruptible mode a cast is two lines, and the gate line is only for a flip inside it", function()
+    -- red under: the visibility line without the gate, and logGateChange repeating it
+    local ns, grid, cast, event = logging()
+    ns.db.profile.visibility = "target_casting_interruptible"
+    event()
+    ns.State.debug = true
+    ns.DebugLog:Clear()
+    event()   -- where it stands: hidden
+    assertEqual(#ns.DebugLog.buffer, 1)
+    for _ = 1, 100 do
+        cast.on = true; event(); event()
+        cast.on = false; event(); event()
+    end
+    assertEqual(lines(ns, "[IconGrid] [target] visibility target_casting_interruptible: shown (interruptible on)"), 100)
+    assertEqual(lines(ns, "[IconGrid] [target] visibility target_casting_interruptible: hidden"), 101)
+    assertEqual(#ns.DebugLog.buffer, 201, "two lines for each cast, and no gate line")
+    assertTrue(grid:GetInstance("target").enabled)
+    ns.DebugLog:Clear()
+    for _ = 1, 2 do
+        cast.on, cast.nint = true, false; event()
+        cast.nint = true; event(); event()
+        cast.on = false; event()
+    end
+    assertEqual(lines(ns, "[Cast] [target] cast gate: interruptible off"), 2, "each cast's own flip, once")
+    assertEqual(#ns.DebugLog.buffer, 6, "shown, the flip, hidden; twice")
+end)
+
+test("the other modes keep the separate gate line", function()
+    local ns, _, cast, event = logging()
+    ns.db.profile.visibility = "target_casting"
+    ns.State.debug = true
+    event()
+    ns.DebugLog:Clear()
+    cast.on = true; event()
+    assertEqual(lines(ns, "[IconGrid] [target] visibility target_casting: shown"), 1)
+    assertEqual(lines(ns, "shown (interruptible"), 0)
+    assertEqual(lines(ns, "[Cast] [target] cast gate: interruptible on"), 1)
+end)

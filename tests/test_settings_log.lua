@@ -43,6 +43,24 @@ test("Store.Set formats an RGBA table compactly", function()
     assertTrue(NS.DebugLog:FindLine("{1,0.5,0,1}"), "RGBA renders as {r,g,b,a}")
 end)
 
+test("Store.Set prints a color in the keyed shape it is stored in", function()
+    -- debug-logging-§10, path AND value (DC-6 of docs/debug-coverage/2026-12-30).
+    -- red under: fmtSetValue listing the array part alone, which printed every stored color as {}
+    local inst = T.load(true, true)
+    local NS = inst.NS
+    local path = "units.target.castbar.interruptible.barColor"
+    inst.mocks.__flushTimers()
+    NS.Settings.Store.Set(path, { r = 0.9, g = 0.4, b = 0.6, a = 1 })
+    inst.mocks.__flushTimers()
+    assertEqual(#NS.DebugLog.buffer, 0, "nothing is written with logging off")
+    NS.State.debug = true
+    NS.DebugLog:Clear()
+    NS.Settings.Store.Set(path, { r = 0.2, g = 0.4, b = 0.6, a = 1 })
+    inst.mocks.__flushTimers()
+    assertTrue(NS.DebugLog:FindLine("[Set] " .. path .. " = {a=1, b=0.6, g=0.4, r=0.2}"),
+        "the four channels by name, as the diagnostics report prints them")
+end)
+
 test("ResetIconPosition restores units.target.anchors.icons to the default (Task 8 fix)", function()
     local inst = T.load(true)
     local NS = inst.NS
