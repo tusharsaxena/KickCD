@@ -30,7 +30,7 @@ check in the WoW Forever theme names its client (`Client: Retail.`, `Client: WoW
 | GRID-1 – 28 | Icon grid | both | Layout, cooldown swipe and text, GCD suppression, ready glow, render gating, the charges badge, the ticker owning time, the strip's tooltip above it, the icon tooltip beside the display, the any-cast glow on a friendly caster, the per-style glow knobs and their clamp, the glow through LibKa0s-Glow-1.0, the icon tooltip following its growth through the library, the grid strip placed by the library's place spec |
 | CAST-1 – 24 | Cast bar | both | A cast on the bar, auto-size, per-state colors, anchor modes, the drag strip, two bars at once, empowered casts, the strip's tooltip above it, flipping below at the screen's top, the primary anchor on an empty grid (17 – 18 retired into SIM), the class colors in the preview and after a swap, the bar strip placed by the library's place spec |
 | FOCUS-1 – 19 | Focus tracking | both | The second instance, independent gating, link, unlink, copy styling, per-unit alpha and tint |
-| LABEL-1 – 20 | Text label | both | Every label control, visibility follow, the drag strip clearing the label, rapid changes, the class color in the preview and after a target or focus swap, a large font growing away from the grid |
+| LABEL-1 – 18 | Text label | both | Every label control, visibility follow, the drag strip clearing the label, rapid changes, the class color in the preview and after a target or focus swap, a large font growing away from the grid |
 | SPELLS-1 – 34 | Spell lists | both | Spec, talent and pet rebuilds, the Spells page and `/kcd spells`, resets, racials, the two ids the 2026-11-15 seed check corrected, the lists the owner's 2026-12-31 seed rulings changed, WoW Forever's default lists, its ranks as one row, Feral Charge's forms an existing Forever profile's seed, the Forever add gate, the Forever Spells page and words, and items on the list (the Spells page's Item type, the cooldown on the grid while carried or worn, `/kcd spells` with `item:<id>`, secret values in combat) |
 | SIM-1 – 35 | Simulator | both | `/kcd sim`: the duration probe, the party of sample characters, refusals, the four scenarios, the docked sim strip on the grids and a free cast bar, auto-stops, destructive refusals, stand-down, diagnostics, the step panel pinned up for the session, target and focus casting together, the step delay slider, a slow pace keeping the story, the Master controls Sim mode box, the box ticked while the step panel is open or a sim runs, every start path showing the step panel, the party read from the library alone, the sim strip docked on the hidden drag strip, the spell-list resets refusing during a session, a pushed-back cast, no real name in test or sim mode, your item in the `item` scenario, your real items after the stop, the sim strip over a large label, a session under live fades, a stop mid-cast taking the cast bar with it, the item count moving, the cast bar hold, a friendly caster and a kick you cannot use, an empowered cast (Retail) |
 | DIAG-1 – 56 | Debug and diagnostics | both | `/kcd debug` subcommands, the report verbs in the console with one chat pointer, the traces, the console and its chrome, the perf panel, `/kcd diagnostics`, resizing the console, copy window and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own Slash and Lifecycle lines, state lines at enable, Clear re-arming the gates, the interrupt dump's secret sentinel, no line under any window title, the library windows' header band, their settings marks opening KickCD's panel, the perf report's client line, the console folding to its title bar |
@@ -1070,19 +1070,6 @@ you had before the update is still yours.
   label was before KC-35 (test and sim re-look 2026-12-14, TS-8). Back to size 14 and the default
   anchor → the label sits where it did before. Fail: any part of the text over an icon, the `CENTER`
   step excepted, where the text straddles the edge by design. Result: pass (owner-marked 2026-12-16)
-- **LABEL-19. Label text is a save box (LibKa0s v1.151.0).** Units → Target → Text label → General: the
-  Label text box has a *Save* button inside its right end. Type "Kick me" → the box's edge turns orange
-  and the label on screen does not change. Click somewhere else → still orange, still not stored. Press
-  Enter → the label changes at once, the edge is green for about two seconds, then a check mark and
-  *Saved* stay. Type something else and click *Save* → the same. Type again and press Escape → the
-  stored text is back. Fail: the text is stored by clicking away, or AceGUI's own *Okay* button shows.
-  Result:
-- **LABEL-20. Unsaved Label text stays with its own unit and profile.** Type into Target's Label text
-  and do not save. Pick another tab and come back, then pick Focus in the band (unlink it first) and
-  come back → Target still shows the typed text with the orange edge, and Focus never showed it. Press
-  the page's Defaults → the default text is back and nothing is orange. Type again without saving, then
-  switch the profile on the Profiles page and return → the box shows that profile's own text; switch
-  back → the typed text is gone. Do the same with a copy and a reset of the profile. Result:
 
 ## SPELLS
 
@@ -2638,9 +2625,6 @@ The test and sim mode re-look of 2026-12-30 (`docs/test-sim/2026-12-30/`) adds a
 `friend`: a friendly caster the grid stays closed for (TS-2), a kick that is off cooldown but cannot
 be used (TS-3) and, on Retail, an empowered cast (TS-1). It adds SIM-34 and SIM-35. SIM-4's listing
 gains `friend`, so its owner pass of 2026-12-16 is withdrawn. Owed: SIM-4, SIM-34, SIM-35.
-
-The LibKa0s v1.151.0 re-vendor (2026-12-31; `docs/revendor/2026-12-31-v1.151.0/`) makes Label text a save
-box. It adds LABEL-19 and LABEL-20. Owed: LABEL-19, LABEL-20.
 
 The settings review of 2026-12-30 (`docs/settings/2026-12-30/`) adds SREV-11 to SREV-13.
 Owed: SREV-11, SREV-12, SREV-13.

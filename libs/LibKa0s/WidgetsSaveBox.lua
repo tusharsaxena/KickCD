@@ -1,6 +1,5 @@
 -- LibKa0s-Widgets-1.0 — WidgetsSaveBox: the save box (`lib.SaveBox`), a one-line text box whose text
--- is stored on Enter or its Save button and which always shows whether it is; and the one state
--- machine and the one look the settings pages' AceGUI boxes share with it
+-- is stored on Enter or its Save button and which always shows whether it is
 -- (Ka0sAddonsCommonTasks docs/2026-12-31-SAVE_BOXES/00_SPEC.md, the owner's ruling of 2026-12-31).
 --
 -- ── THE RULE ─────────────────────────────────────────────────────────────────────────────────
@@ -12,6 +11,8 @@
 --                             the keys, `Save` lit
 --                "justSaved"  a green edge for SAVE_BOX.JUST seconds, a check mark and `Saved`
 --                "saved"      the text is what is stored: the plain edge, the check mark and `Saved`
+--                The green belongs to the key it was saved for, as a draft does (minor 2): a box built or
+--                bound again for that key shows what is left of it, while the stored text is what was saved.
 --   DRAFTS       Unsaved text is kept by key in `opts.drafts` (session memory, never a SavedVariable)
 --                until it is saved, taken back with Escape or the session ends. It is shown for the
 --                key it was typed for and no other.
@@ -22,11 +23,13 @@
 --                save, "justSaved" for the two seconds, then "empty".
 --   UNREADABLE   A secret or unreadable text is never compared and never stored.
 --
--- ── ONE MACHINE, ONE LOOK, TWO BOXES ─────────────────────────────────────────────────────────
+-- ── ONE MACHINE, ONE LOOK ─────────────────────────────────────────────────────────
 --
 -- `lib.__SaveMachine` is the rule above over an adapter (read, write, commit, look, blur), and knows no
--- frame. `lib.__SaveFace` is the Save button and the state edge over any EditBox. `lib.SaveBox` here
--- and LibKa0s-Options-1.0's OptionsSaveBox.lua (AceGUI's EditBox) are both the two of them put together.
+-- frame. `lib.__SaveFace` is the Save button and the state edge over any EditBox. `lib.SaveBox` is the two
+-- of them put together. FOR AN ADDON'S OWN WINDOWS ALONE (the owner, 2026-12-31): a settings page keeps AceGUI's
+-- box. v1.151.0 and v1.151.1 had a settings half, OptionsSaveBox.lua. What only it calls (`asUnits`,
+-- `__DropSaveFace`, `fresh`, `flash`, `__savePlain`, `__sameSaveSlot`) stays while an addon may still carry it.
 --
 -- THE EDGE IS AN OVERLAY, never a recolor: four lines on a child frame over the box's own border. The
 -- skin's focus hooks (SkinPaintControls' EditBox, SkinAce's) recolor the border underneath on every
@@ -52,7 +55,10 @@ local core = LibStub("LibKa0s-Core-1.0", true)
 local NEEDS_CORE = 1
 if not core or (core.MINOR or 0) < NEEDS_CORE or type(lib.__dropdownKit) ~= "table" then return end
 
-local SAVE_MINOR = 1
+-- Minor 3 (SB-LK): the box is whole pixels and a quarter tall (THE QUARTER PIXEL, at its height).
+-- Minor 2 (SB-LK, of the same bundle): "justSaved" outlives the box that was saved (THE GREEN, below), a
+-- box built inside its own save hears how it went, and a repaint that changes nothing makes no garbage.
+local SAVE_MINOR = 3
 -- Paired on the SHELL's minor as well as this file's own, as WidgetsSearchBox.lua is.
 if lib.__saveMinor and lib.__saveMinor >= SAVE_MINOR
   and lib.__saveShellMinor == lib.MINOR then return end
@@ -105,16 +111,75 @@ lib.__saveTrim = trim
 
 local function sameSlot(a, b) return a.t == b.t and a.k == b.k end
 
+-- THE GREEN. A save leaves a mark in its slot for the JUST seconds, so whichever box stands for the slot
+-- shows it, the page or the window having been drawn again meanwhile. One save, one mark, one timer.
+--   mark = { on = machines (weak), pending = true while the host stores, text = what was stored }
+-- By the slot's own table, weakly: a box with no key has a table of its own, so its mark reaches no other.
+local WEAK = { __mode = "k" }
+local marks = setmetatable({}, WEAK)
+
+local function markAt(slot)
+  local bag = marks[slot.t]
+  return bag and bag[slot.k]
+end
+
+local function setMark(slot, mark)
+  marks[slot.t] = marks[slot.t] or {}
+  marks[slot.t][slot.k] = mark
+end
+
+--- Take `mark` out of `slot`: only that one, or with none given whichever is there.
+local function unmark(slot, mark)
+  local at = markAt(slot)
+  if at and (mark == nil or mark == at) then marks[slot.t][slot.k] = nil end
+end
+
+--- The two seconds are over: every box still showing `mark` goes to what it is without it.
+local function expire(slot, mark)
+  unmark(slot, mark)
+  for m in pairs(mark.on) do
+    if m.just == mark then
+      m.just = nil
+      m:sync()
+    end
+  end
+end
+
+--- Start `mark`'s seconds in `slot`, `text` being what is stored (nil when the box that saved it is gone).
+--- Answers the mark, or nil on a client with no timer, which goes straight to "saved".
+local function light(slot, mark, text)
+  local timers = C_Timer
+  if type(timers) ~= "table" or type(timers.After) ~= "function" then
+    unmark(slot, mark)
+    return nil
+  end
+  mark.pending, mark.text = nil, text
+  setMark(slot, mark)
+  timers.After(JUST, function() expire(slot, mark) end)
+  return mark
+end
+
+--- Forget every mark left in the drafts table `t`: what its keys name is another's now.
+function lib.__SaveForget(t) marks[t] = nil end
+
 local M = {}
 M.__index = M
 
 --- The text of the box, or nil when it cannot be read.
 function M:text() return plain(self.a.read()) end
 
---- `s` as it is compared and stored: trimmed, or as typed for a `raw` machine.
+--- `s` as it is compared and stored: trimmed, or as typed for a `raw` machine. The last two texts that
+--- trimming changed, the box's and the stored one, are remembered: a repaint asks again and makes no string.
 function M:norm(s)
   if self.a.raw and not self.a.add then return s end
-  return trim(s)
+  if s == self.wide then return self.slim end
+  if s == self.wide2 then return self.slim2 end
+  local t = trim(s)
+  if t ~= s then
+    self.wide2, self.slim2 = self.wide, self.slim
+    self.wide, self.slim = s, t
+  end
+  return t
 end
 
 --- What the box shows with no draft.
@@ -137,7 +202,10 @@ end
 function M:sync()
   if self.dead or self.saving then return end
   local state = self:derive()
-  if state == "unsaved" then self.just = nil end
+  if state == "unsaved" and self.just then
+    unmark(self.slot, self.just)
+    self.just = nil
+  end
   if state == self.state then return end
   self.state = state
   self.a.look(state)
@@ -191,6 +259,23 @@ function M:shows(want)
   return self:norm(text) == self:norm(want) or (text == self.seen and want == self.wrote)
 end
 
+--- The mark this box is to show for its slot, or nil: none, or the stored text is not what was saved.
+function M:green()
+  local mark = markAt(self.slot)
+  if not mark or mark.pending then return nil end
+  local base = self:norm(self:base())
+  if mark.text ~= nil and self:norm(mark.text) ~= base then return nil end
+  mark.text = base
+  mark.on[self] = true
+  return mark
+end
+
+--- Bound while another box saves for the same slot: that save tells this one how it went (M:told).
+function M:join()
+  local mark = markAt(self.slot)
+  if mark and mark.pending then mark.on[self] = true end
+end
+
 --- What the box is for (`slot`, a { t = drafts, k = key } pair) and what is stored for it. The text on
 --- screen is touched only when it is not what belongs there, so a paint never moves the caret.
 function M:bind(slot, stored)
@@ -203,26 +288,40 @@ function M:bind(slot, stored)
     self.bound = true   -- the save that is running settles it
     return
   end
+  self:join()
   local want = self:draft() or self:base()
   if moved or not self:shows(want) then
     self:put(want)
-    self.just = nil
+    self.just = self:green()   -- over unsaved text the sync below ends it
   end
   self:sync()
   if moved and self.a.blur then self.a.blur() end   -- what is typed next was meant for the last one
 end
 
---- Start the green seconds. A client with no timer goes straight to "saved".
+--- Show the green seconds of a mark of this box's own. For the settings half of v1.151.0, whose closures
+--- outlive a newer copy of this file.
 function M:flash()
-  local timers = C_Timer
-  if type(timers) ~= "table" or type(timers.After) ~= "function" then return end
-  local mark = {}
-  self.just = mark
-  timers.After(JUST, function()
-    if self.just ~= mark then return end
-    self.just = nil
-    self:sync()
-  end)
+  local mark = { on = setmetatable({ [self] = true }, WEAK) }
+  self.just = light(self.slot, mark, self:base())
+end
+
+--- A box joined to a save in `slot` hears that it is over: refused text is back in the slot, and a stored
+--- one is green.
+function M:told(slot)
+  if self.dead or self.saving or not sameSlot(slot, self.slot) then return end
+  local stored = self.stored
+  if self.a.fresh then stored = self.a.fresh() end
+  self:bind(self.slot, stored)
+  if self.state ~= "unsaved" then self.just = self:green() end
+  self:sync()
+end
+
+local function tell(mark, slot, but)
+  local list = {}   -- listed first: telling one may bind another
+  for m in pairs(mark.on) do list[#list + 1] = m end
+  for _, m in ipairs(list) do
+    if m ~= but then m:told(slot) end
+  end
 end
 
 --- What the host shows as stored after a save: the adapter's `fresh()`, else what it bound while it
@@ -239,39 +338,56 @@ function M:refused(answer, now, before)
 end
 
 --- Show an accepted save, `now` being what is stored.
-function M:settle(now)
+function M:settle(now, slot, mark)
   self.stored = now
   self:put(self:base())
-  self:flash()
+  mark.on[self] = true
+  self.just = light(slot, mark, self:base())
   if self.a.blur then self.a.blur() end
   self:sync()
 end
 
+--- Have the host store `text`, with the draft out of `slot` and a mark pending in it, so a box painted
+--- meanwhile for the same thing never shows the text being stored as unsaved, and hears how it went.
+--- Answers the pcall's two, the draft taken out and the mark.
+function M:commit(slot, text)
+  local held, mark = slot.t[slot.k], { on = setmetatable({}, WEAK), pending = true }
+  slot.t[slot.k] = nil
+  setMark(slot, mark)
+  self.saving, self.bound = true, nil
+  local ok, answer = pcall(self.a.commit, text)
+  self.saving = nil
+  return ok, answer, held, mark
+end
+
 --- Store the text: what Enter and the button do. True when it was stored; false when there was
 --- nothing to store or the host refused it: `commit` answered false, or left what is stored as it was
---- without answering true. The draft is out of its slot while the host stores, so a box it paints
---- meanwhile for the same thing never shows the text being stored as unsaved.
+--- without answering true. A box released by its own save asks its host all the same.
 function M:submit()
   if self.dead or self.saving or self:derive() ~= "unsaved" then return false end
   self:hear()
-  local text, slot, a = self:norm(self:text()), self.slot, self.a
-  local before = a.fresh and plain(a.fresh()) or self.stored
-  local held = slot.t[slot.k]
-  slot.t[slot.k] = nil
-  self.saving, self.bound = true, nil
-  local ok, answer = pcall(a.commit, text)
-  self.saving = nil
+  local text, slot = self:norm(self:text()), self.slot
+  local before = self.a.fresh and plain(self.a.fresh()) or self.stored
+  local ok, answer, held, mark = self:commit(slot, text)
   local here = not self.dead and sameSlot(slot, self.slot)
   local now
-  if ok and here then now = self:shown() end
+  if ok and (here or self.dead) then now = self:shown() end
   if not ok or self:refused(answer, now, before) then
-    if slot.t[slot.k] == nil then slot.t[slot.k] = held end
-    self:sync()
+    self:keep(slot, held, mark)
     if not ok then error(answer, 0) end
     return false
   end
-  if here then self:settle(now or text) else self:sync() end
+  if here then self:settle(now or text, slot, mark) else light(slot, mark); self:sync() end
+  tell(mark, slot, self)
   return true
+end
+
+--- A save that was refused: its text goes back in the slot, unless something newer is there.
+function M:keep(slot, held, mark)
+  if slot.t[slot.k] == nil then slot.t[slot.k] = held end
+  unmark(slot, mark)
+  self:sync()
+  tell(mark, slot, self)
 end
 
 --- Enter: save, and let go of the keys unless the text is still there to be saved. True when stored.
@@ -286,6 +402,7 @@ function M:revert()
   if self.dead then return end
   self.slot.t[self.slot.k] = nil
   self.just = nil
+  unmark(self.slot)
   self:put(self:base())
   self:sync()
 end
@@ -304,7 +421,7 @@ function lib.__SaveMachine(a, slot, stored)
   return setmetatable({ a = a, slot = slot or lib.__SaveSlot(), stored = plain(stored) or "", state = "empty" }, M)
 end
 
-lib.__sameSaveSlot = sameSlot
+lib.__sameSaveSlot = sameSlot   -- as M:flash, for the settings half of v1.151.0
 
 --- A slot of a box's own, for a box that is for nothing in particular.
 function lib.__SaveSlot() return { t = {}, k = 1 } end
@@ -530,6 +647,43 @@ local function wireTail(box, tail)
   end
 end
 
+-- THE QUARTER PIXEL (minor 3). At a UI scale of 0.64 on a 1440 line screen 20 units are 23.99999 pixels, so a
+-- box hung from a whole pixel ends a hair above another, and the client dropped its bottom line, one pixel thick,
+-- until the window moved by a hair (the owner, 2026-12-31, WoW Forever). So the box is as many whole pixels as
+-- come nearest to 20 units, and a quarter, which puts its two edges on different fractions.
+lib.__saveBoxes = lib.__saveBoxes or setmetatable({}, { __mode = "k" })   -- box -> the height laid on it
+
+local function wholeHeight(box)
+  if type(PixelUtil) ~= "table" or type(core.__PixelSize) ~= "function" then return SKIN.height end
+  local one = core.__PixelSize(box, 1)
+  return (math.floor(SKIN.height / one + 0.5) + 0.25) * one
+end
+
+--- Lay the box's height at its scale now. One the host has set since is the host's.
+local function layHeight(box)
+  local was, now = lib.__saveBoxes[box], box:GetHeight()
+  if was and (type(now) ~= "number" or math.abs(now - was) > 0.01) then return end
+  local h = wholeHeight(box)
+  if h == was then return end
+  box:SetHeight(h)
+  lib.__saveBoxes[box] = h
+end
+
+function lib.__RefreshSaveBoxes()
+  for box in pairs(lib.__saveBoxes) do layHeight(box) end
+end
+
+--- After pixelEdged, which starts the watch on the box's scale and its ancestors'.
+local function wireHeight(box)
+  layHeight(box)
+  box:HookScript("OnShow", layHeight)
+  if type(core.__OnPixelScale) ~= "function" then return end
+  core.__OnPixelScale(lib.MAJOR .. "-SaveBox", function()
+    local live = LibStub("LibKa0s-Widgets-1.0", true)
+    if live and live.__RefreshSaveBoxes then live.__RefreshSaveBoxes() end
+  end)
+end
+
 local function fn(v) return type(v) == "function" and v or nil end
 
 local function machineFor(box, opts)
@@ -603,6 +757,7 @@ function lib.SaveBox(parent, width, opts)
   end
   paintBorder(box, SKIN.line)
   lib.__pixelEdged(box)
+  wireHeight(box)
   box:SetFontObject("GameFontHighlightSmall")
   box:SetAutoFocus(false)
   if type(opts.maxLetters) == "number" then box:SetMaxLetters(opts.maxLetters) end

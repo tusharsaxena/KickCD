@@ -411,8 +411,6 @@ end
 --- console logs one `[Set] reset <entry>: N rows` line and no line per row
 --- (debug-logging-§10). Refused in combat, as the library's page reset is, and
 --- named in the library's one `[Cfg] defaults grid/<entry> refused (in combat)` line.
---- Text typed into one of these rows and not stored is forgotten, as the library's page
---- reset forgets it (LibKa0s v1.151.0).
 function Helpers.RestoreGridSection(ctx)
     if Helpers.RefuseInCombat("defaults", "grid", ctx and ctx.activeSection or "?") then return end
     local entry = gridEntries[ctx and ctx.activeSection]
@@ -425,7 +423,6 @@ function Helpers.RestoreGridSection(ctx)
     end)
     Store.BulkEnd("reset", entry.key, nil, err)
     if not ok then error(err, 0) end
-    Helpers.DropSaveDrafts(rows)
     if Helpers.RefreshScalars then Helpers.RefreshScalars() end
 end
 

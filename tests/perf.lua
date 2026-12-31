@@ -556,11 +556,9 @@ end
 --   * TEST AND SIM RE-LOOK (2026-12-30): the `friend` scenario's start, a new check. simStartFriend
 --     reads 220,145 bytes and 804 API calls on Retail, 188,032 and 718 on Forever, set by the rule
 --     above from the release shape. No other check moved.
---   * LIBKA0S v1.151.0 (the pre-release re-vendor, 2026-12-31): Label text is a save box, so drawing its
---     row makes the library's few more closures: unitsRailLabel reads 98,900 bytes on both clients,
---     over 98,800 (98,404 before). The diagnostics report is one line longer (78 -> 79 lines on Forever):
---     162,526 bytes there, over 161,700, and 212,722 on Retail, 178 under its ceiling. The three
---     ceilings are re-set by the rule above. No API, frame or widget count moved in the first.
+--   * THE PRE-RELEASE RUN (2026-12-31): the diagnostics report is a line longer on Forever (78 -> 79 lines),
+--     and reads 213,940 bytes on Retail, over 212,900, and 163,480 on Forever, over 161,700. Both ceilings
+--     are the ones set that day by the rule above. No API, frame or widget count is over.
 
 local BUDGET_CEIL = {
     retail = {
@@ -594,7 +592,7 @@ local BUDGET_CEIL = {
         unitsLabelTabFont               = { bytes = 579500, api = 6, widgets = 22, frames = 0 },
         unitsLabelTabGeneral            = { bytes = 433400, api = 2, widgets = 7, frames = 0 },
         unitsRailCastbar                = { bytes = 508100, api = 3, widgets = 13, frames = 0 },
-        unitsRailLabel                  = { bytes = 100900, api = 3, widgets = 7, frames = 0 },
+        unitsRailLabel                  = { bytes = 98800, api = 3, widgets = 7, frames = 0 },
         unitsRailIcons                  = { bytes = 387800, api = 3, widgets = 36, frames = 0 },
         unitsBandSwitch                 = { bytes = 164400, api = 2, widgets = 13, frames = 0 },
         spellsFirstOpen                 = { bytes = 1079100, api = 138, widgets = 67, frames = 24, rows = 7 },
@@ -654,7 +652,7 @@ local BUDGET_CEIL = {
         unitsLabelTabFont               = { bytes = 579500, api = 6, widgets = 22, frames = 0 },
         unitsLabelTabGeneral            = { bytes = 433400, api = 2, widgets = 7, frames = 0 },
         unitsRailCastbar                = { bytes = 508100, api = 3, widgets = 13, frames = 0 },
-        unitsRailLabel                  = { bytes = 100900, api = 3, widgets = 7, frames = 0 },
+        unitsRailLabel                  = { bytes = 98800, api = 3, widgets = 7, frames = 0 },
         unitsRailIcons                  = { bytes = 387800, api = 3, widgets = 36, frames = 0 },
         unitsBandSwitch                 = { bytes = 164400, api = 2, widgets = 13, frames = 0 },
         spellsFirstOpen                 = { bytes = 917600, api = 122, widgets = 58, frames = 21, rows = 6 },

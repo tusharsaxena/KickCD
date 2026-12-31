@@ -2163,15 +2163,6 @@ Total.
 - grid: SelectTab on an entry key selects the entry and its tab; other pages stay the library's
 - grid: selecting an entry is refused in combat and moves nothing
 
-### test_savebox.lua (6)
-
-- Label text is a save box: typing stores nothing, Enter stores it
-- Label text: unsaved text survives a redraw, on its own unit alone
-- Label text: unsaved text is forgotten when the profile is switched
-- Label text: unsaved text is forgotten when the profile is copied over
-- Label text: unsaved text is forgotten when the profile is reset
-- Label text: the Units page's Defaults forgets the unsaved text of the rows it resets
-
 ### test_settings_layout_guard.lua (1)
 
 - layout guard: every stored path, type, default and range is the one it was before item 020
@@ -2724,7 +2715,6 @@ Total.
 | test_skin_picker.lua | 32 |
 | test_skin_notice.lua | 7 |
 | test_grid.lua | 12 |
-| test_savebox.lua | 6 |
 | test_settings_layout_guard.lua | 1 |
 | test_settings_refreshers.lua | 5 |
 | test_flow_traces.lua | 14 |
@@ -2758,4 +2748,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2224** |
+| **Total** | **2218** |

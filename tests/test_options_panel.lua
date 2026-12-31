@@ -560,8 +560,7 @@ test("libs/LibKa0s/Options.lua takes no locale override, so none can be mis-pass
     -- and OptionsSkinPickerQueue (v1.105.0, the picker's apply queue) twenty-two, and
     -- OptionsComposeMaster (v1.109.0, the Master controls composers out of OptionsCompose) twenty-three, and
     -- OptionsIconChooser (v1.124.0, the icon chooser row) twenty-four, and OptionsDefaultLine and
-    -- OptionsWindowTab (v1.148.0, a composed row's default sentence and the Window tab's rows) twenty-six, and
-    -- OptionsSaveBox (v1.151.0, the save box) twenty-seven: the count below moved, and the
+    -- OptionsWindowTab (v1.148.0, a composed row's default sentence and the Window tab's rows) twenty-six: the count below moved, and the
     -- derived scan already covered it.
     local lib = T.mocks.LibStub("LibKa0s-Options-1.0", true)
     assertTrue(type(rawget(lib, "STRINGS")) == "table",
@@ -582,8 +581,8 @@ test("libs/LibKa0s/Options.lua takes no locale override, so none can be mis-pass
             scanned = scanned + 1
         end
     end
-    assertEqual(scanned, 27,
-        "the major is twenty-seven files at LibKa0s v1.151.0 (OptionsSaveBox joined) -- a count that moved means a file "
+    assertEqual(scanned, 26,
+        "the major is twenty-six files at LibKa0s v1.148.0 (OptionsDefaultLine and OptionsWindowTab joined) -- a count that moved means a file "
         .. "joined or left it, and this case is where that is noticed")
 
     -- ...and the descriptor this addon passes must not pretend otherwise.

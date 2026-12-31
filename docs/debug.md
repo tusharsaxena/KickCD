@@ -19,7 +19,7 @@ beyond the LibKa0s default console). The console and the report's frame are the 
 their contract lives in LibKa0s's
 [`docs/api/DebugLog/version-28.19.2.7.1-docs.md`](https://github.com/tusharsaxena/LibKa0s/blob/master/docs/api/DebugLog/version-28.19.2.7.1-docs.md)
 (DebugLog minor 28, with its diagnostics file at minor 19, its gates file at minor 2, its window file
-at minor 7 and its timing file at minor 1, as vendored at LibKa0s v1.151.0). This page
+at minor 7 and its timing file at minor 1, as vendored at LibKa0s v1.152.0). This page
 covers only what KickCD adds on top.
 
 ## The console
@@ -35,7 +35,7 @@ What KickCD supplies, all in `core/DebugLogSetup.lua`:
 - **The flag is ours, and session-only.** It is `NS.State.debug`: off at login, never written to
   SavedVariables, and reset by every `/reload`. There is no schema row for it. The General page's
   "Debug console" checkbox shows and hides the window; it does not set the flag.
-- **The buffer is the library's** (`lib.MAX_BUFFER`, 3000 lines at LibKa0s v1.151.0). The copy
+- **The buffer is the library's** (`lib.MAX_BUFFER`, 3000 lines at LibKa0s v1.152.0). The copy
   window pastes out of it, so a long capture keeps only its newest lines. Nothing in this addon sets
   or repeats the number.
 - **The `[Init]` line** opens a session when the flag goes on:
@@ -247,7 +247,7 @@ and `timing` print in full.
 **Caps.**
 
 - The whole report: at most `min(lib.DIAG_MAX_LINES, lib.MAX_BUFFER - 100)` lines, markers
-  included. That is **1200** at LibKa0s v1.151.0 (`min(1200, 3000 - 100)`), so a full report leaves at
+  included. That is **1200** at LibKa0s v1.152.0 (`min(1200, 3000 - 100)`), so a full report leaves at
   least 1800 lines of trace above it in a full console. Two lines stay reserved for the `truncated`
   line and the end marker, so a capped report still ends properly. KickCD's report is far smaller:
   its suite holds it to 200 lines on a default profile.

@@ -119,8 +119,6 @@ structural `RefreshAllPanels`): a page on screen re-renders from the new profile
 repaints on its next show, after the migrations and the spell re-seed so it paints the profile as
 it now stands. Without it an open page kept the old profile's values on screen (FU-DX-KC);
 `tests/test_slash_profile.lua` pins it for `/kcd profile`, a switch straight at the db, and a reset.
-It first forgets any text typed into a Label text box and not stored (`Helpers.DropSaveDrafts`,
-LibKa0s v1.151.0), which belonged to the profile as it was; `tests/test_savebox.lua` pins that.
 
 ## Profiles and per-unit appearance
 
