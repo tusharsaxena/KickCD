@@ -989,8 +989,8 @@
       "recommendation": "Yes. A two-line documentation edit with no effect in the game.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1005,8 +1005,8 @@
       "recommendation": "Yes. A small wording fix with its test and a smoke row; it does not hold up the release.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1021,8 +1021,8 @@
       "recommendation": "Yes. The cost is small, but the rule has no exception and it is a one-line fix.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1037,8 +1037,8 @@
       "recommendation": "Yes. The standard names id lists in this rule, and the spells watched do not change.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1053,8 +1053,8 @@
       "recommendation": "Yes. The cost is almost nothing, but the rule has no exception; the same fix was accepted for core/Events.lua.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1069,8 +1069,8 @@
       "recommendation": "Yes. One line per refused command; it does not hold up the release.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     }
   ],
