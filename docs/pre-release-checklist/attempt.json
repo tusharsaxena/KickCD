@@ -1104,6 +1104,22 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "DOCS:source comments:line citations",
+      "asked_by": "checklist",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Correct 22 source comments that cite a line number which no longer holds what they name (releasing-§2.B13)?",
+      "evidence": "modules/IconGrid_Handle.lua:27",
+      "before": "Code moved and the numbers did not. Example: modules/IconGrid_Handle.lua:27 sends the reader to modules/IconGrid.lua:493-497 for \"a small invisible square\", which is at :547. The others: modules/IconGrid_Handle.lua:39, :50, :69, :79, :83; modules/Castbar_Handle.lua:56; core/EnvSetup.lua:43; .luacheckrc:160; tests/test_icongrid_handle.lua:7, :290; tests/run.lua:432; tests/test_constants.lua:68; tests/test_locale.lua:212; tests/test_options_panel_degraded.lua:95; tests/test_perfsetup.lua:718, :731; tests/test_slash.lua:642; tests/test_source_style.lua:20; tests/test_surface_parity.lua:103, :120, :134.",
+      "after": "Each comment names the function, call or setting instead of a line number, so it cannot go stale again. Comments only; nothing changes in game.",
+      "recommendation": "Yes. Nine of these were in the 2026-12-31 record but never put to you as a question. The files are outside docs/, so the release battery has to run again, about two minutes. Answering no also clears B13 and keeps today's battery.",
+      "changes_files": true,
+      "blocks_release": true,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
