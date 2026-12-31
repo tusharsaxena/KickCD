@@ -976,6 +976,22 @@
       "answer": "yes, as recommended",
       "date": "2026-12-31",
       "applied": false
+    },
+    {
+      "id": "KICKCD-G-01",
+      "asked_by": "audit",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Correct the hub's false statement that KickCD has no player-chosen strata setting (05_EXECUTION_PLAN.md row P1, documentation-§5 MUST, Low)?",
+      "evidence": "docs/ARCHITECTURE.md:265",
+      "before": "docs/ARCHITECTURE.md says \"KickCD has no player-chosen strata setting\" and gives the HUD tier as MEDIUM, although Frame strata (General > Advanced, general.strata) has existed since 2026-12-24.",
+      "after": "The hub says the player moves the whole HUD tier with Frame strata (Background, Low, Medium or High; Medium by default), read through NS.Util.HudStrata, and links schema.md.",
+      "recommendation": "Yes. A two-line documentation edit with no effect in the game.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
