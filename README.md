@@ -135,7 +135,7 @@ The primary anchor sets where the block of secondary icons sits relative to the 
 
 #### Fading (General → Window)
 
-The icon grids and cast bars fade in when they appear and fade out when they go, and so do the debug console, the simulator's step panel and the copy windows. **Fade windows and displays** turns it on or off, and the two sliders set how long each way takes, from 0 to 1 second (0.2 to start with; 0 means no fade). A grid fades in to your **Master opacity**, not past it. With General visibility on the interruptible-spell choice, a cast you can't interrupt still never shows, even mid-fade, and a set disappears at once when its cast ends.
+The icon grids and cast bars fade in when they appear and fade out when they go, and so do the debug console, the simulator's step panel and the copy windows. **Fade windows and displays** turns it on or off, and the two sliders set how long each way takes, from 0 to 1 second (0.2 to start with; 0 means no fade). A grid fades in to your **Master opacity**, not past it. With General visibility on the interruptible-spell choice, a cast you can't interrupt still never shows, even mid-fade, and a set disappears at once when its cast ends. On the same tab, **Tool window scale** makes the debug console and the copy, simulator, performance and skin picker windows bigger or smaller, from half to double size, without touching your grids.
 
 #### Skins (General → Skin)
 
