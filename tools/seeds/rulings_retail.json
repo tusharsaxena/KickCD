@@ -8,15 +8,15 @@
     "ruling": "accept"
   },
   "DEATHKNIGHT:252:91797": {
-    "reason": "needs owner review: Monstrous Blow is the ghoul's stun in Dark Transformation, a pet ability the sheet did not list",
+    "reason": "owner, 2026-12-31: it is the ghoul's own stun and the sheet does not list it",
     "ruling": "reject"
   },
   "DEATHKNIGHT:252:91800": {
-    "reason": "needs owner review: Gnaw is the ghoul's stun, a pet ability the sheet did not list",
+    "reason": "owner, 2026-12-31: it is the ghoul's own stun and the sheet does not list it",
     "ruling": "reject"
   },
   "DEATHKNIGHT:252:91802": {
-    "reason": "needs owner review: Shambling Rush interrupts (effect 68 via 91807) but only on the ghoul's Dark Transformation form; Unholy's interrupt is Mind Freeze 47528",
+    "reason": "owner, 2026-12-31: it interrupts (effect 68 via 91807), but only from a ghoul in Dark Transformation, and Mind Freeze already leads the list",
     "ruling": "reject"
   },
   "HUNTER:253:355589": {
@@ -32,12 +32,12 @@
     "ruling": "reject"
   },
   "MAGE:63:157980": {
-    "reason": "needs owner review: the Supernova node is visible to every mage spec on 12.1.5, but the list ships it for Arcane only (its comment says Arcane talent)",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: the talent node is open to this spec, the Arcane list ships the same id, and KickCD hides it when it is not talented",
+    "ruling": "accept"
   },
   "MAGE:64:157980": {
-    "reason": "needs owner review: the Supernova node is visible to every mage spec on 12.1.5, but the list ships it for Arcane only (its comment says Arcane talent)",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: the talent node is open to this spec, the Arcane list ships the same id, and KickCD hides it when it is not talented",
+    "ruling": "accept"
   },
   "MONK:268:324312": {
     "reason": "Clash charges the monk and the target together; the knockback mechanic is a gap closer, not a cast-stopper the sheet lists",
@@ -48,7 +48,7 @@
     "ruling": "reject"
   },
   "PALADIN:65:10326": {
-    "reason": "needs owner review: Turn Evil fears only undead, aberrations and demons; the sheet did not list it",
+    "reason": "owner, 2026-12-31: it works only on undead, aberrations and demons, and Turn Undead was rejected for WoW Forever's lists for the same reason",
     "ruling": "reject"
   },
   "PALADIN:65:115750": {
@@ -56,11 +56,11 @@
     "ruling": "accept"
   },
   "PALADIN:65:162056": {
-    "reason": "needs owner review: Jailer's Judgment has only a class-line row (no talent, spec spell or PvP talent), most likely a leftover",
+    "reason": "owner, 2026-12-31: DB2 has only a class-line row for it, so it is most likely a leftover no paladin can learn",
     "ruling": "reject"
   },
   "PALADIN:66:10326": {
-    "reason": "needs owner review: Turn Evil fears only undead, aberrations and demons; the sheet did not list it",
+    "reason": "owner, 2026-12-31: it works only on undead, aberrations and demons, and Turn Undead was rejected for WoW Forever's lists for the same reason",
     "ruling": "reject"
   },
   "PALADIN:66:115750": {
@@ -68,11 +68,11 @@
     "ruling": "accept"
   },
   "PALADIN:66:162056": {
-    "reason": "needs owner review: Jailer's Judgment has only a class-line row (no talent, spec spell or PvP talent), most likely a leftover",
+    "reason": "owner, 2026-12-31: DB2 has only a class-line row for it, so it is most likely a leftover no paladin can learn",
     "ruling": "reject"
   },
   "PALADIN:70:10326": {
-    "reason": "needs owner review: Turn Evil fears only undead, aberrations and demons; the sheet did not list it",
+    "reason": "owner, 2026-12-31: it works only on undead, aberrations and demons, and Turn Undead was rejected for WoW Forever's lists for the same reason",
     "ruling": "reject"
   },
   "PALADIN:70:115750": {
@@ -80,11 +80,11 @@
     "ruling": "accept"
   },
   "PALADIN:70:162056": {
-    "reason": "needs owner review: Jailer's Judgment has only a class-line row (no talent, spec spell or PvP talent), most likely a leftover",
+    "reason": "owner, 2026-12-31: DB2 has only a class-line row for it, so it is most likely a leftover no paladin can learn",
     "ruling": "reject"
   },
   "PRIEST:256:205364": {
-    "reason": "needs owner review: Dominate Mind is the talent form of Mind Control (605, shipped), a 30 s control the sheet did not list",
+    "reason": "owner, 2026-12-31: the sheet does not list it, and it is a long control rather than a quick stop",
     "ruling": "reject"
   },
   "PRIEST:256:73325": {
@@ -92,7 +92,7 @@
     "ruling": "reject"
   },
   "PRIEST:257:205364": {
-    "reason": "needs owner review: Dominate Mind is the talent form of Mind Control (605, shipped), a 30 s control the sheet did not list",
+    "reason": "owner, 2026-12-31: the sheet does not list it, and it is a long control rather than a quick stop",
     "ruling": "reject"
   },
   "PRIEST:257:73325": {
@@ -100,7 +100,7 @@
     "ruling": "reject"
   },
   "PRIEST:258:205364": {
-    "reason": "needs owner review: Dominate Mind is the talent form of Mind Control (605, shipped), a 30 s control the sheet did not list",
+    "reason": "owner, 2026-12-31: the sheet does not list it, and it is a long control rather than a quick stop",
     "ruling": "reject"
   },
   "PRIEST:258:73325": {
@@ -108,16 +108,16 @@
     "ruling": "reject"
   },
   "ROGUE:259:1776": {
-    "reason": "needs owner review: Gouge is a 25 s incapacitate talent the sheet did not list for any rogue spec",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: a talent this spec can take that stops a cast, and the owner accepted Gouge for WoW Forever's Rogue list (R7)",
+    "ruling": "accept"
   },
   "ROGUE:260:1776": {
-    "reason": "needs owner review: Gouge is a 25 s incapacitate talent the sheet did not list for any rogue spec",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: a talent this spec can take that stops a cast, and the owner accepted Gouge for WoW Forever's Rogue list (R7)",
+    "ruling": "accept"
   },
   "ROGUE:261:1776": {
-    "reason": "needs owner review: Gouge is a 25 s incapacitate talent the sheet did not list for any rogue spec",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: a talent this spec can take that stops a cast, and the owner accepted Gouge for WoW Forever's Rogue list (R7)",
+    "ruling": "accept"
   },
   "SHAMAN:262:210873": {
     "reason": "a cosmetic variant of Hex 51514, which the list ships: one id per ability",
@@ -184,8 +184,8 @@
     "ruling": "reject"
   },
   "SHAMAN:263:51490": {
-    "reason": "needs owner review: the Thunderstorm node is visible to Enhancement on 12.1.5, but the list ships it for Elemental and Restoration only",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: the talent node is open to Enhancement, and the Elemental and Restoration lists ship the same id",
+    "ruling": "accept"
   },
   "SHAMAN:264:210873": {
     "reason": "a cosmetic variant of Hex 51514, which the list ships: one id per ability",
@@ -220,11 +220,11 @@
     "ruling": "reject"
   },
   "WARLOCK:265:6358": {
-    "reason": "needs owner review: Seduction is the Sayaad's sleep; the lists track the Felhunter and Felguard only",
+    "reason": "owner, 2026-12-31: the lists track the Felhunter and Felguard only, and Seduction was also turned down on WoW Forever",
     "ruling": "reject"
   },
   "WARLOCK:266:6358": {
-    "reason": "needs owner review: Seduction is the Sayaad's sleep; the lists track the Felhunter and Felguard only",
+    "reason": "owner, 2026-12-31: the lists track the Felhunter and Felguard only, and Seduction was also turned down on WoW Forever",
     "ruling": "reject"
   },
   "WARLOCK:267:1122": {
@@ -232,19 +232,19 @@
     "ruling": "reject"
   },
   "WARLOCK:267:6358": {
-    "reason": "needs owner review: Seduction is the Sayaad's sleep; the lists track the Felhunter and Felguard only",
+    "reason": "owner, 2026-12-31: the lists track the Felhunter and Felguard only, and Seduction was also turned down on WoW Forever",
     "ruling": "reject"
   },
   "shipped:category:MONK:268:198898": {
-    "reason": "needs owner review: DB2 gives Song of Chi-Ji's effect (198909) the asleep mechanic, which is an incapacitate, not a fear; the category is informational only (ARCHITECTURE, architecture-§5 row), so fear stands until the owner retags it",
+    "reason": "owner, 2026-12-31: DB2 gives its effect (198909) the asleep mechanic, but the category is informational only (ARCHITECTURE, architecture-§5 row), so fear stands",
     "ruling": "keep"
   },
   "shipped:category:MONK:269:198898": {
-    "reason": "needs owner review: DB2 gives Song of Chi-Ji's effect (198909) the asleep mechanic, which is an incapacitate, not a fear; the category is informational only (ARCHITECTURE, architecture-§5 row), so fear stands until the owner retags it",
+    "reason": "owner, 2026-12-31: DB2 gives its effect (198909) the asleep mechanic, but the category is informational only (ARCHITECTURE, architecture-§5 row), so fear stands",
     "ruling": "keep"
   },
   "shipped:category:MONK:270:198898": {
-    "reason": "needs owner review: DB2 gives Song of Chi-Ji's effect (198909) the asleep mechanic, which is an incapacitate, not a fear; the category is informational only (ARCHITECTURE, architecture-§5 row), so fear stands until the owner retags it",
+    "reason": "owner, 2026-12-31: DB2 gives its effect (198909) the asleep mechanic, but the category is informational only (ARCHITECTURE, architecture-§5 row), so fear stands",
     "ruling": "keep"
   },
   "shipped:no-evidence:DEATHKNIGHT:251:279302": {
@@ -256,8 +256,8 @@
     "ruling": "keep"
   },
   "shipped:no-evidence:RACE:Nightborne:260364": {
-    "reason": "needs owner review: DB2 shows Arcane Pulse as damage plus a triggered slow (260369), no cast-stopping effect; kept as the curator's racial pick",
-    "ruling": "keep"
+    "reason": "owner, 2026-12-31: DB2 shows damage and a slow (260369), and slows are outside what the lists track",
+    "ruling": "remove"
   },
   "shipped:unreachable:DEATHKNIGHT:251:108194": {
     "reason": "no spec learns 108194 on 12.1.5 (no class line, spec spell, talent or PvP talent row); Asphyxiate's talent is 221562, which every DK spec sees and Blood already ships; 221562 is accepted in its place",
@@ -280,35 +280,35 @@
     "ruling": "remove"
   },
   "shipped:unreachable:PALADIN:65:20066": {
-    "reason": "needs owner review: 12.1.5 has no learn row for Repentance 20066 (no class line, spec spell, talent or PvP talent) and no other Repentance id a paladin reaches; KickCD hides a spell the player does not know, so keeping it is harmless until the owner confirms it left the game",
-    "ruling": "keep"
+    "reason": "owner, 2026-12-31: no learn row for a paladin on two builds in a row (12.1.5.70783, 12.1.7.71586); removed without a replacement id on the owner's word",
+    "ruling": "remove"
   },
   "shipped:unreachable:PALADIN:66:105421": {
     "reason": "105421 is the disorient Blinding Light applies (no cooldown, no learn row); the cast KickCD polls is 115750 (90 s), which every paladin spec's talent tree carries, accepted in its place",
     "ruling": "remove"
   },
   "shipped:unreachable:PALADIN:66:20066": {
-    "reason": "needs owner review: 12.1.5 has no learn row for Repentance 20066 (no class line, spec spell, talent or PvP talent) and no other Repentance id a paladin reaches; KickCD hides a spell the player does not know, so keeping it is harmless until the owner confirms it left the game",
-    "ruling": "keep"
+    "reason": "owner, 2026-12-31: no learn row for a paladin on two builds in a row (12.1.5.70783, 12.1.7.71586); removed without a replacement id on the owner's word",
+    "ruling": "remove"
   },
   "shipped:unreachable:PALADIN:70:105421": {
     "reason": "105421 is the disorient Blinding Light applies (no cooldown, no learn row); the cast KickCD polls is 115750 (90 s), which every paladin spec's talent tree carries, accepted in its place",
     "ruling": "remove"
   },
   "shipped:unreachable:PALADIN:70:20066": {
-    "reason": "needs owner review: 12.1.5 has no learn row for Repentance 20066 (no class line, spec spell, talent or PvP talent) and no other Repentance id a paladin reaches; KickCD hides a spell the player does not know, so keeping it is harmless until the owner confirms it left the game",
-    "ruling": "keep"
+    "reason": "owner, 2026-12-31: no learn row for a paladin on two builds in a row (12.1.5.70783, 12.1.7.71586); removed without a replacement id on the owner's word",
+    "ruling": "remove"
   },
   "shipped:unreachable:PRIEST:256:15487": {
-    "reason": "needs owner review: SpecializationSpells grants Silence 15487 to Shadow (258) only, and no talent node a Discipline priest sees carries it on 12.1.5",
-    "ruling": "keep"
+    "reason": "owner, 2026-12-31: two builds in a row grant Silence to Shadow only, whose list keeps it; removed without a replacement id on the owner's word",
+    "ruling": "remove"
   },
   "shipped:unreachable:PRIEST:256:64044": {
-    "reason": "needs owner review: TraitDefinition 108798 grants Psychic Horror 64044 but sits on no talent node on 12.1.5, and it is not a PvP talent; it may have left the tree",
-    "ruling": "keep"
+    "reason": "owner, 2026-12-31: on no talent node on two builds in a row (12.1.5.70783, 12.1.7.71586); removed without a replacement id on the owner's word",
+    "ruling": "remove"
   },
   "shipped:unreachable:PRIEST:258:64044": {
-    "reason": "needs owner review: TraitDefinition 108798 grants Psychic Horror 64044 but sits on no talent node on 12.1.5, and it is not a PvP talent; it may have left the tree",
-    "ruling": "keep"
+    "reason": "owner, 2026-12-31: on no talent node on two builds in a row (12.1.5.70783, 12.1.7.71586); removed without a replacement id on the owner's word",
+    "ruling": "remove"
   }
 }

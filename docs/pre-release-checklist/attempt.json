@@ -159,7 +159,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:DEATHKNIGHT:252:91800",
@@ -175,7 +175,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:DEATHKNIGHT:252:91802",
@@ -191,7 +191,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:HUNTER:253:355589",
@@ -255,7 +255,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:MAGE:64:157980",
@@ -271,7 +271,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:PALADIN:65:10326",
@@ -287,7 +287,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:PALADIN:65:162056",
@@ -303,7 +303,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:PALADIN:66:10326",
@@ -319,7 +319,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:PALADIN:66:162056",
@@ -335,7 +335,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:PALADIN:70:10326",
@@ -351,7 +351,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:PALADIN:70:162056",
@@ -367,7 +367,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:PRIEST:256:205364",
@@ -383,7 +383,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:PRIEST:257:205364",
@@ -399,7 +399,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:PRIEST:258:205364",
@@ -415,7 +415,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:ROGUE:259:1776",
@@ -431,7 +431,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:ROGUE:260:1776",
@@ -447,7 +447,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:ROGUE:261:1776",
@@ -463,7 +463,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:SHAMAN:263:51490",
@@ -479,7 +479,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:WARLOCK:265:6358",
@@ -495,7 +495,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:WARLOCK:266:6358",
@@ -511,7 +511,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:WARLOCK:267:6358",
@@ -527,7 +527,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:shipped:unreachable:HUNTER:253:392060",
@@ -575,7 +575,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:shipped:category:MONK:270:198898",
@@ -591,7 +591,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:shipped:category:MONK:269:198898",
@@ -607,7 +607,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:shipped:unreachable:PALADIN:65:20066",
@@ -623,7 +623,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:shipped:unreachable:PALADIN:66:20066",
@@ -639,7 +639,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:shipped:unreachable:PALADIN:70:20066",
@@ -655,7 +655,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:shipped:unreachable:PRIEST:256:15487",
@@ -671,7 +671,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:shipped:unreachable:PRIEST:256:64044",
@@ -687,7 +687,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:shipped:unreachable:PRIEST:258:64044",
@@ -703,7 +703,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:shipped:no-evidence:RACE:Nightborne:260364",
@@ -719,7 +719,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:unsafe:modules/Cooldowns.lua:DebugDump",

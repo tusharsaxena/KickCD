@@ -138,12 +138,13 @@ end)
 test("Retail lists: defaults/Spells.lua is the text its last Retail seed run pinned", function()
     -- The Forever port adds a second file and never edits the Retail one (clients-§5). The digest
     -- is over the file's text with CRLF read as LF, the bytes git stores. A Retail seed run that
-    -- changes the file re-pins it here, in its own commit (last: 2026-12-30, build 12.1.7.71586).
+    -- changes the file re-pins it here, in its own commit (last: the owner's rulings of
+    -- 2026-12-31 on build 12.1.7.71586).
     local text = readFile("defaults/Spells.lua"):gsub("\r\n", "\n")
     local h = 0
     for i = 1, #text do h = (h * 31 + text:byte(i)) % 4294967296 end
-    assertEqual(#text, 21699, "length")
-    assertEqual(h, 363644515, "digest")
+    assertEqual(#text, 21882, "length")
+    assertEqual(h, 3009802224, "digest")
 end)
 
 test("Retail lists: the Forever file touches neither Retail table, and every Forever list is a SPEC_FOREVER key", function()

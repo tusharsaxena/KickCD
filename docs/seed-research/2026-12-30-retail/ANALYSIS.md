@@ -2,13 +2,18 @@
 
 The second Retail run of `tools/seeds/seeds.py`, against wago.tools product `wow` build
 12.1.7.71586. The run before it was `docs/seed-research/2026-11-15-retail/` (12.1.5.70783). It ran as
-the seeds step of the pre-release chain. No new ruling was made: every flag and candidate already
-had one in `tools/seeds/rulings_retail.json`, and `RULINGS.md` beside this file lists them.
+the seeds step of the pre-release chain. The run itself made no new ruling: every flag and candidate
+already had one in `tools/seeds/rulings_retail.json`. On 2026-12-31 the owner answered the 36 marked
+`needs owner review`, and 31 of those answers were applied from this bundle, without a new derive.
+`RULINGS.md` beside this file lists every ruling as it stands after that.
 
 ## Result
 
-**No list changed.** `apply` made 0 changes. In `defaults/Spells.lua` only the header's
-`Re-validated against` note moved to the new build and date.
+**On 2026-12-30 no list changed.** `apply` made 0 changes; in `defaults/Spells.lua` only the header's
+`Re-validated against` note moved to the new build and date. The table below is that derive.
+
+**On 2026-12-31 the owner's answers changed 11 lists and the racial table** (next section): 6 entries
+in, 7 out. The file now ships 185 entries (76 distinct ids).
 
 | | 12.1.5.70783 | 12.1.7.71586 |
 | --- | --- | --- |
@@ -35,23 +40,42 @@ reach, same evidence, same cooldown.
 - `ChrSpecialization` gains four rows for class id 15 (Traveler `1492`, Witch `1496`, Slayer `1497`,
   Inquisitor `1498`). Class 15 is not one of the classes KickCD lists, so the run does not look at it.
 
+## What the owner ruled on 2026-12-31
+
+The run asked its 36 `needs owner review` rulings (24 rejected candidates, 12 kept flags) as
+questions in `docs/pre-release-checklist/attempt.json`, under `SEED:retail:<key>`. Each answer is
+recorded through `seeds.py rule`, with a reason that starts `owner, 2026-12-31:`.
+
+| Change | Lists | Why |
+| --- | --- | --- |
+| Added Supernova `157980` | Fire and Frost Mage | The talent node is open to both; Arcane ships the same id |
+| Added Gouge `1776` | All three rogue lists | A talent each can take that stops a cast; WoW Forever's list has it (R7) |
+| Added Thunderstorm `51490` | Enhancement Shaman | The talent node is open; the other two shaman lists ship it |
+| Removed Repentance `20066` | All three paladin lists | No learn row on two builds in a row |
+| Removed Silence `15487` | Discipline Priest | Granted to Shadow only on two builds in a row; Shadow keeps it |
+| Removed Psychic Horror `64044` | Discipline and Shadow Priest | On no talent node on two builds in a row |
+| Removed Arcane Pulse `260364` | The Nightborne racial | Damage and a slow; slows are outside what the lists track |
+
+- **Turned down for good:** Monstrous Blow, Gnaw and Shambling Rush (Unholy), Turn Evil and Jailer's
+  Judgment (paladin), Dominate Mind (priest), Seduction (warlock).
+- **Kept as `fear`:** Song of Chi-Ji `198898`. The category is informational only.
+- **Discipline now opens with Mind Control `605`.** The list's first entry was Silence, which no
+  Discipline priest could learn and KickCD hid, so what the player sees first does not change.
+- Each added spell goes to the end of its list, and only a new profile or a reset list gets these
+  changes: a profile that already has lists keeps them.
+
 ## What still awaits the owner
 
-36 rulings (24 rejected candidates, 12 kept flags) read `needs owner review` since the first run. This run
-asks each one as a question in `docs/pre-release-checklist/attempt.json`, under
-`SEED:retail:<key>`. The evidence for each is unchanged. What the second build adds:
+Five rulings on one spell, which the owner left for now (their text still reads `needs owner review`):
 
-- **Repentance `20066`** (paladin), **Psychic Horror `64044`** (Discipline, Shadow) and **Silence
-  `15487`** (Discipline) are out of reach on a second build in a row. Psychic Horror's
-  TraitDefinition 108798 still sits on no talent node.
 - **Wailing Arrow `392060`** (Beast Mastery, Marksmanship): its two TraitDefinitions still sit on no
   node, and `355589` still has only a class-line row. DB2 cannot settle which one a Dark Ranger
   casts; only the client can.
 
 ## What a later run should re-check
 
-- The owner's answers to the questions above, recorded through `seeds.py rule`. An accepted
-  candidate or a removed flag is then applied from this bundle, without a new derive.
+- Wailing Arrow, once the owner has checked in game which id a Dark Ranger casts. The answer is
+  recorded through `seeds.py rule` and applied from this bundle, without a new derive.
 - Whether class id 15 becomes playable. It would need its own list and a `Const.SPEC` entry.
-- SPELLS-17 and SPELLS-18 in `docs/smoke-tests.md` are the first run's checks. This run changed no
-  list, so it adds none.
+- SPELLS-17 and SPELLS-18 in `docs/smoke-tests.md` are the first run's checks. The owner's answers
+  add SPELLS-30 to SPELLS-34.

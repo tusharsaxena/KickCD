@@ -31,7 +31,7 @@ check in the WoW Forever theme names its client (`Client: Retail.`, `Client: WoW
 | CAST-1 – 24 | Cast bar | both | A cast on the bar, auto-size, per-state colors, anchor modes, the drag strip, two bars at once, empowered casts, the strip's tooltip above it, flipping below at the screen's top, the primary anchor on an empty grid (17 – 18 retired into SIM), the class colors in the preview and after a swap, the bar strip placed by the library's place spec |
 | FOCUS-1 – 19 | Focus tracking | both | The second instance, independent gating, link, unlink, copy styling, per-unit alpha and tint |
 | LABEL-1 – 20 | Text label | both | Every label control, visibility follow, the drag strip clearing the label, rapid changes, the class color in the preview and after a target or focus swap, a large font growing away from the grid |
-| SPELLS-1 – 29 | Spell lists | both | Spec, talent and pet rebuilds, the Spells page and `/kcd spells`, resets, racials, the two ids the 2026-11-15 seed check corrected, WoW Forever's default lists, its ranks as one row, Feral Charge's forms an existing Forever profile's seed, the Forever add gate, the Forever Spells page and words, and items on the list (the Spells page's Item type, the cooldown on the grid while carried or worn, `/kcd spells` with `item:<id>`, secret values in combat) |
+| SPELLS-1 – 34 | Spell lists | both | Spec, talent and pet rebuilds, the Spells page and `/kcd spells`, resets, racials, the two ids the 2026-11-15 seed check corrected, the lists the owner's 2026-12-31 seed rulings changed, WoW Forever's default lists, its ranks as one row, Feral Charge's forms an existing Forever profile's seed, the Forever add gate, the Forever Spells page and words, and items on the list (the Spells page's Item type, the cooldown on the grid while carried or worn, `/kcd spells` with `item:<id>`, secret values in combat) |
 | SIM-1 – 35 | Simulator | both | `/kcd sim`: the duration probe, the party of sample characters, refusals, the four scenarios, the docked sim strip on the grids and a free cast bar, auto-stops, destructive refusals, stand-down, diagnostics, the step panel pinned up for the session, target and focus casting together, the step delay slider, a slow pace keeping the story, the Master controls Sim mode box, the box ticked while the step panel is open or a sim runs, every start path showing the step panel, the party read from the library alone, the sim strip docked on the hidden drag strip, the spell-list resets refusing during a session, a pushed-back cast, no real name in test or sim mode, your item in the `item` scenario, your real items after the stop, the sim strip over a large label, a session under live fades, a stop mid-cast taking the cast bar with it, the item count moving, the cast bar hold, a friendly caster and a kick you cannot use, an empowered cast (Retail) |
 | DIAG-1 – 51 | Debug and diagnostics | both | `/kcd debug` subcommands, the report verbs in the console with one chat pointer, the traces, the console and its chrome, the perf panel, `/kcd diagnostics`, resizing the console, copy window and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own Slash and Lifecycle lines, state lines at enable, Clear re-arming the gates, the interrupt dump's secret sentinel, no line under any window title, the library windows' header band, their settings marks opening KickCD's panel, the perf report's client line, the console folding to its title bar |
 | DEGRADED-1 – 17 | Library-absent install | both | `libs/LibKa0s` renamed aside: fallbacks, refusals, the shared cause clause, restore, plain sub-help rows, the interrupt dump's sentinel, the HUD on its stored picks, the reports in chat |
@@ -59,7 +59,7 @@ check in the WoW Forever theme names its client (`Client: Retail.`, `Client: WoW
   (Stockades casters, Plaguefall trash). **In combat** means `PLAYER_REGEN_DISABLED` has fired;
   auto-attacking a dummy is enough.
 - Characters: one with two specs and a talent choice node that swaps an interrupt-adjacent spell, a
-  Hunter (SPELLS-4), a Tauren, Highmountain Tauren, Pandaren, Kul Tiran or Nightborne (SPELLS-16), and
+  Hunter (SPELLS-4), a Tauren, Highmountain Tauren, Pandaren or Kul Tiran (SPELLS-16), a Nightborne (SPELLS-34), and
   a class with an off-GCD interrupt plus an on-GCD crowd control (Warrior Pummel
   and Intimidating Shout) for GRID.
 - An Evoker to duel for CAST-14 (a duel partner counts as hostile).
@@ -1217,6 +1217,21 @@ you had before the update is still yours.
   or `/console scriptErrors 1`). If the icon instead stays ready while the item is on cooldown in
   combat, the client restricts item cooldowns; say so, since KickCD then reads them as not running.
   Result: pass (owner-marked 2026-12-16)
+- **SPELLS-30. Supernova on Fire and Frost (Retail).** On a Fire or Frost Mage with Supernova
+  talented, `/kcd spells reset` → the last class row is Supernova (#157980, knockback), its icon is
+  on the grid, and casting it starts its 45 s cooldown. Untalent it → the icon leaves. Result:
+- **SPELLS-31. Gouge on every rogue spec (Retail).** On a Rogue with Gouge talented,
+  `/kcd spells reset` → the last class row is Gouge (#1776, incapacitate), its icon is on the grid,
+  and casting it starts its 25 s cooldown. Repeat on a second spec. Result:
+- **SPELLS-32. Thunderstorm on Enhancement (Retail).** On an Enhancement Shaman with Thunderstorm
+  talented, `/kcd spells reset` → the last class row is Thunderstorm (#51490, knockback), its icon is
+  on the grid, and casting it starts its 30 s cooldown. Result:
+- **SPELLS-33. The entries that left (Retail).** `/kcd spells reset PALADIN <SPEC>` for each paladin
+  spec → `/kcd spells list PALADIN <SPEC>` has no Repentance (#20066). The same for `PRIEST
+  DISCIPLINE` → no Silence (#15487) and no Psychic Horror (#64044), and Mind Control is first; for
+  `PRIEST SHADOW` → Silence is still first and Psychic Horror is gone. Result:
+- **SPELLS-34. No Nightborne racial (Retail).** On a Nightborne, `/kcd spells reset` on your own spec
+  → no Arcane Pulse (#260364) row is added. Result:
 
 ## SIM
 
@@ -2606,6 +2621,10 @@ box. It adds LABEL-19 and LABEL-20. Owed: LABEL-19, LABEL-20.
 
 The settings review of 2026-12-30 (`docs/settings/2026-12-30/`) adds SREV-11 to SREV-13.
 Owed: SREV-11, SREV-12, SREV-13.
+
+The owner's rulings of 2026-12-31 on the Retail seed run (`docs/seed-research/2026-12-30-retail/`)
+change eleven default lists in `defaults/Spells.lua` and drop the Nightborne racial. They add SPELLS-30
+to SPELLS-34. Owed: SPELLS-30, SPELLS-31, SPELLS-32, SPELLS-33, SPELLS-34.
 
 ## Help glyph (2026-11-27)
 
