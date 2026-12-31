@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20270101-030342`](20270101-030342/) | `e38baea` | clean | 2.2.0 → 2.3.0 | 0/0 | 193 | 2223/1/2224 | pass (budgets 58/58) | 47247 | 6522 | 6.8 | 2.1 | 15 | 0 | **green** |
 | [`20261226-113815`](20261226-113815/) | `2faa8d5` | clean | 2.1.0 → 2.2.0 | 0/0 | 193 | 2185/1/2186 | pass (budgets 57/57) | 46251 | 6426 | 6.7 | 2.1 | 15 | 0 | **green** |
 | [`20261226-111832`](20261226-111832/) | `bd7aa56` | clean | 2.1.0 → 2.2.0 | 0/0 | 193 | 2184/1/2186 | fail (budgets 56/57) | 46251 | 6426 | 6.7 | 2.1 | 15 | 0 | **red** |
 | [`20261226-111400`](20261226-111400/) | `eb10cc1` | clean | 2.1.0 → 2.2.0 | 0/0 | 193 | 2185/1/2186 | fail (budgets 56/57) | 46251 | 6426 | 6.7 | 2.1 | 15 | 0 | **amber** |
@@ -67,12 +68,11 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**2186 cases** — 2185 passed, 0 failed, 1 skipped. The generated inventory
-[`20261226-113815/test-cases.md`](20261226-113815/test-cases.md) is the authority on which cases existed at this run;
+**2224 cases** — 2223 passed, 0 failed, 1 skipped. The generated inventory
+[`20270101-030342/test-cases.md`](20270101-030342/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-The count has been **flat at 2186 across the last 3 runs**. A suite that stopped growing while
-the addon did is a coverage gap, and it is the one thing the table above cannot show.
+Moved **2186 → 2224** since the previous run.
 
 **1 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
@@ -89,88 +89,89 @@ to whoever thinks to open `.luacheckrc`.
 ## Perf
 
 **7 scenarios** from `tests/perf.lua`; the measurements are in
-[`20261226-113815/perf.json`](20261226-113815/perf.json).
+[`20270101-030342/perf.json`](20270101-030342/perf.json).
 
 | `scenario` | `iters` | `ms/iter` | `api/iter` | `book/iter` | `bytes/iter` |
 |---|---|---|---|---|---|
-| `spellPoll` | 2000 | 0.03420 | 18.0 | 6.0 | 4992.2 |
-| `spellState` | 2000 | 0.00156 | 0.0 | 0.0 | 1.5 |
-| `iconApply` | 2000 | 0.00026 | 0.0 | 0.0 | 0.0 |
+| `spellPoll` | 2000 | 0.02816 | 18.0 | 6.0 | 4992.2 |
+| `spellState` | 2000 | 0.00073 | 0.0 | 0.0 | 1.5 |
+| `iconApply` | 2000 | 0.00025 | 0.0 | 0.0 | 0.0 |
 | `probeOverheadOff` | 2000 | 0.00025 | 0.0 | 0.0 | 0.0 |
-| `probeOverheadOn` | 2000 | 0.00043 | 0.0 | 0.0 | 0.1 |
-| `castStart` | 2000 | 0.02344 | 0.0 | 0.0 | 208.3 |
-| `cdText` | 2000 | 0.00429 | 2.0 | 0.0 | 800.0 |
+| `probeOverheadOn` | 2000 | 0.00044 | 0.0 | 0.0 | 0.1 |
+| `castStart` | 2000 | 0.02039 | 0.0 | 0.0 | 208.3 |
+| `cdText` | 2000 | 0.00345 | 2.0 | 0.0 | 800.0 |
 
-**Frame budgets: 57 of 57 checks within budget** (`performance-§13`; the kit's
+**Frame budgets: 58 of 58 checks within budget** (`performance-§13`; the kit's
 `perf_budget.lua`: ms against the budget times the machine factor, the other figures against
 their ceilings).
 
 | Check | Kind | Result | Figures |
 |---|---|---|---|
-| `debugConsoleFirstOpen` | open | ok | `ms=1.016/100 bytes=150489/150800 api=93/94 frames=16/17 widgets=0/0` |
-| `debugConsoleReopen` | frame | ok | `ms=0.050/32 bytes=1012/1100 api=3/4 frames=0/0 widgets=0/0` |
-| `perfPanelFirstOpen` | open | ok | `ms=0.792/100 bytes=164302/168300 api=110/110 frames=13/14 widgets=0/0` |
-| `perfPanelReopen` | frame | ok | `ms=0.057/32 bytes=7828/8000 api=3/4 frames=0/0 widgets=0/0` |
-| `simPanelFirstOpen` | open | ok | `ms=2.153/100 bytes=602621/614200 api=272/275 frames=45/46 widgets=0/0` |
-| `simPanelReopen` | frame | ok | `ms=0.199/32 bytes=30831/31500 api=3/4 frames=0/0 widgets=0/0` |
-| `skinPickerFirstOpen` | open | ok | `ms=1.986/100 bytes=359466/365900 api=363/368 frames=19/20 widgets=5/6` |
-| `skinPickerReopen` | frame | ok | `ms=1.150/32 bytes=118853/121300 api=274/280 frames=0/0 widgets=5/6` |
-| `aboutPageFirstOpen` | open | ok | `ms=0.507/100 bytes=285660/294700 api=2/4 frames=0/0 widgets=29/30` |
-| `generalPageFirstOpen` | open | ok | `ms=0.666/100 bytes=325198/352400 api=8/9 frames=6/7 widgets=22/23` |
-| `generalTabAdvanced` | transition | ok | `ms=0.416/32 bytes=149436/152500 api=1/2 frames=0/0 widgets=12/13` |
-| `generalTabWindow` | transition | ok | `ms=0.850/32 bytes=102810/124600 api=9/10 frames=0/0 widgets=7/8` |
-| `generalTabAppearance` | transition | ok | `ms=1.595/32 bytes=567870/576000 api=1/2 frames=0/0 widgets=48/49` |
-| `generalTabMastercontrols` | transition | ok | `ms=1.183/32 bytes=226091/237800 api=1/2 frames=0/0 widgets=20/21` |
-| `unitsPageFirstOpen` | open | ok | `ms=0.718/100 bytes=248412/517800 api=13/13 frames=11/11 widgets=7/38` |
-| `unitsPageReshow` | repaint | ok | `ms=0.027/32 bytes=704/800 api=1/2 frames=0/0 widgets=0/0` |
-| `unitsIconsTabSizeandlayout` | transition | ok | `ms=1.344/32 bytes=501300/510800 api=1/2 frames=0/0 widgets=35/36` |
-| `unitsIconsTabAppearance` | transition | ok | `ms=1.423/32 bytes=416551/511800 api=5/6 frames=0/0 widgets=38/39` |
-| `unitsIconsTabAnnotations` | transition | ok | `ms=3.189/32 bytes=795648/811600 api=9/10 frames=0/0 widgets=73/74` |
-| `unitsIconsTabReadyglow` | transition | ok | `ms=2.579/32 bytes=869511/887000 api=1/2 frames=0/0 widgets=61/63` |
-| `unitsIconsTabVisibility` | transition | ok | `ms=1.396/32 bytes=269831/275300 api=1/2 frames=0/0 widgets=5/6` |
-| `unitsCastbarTabSizeandposition` | transition | ok | `ms=1.949/32 bytes=410584/416500 api=1/2 frames=0/0 widgets=37/38` |
-| `unitsCastbarTabText` | transition | ok | `ms=2.271/32 bytes=550019/570900 api=5/6 frames=0/0 widgets=52/53` |
-| `unitsCastbarTabInterruptible` | transition | ok | `ms=2.975/32 bytes=563884/657300 api=7/8 frames=0/0 widgets=54/56` |
-| `unitsCastbarTabNoninterruptible` | transition | ok | `ms=2.371/32 bytes=563888/656000 api=7/8 frames=0/0 widgets=54/56` |
-| `unitsCastbarTabGeneral` | transition | ok | `ms=1.755/32 bytes=181622/518800 api=1/2 frames=0/0 widgets=13/13` |
-| `unitsLabelTabPlacement` | transition | ok | `ms=2.411/32 bytes=617998/762500 api=1/2 frames=0/0 widgets=26/27` |
-| `unitsLabelTabFont` | transition | ok | `ms=2.391/32 bytes=242713/579500 api=5/6 frames=0/0 widgets=21/22` |
-| `unitsLabelTabGeneral` | transition | ok | `ms=0.968/32 bytes=121740/124000 api=1/2 frames=0/0 widgets=6/7` |
-| `unitsRailCastbar` | transition | ok | `ms=1.314/32 bytes=182342/508100 api=2/3 frames=0/0 widgets=13/13` |
-| `unitsRailLabel` | transition | ok | `ms=1.006/32 bytes=98404/98800 api=2/3 frames=0/0 widgets=6/7` |
-| `unitsRailIcons` | transition | ok | `ms=0.987/32 bytes=107623/387800 api=2/3 frames=0/0 widgets=5/36` |
-| `unitsBandSwitch` | transition | ok | `ms=1.023/32 bytes=132720/164400 api=1/2 frames=0/0 widgets=8/13` |
-| `spellsFirstOpen` | open | ok | `ms=5.540/100 bytes=1074456/1079100 api=135/138 rows=6/7 frames=23/24 widgets=66/67` |
-| `spellsReshow` | repaint | ok | `ms=0.051/32 bytes=704/800 api=1/2 rows=0/0 frames=0/0 widgets=0/0` |
-| `spellsDirtyShow` | transition | ok | `ms=3.292/32 bytes=649724/897900 api=42/49 rows=6/7 frames=0/0 widgets=64/65` |
-| `spellsEditToggle` | transition | ok | `ms=3.238/32 bytes=100362/102400 api=591/603 rows=0/0 frames=0/0 widgets=0/0` |
-| `spellsGameEvent` | frame | ok | `ms=3.287/32 bytes=90313/90400 api=541/552 rows=0/0 frames=0/0 widgets=0/0` |
-| `spellsListChange` | transition | ok | `ms=2.540/32 bytes=97169/99200 api=577/595 rows=0/0 frames=0/0 widgets=0/0` |
-| `spellsKindSwitch` | transition | ok | `ms=1.400/32 bytes=123885/126500 api=16/17 rows=0/0 frames=0/0 widgets=9/10` |
-| `spellsReshow25` | repaint | ok | `ms=0.046/32 bytes=704/800 api=1/2 rows=0/0 frames=0/0 widgets=0/0` |
-| `spellsDirtyShow25` | transition | ok | `ms=6.587/32 bytes=2292985/3332100 api=118/146 rows=25/26 frames=0/0 widgets=235/239` |
-| `spellsEditToggle25` | transition | ok | `ms=7.834/32 bytes=282438/288100 api=1853/1891 rows=0/0 frames=0/0 widgets=0/0` |
-| `spellsGameEvent25` | frame | ok | `ms=7.506/32 bytes=278870/284500 api=1858/1896 rows=0/0 frames=0/0 widgets=0/0` |
-| `spellsListChange25` | transition | ok | `ms=10.927/32 bytes=298482/304500 api=1951/2016 rows=0/0 frames=0/0 widgets=0/0` |
-| `spellsKindSwitch25` | transition | ok | `ms=1.099/32 bytes=121069/123600 api=16/17 rows=0/0 frames=0/0 widgets=9/10` |
-| `reportDiagnostics` | frame | ok | `ms=3.970/32 bytes=206793/212900 api=123/129 frames=1/2 lines=82/85 widgets=0/0` |
-| `reportList` | frame | ok | `ms=4.876/32 bytes=259323/263100 api=0/0 frames=0/0 lines=395/396 widgets=0/0` |
-| `reportProfile` | frame | ok | `ms=0.135/32 bytes=1773/1900 api=0/0 frames=0/0 lines=3/4 widgets=0/0` |
-| `reportSpellsList` | frame | ok | `ms=0.320/32 bytes=8860/8900 api=20/21 frames=0/0 lines=8/9 widgets=0/0` |
-| `reportDebugSpells` | frame | ok | `ms=0.350/32 bytes=9573/9700 api=20/21 frames=0/0 lines=8/9 widgets=0/0` |
-| `unlockStart` | transition | ok | `ms=1.936/32 bytes=33809/34500 api=250/255 frames=0/0 widgets=0/0` |
-| `simStartPull` | transition | ok | `ms=5.086/32 bytes=267739/273100 api=836/853 frames=2/3 widgets=0/0` |
-| `simStartBoss` | transition | ok | `ms=4.699/32 bytes=284182/287100 api=844/861 frames=2/3 widgets=0/0` |
-| `simStartMiss` | transition | ok | `ms=4.230/32 bytes=225551/227900 api=808/825 frames=0/0 widgets=0/0` |
-| `simStartLeave` | transition | ok | `ms=4.103/32 bytes=201446/203300 api=784/800 frames=0/0 widgets=0/0` |
-| `simStartItem` | transition | ok | `ms=4.982/32 bytes=213430/215400 api=799/815 frames=0/0 widgets=0/0` |
+| `debugConsoleFirstOpen` | open | ok | `ms=0.835/100 bytes=150817/153900 api=95/97 frames=16/17 widgets=0/0` |
+| `debugConsoleReopen` | frame | ok | `ms=0.033/32 bytes=1156/1200 api=4/4 frames=0/0 widgets=0/0` |
+| `perfPanelFirstOpen` | open | ok | `ms=0.561/100 bytes=164630/168300 api=112/115 frames=13/14 widgets=0/0` |
+| `perfPanelReopen` | frame | ok | `ms=0.061/32 bytes=7972/8000 api=4/4 frames=0/0 widgets=0/0` |
+| `simPanelFirstOpen` | open | ok | `ms=1.683/100 bytes=603876/614200 api=275/275 frames=45/46 widgets=0/0` |
+| `simPanelReopen` | frame | ok | `ms=0.152/32 bytes=31263/31500 api=5/6 frames=0/0 widgets=0/0` |
+| `skinPickerFirstOpen` | open | ok | `ms=1.597/100 bytes=359354/365900 api=364/368 frames=19/20 widgets=5/6` |
+| `skinPickerReopen` | frame | ok | `ms=0.896/32 bytes=118741/121300 api=275/280 frames=0/0 widgets=5/6` |
+| `aboutPageFirstOpen` | open | ok | `ms=0.420/100 bytes=285660/294700 api=2/4 frames=0/0 widgets=29/30` |
+| `generalPageFirstOpen` | open | ok | `ms=0.527/100 bytes=327438/352400 api=8/9 frames=6/7 widgets=22/23` |
+| `generalTabAdvanced` | transition | ok | `ms=0.319/32 bytes=149436/152500 api=1/2 frames=0/0 widgets=12/13` |
+| `generalTabWindow` | transition | ok | `ms=0.386/32 bytes=113466/124600 api=9/10 frames=0/0 widgets=8/8` |
+| `generalTabAppearance` | transition | ok | `ms=1.065/32 bytes=567870/576000 api=1/2 frames=0/0 widgets=48/49` |
+| `generalTabMastercontrols` | transition | ok | `ms=0.537/32 bytes=228011/237800 api=1/2 frames=0/0 widgets=20/21` |
+| `unitsPageFirstOpen` | open | ok | `ms=0.627/100 bytes=248412/517800 api=13/13 frames=11/11 widgets=7/38` |
+| `unitsPageReshow` | repaint | ok | `ms=0.018/32 bytes=704/800 api=1/2 frames=0/0 widgets=0/0` |
+| `unitsIconsTabSizeandlayout` | transition | ok | `ms=0.894/32 bytes=501300/510800 api=1/2 frames=0/0 widgets=35/36` |
+| `unitsIconsTabAppearance` | transition | ok | `ms=0.890/32 bytes=418471/511800 api=5/6 frames=0/0 widgets=38/39` |
+| `unitsIconsTabAnnotations` | transition | ok | `ms=1.755/32 bytes=799008/811600 api=9/10 frames=0/0 widgets=73/74` |
+| `unitsIconsTabReadyglow` | transition | ok | `ms=2.147/32 bytes=870471/887000 api=1/2 frames=0/0 widgets=61/63` |
+| `unitsIconsTabVisibility` | transition | ok | `ms=0.457/32 bytes=105991/275300 api=1/2 frames=0/0 widgets=5/6` |
+| `unitsCastbarTabSizeandposition` | transition | ok | `ms=0.986/32 bytes=410584/416500 api=1/2 frames=0/0 widgets=37/38` |
+| `unitsCastbarTabText` | transition | ok | `ms=1.420/32 bytes=551699/570900 api=5/6 frames=0/0 widgets=52/53` |
+| `unitsCastbarTabInterruptible` | transition | ok | `ms=1.302/32 bytes=567484/657300 api=7/8 frames=0/0 widgets=54/56` |
+| `unitsCastbarTabNoninterruptible` | transition | ok | `ms=1.367/32 bytes=608448/656000 api=7/8 frames=0/0 widgets=54/56` |
+| `unitsCastbarTabGeneral` | transition | ok | `ms=0.724/32 bytes=181622/518800 api=1/2 frames=0/0 widgets=13/13` |
+| `unitsLabelTabPlacement` | transition | ok | `ms=1.434/32 bytes=749070/762500 api=1/2 frames=0/0 widgets=26/27` |
+| `unitsLabelTabFont` | transition | ok | `ms=1.001/32 bytes=244393/579500 api=5/6 frames=0/0 widgets=21/22` |
+| `unitsLabelTabGeneral` | transition | ok | `ms=1.280/32 bytes=424844/433400 api=1/2 frames=0/0 widgets=6/7` |
+| `unitsRailCastbar` | transition | ok | `ms=0.775/32 bytes=182342/508100 api=2/3 frames=0/0 widgets=13/13` |
+| `unitsRailLabel` | transition | ok | `ms=0.539/32 bytes=98404/98800 api=2/3 frames=0/0 widgets=6/7` |
+| `unitsRailIcons` | transition | ok | `ms=0.611/32 bytes=107623/387800 api=2/3 frames=0/0 widgets=5/36` |
+| `unitsBandSwitch` | transition | ok | `ms=0.606/32 bytes=132720/164400 api=1/2 frames=0/0 widgets=8/13` |
+| `spellsFirstOpen` | open | ok | `ms=3.102/100 bytes=1074456/1079100 api=135/138 rows=6/7 frames=23/24 widgets=66/67` |
+| `spellsReshow` | repaint | ok | `ms=0.034/32 bytes=704/800 api=1/2 rows=0/0 frames=0/0 widgets=0/0` |
+| `spellsDirtyShow` | transition | ok | `ms=1.621/32 bytes=649724/897900 api=42/49 rows=6/7 frames=0/0 widgets=64/65` |
+| `spellsEditToggle` | transition | ok | `ms=1.788/32 bytes=100078/102400 api=591/603 rows=0/0 frames=0/0 widgets=0/0` |
+| `spellsGameEvent` | frame | ok | `ms=1.800/32 bytes=90029/90400 api=541/552 rows=0/0 frames=0/0 widgets=0/0` |
+| `spellsListChange` | transition | ok | `ms=1.822/32 bytes=96885/99200 api=577/595 rows=0/0 frames=0/0 widgets=0/0` |
+| `spellsKindSwitch` | transition | ok | `ms=0.637/32 bytes=123885/126500 api=16/17 rows=0/0 frames=0/0 widgets=9/10` |
+| `spellsReshow25` | repaint | ok | `ms=0.031/32 bytes=704/800 api=1/2 rows=0/0 frames=0/0 widgets=0/0` |
+| `spellsDirtyShow25` | transition | ok | `ms=4.404/32 bytes=2292985/3332100 api=118/146 rows=25/26 frames=0/0 widgets=235/239` |
+| `spellsEditToggle25` | transition | ok | `ms=6.157/32 bytes=281798/288100 api=1853/1891 rows=0/0 frames=0/0 widgets=0/0` |
+| `spellsGameEvent25` | frame | ok | `ms=4.865/32 bytes=278230/284500 api=1858/1896 rows=0/0 frames=0/0 widgets=0/0` |
+| `spellsListChange25` | transition | ok | `ms=5.219/32 bytes=297842/304500 api=1951/2016 rows=0/0 frames=0/0 widgets=0/0` |
+| `spellsKindSwitch25` | transition | ok | `ms=0.630/32 bytes=121069/123600 api=16/17 rows=0/0 frames=0/0 widgets=9/10` |
+| `reportDiagnostics` | frame | ok | `ms=3.397/32 bytes=213940/217000 api=126/129 frames=1/2 lines=83/85 widgets=0/0` |
+| `reportList` | frame | ok | `ms=2.347/32 bytes=259797/263100 api=0/0 frames=0/0 lines=396/396 widgets=0/0` |
+| `reportProfile` | frame | ok | `ms=0.055/32 bytes=1773/1900 api=0/0 frames=0/0 lines=3/4 widgets=0/0` |
+| `reportSpellsList` | frame | ok | `ms=0.201/32 bytes=9004/9200 api=21/21 frames=0/0 lines=8/9 widgets=0/0` |
+| `reportDebugSpells` | frame | ok | `ms=0.265/32 bytes=9965/10000 api=21/21 frames=0/0 lines=8/9 widgets=0/0` |
+| `unlockStart` | transition | ok | `ms=0.812/32 bytes=33553/34500 api=250/255 frames=0/0 widgets=0/0` |
+| `simStartPull` | transition | ok | `ms=3.091/32 bytes=267870/273100 api=838/853 frames=2/3 widgets=0/0` |
+| `simStartBoss` | transition | ok | `ms=3.088/32 bytes=284313/287100 api=846/861 frames=2/3 widgets=0/0` |
+| `simStartMiss` | transition | ok | `ms=3.089/32 bytes=225711/227900 api=810/825 frames=0/0 widgets=0/0` |
+| `simStartLeave` | transition | ok | `ms=2.996/32 bytes=201577/203300 api=786/800 frames=0/0 widgets=0/0` |
+| `simStartItem` | transition | ok | `ms=2.779/32 bytes=213590/215400 api=801/815 frames=0/0 widgets=0/0` |
+| `simStartFriend` | transition | ok | `ms=3.775/32 bytes=219603/224600 api=804/821 frames=0/0 widgets=0/0` |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261226-113815`](20261226-113815/) — **this run's measurement, not its diff.** Max CCN **15** across 6426
+Current as of [`20270101-030342`](20270101-030342/) — **this run's measurement, not its diff.** Max CCN **15** across 6522
 functions, **0** of them warned on; 10 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
@@ -191,15 +192,15 @@ None.
 | Band | File | LOC | Disposition |
 |---|---|---|---|
 | 1000–1500 (on notice) | `core/KickCD.lua` | 1140 | Tracked as `KICKCD-F-03`, owner add1kted2ka0s (accepted at 2.0.0, 2.1.0 and 2.2.0; no split owed for this release). Split seam: the `/kcd spells` handlers (`tokenize` to `runSpells`) into their own `core/` file. Why it is long: it grew 994 → 1107 since `d88fbe5`; 488 NLOC in 93 functions (max CCN 15), the rest comments and blanks. Watch: peel a seam before the next sizable addition, not after |
-| 1000–1500 (on notice) | `locales/enUS.lua` | 1170 | Tracked as `KICKCD-F-03`, owner add1kted2ka0s (accepted at 2.0.0, 2.1.0 and 2.2.0; no split owed for this release). Split seam: the *Simulator* block into its own locale file. Why it is long: it grew 886 → 1012; a flat locale table (556 `L[...]` keys, no control flow), growth is string count, not tangle |
-| 1000–1500 (on notice) | `modules/Castbar.lua` | 1055 | Accepted, newly crossed at the 2.1.0 release run: 980 → 1003 with the fade (FF-2); 451 NLOC in 39 functions (avg CCN 5.1, max 14), one per-unit cast bar manager, the rest comments and blanks. Watch: peel a seam before the next sizable addition. Carried forward at the 2.2.0 release run (second release run: 2.1.0, 2.2.0) |
-| 1000–1500 (on notice) | `modules/IconGrid.lua` | 1116 | Tracked as `KICKCD-F-03`, owner add1kted2ka0s (accepted at 2.0.0, 2.1.0 and 2.2.0; no split owed for this release). Split seam: the *Message / event handlers* section into its own file, as `modules/Castbar_Events.lua` did for the cast bar. Why it is long: 475 NLOC in 60 functions; the rest is comments and blanks, one cohesive per-unit grid manager already peeled twice |
-| 1000–1500 (on notice) | `modules/IconGrid_Render.lua` | 1160 | Tracked as `KICKCD-F-03`, owner add1kted2ka0s (accepted at 2.0.0, 2.1.0 and 2.2.0; no split owed for this release). Split seam: the *Ready glow* section into its own file. Why it is long: it grew 980 → 1090; 446 NLOC in 42 functions (max CCN 14), already the render half peeled off `modules/IconGrid.lua` |
+| 1000–1500 (on notice) | `locales/enUS.lua` | 1191 | Tracked as `KICKCD-F-03`, owner add1kted2ka0s (accepted at 2.0.0, 2.1.0 and 2.2.0; no split owed for this release). Split seam: the *Simulator* block into its own locale file. Why it is long: it grew 886 → 1012; a flat locale table (556 `L[...]` keys, no control flow), growth is string count, not tangle |
+| 1000–1500 (on notice) | `modules/Castbar.lua` | 1071 | Accepted, newly crossed at the 2.1.0 release run: 980 → 1003 with the fade (FF-2); 496 NLOC in 44 functions (avg CCN 5.0, max 12), one per-unit cast bar manager, the rest comments and blanks. Watch: peel a seam before the next sizable addition. Third release run (2.1.0, 2.2.0, 2.3.0): owed a fix or a tracked id, asked as `BAND:modules/Castbar.lua` |
+| 1000–1500 (on notice) | `modules/IconGrid.lua` | 1145 | Tracked as `KICKCD-F-03`, owner add1kted2ka0s (accepted at 2.0.0, 2.1.0 and 2.2.0; no split owed for this release). Split seam: the *Message / event handlers* section into its own file, as `modules/Castbar_Events.lua` did for the cast bar. Why it is long: 475 NLOC in 60 functions; the rest is comments and blanks, one cohesive per-unit grid manager already peeled twice |
+| 1000–1500 (on notice) | `modules/IconGrid_Render.lua` | 1159 | Tracked as `KICKCD-F-03`, owner add1kted2ka0s (accepted at 2.0.0, 2.1.0 and 2.2.0; no split owed for this release). Split seam: the *Ready glow* section into its own file. Why it is long: it grew 980 → 1090; 446 NLOC in 42 functions (max CCN 14), already the render half peeled off `modules/IconGrid.lua` |
 | 1000–1500 (on notice) | `settings/Spells.lua` | 1289 | Tracked as `KICKCD-F-03`, owner add1kted2ka0s (accepted at 2.0.0, 2.1.0 and 2.2.0; no split owed for this release). Split seam: the add path (`notify` to `addFromBox`) into its own file. First of the seven to split, when it is next worked on. Why it is long: it grew 969 → 1002; 386 NLOC in 55 functions (max CCN 12), one settings page's composer |
-| 1000–1500 (on notice) | `tests/perf.lua` | 1067 | Accepted, ruled at the 2.2.0 release run: two per-client ceiling tables (57 checks each) and their dated re-baseline record, most of it comments; the scenario drivers are flat. Split the record into `tests/perf_record.md` if it grows toward the cap |
-| 1000–1500 (on notice) | `tests/test_castbar_frame.lua` | 1048 | Tracked as `KICKCD-F-03`, owner add1kted2ka0s (accepted at 2.0.0, 2.1.0 and 2.2.0; no split owed for this release). Split seam: the drag strip cases into their own suite. Why it is long: it grew 704 → 1001; case count, not tangle: 796 NLOC in 104 functions, max CCN 4 |
+| 1000–1500 (on notice) | `tests/perf.lua` | 1081 | Accepted, ruled at the 2.2.0 release run: two per-client ceiling tables (58 checks each) and their dated re-baseline record, most of it comments; the scenario drivers are flat. Split the record into `tests/perf_record.md` if it grows toward the cap. Carried forward at the 2.3.0 release run (second release run: 2.2.0, 2.3.0) |
+| 1000–1500 (on notice) | `tests/test_castbar_frame.lua` | 1045 | Tracked as `KICKCD-F-03`, owner add1kted2ka0s (accepted at 2.0.0, 2.1.0 and 2.2.0; no split owed for this release). Split seam: the drag strip cases into their own suite. Why it is long: it grew 704 → 1001; case count, not tangle: 796 NLOC in 104 functions, max CCN 4 |
 | 1000–1500 (on notice) | `tests/test_schema.lua` | 1167 | Tracked as `KICKCD-F-03`, owner add1kted2ka0s (accepted at 2.0.0, 2.1.0 and 2.2.0; no split owed for this release). Split seam: the tab and strip structure cases into their own suite. Why it is long: case count, not tangle: 648 NLOC of individual schema cases |
-| 1000–1500 (on notice) | `tests/test_settings_spells_editor.lua` | 1050 | Accepted, newly crossed at the 2.1.0 release run: 982 → 1018 with the item rows (KC-5, TS-7); case count, not tangle: 715 NLOC in 102 functions, max CCN 7. Split by topic (spell rows, item rows) if it grows toward the cap. Carried forward at the 2.2.0 release run (second release run: 2.1.0, 2.2.0) |
+| 1000–1500 (on notice) | `tests/test_settings_spells_editor.lua` | 1050 | Accepted, newly crossed at the 2.1.0 release run: 982 → 1018 with the item rows (KC-5, TS-7); case count, not tangle: 729 NLOC in 102 functions, max CCN 7. Split by topic (spell rows, item rows) if it grows toward the cap. Third release run (2.1.0, 2.2.0, 2.3.0): owed a fix or a tracked id, asked as `BAND:tests/test_settings_spells_editor.lua` |
 
 `lizard` counts every `and`/`or` short-circuit as a decision, so in Lua a run of
 `t.k = rec.k or D.k` defaulting lines scores high with no visible branching at all: a large CCN

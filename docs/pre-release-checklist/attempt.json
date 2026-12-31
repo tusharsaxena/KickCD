@@ -1072,6 +1072,38 @@
       "answer": "yes, as recommended",
       "date": "2026-12-31",
       "applied": true
+    },
+    {
+      "id": "BAND:modules/Castbar.lua",
+      "asked_by": "tests",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Track modules/Castbar.lua (1071 lines) under KICKCD-F-03 with you as owner, now that 2.3.0 is the third release running to carry it as Accepted (automated-tests-§4)?",
+      "evidence": "docs/automated-tests/RESULTS.md:196",
+      "before": "The watch list says Accepted at 2.1.0, 2.2.0 and 2.3.0. The standard asks for a fix or a tracked id by the third release.",
+      "after": "The watch-list row names KICKCD-F-03, its owner and where the file would be split: its Module lifecycle section, from Castbar.EnableUnit to Castbar.OnDisable, into its own file. No code moves now.",
+      "recommendation": "Yes, the same as you ruled for the seven other files on 2026-12-31. It does not hold up 2.3.0, and only the record changes.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "BAND:tests/test_settings_spells_editor.lua",
+      "asked_by": "tests",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Track tests/test_settings_spells_editor.lua (1050 lines) under KICKCD-F-03 with you as owner, now that 2.3.0 is the third release running to carry it as Accepted (automated-tests-§4)?",
+      "evidence": "docs/automated-tests/RESULTS.md:203",
+      "before": "The watch list says Accepted at 2.1.0, 2.2.0 and 2.3.0. The file is long because it holds many cases, not because the code is tangled (max CCN 7).",
+      "after": "The watch-list row names KICKCD-F-03, its owner and where the file would be split: spell rows and item rows into separate suites. No test moves now.",
+      "recommendation": "Yes, the same as you ruled for the seven other files on 2026-12-31. It does not hold up 2.3.0, and only the record changes.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
