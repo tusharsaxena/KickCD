@@ -3,10 +3,11 @@
 - Base: 2.2.0 (2.2.0-release, 2026-12-26)
 - Level: minor
 - Proposed: **2.3.0**. The owner confirms it. The attempt file holds no number or notes from the owner.
-- Range: `git log --no-merges 2.2.0-release..HEAD`, 65 commits
+- Range: `git log --no-merges 2.2.0-release..HEAD`, 66 commits
 
 | Commit | Subject | Level | Reason |
 |---|---|---|---|
+| 136beb7 | Record release checklist 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | a12910b | Smoke tests: the open release checks passed, the owner's word 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | 45fcda3 | Pre-release: the owner waives the in-game capture for this release, 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | 755418f | Record release checklist 2027-01-01 | none | touches only paths .pkgmeta ignores |

@@ -12,8 +12,6 @@ No question is open: all 70 in the attempt file are answered, and the accepted w
 
 ## A command
 
-- B4: `/dev-copilot:wow-release-checklist commit` again, with the commit gate of `CLAUDE.md` allowed to run (both clients, serial and
-  with `--jobs`, `luacheck`, the seed tests). The battery does not need to run again.
 - `/dev-copilot:wow-screenshot-showcase`: W3, only if the owner wants new screenshots.
 
 ## The bump

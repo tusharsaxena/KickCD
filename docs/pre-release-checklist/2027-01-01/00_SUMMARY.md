@@ -2,19 +2,16 @@
 
 - Moment: check
 - Standard: v2.154.0 (the sibling checkout, clean at e0d5927, equal to `git ls-remote origin master`)
-- HEAD: a12910b on `feat/2026-12-30-pre-release`
-- Last release: 2.2.0-release (2026-12-26), 65 commits since (merges left out)
+- HEAD: 136beb7 on `feat/2026-12-30-pre-release`
+- Last release: 2.2.0-release (2026-12-26), 66 commits since (merges left out)
 
-Verdict: blocked by B4 (not evaluated). No question is open.
-
-B4 is the only blocker left. Its battery is green and still covers the tree, but the commit gate was not run at HEAD, because this
-run was told to run no suite.
+Verdict: ready. No question is open.
 
 Proposed version: 2.3.0 (minor, set by 656c7e8 "RV-KC: re-vendor LibKa0s v1.148.0 and add Tool window scale" and b890203 "Sim: a friendly caster, a kick you cannot use and an empowered cast"). The owner confirms it.
 
-Next: `/dev-copilot:wow-release-checklist commit` again with the commit gate of `CLAUDE.md` allowed to run. When that is ready, `/dev-copilot:wow-release` (releasing-§4).
+Next: `/dev-copilot:wow-release` (releasing-§4), when the owner asks for the release.
 
-Blockers: 13 passed / 1 blocking (B11, waived by the owner) / 2 owed / 1 n/a / 1 not evaluated. Warnings raised: 3 (W1, W2, W3).
+Blockers: 14 passed / 1 blocking (B11, waived by the owner) / 2 owed (B12, B14, both after the bump) / 1 n/a / 0 not evaluated. Warnings raised: 3 (W1, W2, W3).
 
-This replaces the record made earlier the same day (at b8261a0). Since then the owner passed the open in-game checks (B7, B8; a12910b)
-and waived the in-game capture (B11; 45fcda3).
+This replaces the record made earlier the same day (at a12910b), which was blocked only because the commit gate had not been run at
+HEAD. It has now run, and is green (B4).

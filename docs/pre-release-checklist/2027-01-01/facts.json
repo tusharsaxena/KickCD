@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/KickCD",
   "addon": "KickCD",
-  "head": "a12910b0ac56d01fcbbba9b75bec0f452bcb803f",
+  "head": "136beb77d648eaeb899d35e259c11e4159ab1c09",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -24,7 +24,7 @@
     "date": "2026-12-26",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 65,
+  "commits_since_tag": 66,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 490,
@@ -460,6 +460,12 @@
       }
     ],
     "commits": [
+      {
+        "sha": "136beb77d6",
+        "subject": "Record release checklist 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "a12910b0ac",
         "subject": "Smoke tests: the open release checks passed, the owner's word 2027-01-01",

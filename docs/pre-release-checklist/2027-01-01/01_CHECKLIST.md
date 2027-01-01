@@ -1,13 +1,13 @@
 # KickCD: release checklist (2027-01-01, check, standard v2.154.0)
 
-Last release: 2.2.0-release (2026-12-26), 65 commits since (merges left out). HEAD a12910b on `feat/2026-12-30-pre-release`.
+Last release: 2.2.0-release (2026-12-26), 66 commits since (merges left out). HEAD 136beb7 on `feat/2026-12-30-pre-release`.
 
 | Id | Check | State | Evidence |
 |---|---|---|---|
 | releasing-§2.B1 | Clean, current branch | pass | `git status --porcelain` empty (record folder left out); after `git fetch`, `git rev-list --count HEAD..origin/master` prints 0. Branch `feat/2026-12-30-pre-release` |
-| releasing-§2.B2 | LibKa0s is the newest tag | pass | `CLAUDE.md:44` names v1.152.0; newest tag at the remote v1.152.0. The byte-identity test last passed in the gate at b8261a0, and `libs/` and `tests/` have not changed since |
+| releasing-§2.B2 | LibKa0s is the newest tag | pass | `CLAUDE.md:44` names v1.152.0; newest tag at the remote v1.152.0. The byte-identity test passed in B4's gate |
 | releasing-§2.B3 | Standard reference current | pass | TOC, README badge and `CLAUDE.md` all present; both quirks stamps 2.154.0, current 2.154.0 |
-| releasing-§2.B4 | Four-suite battery | not evaluated | The battery half holds: `docs/automated-tests/20270101-112736/manifest.json` names release 2.3.0: lint, tests, perf and complexity all pass, tests.failed 0, complexity warnings 0, blindFiles 0, crashedFiles 0; `holds --step tests --version 2.3.0` prints `holds`; its `ANALYSIS.md` records WoW Forever at 0 failed. The commit gate at HEAD was not run: this run was told to run no suite. It was last green at b8261a0 (below); only files under `docs/` changed since |
+| releasing-§2.B4 | Four-suite battery | pass | The commit gate at 136beb7 is green: 2223 passed, 0 failed on Retail; 2213 passed, 0 failed on WoW Forever; the same in shards (`--jobs 4`); luacheck 0/0; 56 seed tests OK (below). The battery: `docs/automated-tests/20270101-112736/manifest.json` names release 2.3.0: lint, tests, perf and complexity all pass, tests.failed 0, complexity warnings 0, blindFiles 0, crashedFiles 0; `holds --step tests --version 2.3.0` prints `holds`; its `ANALYSIS.md` records WoW Forever at 0 failed |
 | releasing-§2.B5 | Interface numbers current | pass | `KickCD.toc:1` 120107, 16001, equal to `retail=120107 forever=16001` as the chain passed them (not an owner confirmation) and to clients-§1 for Forever; `badges_match` true (12.1.7, 1.60.1) |
 | releasing-§2.B6 | Quirks catalogs current | pass | `docs/midnight-quirks.md` and `docs/forever-quirks.md` present, stamped 2.154.0; Clients is retail+forever |
 | releasing-§2.B7 | Loads clean on each client | pass | REL-LOAD-1, `docs/smoke-tests.md:2768`: "Retail: owner reported pass (2027-01-01); Forever: owner reported pass (2027-01-01)". The tag is dated 2026-12-26 |
@@ -30,16 +30,14 @@ Last release: 2.2.0-release (2026-12-26), 65 commits since (merges left out). HE
 | releasing-§2.W6 | Open MUST deviations graded Low | pass | 0 open. KICKCD-G-01 is closed by 2cd08f0, read at `docs/ARCHITECTURE.md:265` |
 | releasing-§2.W7 | Noisy debug output, small gaps | pass | No open row. Counts per client, Retail / WoW Forever: 102 / 102 lines in a normal session, 0 / 0 in a steady state, 91 / 88 in the report |
 
-Verdict: blocked by B4 (not evaluated). No question is open.
+Verdict: ready. No question is open.
 
-## B4: the commit gate, last run at b8261a0
-
-Not run at a12910b. These are the figures of the earlier run today:
+## B4: the commit gate, run at 136beb7
 
 - `ka0s-bounded lua tests/run.lua`: 2223 passed, 0 failed, 1 skipped
 - `KA0S_KIT_CLIENT=forever ka0s-bounded lua tests/run.lua`: 2213 passed, 0 failed, 11 skipped
-- The same two in shards: 2223 passed, 0 failed; 2213 passed, 0 failed. Run with `--jobs 4`, not the `--jobs auto` that
-  `CLAUDE.md` writes, because this run was held to four jobs
+- The same two in shards: 2223 passed, 0 failed, 1 skipped; 2213 passed, 0 failed, 11 skipped. Run with `--jobs 4`, not the
+  `--jobs auto` that `CLAUDE.md` writes, because this run was held to four jobs
 - `ka0s-bounded luacheck .`: 0 warnings, 0 errors in 193 files
 - `python3 -m unittest discover -s tools/seeds -p 'test_*.py'`: 56 tests, OK
 
