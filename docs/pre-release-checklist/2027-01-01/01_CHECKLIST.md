@@ -1,13 +1,13 @@
 # KickCD: release checklist (2027-01-01, check, standard v2.154.0)
 
-Last release: 2.2.0-release (2026-12-26), 56 commits since (merges left out). HEAD d74ded9 on `feat/2026-12-30-pre-release`.
+Last release: 2.2.0-release (2026-12-26), 62 commits since (merges left out). HEAD b8261a0 on `feat/2026-12-30-pre-release`.
 
 | Id | Check | State | Evidence |
 |---|---|---|---|
 | releasing-§2.B1 | Clean, current branch | pass | `git status --porcelain` empty (record folder left out); after `git fetch`, `git rev-list --count HEAD..origin/master` prints 0. Branch `feat/2026-12-30-pre-release` |
 | releasing-§2.B2 | LibKa0s is the newest tag | pass | `CLAUDE.md:44` names v1.152.0; newest tag at the remote v1.152.0; the byte-identity test passes in the B4 gate |
 | releasing-§2.B3 | Standard reference current | pass | TOC, README badge and `CLAUDE.md` all present; both quirks stamps 2.154.0, current 2.154.0 |
-| releasing-§2.B4 | Four-suite battery | pass | Commit gate green at HEAD (figures below). `docs/automated-tests/20270101-030342/manifest.json` names release 2.3.0: lint, tests, perf and complexity all pass, tests.failed 0, complexity warnings 0, blindFiles 0, crashedFiles 0; `holds --step tests --version 2.3.0` prints `holds`; its `ANALYSIS.md` records WoW Forever at 0 failed |
+| releasing-§2.B4 | Four-suite battery | pass | Commit gate green at HEAD (figures below). `docs/automated-tests/20270101-112736/manifest.json` names release 2.3.0: lint, tests, perf and complexity all pass, tests.failed 0, complexity warnings 0, blindFiles 0, crashedFiles 0; `holds --step tests --version 2.3.0` prints `holds`; its `ANALYSIS.md` records WoW Forever at 0 failed |
 | releasing-§2.B5 | Interface numbers current | pass | `KickCD.toc:1` 120107, 16001, equal to `retail=120107 forever=16001` as the chain passed them (not an owner confirmation) and to clients-§1 for Forever; `badges_match` true (12.1.7, 1.60.1) |
 | releasing-§2.B6 | Quirks catalogs current | pass | `docs/midnight-quirks.md` and `docs/forever-quirks.md` present, stamped 2.154.0; Clients is retail+forever |
 | releasing-§2.B7 | Loads clean on each client | block | REL-LOAD-1, `docs/smoke-tests.md:2768`: "Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)". Both dates are before the 2.2.0-release date, 2026-12-26 |
@@ -16,21 +16,21 @@ Last release: 2.2.0-release (2026-12-26), 56 commits since (merges left out). HE
 | releasing-§2.B10 | Schema change has an upgrade test | n/a | `NS.SCHEMA_VERSION` is 10 at the tag and at HEAD (`core/Database.lua:51`). The helper answered null because `core/Database.lua` and `core/Database_Migrations.lua` changed; the diff adds login counts and log lines, and no migration step |
 | releasing-§2.B11 | Fresh capture for changed hot paths | block | The cast event handlers in `modules/Castbar_Events.lua` and the code they call changed since the tag (below). The newest capture, `docs/perf-analysis/20261210-120710`, is older. No waiver in the attempt file |
 | releasing-§2.B12 | Version named everywhere | owed | Until the bump. The TOC and the README top row still say 2.2.0 |
-| releasing-§2.B13 | No doc drift outside the README | block | 22 source comments cite a line number that no longer holds what they name, listed below. Asked as `DOCS:source comments:line citations` |
+| releasing-§2.B13 | No doc drift outside the README | pass | No finding. The 22 stale line citations of this morning's record are corrected (2b58437), and a pass over every `file:line` citation in the addon's own source found none stale; what was read is listed below |
 | releasing-§2.B14 | CurseForge page matches the repo | owed | `docs/curseforge.json` is there; after the bump (`/dev-copilot:wow-update-curseforge-project apply`) |
-| releasing-§2.B15 | Test and sim data re-looked at | pass | `docs/automated-tests/20270101-030342/ANALYSIS.md`, *Preview and simulation data*: Refreshed, by b890203. `docs/test-sim/2026-12-31-3/03_FIX_LIST.md` has no P1 row |
+| releasing-§2.B15 | Test and sim data re-looked at | pass | `docs/automated-tests/20270101-112736/ANALYSIS.md`, *Preview and simulation data*: Refreshed, by b890203. `docs/test-sim/2026-12-31-3/03_FIX_LIST.md` has no P1 row. 2b58437 touched `core/` and `modules/` after that look, comments only, in none of the files it reviewed |
 | releasing-§2.B16 | README passes its check | pass | No finding in 215 lines. Usage counter: 86, 124, 70, 47, 155, 71, 297, configuration line 29 (`README.md:83`), total 879, no table. Tests badge 2223/2223 equals `docs/test-cases.md:2756` |
 | releasing-§2.B17 | No open MUST deviation, Medium or above | pass | `docs/audits/2026-12-31/` (against v2.154.0) has one row, KICKCD-G-01, a MUST graded Low. No row is Medium or higher |
 | releasing-§2.B18 | Log explains a bug, no unsafe line | pass | `docs/debug-coverage/2026-12-31-3/03_FIX_LIST.md`: nothing to fix; `holds --step debug` prints `holds`. The rows of the earlier bundles were read as built in the diff |
 | releasing-§2.W1 | Older smoke debt | warn | 68 checks not cleared, listed below. One is failed: SKIN-37 |
 | releasing-§2.W2 | Open lesser bugs, enhancements | warn | No medium or low bug; one enhancement: #2 "Cast bar background animation" (severity:low) |
-| releasing-§2.W3 | Screenshots older than the look | warn | Newest screenshot commit 2026-12-27. Settings pages changed after it: 656c7e8 (Tool window scale row), 627af1d and ed6a2f9 (labels), 782f612 (tooltips). Showcase: captured at 57d6170 (2026-12-12), 59 UI commits since. Re-run /dev-copilot:wow-screenshot-showcase to refresh the screenshots. |
+| releasing-§2.W3 | Screenshots older than the look | warn | Newest screenshot commit 2026-12-27. Settings pages changed after it: 656c7e8 (Tool window scale row), 627af1d and ed6a2f9 (labels), 782f612 (tooltips). Showcase: captured at 57d6170 (2026-12-12), 60 UI commits since. Re-run /dev-copilot:wow-screenshot-showcase to refresh the screenshots. |
 | releasing-§2.W4 | Nothing for players changed | pass | Player files changed since the tag (`nothing_for_players` false), so the warning is not raised |
 | releasing-§2.W5 | Seeds against the current build | pass | `seeds.py status`: Retail `CURRENT 12.1.7.71586 (2026-12-30-retail)`, WoW Forever `CURRENT 1.60.1.71619 (2026-12-30-forever)` |
 | releasing-§2.W6 | Open MUST deviations graded Low | pass | 0 open. KICKCD-G-01 is closed by 2cd08f0, read at `docs/ARCHITECTURE.md:265` |
 | releasing-§2.W7 | Noisy debug output, small gaps | pass | No open row. Counts per client, Retail / WoW Forever: 102 / 102 lines in a normal session, 0 / 0 in a steady state, 91 / 88 in the report |
 
-Verdict: blocked by B7, B8, B11, B13, and by 3 open questions that change files or block the release (1 of them blocks it).
+Verdict: blocked by B7, B8 and B11. No question is open.
 
 ## B4: the commit gate at HEAD
 
@@ -86,6 +86,8 @@ Judged not hot:
   the call to the client.
 - `libs/LibKa0s/`: no added line sets an `OnUpdate` or registers an event. The new files are charts, a stepper index, a save
   box, window scale and settings rows. `OptionsSkinPicker.lua` holds an `OnUpdate` that the diff does not touch.
+- `core/EnvSetup.lua`, `modules/Castbar_Handle.lua` and `modules/IconGrid_Handle.lua`, new to the range since this morning: comment text
+  only (2b58437).
 - The rest is defaults, locale strings, settings rows, migration logging and comments.
 
 Files in the range:
@@ -93,6 +95,7 @@ Files in the range:
 - `core/Constants.lua`
 - `core/Database.lua`
 - `core/Database_Migrations.lua`
+- `core/EnvSetup.lua`
 - `core/Events.lua`
 - `core/FadeSetup.lua`
 - `core/KickCD.lua`
@@ -137,9 +140,11 @@ Files in the range:
 - `locales/enUS.lua`
 - `modules/Castbar.lua`
 - `modules/Castbar_Events.lua`
+- `modules/Castbar_Handle.lua`
 - `modules/Cooldowns.lua`
 - `modules/Diagnostics.lua`
 - `modules/IconGrid.lua`
+- `modules/IconGrid_Handle.lua`
 - `modules/IconGrid_Render.lua`
 - `modules/IconGrid_Visibility.lua`
 - `modules/Probe.lua`
@@ -154,39 +159,20 @@ Files in the range:
 - `settings/Panel_Render.lua`
 - `settings/SchemaSetup.lua`
 
-## B13: findings
+## B13: what was read
 
-- `modules/IconGrid_Handle.lua:27` cites `modules/IconGrid.lua:493-497`; the "small invisible square" comment is at `:547`
-- `modules/IconGrid_Handle.lua:39` cites `modules/IconGrid.lua:576`; `SetMovable(true)` is at `:649`
-- `modules/IconGrid_Handle.lua:50` cites `settings/Panel_Render.lua:133`; the Target / Focus pick is at `:137`
-- `modules/IconGrid_Handle.lua:69` cites `modules/IconGrid.lua:528-529`; `SetAlpha` is at `:593`
-- `modules/IconGrid_Handle.lua:79` cites `modules/IconGrid.lua:537`; `onDragStart` is at `:602`
-- `modules/IconGrid_Handle.lua:83` cites `modules/IconGrid.lua:568`; the grid is created on `UIParent` at `:640`
-- `modules/Castbar_Handle.lua:56` cites `settings/Panel_Render.lua:133`; the same pick, at `:137`
-- `core/EnvSetup.lua:43` cites `core/KickCD.lua:116`; the comment on the deprecated global is at `:200`
-- `.luacheckrc:160` cites `settings/Slash.lua:323`; `SlashLib:New(d)` is at `:354`
-- `tests/test_icongrid_handle.lua:7` cites `modules/IconGrid.lua:493-497`; as above, `:547`
-- `tests/test_icongrid_handle.lua:290` cites `modules/IconGrid.lua:537`; as above, `:602`
-- `tests/run.lua:432` cites `defaults/Profile.lua:414`; the Focus `link = true` default is at `:492`
-- `tests/test_constants.lua:68` cites `test_options_panel.lua:70`; the case is at `:71`
-- `tests/test_locale.lua:212` cites `settings/Spells_Rows.lua:36-37`; the two texture paths are at `:50-51`
-- `tests/test_options_panel_degraded.lua:95` cites `core/DebugLogSetup.lua:74`; the "console window is unavailable" text is at `:87`
-- `tests/test_perfsetup.lua:718` cites `modules/Castbar.lua:520`; `onUpdate` is at `:543`; the `:525` and `:552` beside it moved too
-- `tests/test_perfsetup.lua:731` cites `modules/Castbar.lua:531`; the no-duration exit is at `:554`
-- `tests/test_slash.lua:642` cites `settings/Slash.lua:551`; the byte-identical note is at `:560`
-- `tests/test_source_style.lua:20` cites `tests/run.lua:117-126`; `mocks._G` is published at `:177`
-- `tests/test_surface_parity.lua:103` cites `core/DebugLogSetup.lua:168`; the instance is built at `:212`
-- `tests/test_surface_parity.lua:120` cites `tests/test_debuglogsetup.lua:70`; the window is shown at `:69`; `:70` hides it
-- `tests/test_surface_parity.lua:134` cites `settings/Slash.lua:353`; the local stub is at `:354`
-
-The first list, in the 2026-12-31 record, had nine of these. It was never put to the owner as a question, so nothing was
-done with it, and later commits moved the lines again. `/dev-copilot:sync-docs` does not catch them, because each number
-still falls inside its file.
-
-How this was read: `/dev-copilot:sync-docs` ran in full in this chain (e38baea), `holds --step docs` prints `holds`, and only
-`docs/automated-tests/` and the attempt file changed since. This run added its own pass over the comment citations,
-the documentation map (every file and store under `docs/` is named) and the file list in `docs/module-map.md`. The larger
-pages were not read again end to end.
+- Comment citations: seven `file:line` citations are left in the addon's own Lua and config, plus two bare line numbers in
+  `.pkgmeta`. Five of the seven and both bare ones point at the line they name; the other two name files in the
+  Ka0sAddonsCommonTasks repo.
+- Every path a source comment names exists, or is named as retired, as an example, or as a file of LibKa0s or another repo.
+- The reworded comments of 2b58437 were checked against the code: `IconGrid:Layout`'s empty-list note (`modules/IconGrid.lua:547`),
+  `IconGrid:EnsureGrid` (`:634`), `drawUnitBand` (`settings/Panel_Render.lua:134`), `loadInstance` (`tests/run.lua:158`) and the
+  "disarms itself" case (`tests/test_castbar_frame.lua:306`).
+- The living docs: no broken relative link, no citation of a missing file or past a file's end, every file and store under `docs/` in
+  the documentation map, and every source file in `docs/module-map.md`.
+- `/dev-copilot:sync-docs` ran in full in this chain (e38baea). Since then the only living doc to change is
+  `docs/automated-tests/RESULTS.md`, and outside `docs/` only comments changed, so its other findings still stand: the larger pages
+  were not read again end to end, and dead exports were not searched for again.
 
 ## B17 and W6: the audit's MUST rows
 

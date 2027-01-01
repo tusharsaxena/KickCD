@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/KickCD",
   "addon": "KickCD",
-  "head": "d74ded9f2e5803088c188617414239f3a718a234",
+  "head": "b8261a0b45ab5290711ffa9cc88b62030aab32d3",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -11,9 +11,7 @@
     "current": "feat/2026-12-30-pre-release",
     "default": "master",
     "dirty": [],
-    "record": [
-      " M docs/pre-release-checklist/attempt.json"
-    ],
+    "record": [],
     "upstream": null,
     "ahead": null,
     "behind": null,
@@ -26,7 +24,7 @@
     "date": "2026-12-26",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 56,
+  "commits_since_tag": 62,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 490,
@@ -481,6 +479,42 @@
     ],
     "commits": [
       {
+        "sha": "b8261a0b45",
+        "subject": "Record automated tests 20270101-112736 for 2.3.0",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "34770e41d0",
+        "subject": "BAND:tests/test_settings_spells_editor.lua: track it under KICKCD-F-03",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "0ce14cd4bf",
+        "subject": "BAND:modules/Castbar.lua: track it under KICKCD-F-03",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "2b5843731c",
+        "subject": "DOCS:source comments:line citations: name the thing, not the line",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "36b4b4e37c",
+        "subject": "Pre-release: the owner's answers to the last list, 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "9867c8f7ee",
+        "subject": "Record release checklist 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
         "sha": "d74ded9f2e",
         "subject": "Record automated tests 20270101-030342 for 2.3.0",
         "level": "none",
@@ -855,6 +889,13 @@
         "markers_in_file": []
       },
       {
+        "path": "core/EnvSetup.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
         "path": "core/Events.lua",
         "vendored": false,
         "debug_named": false,
@@ -1171,6 +1212,13 @@
         ]
       },
       {
+        "path": "modules/Castbar_Handle.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
         "path": "modules/Cooldowns.lua",
         "vendored": false,
         "debug_named": false,
@@ -1194,6 +1242,13 @@
         "markers_in_file": [
           "UNIT_SPELLCAST_*"
         ]
+      },
+      {
+        "path": "modules/IconGrid_Handle.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
       },
       {
         "path": "modules/IconGrid_Render.lua",
@@ -1329,6 +1384,11 @@
   "screenshots": {
     "last_commit_date": "2026-12-27",
     "visual_candidates": [
+      {
+        "sha": "2b5843731c",
+        "date": "2027-01-01",
+        "subject": "DOCS:source comments:line citations: name the thing, not the line"
+      },
       {
         "sha": "f7ae000faa",
         "date": "2026-12-31",
@@ -1472,6 +1532,7 @@
       "core/Constants.lua",
       "core/Database.lua",
       "core/Database_Migrations.lua",
+      "core/EnvSetup.lua",
       "core/Events.lua",
       "core/FadeSetup.lua",
       "core/KickCD.lua",
@@ -1517,9 +1578,11 @@
       "locales/enUS.lua",
       "modules/Castbar.lua",
       "modules/Castbar_Events.lua",
+      "modules/Castbar_Handle.lua",
       "modules/Cooldowns.lua",
       "modules/Diagnostics.lua",
       "modules/IconGrid.lua",
+      "modules/IconGrid_Handle.lua",
       "modules/IconGrid_Render.lua",
       "modules/IconGrid_Visibility.lua",
       "modules/Probe.lua",
@@ -1564,10 +1627,6 @@
     "version": null,
     "interface": null,
     "waivers": [],
-    "open_questions": [
-      "BAND:modules/Castbar.lua",
-      "BAND:tests/test_settings_spells_editor.lua",
-      "DOCS:source comments:line citations"
-    ]
+    "open_questions": []
   }
 }

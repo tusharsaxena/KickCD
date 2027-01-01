@@ -37,20 +37,15 @@ then `/dev-copilot:wow-perf-analysis` with the report and the JSON. It covers `m
 - Warnings to read: W1 (68 older smoke checks, SKIN-37 failed among them, and SIM-4 at `docs/smoke-tests.md:1247` to run again), W2 (#2),
   W3 (screenshots).
 
-3 open questions. All three change files, so each needs an answer before the verdict can be ready:
-
-- `BAND:modules/Castbar.lua` (`docs/automated-tests/RESULTS.md:196`): Track modules/Castbar.lua (1071 lines) under KICKCD-F-03 with you as owner, now that 2.3.0 is the third release running to carry it as Accepted (automated-tests-§4)? Recommendation: Yes, the same as you ruled for the seven other files on 2026-12-31. It does not hold up 2.3.0, and only the record changes.
-- `BAND:tests/test_settings_spells_editor.lua` (`docs/automated-tests/RESULTS.md:203`): Track tests/test_settings_spells_editor.lua (1050 lines) under KICKCD-F-03 with you as owner, now that 2.3.0 is the third release running to carry it as Accepted (automated-tests-§4)? Recommendation: Yes, the same as you ruled for the seven other files on 2026-12-31. It does not hold up 2.3.0, and only the record changes.
-- `DOCS:source comments:line citations` (`modules/IconGrid_Handle.lua:27`) **blocks the release**: Correct 22 source comments that cite a line number which no longer holds what they name (releasing-§2.B13)? Recommendation: Yes. Nine of these were in the 2026-12-31 record but never put to you as a question. The files are outside docs/, so the release battery has to run again, about two minutes. Answering no also clears B13 and keeps today's battery.
+No question is open: all 70 in the attempt file are answered, and the accepted work is done.
 
 ## A command
 
-- `/dev-copilot:wow-apply-fixes`: the B13 comments and the two `BAND:` rows, as answered.
-- `/dev-copilot:wow-automated-tests release=2.3.0 commit`: again, if the B13 comments are changed, because they are outside
-  `docs/`.
-- `/dev-copilot:wow-screenshot-showcase`: W3, if the owner wants new screenshots.
+- `/dev-copilot:wow-screenshot-showcase`: W3, only if the owner wants new screenshots.
+- `/dev-copilot:wow-perf-analysis`: records the B11 capture once it is taken.
 
-`/dev-copilot:wow-pre-release KickCD` runs the first two in order.
+After the owner's rows are filled in, `/dev-copilot:wow-pre-release KickCD` runs again. Results in `docs/smoke-tests.md` and a capture
+are under `docs/`, so today's battery still counts.
 
 ## The bump
 

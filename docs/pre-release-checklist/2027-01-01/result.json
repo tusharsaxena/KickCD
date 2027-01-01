@@ -4,7 +4,7 @@
   "date": "2027-01-01",
   "moment": "check",
   "verdict": "blocked",
-  "evaluated_head": "d74ded9f2e5803088c188617414239f3a718a234",
+  "evaluated_head": "b8261a0b45ab5290711ffa9cc88b62030aab32d3",
   "standard_version": "2.154.0",
   "libka0s": "v1.152.0",
   "interface": {
@@ -26,7 +26,7 @@
     "B10": "n/a",
     "B11": "block",
     "B12": "owed",
-    "B13": "block",
+    "B13": "pass",
     "B14": "owed",
     "B15": "pass",
     "B16": "pass",
@@ -52,8 +52,8 @@
     "perf_note": null
   },
   "battery": {
-    "bundle": "docs/automated-tests/20270101-030342",
-    "sha": "e38baea3ff5c75b3d4f1f328d84a4eb1e86a1d39",
+    "bundle": "docs/automated-tests/20270101-112736",
+    "sha": "34770e41d0c4bfa51e1802bb8b881339e69c5629",
     "release": "2.3.0"
   },
   "closed_deviations": [
@@ -1149,9 +1149,9 @@
       "recommendation": "Yes, the same as you ruled for the seven other files on 2026-12-31. It does not hold up 2.3.0, and only the record changes.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
-      "applied": false
+      "answer": "yes, as recommended",
+      "date": "2027-01-01",
+      "applied": true
     },
     {
       "id": "BAND:tests/test_settings_spells_editor.lua",
@@ -1165,9 +1165,9 @@
       "recommendation": "Yes, the same as you ruled for the seven other files on 2026-12-31. It does not hold up 2.3.0, and only the record changes.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
-      "applied": false
+      "answer": "yes, as recommended",
+      "date": "2027-01-01",
+      "applied": true
     },
     {
       "id": "DOCS:source comments:line citations",
@@ -1181,24 +1181,24 @@
       "recommendation": "Yes. Nine of these were in the 2026-12-31 record but never put to you as a question. The files are outside docs/, so the release battery has to run again, about two minutes. Answering no also clears B13 and keeps today's battery.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
-      "applied": false
+      "answer": "yes, as recommended",
+      "date": "2027-01-01",
+      "applied": true
     }
   ],
   "steps": [
     {
       "id": "version",
       "status": "done",
-      "head": "e38baea3ff5c75b3d4f1f328d84a4eb1e86a1d39",
+      "head": "34770e41d0c4bfa51e1802bb8b881339e69c5629",
       "commits": []
     },
     {
       "id": "tests",
       "status": "done",
-      "head": "d74ded9f2e5803088c188617414239f3a718a234",
+      "head": "b8261a0b45ab5290711ffa9cc88b62030aab32d3",
       "commits": [
-        "d74ded9f2e5803088c188617414239f3a718a234"
+        "b8261a0b45ab5290711ffa9cc88b62030aab32d3"
       ]
     }
   ]

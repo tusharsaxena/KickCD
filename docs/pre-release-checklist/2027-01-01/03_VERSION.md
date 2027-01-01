@@ -3,10 +3,16 @@
 - Base: 2.2.0 (2.2.0-release, 2026-12-26)
 - Level: minor
 - Proposed: **2.3.0**. The owner confirms it. The attempt file holds no number or notes from the owner.
-- Range: `git log --no-merges 2.2.0-release..HEAD`, 56 commits
+- Range: `git log --no-merges 2.2.0-release..HEAD`, 62 commits
 
 | Commit | Subject | Level | Reason |
 |---|---|---|---|
+| b8261a0 | Record automated tests 20270101-112736 for 2.3.0 | none | touches only paths .pkgmeta ignores |
+| 34770e4 | BAND:tests/test_settings_spells_editor.lua: track it under KICKCD-F-03 | none | touches only paths .pkgmeta ignores |
+| 0ce14cd | BAND:modules/Castbar.lua: track it under KICKCD-F-03 | none | touches only paths .pkgmeta ignores |
+| 2b58437 | DOCS:source comments:line citations: name the thing, not the line | patch | player files changed, but only comment text in them |
+| 36b4b4e | Pre-release: the owner's answers to the last list, 2027-01-01 | none | touches only paths .pkgmeta ignores |
+| 9867c8f | Record release checklist 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | d74ded9 | Record automated tests 20270101-030342 for 2.3.0 | none | touches only paths .pkgmeta ignores |
 | e38baea | docs: sync docs with the code (2026-12-31, third pass) | none | touches only paths .pkgmeta ignores |
 | f3afd66 | Test and sim re-look 2026-12-31, third pass: nothing to fix | none | touches only paths .pkgmeta ignores |
@@ -71,7 +77,8 @@ member was removed or renamed. W4 does not hold: player files changed.
 
 ## Release notes
 
-Drafted by this chain's version step from the commits above, with the de-AI pass run there.
+Drafted by this chain's version step, with the de-AI pass run there. The six commits since this morning's record add nothing for
+players, so the words are the same.
 
 - Added Tool window scale on the General page's Window tab. It makes the debug console and the copy, simulator, performance and skin picker windows bigger or smaller, from half to double size, and leaves your grids alone<br>- Updated the Retail starter spell lists: Fire and Frost Mages get Supernova, every Rogue spec gets Gouge and Enhancement Shamans get Thunderstorm. Repentance, Psychic Horror, Discipline's Silence and the Nightborne racial are gone. Lists you already have stay as they are until you run `/kcd spells reset`<br>- The simulator gained a `friend` scenario: a friendly healer's cast you can't kick, then a kick that is off cooldown but not usable. On Retail it ends with an Evoker's empowered cast<br>- The Auto cast frequency sliders for the ready glow can now be dragged back to their default<br>- Clearer settings text: more tooltips say what the default is, and each Ready glow row names the trigger it needs
 
