@@ -21,6 +21,10 @@ local _, NS = ...
 --
 -- EVENTS[kind] lists every event a kind can fire: modules/Sim.lua's StepTip reads it for the
 -- tooltip's Fires line.
+--
+-- PER CLIENT. An empowered cast (EmpowerStart, UNIT_SPELLCAST_EMPOWER_*) is Retail's alone, as the
+-- engine's routes for it are (clients-§4), so its driver and its events join by declaration there and
+-- do not exist on WoW Forever (test and sim re-look 2026-12-30, TS-1).
 
 NS.SimDrivers = NS.SimDrivers or {}
 local D = NS.SimDrivers
@@ -41,6 +45,7 @@ D.STORY_PACE = 1   -- the step delay the times above are told at
 local W = NS.SimWorld
 local L = NS.L
 local UNITS = { "target", "focus" }
+local RETAIL = NS.Compat.ForClient({ "retail" })
 local UNIT_EVENT = { target = "PLAYER_TARGET_CHANGED", focus = "PLAYER_FOCUS_CHANGED" }
 -- Each unit's detail lines: set to an enemy, and cleared.
 local UNIT_TEXT = {
@@ -88,7 +93,7 @@ local function enemy(key)
     if not (w and key ~= nil) then return nil end
     if not w.enemies[key] then
         local row = scenarioRow("ENEMIES", key)
-        W.AddEnemy(key, { name = row and row.name or tostring(key) })
+        W.AddEnemy(key, { name = row and row.name or tostring(key), hostile = row and row.hostile })
     end
     return w.enemies[key]
 end
@@ -141,7 +146,9 @@ local function fireCast(event, key, cast)
     for _, unit in ipairs(unitsShowing(key)) do fire(event, unit, cast.castGUID, cast.spellID) end
 end
 
+--- The event a cast of this shape ends with when nothing interrupts it.
 local function stopEvent(cast)
+    if cast.isEmpowered then return "UNIT_SPELLCAST_EMPOWER_STOP" end
     return cast.isChannel and "UNIT_SPELLCAST_CHANNEL_STOP" or "UNIT_SPELLCAST_STOP"
 end
 
@@ -224,9 +231,10 @@ function DRIVERS.Focus(step) return setUnit("focus", step.enemy) end
 -- ── an enemy cast begins or changes ───────────────────────────────────────────────────────────
 
 --- A cast that runs its full time ends as the client ends one: SUCCEEDED and STOP for a cast,
---- CHANNEL_STOP for a channel, on every unit showing it, unless a kick, a death or a completion
---- ended it first (R3-FIX: the cast bar sat full with no STOP). A cast pushed back since (the Delay
---- step) is not over yet when the timer fires, so the timer re-arms for the time left (TS-3).
+--- CHANNEL_STOP for a channel, EMPOWER_STOP for an empowered one, on every unit showing it, unless a
+--- kick, a death or a completion ended it first (R3-FIX: the cast bar sat full with no STOP). A cast
+--- pushed back since (the Delay step) is not over yet when the timer fires, so the timer re-arms for
+--- the time left (TS-3).
 local function endOnTime(key, cast)
     local sim = NS.Sim
     if not (sim and sim.After and cast.duration > 0) then return end
@@ -241,15 +249,16 @@ local function endOnTime(key, cast)
     sim:After(cast.duration, due)
 end
 
---- Start step's cast (a channel when `isChannel`) on step.enemy, its duration at the pace, and fire
---- `event` per unit.
-local function startCast(step, isChannel, event, detailFmt)
+--- Start step's cast (a channel when `isChannel`, an empowered one when `isEmpowered` too) on
+--- step.enemy, its duration at the pace, and fire `event` per unit.
+local function startCast(step, isChannel, event, detailFmt, isEmpowered)
     local key = step.enemy
     if not enemy(key) then return L["no enemy"] end
     local name, texture = NS.Compat.GetSpellInfo(step.spell)
     W.StartCast(key, {
         spellID = step.spell, name = name, texture = texture, duration = (tonumber(step.duration) or 0) * D.Pace(),
-        notInterruptible = step.uninterruptible, isChannel = isChannel, castGUID = newGuid(),
+        notInterruptible = step.uninterruptible, isChannel = isChannel, isEmpowered = isEmpowered,
+        castGUID = newGuid(),
     })
     local cast = heldCast(key)
     fireCast(event, key, cast)
@@ -263,6 +272,14 @@ function DRIVERS.CastStart(step) return startCast(step, false, "UNIT_SPELLCAST_S
 EVENTS.ChannelStart = { "UNIT_SPELLCAST_CHANNEL_START" }
 function DRIVERS.ChannelStart(step)
     return startCast(step, true, "UNIT_SPELLCAST_CHANNEL_START", L["%s channels %s"])
+end
+
+if RETAIL then
+    EVENTS.EmpowerStart = { "UNIT_SPELLCAST_EMPOWER_START" }
+    --- An empowered cast (re-look 2026-12-30, TS-1): a channel to the readers, on its own events.
+    function DRIVERS.EmpowerStart(step)
+        return startCast(step, true, "UNIT_SPELLCAST_EMPOWER_START", L["%s empowers %s"], true)
+    end
 end
 
 EVENTS.Interruptible = { "UNIT_SPELLCAST_INTERRUPTIBLE", "UNIT_SPELLCAST_NOT_INTERRUPTIBLE" }
@@ -280,7 +297,8 @@ end
 EVENTS.Delay = { "UNIT_SPELLCAST_DELAYED", "UNIT_SPELLCAST_CHANNEL_UPDATE" }
 --- The cast is pushed back (test and sim re-look 2026-12-09, TS-3): it ends D.PUSHBACK story
 --- seconds later, at the pace, and every unit showing it gets UNIT_SPELLCAST_DELAYED, or
---- UNIT_SPELLCAST_CHANNEL_UPDATE for a channel, with (unit, castGUID, spellID).
+--- UNIT_SPELLCAST_CHANNEL_UPDATE for a channel, with (unit, castGUID, spellID). No scenario pushes an
+--- empowered cast back, so its UPDATE is not told apart here.
 function DRIVERS.Delay(step)
     local key = step.enemy
     local cast = castOf(key)
@@ -293,7 +311,7 @@ end
 -- ── the player's kick ─────────────────────────────────────────────────────────────────────────
 
 --- Which branch a kick at enemy `key` takes now: "nokick", "nocast", "immune", "cooldown" (with the
---- seconds left) or "land".
+--- seconds left), "unusable" (off cooldown, yet the player cannot use it) or "land".
 function D.KickBranch(key, kickID)
     if not kickID then return "nokick" end
     local cast = castOf(key)
@@ -301,14 +319,16 @@ function D.KickBranch(key, kickID)
     if cast.notInterruptible then return "immune" end
     local left = lockedFor(kickID)
     if left then return "cooldown", left end
+    if not W.IsUsable(kickID) then return "unusable" end
     return "land"
 end
 
 --- End enemy `key`'s `cast` as an interrupt does, on every unit showing it: CHANNEL_STOP for a
---- channel, else the client's pair, INTERRUPTED then STOP, so a bar held by SC-9 meets the pair's
---- second end in a session as it does live (PBR-KC-1; test and sim re-look 2026-12-26, TS-2).
+--- channel (EMPOWER_STOP for an empowered one), else the client's pair, INTERRUPTED then STOP, so a
+--- bar held by SC-9 meets the pair's second end in a session as it does live (PBR-KC-1; test and sim
+--- re-look 2026-12-26, TS-2).
 local function fireInterrupted(key, cast)
-    if cast.isChannel then return fireCast("UNIT_SPELLCAST_CHANNEL_STOP", key, cast) end
+    if cast.isChannel then return fireCast(stopEvent(cast), key, cast) end
     fireCast("UNIT_SPELLCAST_INTERRUPTED", key, cast)
     fireCast("UNIT_SPELLCAST_STOP", key, cast)
 end
@@ -343,6 +363,10 @@ local KICK_REFUSED = {
         say(L["%s: your kick is on cooldown (%ds)."]:format(spellName(kickID), math.ceil(left)))
         return L["on cooldown"]
     end,
+    unusable = function(_, kickID)
+        say(L["%s: your kick cannot be used right now."]:format(spellName(kickID)))
+        return L["not usable"]
+    end,
 }
 
 EVENTS.Kick = { "UNIT_SPELLCAST_SUCCEEDED", "SPELL_UPDATE_COOLDOWN", "SPELL_UPDATE_CHARGES",
@@ -352,6 +376,23 @@ function DRIVERS.Kick(step)
     local branch, left = D.KickBranch(key, kickID)
     if branch == "land" then return kickLands(key, kickID) end
     return KICK_REFUSED[branch](key, kickID, left)
+end
+
+EVENTS.Usable = { "SPELL_UPDATE_USABLE" }
+--- Your kick cannot be used though it is off cooldown (step.usable false), or can again: the icon
+--- reads not ready, so its ready glow goes out, with no swipe (re-look 2026-12-30, TS-3). The stored
+--- row's id and every known rank are marked beside the resolved one, because on WoW Forever the row is
+--- usable while any rank the spellbook holds is (core/SpellRanks.lua, IsUsable).
+function DRIVERS.Usable(step)
+    local id = resolveSpell("kick")
+    if not id then return L["no kick tracked"] end
+    local on = step.usable ~= false
+    for _, spell in ipairs({ id, (NS.SimHost.ResolveStoredSpells()) }) do
+        W.SetUsable(spell, on)
+        for _, rank in ipairs(NS.SpellRanks.KnownRanks(spell) or {}) do W.SetUsable(rank, on) end
+    end
+    fire("SPELL_UPDATE_USABLE")
+    return on and L["usable again"] or L["not usable"]
 end
 
 -- ── a party member's kick, a completed cast, crowd control ────────────────────────────────────
@@ -532,4 +573,11 @@ function DRIVERS.Expire(step)
     if s and s.maxCharges then fire("SPELL_UPDATE_CHARGES") end
     fire("SPELL_UPDATE_COOLDOWN")
     return L["%s ready"]:format(spellName(id))
+end
+
+-- The kinds that can end an empowered cast say so on their Fires line, on Retail alone.
+if RETAIL then
+    for _, kind in ipairs({ "Kick", "PartyKick", "Complete", "Die" }) do
+        table.insert(EVENTS[kind], "UNIT_SPELLCAST_EMPOWER_STOP")
+    end
 end

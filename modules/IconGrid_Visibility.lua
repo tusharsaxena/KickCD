@@ -123,6 +123,85 @@ local function ApplyInterruptibilityMask(inst)
     writeAlpha(inst, masterAlpha())
 end
 
+-- The gate's fourth state: interruptibility is secret-tainted and therefore
+-- uncomparable. Named rather than written inline so it can never be mistaken
+-- for the library's rendered <secret> sentinel (see core/Compat).
+local SECRET_GATE = "secret"
+
+-- The printed name of each resolved gate state. Cannot carry a nil key, so
+-- "no hostile cast" is the caller's `or` fallback.
+local GATE_LABEL = {
+    [true]        = "on",
+    [false]       = "off",
+    [SECRET_GATE] = "secret (combat-tainted)",
+}
+
+--- Resolve the cast's interruptibility into the tri-state the gate compares:
+---   * true     — hostile cast in progress and it IS interruptible
+---   * false    — hostile cast in progress and it is NOT interruptible
+---   * "secret" — the flag is secret-tainted and cannot be compared
+---   * nil      — no hostile cast in progress
+---
+--- notInterruptible may be secret-tainted; comparing it directly
+--- in Lua would error in tainted scope. We only need to detect
+--- "did the truthy/falsy state change?" — convert through a C-side
+--- coercion via `not not` IF the value is plain. When it's a secret
+--- we leave it as-is and skip the equality compare in the gate
+--- (treat any secret reading as "moved" and re-run iteration —
+--- correctness over efficiency for the rare interruptibility flip).
+local function resolveInterruptible(unit, hostileCasting)
+    if not hostileCasting then return nil end
+    -- Through NS.Compat at call time (host contract H1); cast notInterruptible at 8,
+    -- channel at 7. The readers answer nil when the client API is absent.
+    local _, _, _, _, _, _, _, notInterruptible = NS.Compat.UnitCastingInfo(unit)
+    if notInterruptible == nil then
+        local _, _, _, _, _, _, ni = NS.Compat.UnitChannelInfo(unit)
+        notInterruptible = ni
+    end
+    if NS.Compat.IsSecret(notInterruptible) then
+        return SECRET_GATE
+    end
+    return not notInterruptible
+end
+
+--- The gate's printed name, "none" when no hostile cast is running.
+local function gateLabel(interruptible)
+    return GATE_LABEL[interruptible] or "none (no hostile cast)"
+end
+
+--- Where the grid stands and why, and in the locked interruptible mode the cast gate's name. While
+--- unlocked the preview is the reason, not the mode.
+--- @return string where, string|nil gate
+local function describeVisibility(unit, show)
+    local profile = NS.db and NS.db.profile
+    if show and profile and profile.locked == false then return "visibility: shown (unlocked)" end
+    local mode = visibilityMode(unit)
+    local where = ("visibility %s: %s"):format(tostring(mode), show and "shown" or "hidden")
+    if mode ~= "target_casting_interruptible" then return where end
+    return where, gateLabel(resolveInterruptible(unit, NS.State.IsHostileUnitCasting(unit)))
+end
+
+--- One line saying where the grid stands and why, written when that changes and on the first
+--- refresh after the console is cleared or logging goes on (debug-logging-§9; a grid that was
+--- already hidden says so too).
+---
+--- In the locked "target_casting_interruptible" mode the grid shows and hides with the cast, so the
+--- line carries the cast gate as well and `inst.saidGate` tells logGateChange it is said. The gate
+--- is not part of what the line is written for: a flip in the middle of a cast is the gate line's.
+local function logVisibility(inst, show)
+    if not (NS.State and NS.State.debug) then return end
+    local unit, key = inst.unit, "IconGrid.visibility." .. inst.unit
+    local where, gate = describeVisibility(unit, show)
+    if inst.loggedVisibility ~= where then
+        inst.loggedVisibility = where
+        NS.DebugLog.DebugForget(key)
+    end
+    local suffix = (gate and show) and (" (interruptible " .. gate .. ")") or ""
+    if NS.DebugLog.DebugOnce(key, "IconGrid", "[%s] %s%s", unit, where, suffix) then
+        inst.saidGate = gate
+    end
+end
+
 --- Apply the visibility decision (shouldBeVisible) to the grid frame.
 --- Called from EnableUnit, every config change that touches general/master,
 --- combat transitions, unit changes, and cast start/stop events.
@@ -138,10 +217,7 @@ function IconGrid:RefreshVisibility(inst)
     if not grid then return end
     local __t0 = Perf.on and debugprofilestop()
     local show = shouldBeVisible(inst)
-    if NS.State and NS.State.debug and show ~= inst.lastVisible then
-        NS.Debug("IconGrid", "[%s] visibility %s: %s", inst.unit,
-            tostring(visibilityMode(inst.unit)), show and "shown" or "hidden")
-    end
+    logVisibility(inst, show)
     inst.lastVisible = show
     -- Through the fader (core/FadeSetup.lua, LibKa0s#98): a show fades in, a hide fades out, and a
     -- show during a fade-out reverses it. In the secret-mask mode the hide is immediate (HideNow):
@@ -194,47 +270,6 @@ function IconGrid:OnFocusChanged()
     end
 end
 
--- The gate's fourth state: interruptibility is secret-tainted and therefore
--- uncomparable. Named rather than written inline so it can never be mistaken
--- for the library's rendered <secret> sentinel (see core/Compat).
-local SECRET_GATE = "secret"
-
--- The printed name of each resolved gate state. Cannot carry a nil key, so
--- "no hostile cast" is the caller's `or` fallback.
-local GATE_LABEL = {
-    [true]        = "on",
-    [false]       = "off",
-    [SECRET_GATE] = "secret (combat-tainted)",
-}
-
---- Resolve the cast's interruptibility into the tri-state the gate compares:
----   * true     — hostile cast in progress and it IS interruptible
----   * false    — hostile cast in progress and it is NOT interruptible
----   * "secret" — the flag is secret-tainted and cannot be compared
----   * nil      — no hostile cast in progress
----
---- notInterruptible may be secret-tainted; comparing it directly
---- in Lua would error in tainted scope. We only need to detect
---- "did the truthy/falsy state change?" — convert through a C-side
---- coercion via `not not` IF the value is plain. When it's a secret
---- we leave it as-is and skip the equality compare in the gate
---- (treat any secret reading as "moved" and re-run iteration —
---- correctness over efficiency for the rare interruptibility flip).
-local function resolveInterruptible(unit, hostileCasting)
-    if not hostileCasting then return nil end
-    -- Through NS.Compat at call time (host contract H1); cast notInterruptible at 8,
-    -- channel at 7. The readers answer nil when the client API is absent.
-    local _, _, _, _, _, _, _, notInterruptible = NS.Compat.UnitCastingInfo(unit)
-    if notInterruptible == nil then
-        local _, _, _, _, _, _, ni = NS.Compat.UnitChannelInfo(unit)
-        notInterruptible = ni
-    end
-    if NS.Compat.IsSecret(notInterruptible) then
-        return SECRET_GATE
-    end
-    return not notInterruptible
-end
-
 --- Has the gate moved since the last call on this instance? A "secret"
 --- reading always counts as moved — the flip behind it is uncomparable, so
 --- iteration re-runs rather than risk stranding a stale glow decision.
@@ -256,10 +291,16 @@ end
 --- firing many casts would log an identical line each time. Emit only when
 --- the printed label actually changes (debug-logging-§9). Label each state precisely
 --- rather than collapsing "secret"/nil into a misleading "on".
-local function logGateChange(unit, interruptible)
+---
+--- Silent while the visibility line has just said the same gate (logVisibility): in the
+--- interruptible mode a cast's start and end are that line's, and this one is a flip between them.
+--- The key is forgotten then, so the next cast's flip writes even when it reads like the last one's.
+local function logGateChange(inst, interruptible)
     if not (NS.State and NS.State.debug) then return end
-    local gate = GATE_LABEL[interruptible] or "none (no hostile cast)"
-    NS.DebugLog.DebugChanged("Cast." .. unit, "Cast", "[%s] cast gate: interruptible %s", unit, gate)
+    local key, gate = "Cast." .. inst.unit, gateLabel(interruptible)
+    if inst.saidGate == gate then return NS.DebugLog.DebugForget(key) end
+    inst.saidGate = nil
+    NS.DebugLog.DebugChanged(key, "Cast", "[%s] cast gate: interruptible %s", inst.unit, gate)
 end
 
 --- Re-run UpdateGlow for every active icon against its last-known state.
@@ -316,7 +357,7 @@ function IconGrid:RefreshAllGlows(inst)
     inst.lastGateCasting, inst.lastGateInterruptible, inst.lastGateAnyCasting =
         hostileCasting, interruptible, anyCasting
 
-    logGateChange(unit, interruptible)
+    logGateChange(inst, interruptible)
 
     for _, btn in ipairs(inst.ordered) do
         if btn.UpdateGlow then btn:UpdateGlow(btn._lastState) end

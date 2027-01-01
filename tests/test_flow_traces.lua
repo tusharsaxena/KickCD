@@ -98,8 +98,8 @@ test("a cast bar logs its outcome once per change, not once per cast", function(
     NS.db.profile.visibility = "in_combat"
     NS.State.inCombat = false
     for _ = 1, 5 do Castbar:Start(inst, rec()) end
-    assertEqual(count(NS, "[Castbar] [target] cast suppressed: visibility in_combat"), 1,
-        "the suppression is named once, with the mode that did it")
+    assertEqual(count(NS, "[Castbar] [target] cast not shown: visibility in_combat"), 1,
+        "the reason is named once, with the mode that did it")
     local noDuration = rec(); noDuration.duration = nil
     Castbar:Start(inst, noDuration)
     assertTrue(NS.DebugLog:FindLine("[Castbar] [target] cast skipped: the client returned no duration object"))
@@ -311,5 +311,110 @@ test("an optional library that did not load is named when logging is first turne
     NS.DebugLog:SetEnabled(false)
     NS.DebugLog:SetEnabled(true)
     assertEqual(count(NS, "LibCustomGlow-1.0 absent"), 1, "a second enable does not repeat it")
+    NS.DebugLog:SetEnabled(false)
+end)
+
+-- ---------------------------------------------------------------------------
+-- The debug coverage run of 2026-12-30 (docs/debug-coverage/), rows DC-3 and DC-8
+-- ---------------------------------------------------------------------------
+
+test("a cast that starts while the bar may not show says why, once per reason", function()
+    -- debug-logging-§8: "my cast bar never shows" ends in nothing at the event, before
+    -- Castbar:Start is reached, so the reason has to be written there.
+    -- red under: OnCastStart and OnChannelStart returning before logCastOutcome
+    local inst = T.load(true, true)
+    local NS, m = inst.NS, inst.mocks
+    m.__flushTimers()
+    local p = NS.db.profile
+    local bar = NS.Units.Castbar("target")
+    p.locked = true
+    NS.State.inCombat = false
+    m.UnitExists = function(u) return u == "target" end
+    m.UnitCastingDuration = function()
+        return { GetTotalDuration = function() return 3 end, GetElapsedDuration = function() return 1 end,
+                 GetRemainingDuration = function() return 2 end }
+    end
+    local casting, hostile = true, true
+    m.UnitCanAttack = function() return hostile end
+    m.UnitCastingInfo = function(u)
+        if casting and u == "target" then return "Bolt", "Bolt", 1, 0, 3000, false, "id", false, 686 end
+    end
+    m.UnitChannelInfo = function() return nil end
+    local function start(event) NS.DeliverEvent(event or "UNIT_SPELLCAST_START", "target", "id", 686) end
+    p.visibility = "in_combat"
+    start()
+    assertEqual(#NS.DebugLog.buffer, 0, "nothing is written with logging off")
+    NS.State.debug = true
+    NS.DebugLog:Clear()
+    local function says(reason)
+        for _ = 1, 100 do start() end
+        assertEqual(count(NS, "[Castbar] [target] cast not shown: " .. reason), 1, reason .. ": once for 100 casts")
+    end
+    says("visibility in_combat")
+    p.visibility, bar.enabled = "always", false
+    says("cast bar off")
+    p.visibility, bar.enabled, hostile = "target_casting_interruptible", true, false
+    says("visibility target_casting_interruptible")
+    p.visibility, hostile, casting = "always", true, false
+    says("the client returned no cast")
+    NS.DebugLog:Clear()
+    start("UNIT_SPELLCAST_CHANNEL_START")
+    assertEqual(count(NS, "[Castbar] [target] cast not shown: the client returned no cast"), 1, "a channel says it too")
+    casting = true
+    start()
+    assertEqual(count(NS, "[Castbar] [target] cast shown"), 1, "and a shown cast is the line it always was")
+end)
+
+test("a loading screen is one line, from one handler", function()
+    -- debug-logging-§8 diagnosis: a loading screen the addon reacts to is an edge. Four modules
+    -- refresh on it; the line is the tracker's alone.
+    -- red under: no line in Cooldowns:OnPlayerEnteringWorld, or one in each module
+    local inst = T.load(true, true)
+    local NS = inst.NS
+    inst.mocks.__flushTimers()
+    NS.DeliverEvent("PLAYER_ENTERING_WORLD")
+    assertEqual(#NS.DebugLog.buffer, 0, "nothing is written with logging off")
+    NS.State.debug = true
+    NS.DebugLog:Clear()
+    NS.DeliverEvent("PLAYER_ENTERING_WORLD")
+    assertEqual(count(NS, "loading screen"), 1)
+    assertTrue(NS.DebugLog:FindLine("[State] loading screen: spells, grids, cast bars and labels refreshed"))
+end)
+
+--- How many `tostring` calls `file` makes while `fn` runs.
+local function textsBuilt(file, fn)
+    local real, n = _G.tostring, 0
+    _G.tostring = function(...)
+        if debug.getinfo(2, "S").short_src:find(file, 1, true) then n = n + 1 end
+        return real(...)
+    end
+    local ok, err = pcall(fn)
+    _G.tostring = real
+    if not ok then error(err, 0) end
+    return n
+end
+
+test("an icon list rebuild builds no list text while logging is off, and the same line while it is on", function()
+    -- debug-logging-§4 and §9: the class and spec head is read by the debug line alone.
+    -- red under: BuildActiveList joining the head before it knows whether logging is on
+    local _, NS = listening()
+    local IconGrid, spells = NS:GetModule("IconGrid"), NS.db.profile.spells.HUNTER
+    local spec = NS.Const.SPEC.BEASTMASTERY
+    local gi = IconGrid:GetInstance("target")
+    local function build() return textsBuilt("IconGrid.lua", function() IconGrid:BuildActiveList(gi) end) end
+    spells[spec] = { entry(1766), entry(47528) }
+    NS.DebugLog:SetEnabled(false)
+    NS.DebugLog:Clear()
+    assertEqual(build(), 0, "texts built with logging off")
+    assertEqual(#gi.ordered, 2, "the grid still lists both spells")
+    spells[spec] = nil
+    assertEqual(build(), 0, "texts built with logging off and no stored list")
+    assertEqual(#NS.DebugLog.buffer, 0, "nothing is written with logging off")
+    NS.DebugLog:SetEnabled(true)
+    assertTrue(build() > 0, "sanity: the count sees the texts a listening console gets")
+    assertEqual(count(NS, "[IconGrid] [target] list HUNTER/" .. spec .. " (no stored list): 0 icon(s) ()"), 1)
+    spells[spec] = { entry(1766), entry(47528) }
+    build()
+    assertEqual(count(NS, "[IconGrid] [target] list HUNTER/" .. spec .. ": 2 icon(s) (1766,47528); 0 not castable"), 1)
     NS.DebugLog:SetEnabled(false)
 end)

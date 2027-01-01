@@ -368,3 +368,84 @@ test("the v9 -> v10 step moves a stored Ka0s Friz Quadrata TT to Ka0s Ubuntu in 
     assertEqual(saved.profiles.Plain.units.target.castbar.font, "Friz Quadrata TT", "Blizzard's own Friz stays")
     assertEqual(ns.Database.RetireFontsIn(saved.profiles.Alt), 0, "a second pass moves nothing")
 end)
+
+-- ── the login's migration line (docs/debug-coverage/2026-12-30, DC-5) ───────
+
+--- Load over `saved`, then turn logging on: every `[Migrate]` line, and the namespace.
+local function loginLines(saved, before)
+    local inst = T.load(false)
+    local ns = inst.NS
+    inst.mocks.KickCDDB = saved
+    if before then before(ns) end
+    ns.Util.print = function() end
+    ns:OnInitialize()
+    assertEqual(#ns.DebugLog.buffer, 0, "nothing is written with logging off")
+    ns.DebugLog:SetEnabled(true)
+    local out = {}
+    for _, l in ipairs(ns.DebugLog.buffer) do
+        if tostring(l):find("[Migrate]", 1, true) then out[#out + 1] = l end
+    end
+    return out, ns, inst
+end
+
+test("a migration at login is one line, held until logging goes on", function()
+    -- debug-logging-§8 and §1: logging is always off at login, so the gated lines never land there.
+    -- red under: the login's changes written through the plain gate
+    local out, ns = loginLines({ global = { schemaVersion = 3 }, profiles = { Default = {
+        units = { target = { castbar = { fontFlags = "NONE",
+            interruptible = { barColor = { 0.1, 0.2, 0.3, 1 } } } } },
+        spells = { HUNTER = { BEASTMASTERY = { { spellID = 147362 } }, MARKSMANSHIP = { { spellID = 147362 } } } },
+    } } })
+    assertEqual(#out, 1, table.concat(out, " / "))
+    local line = out[1]
+    for _, part in ipairs({ "at login: ", "schema v3 -> v10", "1 color", "1 font flag", "2 spec keys" }) do
+        assertTrue(line:find(part, 1, true) ~= nil, "missing '" .. part .. "' in " .. line)
+    end
+    assertTrue(not line:find("seeded", 1, true) or ns.Compat.ClientKey() == "forever", line)
+    ns.DebugLog:SetEnabled(false)
+    ns.DebugLog:Clear()
+    ns.DebugLog:SetEnabled(true)
+    assertTrue(not ns.DebugLog:FindLine("[Migrate]"), "written once, not on every enable")
+end)
+
+test("the first spell lists of a new install are counted in that line", function()
+    -- red under: BuildSpells seeding with no count
+    local out, ns = loginLines(nil)
+    local lists = 0
+    for _, specs in pairs(ns.db.profile.spells) do for _ in pairs(specs) do lists = lists + 1 end end
+    assertEqual(#out, 1)
+    assertTrue(out[1]:find(lists .. " spell lists seeded", 1, true) ~= nil, out[1])
+end)
+
+test("a login that changes nothing holds nothing", function()
+    -- red under: the line built whatever the steps did
+    local _, ns = loginLines(nil)
+    local out = loginLines({ global = ns.db.global, profiles = ns.db.sv.profiles })
+    assertEqual(#out, 0, table.concat(out, " / "))
+end)
+
+test("a step that fails at login is named in that line, with its error", function()
+    -- red under: reportMigrationFailure writing through the plain gate alone
+    local out = loginLines({ global = { schemaVersion = 6 }, profiles = { Default = {} } }, function(ns)
+        local real, calls = ns.Database.MigrateFlagsFromSkin, 0
+        ns.Database.MigrateFlagsFromSkin = function(...)
+            calls = calls + 1
+            if calls > 1 then error("boom", 0) end   -- the ladder's call, after Init's own
+            return real(...)
+        end
+    end)
+    assertEqual(#out, 1)
+    assertTrue(out[1]:find("v6 -> v7 failed: boom", 1, true) ~= nil, out[1])
+end)
+
+test("a profile switched to with logging on logs the lists it was given", function()
+    -- red under: the first seeding with no line of its own on a switch
+    local _, ns = loginLines(nil)
+    ns.DebugLog:Clear()
+    ns.db:SetProfile("Raider")
+    local found = ns.DebugLog:FindLine("[Migrate] seeded ")
+    assertTrue(found, table.concat(ns.DebugLog.buffer, "\n"))
+    ns.DebugLog:Clear()
+    ns.db:SetProfile("Default")
+    assertTrue(not ns.DebugLog:FindLine("[Migrate]"), "a profile with nothing to do says nothing")
+end)

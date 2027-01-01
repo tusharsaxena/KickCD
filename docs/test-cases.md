@@ -166,7 +166,7 @@ Total.
 - Forever lists: every entry is the stored shape, in the closed category set, enabled
 - Forever lists: War Stomp is in the four classes a Tauren plays, as a racial, and the racial table names it
 - Forever lists: every shipped entry is an accepted ruling, and every accepted ruling is shipped
-- Retail lists: defaults/Spells.lua is byte-identical to the port's base (333cd49)
+- Retail lists: defaults/Spells.lua is the text its last Retail seed run pinned
 - Retail lists: the Forever file touches neither Retail table, and every Forever list is a SPEC_FOREVER key
 - Forever lists: the TOC loads defaults/Spells_Forever.lua straight after defaults/Spells.lua
 
@@ -281,7 +281,7 @@ Total.
 - the [Init] line is unchanged when nothing was rejected
 - a frame RegisterEvent honors __badEvents
 
-### test_event_routes.lua (13)
+### test_event_routes.lua (14)
 
 - DeliverEvent: SPELL_UPDATE_COOLDOWN runs Cooldowns' OnCooldownEvent once and answers 1
 - DeliverEvent: PLAYER_TARGET_CHANGED runs every module that registered it, and counts them
@@ -296,6 +296,7 @@ Total.
 - EventRoutes: a target is recorded once, and a filter once per (module, unit)
 - DeliverEvent: an unreadable AceEvent registry answers 0 and says so once
 - each module's RegisterLifecycleEvents sits directly under its own doc block (KC-REV-6)
+- DeliverEvent: a raise builds nothing for the log while logging is off
 
 ### test_locale.lua (17)
 
@@ -409,7 +410,7 @@ Total.
 - degraded: Store.Set("enabled", false) writes through and takes the disabled hold, with no Lua error
 - degraded: Store.Set on any other composed path is refused
 
-### test_database.lua (27)
+### test_database.lua (32)
 
 - DEFAULT_PROFILE carries the expected top-level shape
 - OnInitialize built a live db with a merged profile
@@ -438,6 +439,11 @@ Total.
 - a raising OnInitialize fails T.load instead of passing silently
 - allowInitError keeps the OnInitialize raise on the instance for the case to assert
 - the v9 -> v10 step moves a stored Ka0s Friz Quadrata TT to Ka0s Ubuntu in every profile (R3-FRIZ)
+- a migration at login is one line, held until logging goes on
+- the first spell lists of a new install are counted in that line
+- a login that changes nothing holds nothing
+- a step that fails at login is named in that line, with its error
+- a profile switched to with logging on logs the lists it was given
 
 ### test_color_shape.lua (28)
 
@@ -685,7 +691,7 @@ Total.
 - SimWorld.CanBuild: true with a duration constructor, false when NewDuration answers nil
 - SimWorld: the mutators are no-ops with no world installed
 
-### test_sim_session.lua (25)
+### test_sim_session.lua (26)
 
 - TOC: modules/Sim.lua loads straight after modules/SimDrivers.lua, under a LOAD-BEARING comment
 - Sim session: NS.Sim is the live instance bound to NS.SimSeam, not core/SimSetup.lua's stub
@@ -712,6 +718,7 @@ Total.
 - Host.DelayAfter reads the sim.stepDelay setting, else a step's wait, else 1 s (R3-SIM-KC)
 - Sim run: waits the sim.stepDelay setting between steps, and a change lands from the next step (R3-SIM-KC)
 - Sim stop: a listed item follows REAL possession again, whatever the session answered
+- Sim log: a refusal, a start and a real-world stop make no text while logging is off
 
 ### test_sim_interference.lua (13)
 
@@ -729,7 +736,7 @@ Total.
 - Sim interference: the watch target registers only while a session runs
 - Sim diagnostics: the sim section says idle, then names the running session
 
-### test_sim_drivers.lua (38)
+### test_sim_drivers.lua (39)
 
 - SimDrivers: the module publishes DRIVERS and EVENTS, one EVENTS row per driver
 - TOC: modules/SimDrivers.lua loads between modules/SimWorld.lua and modules/Sim.lua
@@ -747,6 +754,7 @@ Total.
 - SimDrivers Kick (a): no cast narrates, fires nothing, and answers `no cast`
 - SimDrivers Kick (b): an uninterruptible cast narrates and fires nothing
 - SimDrivers Kick (d): lands: cooldown, then SUCCEEDED, SPELL_UPDATE_COOLDOWN, then INTERRUPTED and STOP per unit
+- SimDrivers Kick: an empowered cast ends with UNIT_SPELLCAST_EMPOWER_STOP, which the Fires lines name
 - SimDrivers Kick (d): a channel ends with UNIT_SPELLCAST_CHANNEL_STOP
 - SimDrivers Kick (c): on cooldown narrates the seconds left, fires nothing, and the cast goes on
 - SimDrivers Kick (d): a charge spell spends a charge and also fires SPELL_UPDATE_CHARGES
@@ -770,9 +778,9 @@ Total.
 - SimDrivers item count (TS3-1): with Show item count on, a use takes one from an unworn stack of 3; a worn item reads 1
 - SimDrivers item count (TS3-1): a use never takes an unworn stack below 1
 
-### test_sim_e2e.lua (21)
+### test_sim_e2e.lua (24)
 
-- SimScenario: the four #38 scenarios and `item` fill NS.SimHost.SCENARIOS in order, each labeled
+- SimScenario: the four #38 scenarios, `item` and `friend` fill NS.SimHost.SCENARIOS in order, each labeled
 - SimScenario: each party member is a library sample character, its name never localized
 - SimScenario: without LibKa0s the party is empty, and the load raises nothing
 - TOC: modules/SimScenario.lua loads straight after modules/Sim.lua, under a LOAD-BEARING comment
@@ -783,6 +791,9 @@ Total.
 - Sim e2e miss: the shield refuses a kick, breaks, the kick lands, the shield comes up, the cast completes
 - Sim e2e leave: the roster update reaches no handler; the target swap snaps onto the cast
 - Sim e2e item: your item is drawn carried and ready, cools on use, leaves and comes back, and is ready again
+- Sim e2e friend: a friendly cast opens nothing, an unusable kick is not ready, an empowered cast is kicked
+- Sim friend: the empowered cast left alone ends on its own time with EMPOWER_STOP
+- SimScenario: the friendly caster is the library's healer, never a name of our own
 - Sim e2e auto-run: `start pull` plays every step at the step delay, then FINISHED
 - Sim pace: at a step delay of 4 s no kick lands on a cast that has already run out
 - Sim pace: at 4 s the story holds: the pull's kick lands and is still cooling; miss refuses on cooldown
@@ -794,7 +805,7 @@ Total.
 - Sim e2e hold (TS3-2): a party kick ends a cast with the same pair
 - Sim e2e hold (TS3-3): `stop` during a held bar hides it, drops the hold, and its timer shows nothing
 
-### test_sim_clients.lua (21)
+### test_sim_clients.lua (22)
 
 - Sim (Forever): the party is the samples with a Forever kick, Counterspell and Shield Bash
 - Sim (Forever): a party member is named whole, First Surname (forever-quirks-§4)
@@ -812,13 +823,14 @@ Total.
 - Sim (Forever): the prepare leaves an on-GCD kick on the global cooldown
 - Sim (Forever): all four stories play to their end for a Mage and a Warrior
 - Sim (Forever): `item` plays to its end for a Mage and a Warrior, your item cooling and ready again
+- Sim (Forever): `friend` plays to its end with no empowered step, every known rank of your kick unusable at once
 - Sim (Forever): the pull narrates the whole names and Counterspell
 - Sim (Forever): with no usable spell the refusal speaks of the class
 - Cast routes (Retail): both filters route the empowered cast
 - Cast routes (Forever): the empowered cast is absent by declaration, the rest kept
 - Util.AddClientRoutes: adds the routes only on a client the declaration names
 
-### test_probe.lua (23)
+### test_probe.lua (24)
 
 - Probe: a bare probe and `status` answer one line, stopped and empty before a start
 - Probe: start stamps the client, its build and the addon, and writes a start entry
@@ -843,6 +855,7 @@ Total.
 - Probe: a handler that raises is recorded as an error entry, never thrown
 - Probe: nothing is recorded while a simulation runs, and the start refuses during one
 - Probe: Retail records the same start entry, stamped retail
+- Probe: a refused start, stop or word is one line in the log naming its guard, and none with logging off
 
 ### test_client_shape.lua (10)
 
@@ -901,12 +914,13 @@ Total.
 - TS-4: with fades live, `/kcd sim panel` closing the idle panel unticks the box at once, mid fade-out
 - Reset all settings stops a running sim and never starts an idle one
 
-### test_sim_start_panel.lua (9)
+### test_sim_start_panel.lua (10)
 
 - sim start panel: `/kcd sim start <scenario>` starts and shows the pinned step panel
 - sim start panel: the panel is asked once per start, by the library alone
 - sim start panel: the bare `/kcd sim` shows the panel and starts nothing
 - sim start panel: a typed start after the player closed the panel shows it again
+- sim start panel: a session's panel takes the Tool window scale, live too, and the grid does not
 - sim start panel: a Restart after the panel was hidden mid-run shows it again
 - sim start panel: the panel's Start starts with the panel up and pinned
 - sim start panel: the Master controls Sim mode box opens the panel, and its Start runs pinned
@@ -922,8 +936,8 @@ Total.
 
 - real name: the check is live on this host, a planted read of the player's name is caught
 - real name: the unlocked preview (KickCD's test mode) never names the player
-- real name: the four Retail scenarios never name the player
-- real name: the four WoW Forever scenarios never name the player, surname included
+- real name: the four Retail scenarios and `friend` never name the player
+- real name: the four WoW Forever scenarios and `friend` never name the player, surname included
 - real name: `item` never names the player on either client (test and sim re-look 2026-12-14, TS-REV)
 
 ### test_sample_names.lua (3)
@@ -975,7 +989,7 @@ Total.
 - the vendored DebugLog major falls THROUGH a key-returning locale table
 - DebugLogSetup: the library is told the FOLDER name, not just the frame name
 
-### test_diagnostics.lua (23)
+### test_diagnostics.lua (24)
 
 - `diagnostics` is a COMMANDS row and a `debug` word, and nothing else runs it
 - no source file under core, modules or settings spells a report alias
@@ -993,6 +1007,7 @@ Total.
 - the events section names every event this client refused
 - the runtime sections carry the three chat dumps, and chat receives none of them
 - the IconGrid and Castbar sections give saved and live anchors per unit
+- the IconGrid section counts what the grid draws, and what it dropped
 - the IconGrid gate line names all three cached gate scalars, the raw cast state included
 - a raising section costs exactly one line and the next section still runs
 - a raising interrupt dump for one unit costs one line and the other unit still reports
@@ -1024,7 +1039,7 @@ Total.
 - placeBlock TOP/CENTER geometry (block above primary)
 - placeBlock CENTER stacks both on the grid center
 
-### test_icongrid_layout_pass.lua (9)
+### test_icongrid_layout_pass.lua (10)
 
 - Layout returns at once when the instance has no grid frame
 - Layout re-reads the unit's config and binds every button, primary first
@@ -1035,6 +1050,7 @@ Total.
 - a truncated grid warns once per class/spec/cap, and re-arms when the cap changes
 - a pass with no truncation clears the dedup key so a later overflow warns again
 - the warning names ?/? when the player's class cannot be read
+- the icons a small grid drops are one line, on a change, and so is their return
 
 ### test_icongrid_apply.lua (15)
 
@@ -1054,7 +1070,7 @@ Total.
 - master scale and master alpha reach the grid frame
 - the icon zoom is floored at the library's crop at draw time, a tighter zoom standing
 
-### test_icongrid_visibility.lua (23)
+### test_icongrid_visibility.lua (27)
 
 - the visibility deciders are published for testing
 - visibilityMode reads the addon-wide setting
@@ -1079,6 +1095,10 @@ Total.
 - instanceCasting truth-tests the cast name without ever reading it
 - instanceCasting is false for a unit that doesn't exist
 - an empower start re-evaluates target_casting visibility
+- a grid already hidden says so on the first refresh after logging goes on, once
+- while unlocked the visibility line names the preview, not the mode
+- in the interruptible mode a cast is two lines, and the gate line is only for a flip inside it
+- the other modes keep the separate gate line
 
 ### test_icongrid_render.lua (46)
 
@@ -1174,7 +1194,7 @@ Total.
 - PBR-KC-3 Cast bar scale and the hold use the glossary pattern and the label's unit
 - PBR-KC-4 the charges anchor tooltip says the offsets are not mirrored
 
-### test_settings_review.lua (17)
+### test_settings_review.lua (22)
 
 - PF-14: the countdown's font block grays and says Needs Show cooldown text, the pair excepted
 - PF-15: the charges offsets and font block gray while Show charges is off, each with its tail
@@ -1193,6 +1213,11 @@ Total.
 - PF-18: the glow's line length and lap rates carry their units
 - PF-22, PF-25, PF-26: the cast bar's anchor points and the spell name's length
 - PF-30: the label's two alignments say what they line up
+- SR-1: every slider can be dragged back to its own default
+- SR-2: the cast bar's hold row fits the label budget, and so does every other row
+- SR-3: Enable cast bar says what stops while it is off
+- SR-4: the label's attach and anchor rows name the display it is pinned to
+- Ready glow: every row under a trigger ends by naming its own slot's trigger
 
 ### test_layers.lua (14)
 
@@ -1604,7 +1629,7 @@ Total.
 - DebugDump says (no widget) before the frame has ever been built
 - DebugDump writes every line through a caller's emit sink, and nothing to chat
 
-### test_debug_secrets.lua (8)
+### test_debug_secrets.lua (9)
 
 - castbar dump: a secret notInterruptible is reported secret, never as a plain value
 - castbar dump: a plain flag still reports its value
@@ -1614,8 +1639,9 @@ Total.
 - interrupt dump: the header names the unit in full, First Surname on WoW Forever
 - interrupt dump: a secret canAttack is rendered secret, never branched on
 - interrupt dump: a typed secret flag at position 8 is described as secret
+- cooldowns dump: a secret spell name is rendered secret, and every row still prints
 
-### test_cooldowns.lua (22)
+### test_cooldowns.lua (23)
 
 - SPELL_UPDATE_* burst coalesces to one Refresh per frame
 - Refresh logs one coalesced line only when a spell changed
@@ -1639,6 +1665,7 @@ Total.
 - debug spells prints a class/spec header then one sorted line per watched spell
 - debug spells says so when nothing is watched
 - Cooldowns:DebugDump writes every line through a caller's emit sink, and nothing to chat
+- Rebuild collects its watched and skipped ids only while logging is on
 
 ### test_cooldowns_gates.lua (23)
 
@@ -1710,10 +1737,11 @@ Total.
 - Spells page: the Type switches the add box to items, and an item id adds an item row
 - Spells page: an item id the game does not have is refused and adds nothing
 
-### test_settings_log.lua (20)
+### test_settings_log.lua (21)
 
 - Store.Set logs one debounced [Set] line with the settled value
 - Store.Set formats an RGBA table compactly
+- Store.Set prints a color in the keyed shape it is stored in
 - ResetIconPosition restores units.target.anchors.icons to the default (Task 8 fix)
 - ResetIconPosition writes nothing when the defaults tree is absent (M4-18 / KICKCD-R-08)
 - the castbar page's Defaults logs ONE [Set] reset line counting the rows it changed
@@ -2079,7 +2107,7 @@ Total.
 - class follow: a focus swap repaints the Focus label's class color
 - class follow: a target swap reruns the cast bar's colors
 
-### test_skin_picker.lua (31)
+### test_skin_picker.lua (32)
 
 - Skin picker: the spec names this owner, its seams, General's Skin tab, and the unlock eye
 - Skin picker: the login queued the showing for idle on the unseen default profile
@@ -2087,6 +2115,7 @@ Total.
 - Skin picker: it shows after login, from NS:OnEnable's idle job, never in the login frame
 - Skin picker: the idle job on a seen profile leaves a picker the player opened
 - Skin picker: in combat a start waits for PLAYER_REGEN_ENABLED, once
+- Skin picker: the hold and the showing after combat are one log line each
 - Skin picker: the combat edge shows it even while State still reads in combat
 - Skin picker: a held start is dropped by HideSkinPicker
 - Skin picker: never while the addon is switched off
@@ -2150,7 +2179,7 @@ Total.
 - RefreshAllPanels never runs a refresher from a cleared render
 - ClearScroll is safe on a ctx that never rendered
 
-### test_flow_traces.lua (12)
+### test_flow_traces.lua (15)
 
 - OnProfileChanged logs a [Profile] line
 - BuildActiveList writes ONE list summary for an unchanged list, however often it rebuilds
@@ -2164,6 +2193,9 @@ Total.
 - the Cooldown Manager walk logs one build line, with the calls that raised
 - a refused spell-list write names its guard, once, from the writer or the verb
 - an optional library that did not load is named when logging is first turned on
+- a cast that starts while the bar may not show says why, once per reason
+- a loading screen is one line, from one handler
+- an icon list rebuild builds no list text while logging is off, and the same line while it is on
 
 ### test_library_lines.lua (9)
 
@@ -2324,13 +2356,14 @@ Total.
 - with LibKa0s absent `/kcd profile` prints the library-absent line and switches nothing
 - with LibKa0s absent and the addon disabled, `/kcd profile` is not refused
 
-### test_disabled.lua (26)
+### test_disabled.lua (27)
 
 - baseline: an ENABLED addon registers something worth standing down
 - DISABLED: the registration set is EMPTY, by count and by name
 - DISABLED: nothing is left armed to wake up
 - DISABLED: the skin notice's combat retry is canceled with the addon
 - DISABLED: a debounced set-log line is settled, its timer canceled, with the addon
+- DISABLED: the cast bar's hold timer is canceled with the addon
 - DISABLED: every frame that was on screen is off it
 - DISABLED: firing every event it USED to watch changes nothing
 - DISABLED: a settings change does not bring it back
@@ -2603,12 +2636,12 @@ Total.
 | test_spells_page_clients.lua | 13 |
 | test_state.lua | 25 |
 | test_events.lua | 6 |
-| test_event_routes.lua | 13 |
+| test_event_routes.lua | 14 |
 | test_locale.lua | 17 |
 | test_units.lua | 26 |
 | test_schema.lua | 47 |
 | test_schema_store.lua | 10 |
-| test_database.lua | 27 |
+| test_database.lua | 32 |
 | test_color_shape.lua | 28 |
 | test_bus.lua | 13 |
 | test_compat.lua | 8 |
@@ -2621,30 +2654,30 @@ Total.
 | test_interrupt_flag.lua | 5 |
 | test_sim_seam.lua | 9 |
 | test_sim_world.lua | 21 |
-| test_sim_session.lua | 25 |
+| test_sim_session.lua | 26 |
 | test_sim_interference.lua | 13 |
-| test_sim_drivers.lua | 38 |
-| test_sim_e2e.lua | 21 |
-| test_sim_clients.lua | 21 |
-| test_probe.lua | 23 |
+| test_sim_drivers.lua | 39 |
+| test_sim_e2e.lua | 24 |
+| test_sim_clients.lua | 22 |
+| test_probe.lua | 24 |
 | test_client_shape.lua | 10 |
 | test_sim_marker.lua | 24 |
 | test_sim_checkbox.lua | 14 |
-| test_sim_start_panel.lua | 9 |
+| test_sim_start_panel.lua | 10 |
 | test_sim_panel_header.lua | 2 |
 | test_sim_real_name.lua | 5 |
 | test_sample_names.lua | 3 |
 | test_debuglog.lua | 13 |
 | test_debuglogsetup.lua | 24 |
-| test_diagnostics.lua | 23 |
+| test_diagnostics.lua | 24 |
 | test_reports.lua | 9 |
 | test_icongrid_layout.lua | 8 |
-| test_icongrid_layout_pass.lua | 9 |
+| test_icongrid_layout_pass.lua | 10 |
 | test_icongrid_apply.lua | 15 |
-| test_icongrid_visibility.lua | 23 |
+| test_icongrid_visibility.lua | 27 |
 | test_icongrid_render.lua | 46 |
 | test_settings_coverage.lua | 42 |
-| test_settings_review.lua | 17 |
+| test_settings_review.lua | 22 |
 | test_layers.lua | 14 |
 | test_icongrid_curves.lua | 13 |
 | test_icongrid_curve_link.lua | 6 |
@@ -2663,12 +2696,12 @@ Total.
 | test_fade.lua | 18 |
 | test_castbar_skin.lua | 49 |
 | test_castbar_debug.lua | 19 |
-| test_debug_secrets.lua | 8 |
-| test_cooldowns.lua | 22 |
+| test_debug_secrets.lua | 9 |
+| test_cooldowns.lua | 23 |
 | test_cooldowns_gates.lua | 23 |
 | test_cooldowns_refresh.lua | 13 |
 | test_items.lua | 25 |
-| test_settings_log.lua | 20 |
+| test_settings_log.lua | 21 |
 | test_settings_spells.lua | 4 |
 | test_settings_spells_editor.lua | 43 |
 | test_settings_spells_grid.lua | 8 |
@@ -2684,12 +2717,12 @@ Total.
 | test_skin_fonts.lua | 26 |
 | test_skin_flip.lua | 33 |
 | test_class_color_follow.lua | 10 |
-| test_skin_picker.lua | 31 |
+| test_skin_picker.lua | 32 |
 | test_skin_notice.lua | 7 |
 | test_grid.lua | 12 |
 | test_settings_layout_guard.lua | 1 |
 | test_settings_refreshers.lua | 5 |
-| test_flow_traces.lua | 12 |
+| test_flow_traces.lua | 15 |
 | test_library_lines.lua | 9 |
 | test_version.lua | 3 |
 | test_source_style.lua | 3 |
@@ -2699,7 +2732,7 @@ Total.
 | test_slash.lua | 53 |
 | test_slash_degraded.lua | 22 |
 | test_slash_profile.lua | 15 |
-| test_disabled.lua | 26 |
+| test_disabled.lua | 27 |
 | test_opensettings.lua | 8 |
 | test_perfsetup.lua | 25 |
 | test_perfsetup_latch.lua | 7 |
@@ -2720,4 +2753,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2190** |
+| **Total** | **2223** |

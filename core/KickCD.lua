@@ -34,7 +34,7 @@ LibStub("AceAddon-3.0"):NewAddon(
     "AceEvent-3.0")
 
 -- Public version stamp.
-NS.VERSION = "2.2.0"
+NS.VERSION = "2.3.0"
 
 -- Fresh AceEvent-embedded table for a message-bus / event RECEIVER (architecture-§4).
 -- Any consumer that is NOT itself an AceAddon module (which already gets its
@@ -810,7 +810,7 @@ end
 -- creates one, and write it only through core/Database.lua's verbs (AddSpell,
 -- RemoveSpell, SetSpellEnabled, SetSpellCategory, ResetSpellList,
 -- ResetAllSpells). Database is the spell lists' one writer: see the Writer line
--- under docs/ARCHITECTURE.md -> Settings schema (architecture-§5).
+-- under docs/schema.md -> The spell-list registry (architecture-§5).
 
 local function getSpellList(class, spec)
     if not NS.Database then return nil end

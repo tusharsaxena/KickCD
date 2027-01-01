@@ -40,7 +40,7 @@
 -- Because that is where all three deleted copies stopped. The reference seam
 -- in the plan carries a third rung onto the bare `GetAddOnMetadata` global,
 -- and this addon deliberately does not: that global is deprecated and
--- architecture-§1 forbids reading it, which core/KickCD.lua:116 said in a
+-- architecture-§1 forbids reading it, which core/KickCD.lua said in a
 -- comment before this file existed. A seam is not the place to acquire a
 -- reach this addon has never had. The library's own reader still has that rung
 -- and is welcome to it; what changes here is only what a LibKa0s-less install

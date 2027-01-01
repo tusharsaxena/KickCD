@@ -356,6 +356,15 @@ L["%s is gone"] =
     "%s is gone"
 L["%s is back"] =
     "%s is back"
+-- The `friend` scenario's drivers (test and sim re-look 2026-12-30).
+L["%s empowers %s"] =
+    "%s empowers %s"
+L["%s: your kick cannot be used right now."] =
+    "%s: your kick cannot be used right now."
+L["not usable"] =
+    "not usable"
+L["usable again"] =
+    "usable again"
 -- The scenarios (modules/SimScenario.lua, KC-08): the enemies, each scenario's label and every
 -- step label. The party is the library's sample characters, whose names are data and never a
 -- locale key (preview-mode, Sample characters; AD-87-KC). The role words "your kick" and
@@ -377,6 +386,18 @@ L["Kick on cooldown, uninterruptible cast"] =
     "Kick on cooldown, uninterruptible cast"
 L["Party member leaves mid-pull"] =
     "Party member leaves mid-pull"
+L["A friendly caster, then a kick you cannot use"] =
+    "A friendly caster, then a kick you cannot use"
+L["Target %s, a friend"] =
+    "Target %s, a friend"
+L["%s starts a heal: nothing to kick"] =
+    "%s starts a heal: nothing to kick"
+L["Your kick cannot be used"] =
+    "Your kick cannot be used"
+L["Your kick can be used again"] =
+    "Your kick can be used again"
+L["%s starts an empowered cast"] =
+    "%s starts an empowered cast"
 L["Interrupt %s with your kick"] =
     "Interrupt %s with your kick"
 L["%s interrupts %s"] =
@@ -799,7 +820,7 @@ L["Icon position"]               = "Icon position"
 L["Icon size (px)"]              = "Icon size (px)"
 L["Show spark"]                  = "Show spark"
 -- SC-9 (settings-coverage/2026-12-24)
-L["Hold after a cast ends (seconds, 0 = hide at once)"] = "Hold after a cast ends (seconds, 0 = hide at once)"
+L["Hold after a cast (seconds, 0 = off)"] = "Hold after a cast (seconds, 0 = off)"
 L["How long the bar stays, frozen where it stopped, after a cast finishes, fails or is interrupted. A new cast replaces it at once, and a target or focus change still hides it at once. Watch it with /kcd sim start pull. Default: 0 seconds."] =
     "How long the bar stays, frozen where it stopped, after a cast finishes, fails or is interrupted. A new cast replaces it at once, and a target or focus change still hides it at once. Watch it with /kcd sim start pull. Default: 0 seconds."
 L["Spell name"]                  = "Spell name"
@@ -908,7 +929,7 @@ L["Alignment"]                   = "Alignment"
 L["Attach to"]                   = "Attach to"
 L["Icon grid"]                   = "Icon grid"
 L["Label anchor point"]          = "Label anchor point"
-L["Attached widget anchor point"] = "Attached widget anchor point"
+L["Attached display anchor point"] = "Attached display anchor point"
 L["Horizontal alignment"]        = "Horizontal alignment"
 L["Vertical alignment"]          = "Vertical alignment"
 L["Rotation (degrees)"]          = "Rotation (degrees)"
@@ -1106,8 +1127,6 @@ L["Show the seconds left on each icon's cooldown, over the icon. Default: on."] 
     "Show the seconds left on each icon's cooldown, over the icon. Default: on."
 L["Show the spark on the bar's leading edge. Default: on."] =
     "Show the spark on the bar's leading edge. Default: on."
-L["Show this unit's cast bar. Default: on."] =
-    "Show this unit's cast bar. Default: on."
 L["Show this unit's identity label. Default: on."] =
     "Show this unit's identity label. Default: on."
 L["Text shown on this unit's label. Default: %s."] =
@@ -1118,44 +1137,46 @@ L["The cast bars keep their own Cast bar scale (Units > Cast bar > Size and posi
     "The cast bars keep their own Cast bar scale (Units > Cast bar > Size and position)."
 L["The point of the cast bar pinned to the primary icon. Default: Top left."] =
     "The point of the cast bar pinned to the primary icon. Default: Top left."
+L["The point of the display chosen in Attach to that the label is pinned to. Default: Top."] =
+    "The point of the display chosen in Attach to that the label is pinned to. Default: Top."
+L["The point of the label pinned to that display. Default: Bottom."] =
+    "The point of the label pinned to that display. Default: Bottom."
 L["The point of the primary icon the cast bar is pinned to. Default: Bottom left."] =
     "The point of the primary icon the cast bar is pinned to. Default: Bottom left."
 L["The point of the primary icon the secondary block is pinned to. Default: Right middle."] =
     "The point of the primary icon the secondary block is pinned to. Default: Right middle."
 L["Track this unit: its icon grid, cast bar and label. Off hides all three. Default: on."] =
     "Track this unit: its icon grid, cast bar and label. Off hides all three. Default: on."
+L["Turn this unit's cast bar on. While it is off, no bar is drawn and the other Cast bar settings do nothing. Default: on."] =
+    "Turn this unit's cast bar on. While it is off, no bar is drawn and the other Cast bar settings do nothing. Default: on."
 L["Vertical offset of the secondary block from the anchor, in pixels. Positive moves it down, the opposite of the addon's other Y offsets. Default: 0 px."] =
     "Vertical offset of the secondary block from the anchor, in pixels. Positive moves it down, the opposite of the addon's other Y offsets. Default: 0 px."
 L["Vertical offset from the icon's anchor point, in pixels (positive = up). Default: -1 px."] =
     "Vertical offset from the icon's anchor point, in pixels (positive = up). Default: -1 px."
 L["Vertical offset from the anchor, in pixels (positive = up). Default: 12 px."] =
     "Vertical offset from the anchor, in pixels (positive = up). Default: 12 px."
-L["Visual style of the primary-icon glow. Not read while Primary glow trigger is Never. Default: Pixel border."] =
-    "Visual style of the primary-icon glow. Not read while Primary glow trigger is Never. Default: Pixel border."
-L["Visual style of the secondary-icon glow. Not read while Secondary glow trigger is Never. Default: Pixel border."] =
-    "Visual style of the secondary-icon glow. Not read while Secondary glow trigger is Never. Default: Pixel border."
+L["Visual style of the primary-icon glow. Default: Pixel border."] =
+    "Visual style of the primary-icon glow. Default: Pixel border."
+L["Visual style of the secondary-icon glow. Default: Pixel border."] =
+    "Visual style of the secondary-icon glow. Default: Pixel border."
 L["When to show the glow on secondary icons. Default: Never."] =
     "When to show the glow on secondary icons. Default: Never."
 L["When to show the glow on the primary icon. Default: Never."] =
     "When to show the glow on the primary icon. Default: Never."
 L["Where to place the spell icon, or hide it entirely. Off hides the icon; so does Icon size 0. Default: Off."] =
     "Where to place the spell icon, or hide it entirely. Off hides the icon; so does Icon size 0. Default: Off."
+L["Which display the label is attached to, the icon grid or the cast bar. Default: Icon grid."] =
+    "Which display the label is attached to, the icon grid or the cast bar. Default: Icon grid."
 L["Which edge of the label the text lines up with, top to bottom, when the label wraps or is rotated. Default: Middle."] =
     "Which edge of the label the text lines up with, top to bottom, when the label wraps or is rotated. Default: Middle."
 L["Which layer the icon grids, cast bars and labels draw in, all three together. A higher layer draws over a lower one."] =
     "Which layer the icon grids, cast bars and labels draw in, all three together. A higher layer draws over a lower one."
-L["Which point of the label attaches. Default: Bottom."] =
-    "Which point of the label attaches. Default: Bottom."
-L["Which point of the widget chosen in Attach to the label attaches to. Default: Top."] =
-    "Which point of the widget chosen in Attach to the label attaches to. Default: Top."
 L["Which side of the label the text lines up with when the label wraps or is rotated. Default: Center."] =
     "Which side of the label the text lines up with when the label wraps or is rotated. Default: Center."
 L["Which side the cast bar fills toward. Options change with Orientation: horizontal gives Right / Left, vertical gives Up / Down. Default: Right."] =
     "Which side the cast bar fills toward. Options change with Orientation: horizontal gives Right / Left, vertical gives Up / Down. Default: Right."
 L["Which way new icons are added to the secondary block: the first direction fills a line, and the second picks where the next line starts. Default: First down then right."] =
     "Which way new icons are added to the secondary block: the first direction fills a line, and the second picks where the next line starts. Default: First down then right."
-L["Which widget the label anchors to. Default: Icon grid."] =
-    "Which widget the label anchors to. Default: Icon grid."
 L["Width and height of each secondary icon, as a share of the primary icon's size. Default: 50%."] =
     "Width and height of each secondary icon, as a share of the primary icon's size. Default: 50%."
 L["Width and height of the primary icon, in pixels. Default: 64 px."] =

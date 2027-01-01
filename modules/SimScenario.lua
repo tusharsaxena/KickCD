@@ -1,7 +1,7 @@
 local _, NS = ...
 -- modules/SimScenario.lua — the simulator's made-up party, KickCD#38's four scenarios (KC-08;
--- design-kc-sim §4, decision D1; OWNER_SCOPE B4) and the `item` scenario (KickCD#5's items; test and
--- sim re-look 2026-12-14, TS-1).
+-- design-kc-sim §4, decision D1; OWNER_SCOPE B4), the `item` scenario (KickCD#5's items; test and sim
+-- re-look 2026-12-14, TS-1) and the `friend` scenario (test and sim re-look 2026-12-30).
 --
 -- ── THE PARTY IS NARRATIVE ───────────────────────────────────────────────────────────────────
 --
@@ -25,6 +25,11 @@ local _, NS = ...
 --          a worn one), then ready again, while a channel holds the grid open. It names
 --          no item id: it drives the player's own row (modules/Sim.lua's Host.ResolveItem), and the
 --          start refuses a list with no item
+--   friend a cast there is no kick for: a friendly healer's, which the casting visibility modes keep
+--          the grid closed on; then an enemy's cast while your kick is off cooldown but cannot be
+--          used (its ready glow out, no swipe), usable again, and landed; on Retail an Evoker's
+--          empowered cast after it (UNIT_SPELLCAST_EMPOWER_*). Test and sim re-look 2026-12-30,
+--          TS-1 to TS-3
 --
 -- ── PURE TIMELINES ───────────────────────────────────────────────────────────────────────────
 --
@@ -48,8 +53,8 @@ local SC = NS.SimScenario
 -- preview-mode, *Sample characters* (owner ruling Q4 of 2026-11-16): a simulator's made-up people
 -- are LibKa0s-Sim-1.0's sample set, read for the running client through `Sim.Sample()`, named
 -- Sample/Mock and never passed through NS.L. Four of the five have a kick; the fifth, the Holy
--- priest, has none and sits the story out. `spell` is the member's kick, its name read live through
--- NS.Compat.GetSpellInfo when a line shows it. `spec` is the data's English label, for docs and
+-- priest, has none and is the friendly caster of `friend` (SC.ENEMIES.ally below). `spell` is the
+-- member's kick, its name read live through NS.Compat.GetSpellInfo when a line shows it. `spec` is the data's English label, for docs and
 -- tests; the drivers name the spec in the client's own words from `specID`
 -- (NS.Util.SpecDisplayName). Keyed by the sample's name, lowercased.
 --
@@ -150,6 +155,17 @@ local ENEMIES_BY_CLIENT = {
     },
 }
 SC.ENEMIES = ENEMIES_BY_CLIENT[SC.CLIENT]
+-- The Shadowcaster's empowered cast in `friend`: Eternity Surge, Retail's alone.
+if SC.CLIENT == "retail" then SC.ENEMIES.casterA.empower = 359073 end
+
+-- The friendly caster of `friend`, on the same table because the drivers name every unit from it: the
+-- sample character with no kick, the healer, casting Flash Heal (2061, on both clients). `hostile`
+-- false is what the engine reads (UnitCanAttack answers no). None without the library.
+for _, row in ipairs(sampleRows()) do
+    if row.classFile == "PRIEST" then
+        SC.ENEMIES.ally = { name = displayName(row), cast = 2061, hostile = false }
+    end
+end
 
 -- The story's timing (seconds) at one step a second: every cast, the `leave` cast, every channel.
 -- The drivers scale each by the step delay when its step plays (SimDrivers D.Pace, R3-FIX), so a
@@ -160,6 +176,8 @@ SC.CAST, SC.LEAVE_CAST, SC.CHANNEL, SC.SHIELD_CAST = 3, 5, 5, 5
 -- The `item` scenario's channel runs 8, so every item step lands while it holds the grid open under
 -- every visibility mode, and the kick after them still meets it live.
 SC.ITEM_CAST = 8
+-- The `friend` scenario's enemy cast runs 5, so the kick four steps after it meets it live.
+SC.FRIEND_CAST = 5
 
 --- One step: `kind` plus `fields` (copied, so a timeline never shares a table between calls).
 local function step(kind, fields)
@@ -320,9 +338,34 @@ function TIMELINES.item()
     }
 end
 
+--- A cast with no kick for it: a friendly healer's, then an enemy's while your kick cannot be used
+--- (test and sim re-look 2026-12-30, TS-1 to TS-3). Retail adds the empowered cast.
+function TIMELINES.friend()
+    local ally, a = "ally", "casterA"
+    local n = enemyName(a)
+    local steps = {
+        combat(true),
+        target(ally, L["Target %s, a friend"]:format(enemyName(ally))),
+        cast(ally, L["%s starts a heal: nothing to kick"]:format(enemyName(ally))),
+        target(a),
+        cast(a, L["%s starts a cast"]:format(n), { duration = SC.FRIEND_CAST }),
+        step("Usable", { usable = false, label = L["Your kick cannot be used"] }),
+        kick(a),
+        step("Usable", { usable = true, label = L["Your kick can be used again"] }),
+        kick(a),
+    }
+    if SC.CLIENT == "retail" then
+        steps[#steps + 1] = step("EmpowerStart", { enemy = a, spell = SC.ENEMIES[a].empower,
+            duration = SC.CHANNEL, label = L["%s starts an empowered cast"]:format(n) })
+        steps[#steps + 1] = partyKick(KICKER.first, a)
+    end
+    steps[#steps + 1] = combat(false)
+    return steps
+end
+
 -- ── fill the host's table in place (modules/Sim.lua created it) ──────────────────────────────
 
-SC.NAMES = { "pull", "boss", "miss", "leave", "item" }
+SC.NAMES = { "pull", "boss", "miss", "leave", "item", "friend" }
 -- WoW Forever has no Mythic+, so its pull is a dungeon's (the key stays `pull`).
 SC.LABELS = {
     pull  = SC.CLIENT == "forever" and L["Dungeon pull, several kickers"] or L["Mythic+ pull, several kickers"],
@@ -330,6 +373,7 @@ SC.LABELS = {
     miss  = L["Kick on cooldown, uninterruptible cast"],
     leave = L["Party member leaves mid-pull"],
     item  = L["Your item beside your kick"],
+    friend = L["A friendly caster, then a kick you cannot use"],
 }
 
 local Host = NS.SimHost

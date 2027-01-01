@@ -1,0 +1,448 @@
+{
+ "build": "1.60.1.71619",
+ "candidates": [
+  {
+   "alias": "WARRIOR",
+   "category": "stun",
+   "class": "WARRIOR",
+   "cooldownMs": 15000,
+   "evidence": {
+    "stun": [
+     "mechanic stunned via 7922 Charge Stun"
+    ]
+   },
+   "group": "cc",
+   "id": 100,
+   "key": "WARRIOR:1491:100",
+   "name": "Charge",
+   "ranks": [
+    100,
+    6178,
+    11578
+   ],
+   "reach": [
+    "class skill line"
+   ],
+   "spec": 1491
+  },
+  {
+   "alias": "PALADIN",
+   "category": "stun",
+   "class": "PALADIN",
+   "cooldownMs": 60000,
+   "evidence": {
+    "hand": [
+     "Holy Wrath (its stun 429147 is linked by a server script): in the research's owner-optional column (inputs/research/forever-interrupt-data.md 7); proposed so the owner's ruling R7 (core plus Gouge and Intercept only) is on record"
+    ]
+   },
+   "group": "cc",
+   "id": 2812,
+   "key": "PALADIN:1486:2812",
+   "name": "Holy Wrath",
+   "ranks": [
+    2812,
+    10318
+   ],
+   "reach": [
+    "class skill line"
+   ],
+   "spec": 1486
+  },
+  {
+   "alias": "PALADIN",
+   "category": "fear",
+   "class": "PALADIN",
+   "cooldownMs": 30000,
+   "evidence": {
+    "fear": [
+     "mechanic turned"
+    ]
+   },
+   "group": "cc",
+   "id": 2878,
+   "key": "PALADIN:1486:2878",
+   "name": "Turn Undead",
+   "ranks": [
+    2878,
+    5627,
+    10326
+   ],
+   "reach": [
+    "class skill line"
+   ],
+   "spec": 1486
+  },
+  {
+   "alias": "HUNTER",
+   "category": "fear",
+   "class": "HUNTER",
+   "cooldownMs": 30000,
+   "evidence": {
+    "fear": [
+     "mechanic fleeing"
+    ]
+   },
+   "group": "cc",
+   "id": 1513,
+   "key": "HUNTER:1485:1513",
+   "name": "Scare Beast",
+   "ranks": [
+    1513,
+    14326,
+    14327
+   ],
+   "reach": [
+    "class skill line"
+   ],
+   "spec": 1485
+  },
+  {
+   "alias": "PRIEST",
+   "category": "incapacitate",
+   "class": "PRIEST",
+   "cooldownMs": 120000,
+   "evidence": {
+    "incapacitate": [
+     "mechanic disoriented"
+    ]
+   },
+   "group": "cc",
+   "id": 1277455,
+   "key": "PRIEST:1487:1277455",
+   "name": "Confounding Flash",
+   "ranks": [
+    1277455
+   ],
+   "reach": [
+    "class skill line"
+   ],
+   "spec": 1487
+  },
+  {
+   "alias": "SHAMAN",
+   "category": "other",
+   "class": "SHAMAN",
+   "cooldownMs": 15000,
+   "evidence": {
+    "hand": [
+     "Grounding Totem (a totem redirects one spell): in the research's owner-optional column (inputs/research/forever-interrupt-data.md 7); proposed so the owner's ruling R7 (core plus Gouge and Intercept only) is on record"
+    ]
+   },
+   "group": "cc",
+   "id": 8177,
+   "key": "SHAMAN:1489:8177",
+   "name": "Grounding Totem",
+   "ranks": [
+    8177
+   ],
+   "reach": [
+    "class skill line"
+   ],
+   "spec": 1489
+  },
+  {
+   "alias": "MAGE",
+   "category": "incapacitate",
+   "class": "MAGE",
+   "cooldownMs": 300000,
+   "evidence": {
+    "incapacitate": [
+     "mechanic frozen"
+    ],
+    "root": [
+     "mechanic frozen"
+    ]
+   },
+   "group": "cc",
+   "id": 11958,
+   "key": "MAGE:1482:11958",
+   "name": "Ice Block",
+   "ranks": [
+    11958
+   ],
+   "reach": [
+    "class skill line",
+    "talent"
+   ],
+   "spec": 1482
+  },
+  {
+   "alias": "WARLOCK",
+   "category": "incapacitate",
+   "class": "WARLOCK",
+   "cooldownMs": 0,
+   "evidence": {
+    "hand": [
+     "Seduction (the Succubus; no cooldown): in the research's owner-optional column (inputs/research/forever-interrupt-data.md 7); proposed so the owner's ruling R7 (core plus Gouge and Intercept only) is on record"
+    ],
+    "incapacitate": [
+     "mechanic charmed"
+    ]
+   },
+   "group": "cc",
+   "id": 6358,
+   "key": "WARLOCK:1490:6358",
+   "name": "Seduction",
+   "ranks": [
+    6358
+   ],
+   "reach": [
+    "pet (summon 712)"
+   ],
+   "spec": 1490
+  },
+  {
+   "alias": "DRUID",
+   "category": "incapacitate",
+   "class": "DRUID",
+   "cooldownMs": 0,
+   "evidence": {
+    "hand": [
+     "Hibernate (no cooldown): in the research's owner-optional column (inputs/research/forever-interrupt-data.md 7); proposed so the owner's ruling R7 (core plus Gouge and Intercept only) is on record"
+    ],
+    "incapacitate": [
+     "bridge 18657: mechanic asleep",
+     "bridge 18658: mechanic asleep",
+     "mechanic asleep"
+    ]
+   },
+   "group": "cc",
+   "id": 2637,
+   "key": "DRUID:1484:2637",
+   "name": "Hibernate",
+   "ranks": [
+    2637,
+    18657,
+    18658
+   ],
+   "reach": [
+    "class skill line"
+   ],
+   "spec": 1484
+  },
+  {
+   "alias": "DRUID",
+   "category": "stun",
+   "class": "DRUID",
+   "cooldownMs": 0,
+   "evidence": {
+    "hand": [
+     "Pounce (no cooldown): in the research's owner-optional column (inputs/research/forever-interrupt-data.md 7); proposed so the owner's ruling R7 (core plus Gouge and Intercept only) is on record"
+    ],
+    "stun": [
+     "bridge 9823: mechanic stunned",
+     "bridge 9827: mechanic stunned",
+     "mechanic stunned"
+    ]
+   },
+   "group": "cc",
+   "id": 9005,
+   "key": "DRUID:1484:9005",
+   "name": "Pounce",
+   "ranks": [
+    9005,
+    9823,
+    9827
+   ],
+   "reach": [
+    "class skill line"
+   ],
+   "spec": 1484
+  }
+ ],
+ "client": "forever",
+ "date": "2026-12-30",
+ "flags": [
+  {
+   "alias": "WARRIOR",
+   "category": "racial",
+   "class": "WARRIOR",
+   "comment": "War Stomp (Tauren; hidden when not known)",
+   "detail": "DB2 shows stun",
+   "evidence": {
+    "stun": [
+     "mechanic stunned"
+    ]
+   },
+   "id": 20549,
+   "key": "shipped:category:WARRIOR:1491:20549",
+   "kind": "category",
+   "name": "War Stomp",
+   "spec": 1491
+  },
+  {
+   "alias": "HUNTER",
+   "category": "racial",
+   "class": "HUNTER",
+   "comment": "War Stomp (Tauren; hidden when not known)",
+   "detail": "DB2 shows stun",
+   "evidence": {
+    "stun": [
+     "mechanic stunned"
+    ]
+   },
+   "id": 20549,
+   "key": "shipped:category:HUNTER:1485:20549",
+   "kind": "category",
+   "name": "War Stomp",
+   "spec": 1485
+  },
+  {
+   "alias": "SHAMAN",
+   "category": "racial",
+   "class": "SHAMAN",
+   "comment": "War Stomp (Tauren; hidden when not known)",
+   "detail": "DB2 shows stun",
+   "evidence": {
+    "stun": [
+     "mechanic stunned"
+    ]
+   },
+   "id": 20549,
+   "key": "shipped:category:SHAMAN:1489:20549",
+   "kind": "category",
+   "name": "War Stomp",
+   "spec": 1489
+  },
+  {
+   "alias": "DRUID",
+   "category": "racial",
+   "class": "DRUID",
+   "comment": "War Stomp (Tauren; hidden when not known)",
+   "detail": "DB2 shows stun",
+   "evidence": {
+    "stun": [
+     "mechanic stunned"
+    ]
+   },
+   "id": 20549,
+   "key": "shipped:category:DRUID:1484:20549",
+   "kind": "category",
+   "name": "War Stomp",
+   "spec": 1484
+  }
+ ],
+ "handMissing": [],
+ "product": "wowf",
+ "shippedEntries": 32,
+ "shippedIds": 28,
+ "specs": [
+  {
+   "alias": "WARRIOR",
+   "candidates": 1,
+   "class": "WARRIOR",
+   "interrupts": [
+    72,
+    1671,
+    1672,
+    6552,
+    6554
+   ],
+   "name": "Warrior",
+   "reach": 309,
+   "shipped": 6,
+   "spec": 1491
+  },
+  {
+   "alias": "PALADIN",
+   "candidates": 2,
+   "class": "PALADIN",
+   "interrupts": [],
+   "name": "Paladin",
+   "reach": 341,
+   "shipped": 2,
+   "spec": 1486
+  },
+  {
+   "alias": "HUNTER",
+   "candidates": 1,
+   "class": "HUNTER",
+   "interrupts": [],
+   "name": "Hunter",
+   "reach": 493,
+   "shipped": 4,
+   "spec": 1485
+  },
+  {
+   "alias": "ROGUE",
+   "candidates": 0,
+   "class": "ROGUE",
+   "interrupts": [
+    1766,
+    1767,
+    1768,
+    1769
+   ],
+   "name": "Rogue",
+   "reach": 269,
+   "shipped": 5,
+   "spec": 1488
+  },
+  {
+   "alias": "PRIEST",
+   "candidates": 1,
+   "class": "PRIEST",
+   "interrupts": [],
+   "name": "Priest",
+   "reach": 411,
+   "shipped": 3,
+   "spec": 1487
+  },
+  {
+   "alias": "SHAMAN",
+   "candidates": 1,
+   "class": "SHAMAN",
+   "interrupts": [
+    8042,
+    8044,
+    8045,
+    8046,
+    10412,
+    10413,
+    10414
+   ],
+   "name": "Shaman",
+   "reach": 350,
+   "shipped": 2,
+   "spec": 1489
+  },
+  {
+   "alias": "MAGE",
+   "candidates": 1,
+   "class": "MAGE",
+   "interrupts": [
+    2139
+   ],
+   "name": "Mage",
+   "reach": 348,
+   "shipped": 2,
+   "spec": 1482
+  },
+  {
+   "alias": "WARLOCK",
+   "candidates": 1,
+   "class": "WARLOCK",
+   "interrupts": [
+    19244,
+    19647
+   ],
+   "name": "Warlock",
+   "reach": 446,
+   "shipped": 4,
+   "spec": 1490
+  },
+  {
+   "alias": "DRUID",
+   "candidates": 2,
+   "class": "DRUID",
+   "interrupts": [
+    1238122
+   ],
+   "name": "Druid",
+   "reach": 389,
+   "shipped": 3,
+   "spec": 1484
+  }
+ ],
+ "tool": "tools/seeds/seeds.py derive"
+}

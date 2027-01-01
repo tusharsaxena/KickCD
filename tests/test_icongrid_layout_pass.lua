@@ -191,3 +191,30 @@ test("the warning names ?/? when the player's class cannot be read", function()
         "got: " .. tostring(spy.prints[1]))
     assertEqual(gi.truncationWarnedFor, "?/?/2")
 end)
+
+test("the icons a small grid drops are one line, on a change, and so is their return", function()
+    -- debug-logging-§8 (DC-7 of docs/debug-coverage/2026-12-30): the log says why an icon is
+    -- missing, not chat alone.
+    -- red under: no line in Layout, or one on every pass
+    local layout = { 10, 20, 4 }
+    local IconGrid, gi, spy, NS = harness(6, { secondaryRows = 1, secondaryCols = 1 }, layout)
+    local buffer = NS.DebugLog.buffer
+    local function passes(n) for _ = 1, n do IconGrid:Layout(gi) end end
+    run(spy, function()
+        passes(1)
+        assertEqual(#buffer, 0, "nothing is written with logging off")
+        NS.State.debug = true
+        NS.DebugLog:Clear()
+        buffer = NS.DebugLog.buffer
+        passes(100)
+        assertEqual(#buffer, 1, "one line for 100 passes")
+        assertTrue(NS.DebugLog:FindLine("[IconGrid] [target] layout: 2 of 6 icon(s) drawn, 4 past the 1-slot grid"))
+        layout[3] = 0
+        passes(100)
+        assertEqual(#buffer, 2)
+        assertTrue(NS.DebugLog:FindLine("[IconGrid] [target] layout: all 6 icon(s) drawn"))
+        NS.DebugLog:Clear()
+        passes(5)
+        assertEqual(#NS.DebugLog.buffer, 0, "a grid that drops nothing has nothing to say")
+    end)
+end)

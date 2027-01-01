@@ -23,8 +23,9 @@
 -- AoE Slow are intentionally excluded since neither category stops casts):
 -- https://docs.google.com/spreadsheets/d/1lXIRuETd3s3wxLHE8mOwhXtz0xm71ayhrlYxwi6herU/edit?gid=2092737897
 --
--- Re-validated against wago.tools Retail build 12.1.5.70783 on 2026-11-15 by
--- tools/seeds/seeds.py (docs/validate-seeds.md, KickCD#39), which writes its ruled changes here;
+-- Re-validated against wago.tools Retail build 12.1.7.71586 on 2026-12-30 by
+-- tools/seeds/seeds.py (docs/validate-seeds.md, KickCD#39), which writes its ruled changes here
+-- (the owner's rulings on that build were applied on 2026-12-31);
 -- the rulings are tools/seeds/rulings_retail.json, the evidence docs/seed-research/.
 
 local _, NS = ...
@@ -174,6 +175,7 @@ NS.DefaultSpells = {
             { spellID = 113724, category = "incapacitate", enabled = true }, -- Ring of Frost
             { spellID = 118,    category = "incapacitate", enabled = true }, -- Polymorph
             { spellID = 383121, category = "incapacitate", enabled = true }, -- Mass Polymorph (class talent)
+            { spellID = 157980, category = "knockback",    enabled = true }, -- Supernova (DB2 re-validation 2026-12-31)
         },
         [SPEC.FROST_MAGE] = {
             { spellID = 2139,   category = "interrupt",    enabled = true }, -- Counterspell
@@ -181,6 +183,7 @@ NS.DefaultSpells = {
             { spellID = 31661,  category = "incapacitate", enabled = true }, -- Dragon's Breath
             { spellID = 118,    category = "incapacitate", enabled = true }, -- Polymorph
             { spellID = 383121, category = "incapacitate", enabled = true }, -- Mass Polymorph (class talent)
+            { spellID = 157980, category = "knockback",    enabled = true }, -- Supernova (DB2 re-validation 2026-12-31)
         },
     },
 
@@ -211,7 +214,6 @@ NS.DefaultSpells = {
     PALADIN = {
         [SPEC.HOLY_PALADIN] = {
             { spellID = 853,    category = "stun",         enabled = true }, -- Hammer of Justice
-            { spellID = 20066,  category = "incapacitate", enabled = true }, -- Repentance
             { spellID = 115750, category = "incapacitate", enabled = true }, -- Blinding Light (DB2 re-validation 2026-11-15)
         },
         [SPEC.PROTECTION_PALADIN] = {
@@ -219,22 +221,18 @@ NS.DefaultSpells = {
             { spellID = 31935,  category = "silence",      enabled = true }, -- Avenger's Shield
             { spellID = 853,    category = "stun",         enabled = true }, -- Hammer of Justice
             { spellID = 115750, category = "incapacitate", enabled = true }, -- Blinding Light (DB2 re-validation 2026-11-15)
-            { spellID = 20066,  category = "incapacitate", enabled = true }, -- Repentance
         },
         [SPEC.RETRIBUTION] = {
             { spellID = 96231,  category = "interrupt",    enabled = true }, -- Rebuke
             { spellID = 853,    category = "stun",         enabled = true }, -- Hammer of Justice
-            { spellID = 20066,  category = "incapacitate", enabled = true }, -- Repentance
             { spellID = 115750, category = "incapacitate", enabled = true }, -- Blinding Light (DB2 re-validation 2026-11-15)
         },
     },
 
     PRIEST = {
         [SPEC.DISCIPLINE] = {
-            { spellID = 15487,  category = "silence",      enabled = true }, -- Silence
             { spellID = 605,    category = "incapacitate", enabled = true }, -- Mind Control
             { spellID = 8122,   category = "fear",         enabled = true }, -- Psychic Scream
-            { spellID = 64044,  category = "stun",         enabled = true }, -- Psychic Horror
         },
         [SPEC.HOLY_PRIEST] = {
             { spellID = 8122,   category = "fear",         enabled = true }, -- Psychic Scream
@@ -244,7 +242,6 @@ NS.DefaultSpells = {
         [SPEC.SHADOW] = {
             { spellID = 15487,  category = "silence",      enabled = true }, -- Silence
             { spellID = 8122,   category = "fear",         enabled = true }, -- Psychic Scream
-            { spellID = 64044,  category = "stun",         enabled = true }, -- Psychic Horror
             { spellID = 605,    category = "incapacitate", enabled = true }, -- Mind Control
         },
     },
@@ -255,18 +252,21 @@ NS.DefaultSpells = {
             { spellID = 408,    category = "stun",         enabled = true }, -- Kidney Shot
             { spellID = 1833,   category = "stun",         enabled = true }, -- Cheap Shot
             { spellID = 2094,   category = "incapacitate", enabled = true }, -- Blind
+            { spellID = 1776,   category = "incapacitate", enabled = true }, -- Gouge (DB2 re-validation 2026-12-31)
         },
         [SPEC.OUTLAW] = {
             { spellID = 1766,   category = "interrupt",    enabled = true }, -- Kick
             { spellID = 408,    category = "stun",         enabled = true }, -- Kidney Shot
             { spellID = 1833,   category = "stun",         enabled = true }, -- Cheap Shot
             { spellID = 2094,   category = "incapacitate", enabled = true }, -- Blind
+            { spellID = 1776,   category = "incapacitate", enabled = true }, -- Gouge (DB2 re-validation 2026-12-31)
         },
         [SPEC.SUBTLETY] = {
             { spellID = 1766,   category = "interrupt",    enabled = true }, -- Kick
             { spellID = 408,    category = "stun",         enabled = true }, -- Kidney Shot
             { spellID = 1833,   category = "stun",         enabled = true }, -- Cheap Shot
             { spellID = 2094,   category = "incapacitate", enabled = true }, -- Blind
+            { spellID = 1776,   category = "incapacitate", enabled = true }, -- Gouge (DB2 re-validation 2026-12-31)
         },
     },
 
@@ -281,6 +281,7 @@ NS.DefaultSpells = {
             { spellID = 57994,  category = "interrupt",    enabled = true }, -- Wind Shear
             { spellID = 192058, category = "stun",         enabled = true }, -- Capacitor Totem
             { spellID = 51514,  category = "incapacitate", enabled = true }, -- Hex
+            { spellID = 51490,  category = "knockback",    enabled = true }, -- Thunderstorm (DB2 re-validation 2026-12-31)
         },
         [SPEC.RESTORATION_SHAMAN] = {
             { spellID = 57994,  category = "interrupt",    enabled = true }, -- Wind Shear
@@ -345,6 +346,5 @@ NS.RaceCastStoppers = {
     HighmountainTauren = 255654, -- Bull Rush
     Pandaren           = 107079, -- Quaking Palm
     KulTiran           = 287712, -- Haymaker
-    Nightborne         = 260364, -- Arcane Pulse
 }
 

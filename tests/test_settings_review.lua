@@ -306,3 +306,100 @@ test("PF-30: the label's two alignments say what they line up", function()
     assertTrue(tip(LB .. "style.justifyH"):find("Which side of the label", 1, true) == 1, tip(LB .. "style.justifyH"))
     assertTrue(tip(LB .. "style.justifyV"):find("Which edge of the label", 1, true) == 1, tip(LB .. "style.justifyV"))
 end)
+
+-- ── The 2026-12-30 settings review (docs/settings/2026-12-30/) ────────────────────────────────
+
+-- red under: Const.GLOW_KNOBS' AutocastFrequency back at a step of 0.05, whose stops skip its
+-- default of 0.125, or any later number row whose default sits between two of its own stops.
+test("SR-1: every slider can be dragged back to its own default", function()
+    for _, unit in ipairs({ "target", "focus" }) do
+        for _, slot in ipairs({ "primary", "secondary" }) do
+            local row = Store.FindRow("units." .. unit .. ".icons." .. slot .. "GlowAutocastFrequency")
+            assertEqual(row.step, 0.025)
+            assertEqual(row.default, 0.125, "the default is unchanged")
+            assertEqual(row.min, 0.05, "the range is unchanged")
+            assertEqual(row.max, 2, "the range is unchanged")
+        end
+    end
+    local seen = 0
+    for _, row in ipairs(NS.Settings.Schema) do
+        if row.type == "number" and row.step and row.step > 0 and row.min and type(row.default) == "number" then
+            local stops = (row.default - row.min) / row.step
+            assertTrue(math.abs(stops - math.floor(stops + 0.5)) < 1e-6, row.path .. "'s default is off its own steps")
+            seen = seen + 1
+        end
+    end
+    assertTrue(seen > 100, "the number rows were walked, saw " .. seen)
+end)
+
+-- red under: either label back at "Hold after a cast ends (seconds, 0 = hide at once)", 50
+-- characters, or any row label in the schema grown past the budget of options-ui-§35.
+test("SR-2: the cast bar's hold row fits the label budget, and so does every other row", function()
+    for _, unit in ipairs({ "target", "focus" }) do
+        assertEqual(Store.FindRow("units." .. unit .. ".castbar.holdAfterEnd").label,
+            L["Hold after a cast (seconds, 0 = off)"])
+    end
+    for _, row in ipairs(NS.Settings.Schema) do
+        -- Characters, not bytes: count every byte that does not continue a UTF-8 sequence.
+        local _, chars = tostring(row.label or ""):gsub("[^\128-\191]", "")
+        assertTrue(chars <= 40, row.path .. "'s label is " .. chars .. " characters: " .. tostring(row.label))
+    end
+end)
+
+-- red under: the tooltip back at "Show this unit's cast bar.", which does not say what stops.
+test("SR-3: Enable cast bar says what stops while it is off", function()
+    for _, unit in ipairs({ "target", "focus" }) do
+        assertEqual(tip("units." .. unit .. ".castbar.enabled"),
+            L["Turn this unit's cast bar on. While it is off, no bar is drawn and the other Cast bar settings do nothing. Default: on."])
+    end
+end)
+
+-- red under: any of the three tooltips or the middle label back at the programmer's word "widget".
+test("SR-4: the label's attach and anchor rows name the display it is pinned to", function()
+    for _, unit in ipairs({ "target", "focus" }) do
+        local S = "units." .. unit .. ".label.style."
+        assertEqual(Store.FindRow(S .. "attach").label, L["Attach to"])
+        assertEqual(Store.FindRow(S .. "relPoint").label, L["Attached display anchor point"])
+        assertEqual(Store.FindRow(S .. "point").label, L["Label anchor point"])
+        for leaf, want in pairs({
+            attach   = L["Which display the label is attached to, the icon grid or the cast bar. Default: Icon grid."],
+            relPoint = L["The point of the display chosen in Attach to that the label is pinned to. Default: Top."],
+            point    = L["The point of the label pinned to that display. Default: Bottom."],
+        }) do
+            assertTrue(tip(S .. leaf):find(want, 1, true) == 1, leaf .. " reads: " .. tip(S .. leaf))
+        end
+    end
+    for _, row in ipairs(NS.Settings.Schema) do
+        local words = (tostring(row.label or "") .. " " .. tostring(row.desc or row.tooltip or "")):lower()
+        assertFalse(words:find("widget", 1, true) ~= nil, row.path .. " says 'widget' to a player")
+    end
+end)
+
+-- ── The 2026-12-31 settings review, second pass (docs/settings/2026-12-31-2/) ─────────────────
+
+-- red under: any Ready glow row but the triggers without its own slot's tail, the other slot's
+-- trigger named instead, or a tail before the default sentence. Never is the default trigger, so on a
+-- new profile the knobs are gray with their style already picked.
+test("Ready glow: every row under a trigger ends by naming its own slot's trigger", function()
+    for _, unit in ipairs({ "target", "focus" }) do
+        local prefix = "units." .. unit .. ".icons."
+        local seen = { primary = 0, secondary = 0 }
+        for _, row in ipairs(NS.Settings.Schema) do
+            local path = tostring(row.path)
+            if row.group == L["Ready glow"] and path:sub(1, #prefix) == prefix
+                and not path:find("GlowTrigger$") then
+                local slot = path:lower():find("secondary", 1, true) and "secondary" or "primary"
+                local trigger = L[slot == "primary" and "Primary glow trigger" or "Secondary glow trigger"]
+                local t = tip(path)
+                assertTrue(endsWith(t, " " .. L["Needs %s."]:format(trigger)), path .. " reads: " .. t)
+                assertFalse(t:find("Not read while " .. trigger, 1, true) ~= nil, path .. " says it one way only")
+                seen[slot] = seen[slot] + 1
+            end
+        end
+        -- The style, the color with its two companions, and the thirteen knobs.
+        assertEqual(seen.primary, 17, unit .. "'s primary rows")
+        assertEqual(seen.secondary, 17, unit .. "'s secondary rows")
+    end
+    assertEqual(tip(I .. "primaryGlowPixelLines"),
+        "Number of lines running around the icon. Pixel style only. Default: 8. Needs Primary glow trigger.")
+end)

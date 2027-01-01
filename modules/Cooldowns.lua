@@ -334,6 +334,11 @@ local function isEnabled()
     return NS.MasterEnabled == nil or NS.MasterEnabled()
 end
 
+--- Append `id` to a debug id list, when there is one.
+local function noteID(list, id)
+    if list then list[#list + 1] = id end
+end
+
 --- Rebuild the watched-list from db.profile.spells[CLASS][SPEC] and emit
 --- one initial Ka0s_KickCD_SpellState per surviving spell. Skips spells the
 --- player doesn't know. Short-circuits to an empty watched-list when the
@@ -369,7 +374,9 @@ function Cooldowns:Rebuild()
     -- ordering, and Cooldowns just needs O(1) state lookup by spellID.
     -- Collected (not just counted) so the debug summary can name them: a
     -- pasted log then shows WHICH spells were dropped, not merely how many.
-    local watchedIDs, skippedIDs = {}, {}
+    -- Made only while the console is listening (debug-logging-§9 zero-alloc).
+    local watchedIDs, skippedIDs
+    if NS.State and NS.State.debug then watchedIDs, skippedIDs = {}, {} end
     for _, entry in ipairs(list) do
         if entry.enabled ~= false then
             -- The entry's key: its spellID, or "item:N" for an item row (core/Items.lua, KickCD#5).
@@ -377,7 +384,7 @@ function Cooldowns:Rebuild()
             local state = id ~= nil and self:PollSpell(id) or nil
             if state then
                 self.watched[id] = state
-                watchedIDs[#watchedIDs + 1] = id
+                noteID(watchedIDs, id)
                 -- BRACKETED AS `rebuildEmit`, a ROOT bucket, not `stateEmit`:
                 -- Rebuild runs on spell and spec changes, never inside
                 -- Refresh, so stateEmit's declared `within = "spellPoll"`
@@ -397,7 +404,7 @@ function Cooldowns:Rebuild()
                 })
                 if __e0 then Perf.Note("rebuildEmit", debugprofilestop() - __e0) end
             else
-                skippedIDs[#skippedIDs + 1] = id
+                noteID(skippedIDs, id)
             end
         end
     end
@@ -427,8 +434,8 @@ local REBUILD_GATE = "Cooldowns.rebuild"
 -- @param class        string  class file token, e.g. "SHAMAN"
 -- @param classID      number|nil  UnitClass()'s third return
 -- @param spec         number|nil  numeric specID
--- @param watchedIDs   table  array of spellIDs now being watched, in list order
--- @param skippedIDs   table  array of spellIDs skipped as unknown/unavailable
+-- @param watchedIDs   table|nil  spellIDs now being watched, in list order; nil with debug off
+-- @param skippedIDs   table|nil  spellIDs skipped as unknown/unavailable; nil with debug off
 function Cooldowns:_logRebuild(class, classID, spec, watchedIDs, skippedIDs)
     if not (NS.State and NS.State.debug) then return end
     watchedIDs = watchedIDs or {}
@@ -737,6 +744,9 @@ end
 
 function Cooldowns:OnPlayerEnteringWorld()
     self:Rebuild()
+    -- The loading-screen edge (debug-logging-§8, diagnosis), one line for the four modules that
+    -- refresh on it: here, because a rebuild is what the icons depend on.
+    NS.Debug("State", "loading screen: spells, grids, cast bars and labels refreshed")
 end
 
 --- The bag and equipment events (KickCD#5). A list with no item pays one walk of the list; a list
@@ -798,6 +808,19 @@ function Cooldowns:StateFor(spellID)
     return self.watched and self.watched[spellID]
 end
 
+-- Spells (numbers) first in id order, then items ("item:N" keys) by key: a mixed list cannot be
+-- sorted by `<` alone (KickCD#5).
+local function spellsThenItems(a, b)
+    local an, bn = type(a) == "number", type(b) == "number"
+    if an ~= bn then return an end
+    if an then return a < b end
+    return tostring(a) < tostring(b)
+end
+
+-- The dump's sorted ids, refilled on each run: the table is reused so the report stays inside its
+-- byte budget (tests/perf.lua, reportDebugSpells).
+local dumpIDs = {}
+
 --- /kickcd debug spells — print the watched-list with current state.
 --- `emit` is the line sink: omitted, every line goes to chat through
 --- NS.Util.print exactly as before; the diagnostics report passes its own
@@ -815,16 +838,10 @@ function Cooldowns:DebugDump(emit)
         return
     end
     -- Stable-ish output: collect IDs and sort.
-    local ids = {}
+    local ids = dumpIDs
+    for i = #ids, 1, -1 do ids[i] = nil end
     for id in pairs(self.watched) do ids[#ids + 1] = id end
-    -- Spells (numbers) first in id order, then items ("item:N" keys) by key: a mixed list cannot
-    -- be sorted by `<` alone (KickCD#5).
-    table.sort(ids, function(a, b)
-        local an, bn = type(a) == "number", type(b) == "number"
-        if an ~= bn then return an end
-        if an then return a < b end
-        return tostring(a) < tostring(b)
-    end)
+    table.sort(ids, spellsThenItems)
     -- charges may be secret in combat for charged spells; tostring on a
     -- secret returns a secret, which then trips string.format and
     -- table.concat downstream. Substitute a safe placeholder.
@@ -848,7 +865,7 @@ function Cooldowns:DebugDump(emit)
         -- We deliberately don't print remaining time — :GetRemainingDuration()
         -- is secret in combat and even tostring would error in tainted scope.
         p(("  [%s] %s ready=%s active=%s cdObj=%s chargeCdObj=%s charges=%s"):format(
-            tostring(id), name,
+            tostring(id), safeStr(name),   -- secret in combat, as every GetSpellInfo field can be
             tostring(s.ready),
             tostring(s.isActive),
             s.cdObject and "yes" or "nil",

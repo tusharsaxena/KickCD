@@ -84,7 +84,7 @@ test("SimDrivers: the module publishes DRIVERS and EVENTS, one EVENTS row per dr
     local D = NS.SimDrivers
     assertTrue(type(D) == "table" and type(D.DRIVERS) == "table" and type(D.EVENTS) == "table")
     for _, kind in ipairs({ "Setup", "Combat", "Target", "Focus", "CastStart", "ChannelStart", "Interruptible",
-        "Kick", "PartyKick", "Complete", "Cc", "Die", "Leave", "Expire", "Delay", "ItemUse", "ItemGone", "ItemBack" }) do
+        "Kick", "PartyKick", "Complete", "Cc", "Die", "Leave", "Expire", "Delay", "Usable", "ItemUse", "ItemGone", "ItemBack" }) do
         assertTrue(type(D.DRIVERS[kind]) == "function", "no driver for " .. kind)
         assertTrue(type(D.EVENTS[kind]) == "table" and #D.EVENTS[kind] > 0, "no EVENTS row for " .. kind)
     end
@@ -332,6 +332,19 @@ test("SimDrivers Kick (d): lands: cooldown, then SUCCEEDED, SPELL_UPDATE_COOLDOW
         assertEqual(detail, NS.L["kicked %s"]:format("a"))
         assertEqual(#ctx.lines, 0)
     end)
+end)
+
+test("SimDrivers Kick: an empowered cast ends with UNIT_SPELLCAST_EMPOWER_STOP, which the Fires lines name", function()
+    -- red under: fireInterrupted sending CHANNEL_STOP, or the events missing from EVENTS (TS-1)
+    inSession(function(ctx)
+        casting(ctx, "b", { "target" }, { kind = "EmpowerStart", enemy = "b", spell = CHANNEL_SPELL, duration = 5 })
+        ctx.play({ kind = "Kick", enemy = "b" })
+        assertEqual(ctx.names(), "UNIT_SPELLCAST_SUCCEEDED,SPELL_UPDATE_COOLDOWN,UNIT_SPELLCAST_EMPOWER_STOP")
+        assertNil(ctx.world.enemies.b.cast)
+        for _, kind in ipairs({ "Kick", "PartyKick", "Complete", "Die" }) do
+            assertTrue(table.concat(ctx.D.EVENTS[kind], ","):find("EMPOWER_STOP", 1, true) ~= nil, kind)
+        end
+    end, { client = "retail" })
 end)
 
 test("SimDrivers Kick (d): a channel ends with UNIT_SPELLCAST_CHANNEL_STOP", function()

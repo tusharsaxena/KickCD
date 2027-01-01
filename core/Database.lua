@@ -125,7 +125,7 @@ end
 -- Every lookup of one spec's spell list goes through these two helpers, so
 -- the `db.profile.spells[CLASS][specID]` walk lives in one place. They only
 -- find or create a list. Every write to one is a verb further down this
--- file ("The registry writer"), and docs/ARCHITECTURE.md -> Settings schema
+-- file ("The registry writer"), and docs/schema.md -> The spell-list registry
 -- names this module as the one writer (architecture-§5).
 --
 -- The split between read-only and lazy-create matters: getActiveList in
@@ -291,8 +291,10 @@ end
 ---
 --- WOW FOREVER seeds by ABSENT KEY instead (seedAbsent below): a profile an out-of-date run left
 --- holding only Retail pairs would otherwise never get a Forever list.
+---
+--- @return number  how many lists it made, 0 for a populated profile (the callers log it, DC-5)
 function Database:BuildSpells()
-    if not (self.db and self.db.profile) then return end
+    if not (self.db and self.db.profile) then return 0 end
 
     local profile = self.db.profile
     profile.spells = profile.spells or {}
@@ -304,21 +306,23 @@ function Database:BuildSpells()
     -- classes they haven't customized yet, since they may have intentionally
     -- emptied a list.
     if not isEmpty(profile.spells) then
-        return
+        return 0
     end
 
     local source = NS.DefaultSpells
     if type(source) ~= "table" then
         -- defaults/Spells.lua hasn't loaded yet, or failed to load.
         -- Leave spells empty; the spells module will treat that as "track nothing".
-        return
+        return 0
     end
 
     -- EnsureSpellList lazy-creates the per-class / per-spec containers; the
     -- seed routine then fills each one in place.
+    local made = 0
     for class, specs in pairs(source) do
         for spec, list in pairs(specs) do
             seedList(self:EnsureSpellList(class, spec), list)
+            made = made + 1
         end
     end
 
@@ -331,6 +335,7 @@ function Database:BuildSpells()
             if list then appendRacial(list, racialID) end
         end
     end
+    return made
 end
 
 --- WoW Forever's seed (MKF-KC-11, lead call D9): for each Forever class + spec pair the profile does
@@ -340,7 +345,8 @@ end
 --- (Forever never reads it) and never deleted.
 function Database:_SeedAbsent()
     local source = Database.DefaultSpells()
-    if type(source) ~= "table" then return end
+    if type(source) ~= "table" then return 0 end
+    local made = 0
     local spells = self.db.profile.spells
     local racialID, classFile = playerRacial()
     for class, specs in pairs(source) do
@@ -350,9 +356,11 @@ function Database:_SeedAbsent()
                 local target = self:EnsureSpellList(class, spec)
                 seedList(target, list)
                 if racialID and class == classFile then appendRacial(target, racialID) end
+                made = made + 1
             end
         end
     end
+    return made
 end
 
 --- Wipe the active profile's spells and re-seed from KickCD.DefaultSpells +
@@ -814,7 +822,7 @@ function Database:OnProfileChanged(event, db, arg)
     self:MigrateSkinFontPicks(self.db)
     -- The one step onto the skin, last of the four: its own record, skin.fullSkinReset.
     self:MigrateFullSkin(self.db)
-    self:BuildSpells()
+    Database.TraceSeeded(self:BuildSpells())
     self:MigrateProfile()
 
     -- THE MASTER SWITCH CAN HAVE MOVED WITH THE PROFILE (slash-commands-§7).
@@ -875,6 +883,10 @@ function Database:Init()
     self.db    = db
     NS.db  = db
 
+    -- From here to the end of MigrateProfile every step counts what it changed, for the one line
+    -- the console holds until logging is turned on (core/Database_Migrations.lua).
+    Database.BeginLoginTrace()
+
     -- Fold any legacy pre-units top-level icons/castbar/anchors into
     -- units.target before anything else touches the profile shape.
     -- Shape-driven and unconditional (not version-gated) — see the
@@ -919,10 +931,11 @@ function Database:Init()
     -- First-creation seeding. Database:BuildSpells() is a no-op for already
     -- populated profiles, so it's safe on every login. Profile changes
     -- re-trigger it via OnProfileChanged.
-    self:BuildSpells()
+    local seeded = self:BuildSpells()
 
     -- Walk any required account-level migrations forward (the stamp).
     self:MigrateProfile()
+    Database.FinishLoginTrace(seeded)
 
     -- Wire profile callbacks. AceDB calls these as `obj:method(event, db, key)`
     -- when we register with (self, "OnProfileChanged", "OnProfileChanged").

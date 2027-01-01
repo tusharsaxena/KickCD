@@ -106,6 +106,23 @@ test("sim start panel: a typed start after the player closed the panel shows it 
     stop(env, NS)
 end)
 
+test("sim start panel: a session's panel takes the Tool window scale, live too, and the grid does not", function()
+    -- red under: general.toolScale missing from the fade source NS.Fade.Register hands the library
+    -- (core/FadeSetup.lua), or a host scaling its displays by it (re-look 2026-12-30, TS-5)
+    local env, NS = fresh()
+    NS.Settings.Store.Set("general.toolScale", 1.5)
+    local grid = NS:GetModule("IconGrid"):GetGridFrame("target")
+    local was = grid:GetScale()
+    NS:OnSlashCommand("sim start " .. firstScenario(NS))
+    local f = panelFrame(env)
+    assertEqual(f:GetScale(), 1.5, "the panel opened at another scale")
+    NS.Settings.Store.Set("general.toolScale", 0.5)
+    assertEqual(f:GetScale(), 0.5, "the running panel kept its size")
+    assertTrue(NS.Sim:IsActive(), "the change stopped the session")
+    assertEqual(grid:GetScale(), was, "the grid was scaled too")
+    stop(env, NS)
+end)
+
 test("sim start panel: a Restart after the panel was hidden mid-run shows it again", function()
     local env, NS = fresh()
     NS:OnSlashCommand("sim start " .. firstScenario(NS))

@@ -341,15 +341,12 @@ end)
 
 test("the alpha switch never branches on notInterruptible in Lua", function()
     -- The contract that keeps the cast bar working in combat. A flag that
-    -- errors on every Lua operation must still drive the full render.
-    local NS, _, Castbar = enabled()
+    -- errors on every Lua operation must still drive the full render: the kit's
+    -- typed secret (T.secret), so the addon's own chunks see a secret boolean.
+    local NS, mocks, Castbar = enabled()
+    T.typedSecrets(mocks)
     makeVisible(NS)
-    local secret = setmetatable({}, {
-        __tostring = function() error("tostring() on a secret flag", 0) end,
-        __eq       = function() error("compared a secret flag", 0) end,
-        __concat   = function() error("concat on a secret flag", 0) end,
-        __len      = function() error("# on a secret flag", 0) end,
-    })
+    local secret = T.secret(false)
     local inst = Castbar:GetInstance("target")
     Castbar:Start(inst, castRecord({ notInterruptible = secret }))
     assertTrue(inst.frame:IsShown(), "a secret flag must not break the render")

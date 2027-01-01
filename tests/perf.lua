@@ -553,6 +553,12 @@ end
 --     Window tab's fourth row, Tool window scale, moves the mock AceGUI's table-resize shift (fix 1
 --     above) onto unitsLabelTabGeneral (121,740 -> 424,844 bytes, no count moved; without the row it is
 --     within its old 124,000 again). Re-set from the release shape by the rule above.
+--   * TEST AND SIM RE-LOOK (2026-12-30): the `friend` scenario's start, a new check. simStartFriend
+--     reads 220,145 bytes and 804 API calls on Retail, 188,032 and 718 on Forever, set by the rule
+--     above from the release shape. No other check moved.
+--   * THE PRE-RELEASE RUN (2026-12-31): the diagnostics report is a line longer on Forever (78 -> 79 lines),
+--     and reads 213,940 bytes on Retail, over 212,900, and 163,480 on Forever, over 161,700. Both ceilings
+--     are the ones set that day by the rule above. No API, frame or widget count is over.
 
 local BUDGET_CEIL = {
     retail = {
@@ -602,7 +608,7 @@ local BUDGET_CEIL = {
         spellsGameEvent25               = { bytes = 284500, api = 1896, widgets = 0, frames = 0, rows = 0 },
         spellsListChange25              = { bytes = 304500, api = 2016, widgets = 0, frames = 0, rows = 0 },
         spellsKindSwitch25              = { bytes = 123600, api = 17, widgets = 10, frames = 0, rows = 0 },
-        reportDiagnostics               = { bytes = 212900, api = 129, widgets = 0, frames = 2, lines = 85 },
+        reportDiagnostics               = { bytes = 217000, api = 129, widgets = 0, frames = 2, lines = 85 },
         reportList                      = { bytes = 263100, api = 0, widgets = 0, frames = 0, lines = 396 },
         reportProfile                   = { bytes = 1900, api = 0, widgets = 0, frames = 0, lines = 4 },
         reportSpellsList                = { bytes = 9200, api = 21, widgets = 0, frames = 0, lines = 9 },
@@ -613,6 +619,7 @@ local BUDGET_CEIL = {
         simStartMiss                    = { bytes = 227900, api = 825, widgets = 0, frames = 0 },
         simStartLeave                   = { bytes = 203300, api = 800, widgets = 0, frames = 0 },
         simStartItem                    = { bytes = 215400, api = 815, widgets = 0, frames = 0 },
+        simStartFriend                  = { bytes = 224600, api = 821, widgets = 0, frames = 0 },
     },
     forever = {
         debugConsoleFirstOpen           = { bytes = 146100, api = 99, widgets = 0, frames = 17 },
@@ -661,7 +668,7 @@ local BUDGET_CEIL = {
         spellsGameEvent25               = { bytes = 114500, api = 980, widgets = 0, frames = 0, rows = 0 },
         spellsListChange25              = { bytes = 134200, api = 1100, widgets = 0, frames = 0, rows = 0 },
         spellsKindSwitch25              = { bytes = 109200, api = 13, widgets = 10, frames = 0, rows = 0 },
-        reportDiagnostics               = { bytes = 161700, api = 126, widgets = 0, frames = 2, lines = 81 },
+        reportDiagnostics               = { bytes = 165800, api = 126, widgets = 0, frames = 2, lines = 81 },
         reportList                      = { bytes = 263100, api = 0, widgets = 0, frames = 0, lines = 396 },
         reportProfile                   = { bytes = 1900, api = 0, widgets = 0, frames = 0, lines = 4 },
         reportSpellsList                = { bytes = 8500, api = 19, widgets = 0, frames = 0, lines = 8 },
@@ -672,6 +679,7 @@ local BUDGET_CEIL = {
         simStartMiss                    = { bytes = 208200, api = 749, widgets = 0, frames = 0 },
         simStartLeave                   = { bytes = 183600, api = 725, widgets = 0, frames = 0 },
         simStartItem                    = { bytes = 195700, api = 740, widgets = 0, frames = 0 },
+        simStartFriend                  = { bytes = 191800, api = 733, widgets = 0, frames = 0 },
     },
 }
 

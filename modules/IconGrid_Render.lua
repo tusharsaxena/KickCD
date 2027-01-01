@@ -1155,6 +1155,5 @@ IconGrid.EvaluateByTotal         = evaluateByTotal
 IconGrid.ApplyGcdSuppressionAlpha = applyGcdSuppressionAlpha
 IconGrid.FetchBorderTexture = fetchBorderTexture
 IconGrid.ChargesAnchor      = chargesAnchor
--- The icon tooltip's display group and placement (AD-92-KC).
-IconGrid.TipGroup     = tipGroup
-IconGrid.PlaceIconTip = placeIconTip
+-- The icon tooltip's display group (AD-92-KC).
+IconGrid.TipGroup = tipGroup

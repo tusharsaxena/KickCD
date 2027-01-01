@@ -211,15 +211,11 @@ end)
 
 test("IsHostileUnitCasting only truth-tests the cast name, never reads it", function()
     -- `name` is secret-tainted in combat for protected casts. `if x then` is
-    -- safe on a secret; arithmetic, concatenation and tostring are not. Hand
+    -- safe on a secret; arithmetic, concatenation and indexing are not. Hand
     -- back a value that explodes on ANY of those and the gate must still work.
     local State, mocks = freshState()
-    local landmine = setmetatable({}, {
-        __tostring = function() error("tostring() on a secret value", 0) end,
-        __concat   = function() error("concat on a secret value", 0) end,
-        __len      = function() error("# on a secret value", 0) end,
-        __eq       = function() error("compare on a secret value", 0) end,
-    })
+    T.typedSecrets(mocks)
+    local landmine = T.secret("Chaos Bolt")
     mocks.UnitExists = function() return true end
     mocks.UnitCanAttack = function() return true end
     mocks.UnitCastingInfo = function() return landmine end
@@ -306,10 +302,8 @@ test("ApplyInterruptibleAlpha passes a SECRET notInterruptible through verbatim"
     -- not compared, not defaulted.
     local State, mocks = freshState()
     local probe = alphaProbe()
-    local secret = setmetatable({}, {
-        __tostring = function() error("tostring() on a secret value", 0) end,
-        __eq       = function() error("compare on a secret value", 0) end,
-    })
+    T.typedSecrets(mocks)
+    local secret = T.secret(true)
     mocks.UnitExists = function() return true end
     mocks.UnitCanAttack = function() return true end
     mocks.UnitCastingInfo = function() return "Chaos Bolt", nil, nil, nil, nil, nil, nil, secret end
@@ -352,10 +346,8 @@ test("ApplyInterruptibleAlpha never inspects the cast name it gates on", functio
     -- break the mask.
     local State, mocks = freshState()
     local probe = alphaProbe()
-    local secretName = setmetatable({}, {
-        __tostring = function() error("tostring() on a secret value", 0) end,
-        __len      = function() error("# on a secret value", 0) end,
-    })
+    T.typedSecrets(mocks)
+    local secretName = T.secret("Chaos Bolt")
     mocks.UnitExists = function() return true end
     mocks.UnitCanAttack = function() return true end
     mocks.UnitCastingInfo = function()

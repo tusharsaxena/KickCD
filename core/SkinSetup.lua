@@ -494,9 +494,18 @@ function NS.MaybeShowSkinPicker(fromIdle)
             pickerTimer = _G.C_Timer.NewTimer(0, function()
                 pickerTimer = nil
                 dropPickerDeferral()
-                NS.MaybeShowSkinPicker(fromIdle)
+                -- The flush of the hold logged below (debug-logging-§8, deferred work): shown, or
+                -- waiting for another Ka0s addon's picker to close. Held again, in a new fight,
+                -- writes its own line.
+                local frame, why = NS.MaybeShowSkinPicker(fromIdle)
+                if frame then
+                    NS.Debug("State", "skin picker shown: combat ended")
+                elseif why then
+                    NS.Debug("State", "skin picker not shown: %s", why)
+                end
             end)
         end, NS.State and NS.State.rejectedEvents)
+        NS.Debug("State", "skin picker held: in combat")
         return nil
     end
     return O.SkinPicker(NS.SkinPickerSpec())

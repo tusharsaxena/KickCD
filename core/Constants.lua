@@ -106,7 +106,9 @@ for _, p in ipairs(Const.CHARGES_ANCHORS) do Const.CHARGES_ANCHOR_SET[p] = true 
 --
 -- The set, the ranges and the defaults are shared with Ka0s Drop Watcher's
 -- upgrade glow, so both addons read the same; this one is driven through
--- LibKa0s-Glow-1.0. The defaults restate
+-- LibKa0s-Glow-1.0. AutocastFrequency steps by 0.025, half the other
+-- frequencies' step, so that its default of 0.125 is one of the slider's own
+-- stops (SR-1, docs/settings/2026-12-30). The defaults restate
 -- defaults/Profile.lua's, which stays the profile's source (savedvariables-§2);
 -- tests/test_icongrid_glow_knobs.lua holds the two equal. PixelLength 0 means
 -- "automatic": the library sizes the lines from the frame. Every default is
@@ -123,7 +125,7 @@ Const.GLOW_KNOBS = {
     { leaf = "PixelThickness",    styles = { pixel = true },    kind = "number", min = 1,    max = 6,  step = 1,    default = 1 },
     { leaf = "PixelBorder",       styles = { pixel = true },    kind = "bool",   default = true },
     { leaf = "AutocastParticles", styles = { autocast = true }, kind = "number", min = 1,    max = 12, step = 1,    default = 4 },
-    { leaf = "AutocastFrequency", styles = { autocast = true }, kind = "number", min = 0.05, max = 2,  step = 0.05, default = 0.125 },
+    { leaf = "AutocastFrequency", styles = { autocast = true }, kind = "number", min = 0.05, max = 2,  step = 0.025, default = 0.125 },
     { leaf = "AutocastScale",     styles = { autocast = true }, kind = "number", min = 0.5,  max = 3,  step = 0.1,  default = 1 },
     { leaf = "XOffset", styles = { pixel = true, autocast = true, proc = true }, kind = "number", min = -10, max = 10, step = 1, default = 0 },
     { leaf = "YOffset", styles = { pixel = true, autocast = true, proc = true }, kind = "number", min = -10, max = 10, step = 1, default = 0 },

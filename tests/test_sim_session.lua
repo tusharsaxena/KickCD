@@ -581,3 +581,39 @@ test("Sim stop: a listed item follows REAL possession again, whatever the sessio
     env.advance(0)
     assertTrue(gi.pool.active["item:5512"] ~= nil, "the real Healthstone stayed hidden after the stop")
 end)
+
+test("Sim log: a refusal, a start and a real-world stop make no text while logging is off", function()
+    -- debug-logging-§4: the sink turns values into text itself, behind its gate.
+    -- red under: a tostring() round an argument of modules/Sim.lua's debug calls
+    local function play(listening)
+        local env = ready()
+        local NS = env.NS
+        withNoopDriver(NS)
+        NS.DebugLog:SetEnabled(listening)
+        NS.DebugLog:Clear()
+        local real, n = _G.tostring, 0
+        _G.tostring = function(...)
+            if debug.getinfo(2, "S").short_src:find("modules/Sim.lua", 1, true) then n = n + 1 end
+            return real(...)
+        end
+        local ok, err = pcall(function()
+            NS.db.profile.locked = false
+            start(env)
+            NS.db.profile.locked = true
+            assertTrue(start(env))
+            NS.SimHost.OnWatchEvent("PLAYER_REGEN_DISABLED")
+        end)
+        _G.tostring = real
+        if not ok then error(err, 0) end
+        assertFalse(NS.Sim:IsActive(), "the real event ended the session")
+        return n, NS.DebugLog
+    end
+    local n, log = play(false)
+    assertEqual(n, 0, "texts made with logging off")
+    assertEqual(#log.buffer, 0, "lines written with logging off")
+    n, log = play(true)
+    assertEqual(n, 0, "the sink makes the texts, not the host")
+    assertTrue(log:FindLine("[Sim] start refused: ") ~= nil, "the refusal line")
+    assertTrue(log:FindLine(("[Sim] world built: kick %d, cc %d"):format(KICK, CC)) ~= nil, "the start line")
+    assertTrue(log:FindLine("[Sim] real PLAYER_REGEN_DISABLED: stopping (combat)") ~= nil, "the stop line")
+end)

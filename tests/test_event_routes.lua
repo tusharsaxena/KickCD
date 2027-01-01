@@ -234,3 +234,22 @@ test("each module's RegisterLifecycleEvents sits directly under its own doc bloc
         end
     end
 end)
+
+test("DeliverEvent: a raise builds nothing for the log while logging is off", function()
+    -- debug-logging-§4 (DC-2 of docs/debug-coverage/2026-12-30): the sink stringifies its own
+    -- arguments behind the gate.
+    -- red under: failed() handing the sink NS.SafeToString(err)
+    local inst = live()
+    local NS = inst.NS
+    NS:GetModule("IconGrid").OnTargetChanged = function() error("boom", 0) end
+    local real, calls = NS.SafeToString, 0
+    NS.SafeToString = function(v) if v == "boom" then calls = calls + 1 end return real(v) end
+    NS.DeliverEvent("PLAYER_TARGET_CHANGED")
+    assertEqual(calls, 0, "the error was turned into text with logging off")
+    assertEqual(#NS.DebugLog.buffer, 0, "and nothing was written")
+    muted(inst, function() NS.DebugLog:SetEnabled(true) end)
+    NS.DeliverEvent("PLAYER_TARGET_CHANGED")
+    NS.SafeToString = real
+    assertTrue(NS.DebugLog:FindLine("[Events] handler for PLAYER_TARGET_CHANGED failed: boom"),
+        "with logging on the line is the one it always was")
+end)

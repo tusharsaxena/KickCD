@@ -107,6 +107,10 @@ local ICON_CAST_ROUTES = NS.Util.AddClientRoutes({
     UNIT_SPELLCAST_EMPOWER_STOP      = "OnUnitCastEvent",
 }, { "retail" })
 
+-- The console's change gates this module keeps per unit (here and in IconGrid_Visibility.lua),
+-- forgotten when the unit is switched off.
+local UNIT_LINES = { "IconGrid.list.", "IconGrid.layout.", "IconGrid.visibility." }
+
 local function newInstance(unit)
     return {
         unit        = unit,
@@ -119,6 +123,8 @@ local function newInstance(unit)
         -- migrated from the former self._* module fields:
         truncationWarnedFor = nil,
         lastVisible   = nil,
+        dropped       = 0,     -- icons past the grid's rows and columns, the last Layout's count
+        loggedVisibility = nil, saidGate = nil,   -- modules/IconGrid_Visibility.lua's line
         lastGateCasting      = nil,
         lastGateInterruptible = nil,
         lastGateAnyCasting    = nil,
@@ -299,9 +305,12 @@ end
 --- The line is the missing-icon answer (debug-logging-§8): which spells the
 --- grid drew, which the list holds that the player cannot cast right now (an
 --- unpicked choice node, a pet spell with no pet), and which duplicate IDs it
---- skipped. `head` names the spec the list was read for, or why none was.
-local function logActiveList(inst, head, trace)
+--- skipped. The class and spec name what the list was read for, `note` why there
+--- is none; they are joined here, behind the gate, never at the call.
+local function logActiveList(inst, trace, classFile, specName, note)
     if not trace then return end
+    local head = note or ""
+    if classFile and specName then head = tostring(classFile) .. "/" .. tostring(specName) .. head end
     local shown = {}
     for i, btn in ipairs(inst.ordered) do shown[i] = tostring(btn.spellID) end
     local shownList   = table.concat(shown, ",")
@@ -389,16 +398,15 @@ function IconGrid:BuildActiveList(inst)
 
     local classFile, specName = getActiveSpecKey()
     if not (classFile and specName) then
-        return logActiveList(inst, "skipped: class/spec not resolved", trace)
+        return logActiveList(inst, trace, nil, nil, "skipped: class/spec not resolved")
     end
-    local head = tostring(classFile) .. "/" .. tostring(specName)
 
     -- Read-only lookup via Database:GetSpellList — never lazy-creates
     -- a per-spec table, so a class+spec the user has never customized
     -- doesn't pollute the saved-vars with an empty entry.
     local list = NS.Database and NS.Database:GetSpellList(classFile, specName)
     if not list then
-        return logActiveList(inst, head .. " (no stored list)", trace)
+        return logActiveList(inst, trace, classFile, specName, " (no stored list)")
     end
 
     -- Dedupe by spellID so pool.active stays strictly 1:1 with id.
@@ -409,7 +417,7 @@ function IconGrid:BuildActiveList(inst)
     -- updates while still being visible. Skip the duplicate; the summary
     -- line names it when debug logging is on (KickCD.State.debug).
     seedList(self, inst, list, trace)
-    logActiveList(inst, head, trace)
+    logActiveList(inst, trace, classFile, specName)
 end
 
 -- ---------------------------------------------------------------------------
@@ -507,6 +515,23 @@ local function warnTruncation(inst, truncated, rows, cols)
     end
 end
 
+--- The drop in the log (debug-logging-§8: why an icon is missing), change-gated on the console, and
+--- one line when every icon fits again. `inst.dropped` is also what the diagnostics report reads.
+local function noteDropped(inst, dropped, rows, cols)
+    local before = inst.dropped or 0
+    inst.dropped = dropped
+    if not (NS.State and NS.State.debug) or (dropped == 0 and before == 0) then return end
+    local n = #inst.ordered
+    if dropped == 0 then
+        NS.DebugLog.DebugChanged("IconGrid.layout." .. inst.unit, "IconGrid",
+            "[%s] layout: all %d icon(s) drawn", inst.unit, n)
+        return
+    end
+    NS.DebugLog.DebugChanged("IconGrid.layout." .. inst.unit, "IconGrid",
+        "[%s] layout: %d of %d icon(s) drawn, %d past the %d-slot grid", inst.unit, n - dropped, n,
+        dropped, rows * cols)
+end
+
 function IconGrid:Layout(inst)
     local grid = inst.grid
     if not grid then return end
@@ -522,6 +547,7 @@ function IconGrid:Layout(inst)
     -- "empty" reads as a small invisible square at its anchor; that's a
     -- minor cosmetic issue compared to losing the drag handle entirely.
     if #ordered == 0 then
+        inst.dropped = 0
         grid:SetSize(geo.primarySize, geo.primarySize)
         announceLayout(inst, nil, geo.primarySize, geo.primarySize)
         return
@@ -534,6 +560,7 @@ function IconGrid:Layout(inst)
     local w, h, truncated = IconGrid.LayoutMath.layoutBlock(grid, primary, secondaries,
         geo.primarySize, geo.secondarySize, geo.gap, geo.anchor, geo.grow, geo.rows, geo.cols, geo.offX, geo.offY)
     grid:SetSize(w, h)
+    noteDropped(inst, truncated or 0, geo.rows, geo.cols)
 
     if truncated and truncated > 0 then
         warnTruncation(inst, truncated, geo.rows, geo.cols)
@@ -711,9 +738,11 @@ function IconGrid:DisableUnit(unit)
         NS.Debug("IconGrid", "[%s] unit disabled", unit)
     end
     inst.enabled = false
-    -- The next enable starts a fresh story: its list line prints even when
-    -- the list is the one that was showing before.
-    if NS.State and NS.State.debug then NS.DebugLog.DebugForget("IconGrid.list." .. unit) end
+    -- The next enable starts a fresh story: its lines print even when they
+    -- read like the ones that were showing before.
+    if NS.State and NS.State.debug then
+        for _, line in ipairs(UNIT_LINES) do NS.DebugLog.DebugForget(line .. unit) end
+    end
 end
 
 --- Make this module INERT -- for either reason the latch can be down: a perf

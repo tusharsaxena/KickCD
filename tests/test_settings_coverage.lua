@@ -283,18 +283,29 @@ test("SC-3 cast time format: /kcd set refuses a value outside the two entries", 
     assertEqual(Store.Get(B .. "timeFormat"), "remaining_total")
 end)
 
+--- A C_Timer.NewTimer stand-in that records each hold it arms on `armed` and hands back a handle
+--- whose Cancel marks that record (KICKCD-F-01).
+local function newTimerInto(armed)
+    return function(d, fn)
+        local t = { d = d, fn = fn }
+        t.Cancel = function() t.canceled = true end
+        armed[#armed + 1] = t
+        return t
+    end
+end
+
 test("SC-9 hold: the default hides the bar the moment the cast ends, as before", function()
     local bar = castingBar()
     clearCast()
     CB:OnCastStop("UNIT_SPELLCAST_STOP", "target")
     assertEqual(bar.current, nil)
-    assertEqual(bar.holdToken, nil, "no hold at 0")
+    assertEqual(bar.holdTimer, nil, "no hold at 0")
 end)
 
 test("SC-9 hold: a set hold keeps the bar for that long, then hides it; a new cast cancels it", function()
     -- red under: OnCastStop calling Stop directly
-    local orig, armed = mocks.C_Timer.After, {}
-    mocks.C_Timer.After = function(d, fn) armed[#armed + 1] = { d = d, fn = fn } end
+    local orig, armed = mocks.C_Timer.NewTimer, {}
+    mocks.C_Timer.NewTimer = newTimerInto(armed)
     local ok, err = pcall(function()
         with({ [B .. "holdAfterEnd"] = 1.5 }, function()
             local bar = castingBar()
@@ -304,20 +315,22 @@ test("SC-9 hold: a set hold keeps the bar for that long, then hides it; a new ca
             CB:OnCastStop("UNIT_SPELLCAST_INTERRUPTED", "target")
             assertEqual(stops, 0, "the bar holds rather than stopping")
             assertEqual(#armed, 1); assertEqual(armed[1].d, 1.5)
-            assertTrue(bar.holdToken ~= nil)
+            assertTrue(bar.holdTimer ~= nil)
             armed[1].fn()
             assertEqual(stops, 1, "the hold's end stops the bar")
-            -- A cast starting inside a hold drops the hold, so its timer does nothing.
+            assertEqual(bar.holdTimer, nil, "a hold that ended leaves no handle")
+            -- A cast starting inside a hold cancels the hold's timer.
             castingBar(); clearCast()
             CB:OnCastStop("UNIT_SPELLCAST_STOP", "target")
             castingBar()
-            armed[2].fn()
-            assertTrue(bar.current ~= nil, "the stale hold left the new cast alone")
+            assertTrue(armed[2].canceled, "the new cast canceled the hold")
+            assertEqual(bar.holdTimer, nil)
+            assertTrue(bar.current ~= nil, "the new cast is on the bar")
             CB.Stop = realStop
             clearCast(); CB:Stop(bar)
         end)
     end)
-    mocks.C_Timer.After = orig
+    mocks.C_Timer.NewTimer = orig
     if not ok then error(err, 0) end
 end)
 
@@ -339,8 +352,8 @@ for _, pair in ipairs({
 }) do
     test("SC-9 hold: " .. pair[1] .. " then " .. pair[2] .. " keeps the one hold", function()
         -- red under: EndCast reaching Stop for the pair's second event (inst.current already nil)
-        local orig, armed = mocks.C_Timer.After, {}
-        mocks.C_Timer.After = function(d, fn) armed[#armed + 1] = { d = d, fn = fn } end
+        local orig, armed = mocks.C_Timer.NewTimer, {}
+        mocks.C_Timer.NewTimer = newTimerInto(armed)
         local realStop = CB.Stop
         local ok, err = pcall(function()
             with({ [B .. "holdAfterEnd"] = 1.5 }, function()
@@ -352,7 +365,7 @@ for _, pair in ipairs({
                 CB:OnCastStop(pair[2], "target")
                 assertEqual(stops, 0, "the second end event leaves the held bar alone")
                 assertEqual(#armed, 1, "one timer armed")
-                assertTrue(bar.holdToken ~= nil, "the hold is still live")
+                assertTrue(bar.holdTimer ~= nil, "the hold is still live")
                 armed[1].fn()
                 assertEqual(stops, 1, "the hold's own end stops the bar")
                 CB.Stop = realStop
@@ -360,7 +373,7 @@ for _, pair in ipairs({
             end)
         end)
         CB.Stop = realStop
-        mocks.C_Timer.After = orig
+        mocks.C_Timer.NewTimer = orig
         if not ok then error(err, 0) end
     end)
 end

@@ -7,8 +7,9 @@ local _, NS = ...
 --
 --   units    { target = enemyKey|nil, focus = enemyKey|nil }
 --   enemies  [key] = { key, name, hostile, dead, cast = nil|{ spellID, name, texture,
---                      notInterruptible, isChannel, start, duration, castID, castGUID } }
---            shared by key, so target and focus can be the same mob
+--                      notInterruptible, isChannel, isEmpowered, start, duration, castID, castGUID } }
+--            shared by key, so target and focus can be the same mob; `hostile` false is a friendly
+--            unit (the `friend` scenario), which UnitCanAttack answers no for
 --   spells   [id] = { start, duration, offGcd, maxCharges, charges, chargeStart, chargeDuration,
 --                     recharge }
 --   items    [itemID] = { owned, worn, count, start, duration } -- the player's listed items, every
@@ -16,6 +17,7 @@ local _, NS = ...
 --                     2026-12-14, TS-1); an unworn item is a stack of ITEM_STACK that a use takes one
 --                     from, never below 1, and a worn one is 1 (re-look 2026-12-26, TS-1); an item the
 --                     table does not hold answers the live client
+--   unusable [id] = true: a spell off cooldown the player cannot use now (re-look 2026-12-30, TS-3)
 --   gcd      nil|{ start, duration }
 --   combat   true while the simulation has put the player in combat
 --   timers   [id] = the expiry handle NS.Sim:After answered ("gcd" for the GCD)
@@ -41,6 +43,8 @@ local W = NS.SimWorld
 
 -- A cast the step gave no texture: the client's question-mark icon.
 local DEFAULT_TEXTURE = 134400
+-- The stages an empowered cast answers.
+local EMPOWER_STAGES = 3
 
 local function now() return _G.GetTime() end
 local function world() return NS.SimHost and NS.SimHost.world end
@@ -77,7 +81,8 @@ end
 
 --- A fresh, empty world. `opts` is reserved for the session's prepare; nothing reads it yet.
 function W.Build(_)
-    return { units = {}, enemies = {}, spells = {}, items = {}, gcd = nil, combat = false, timers = {}, castSeq = 0 }
+    return { units = {}, enemies = {}, spells = {}, items = {}, unusable = {}, gcd = nil, combat = false,
+        timers = {}, castSeq = 0 }
 end
 
 --- Whether the client can build the duration objects the world answers (design D5).
@@ -116,7 +121,8 @@ function W.Kill(key)
 end
 
 --- Enemy `key` starts `cast` = { spellID, name, texture, duration, notInterruptible, isChannel,
---- castGUID } now. `castGUID` is the string the drivers fire with the cast's events.
+--- isEmpowered, castGUID } now. `castGUID` is the string the drivers fire with the cast's events. An
+--- empowered cast is a channel to the readers, as the client's is (`isChannel` with `isEmpowered`).
 function W.StartCast(key, cast)
     local w = world()
     local e = w and w.enemies[key]
@@ -125,6 +131,7 @@ function W.StartCast(key, cast)
     e.cast = {
         spellID = cast.spellID, name = cast.name or "?", texture = cast.texture or DEFAULT_TEXTURE,
         notInterruptible = cast.notInterruptible and true or false, isChannel = cast.isChannel and true or false,
+        isEmpowered = cast.isEmpowered and true or false,
         start = now(), duration = tonumber(cast.duration) or 0, castID = w.castSeq, castGUID = cast.castGUID,
     }
 end
@@ -204,6 +211,19 @@ end
 function W.MarkOffGcd(id)
     local w = world()
     if w then spellOf(w, id).offGcd = true end
+end
+
+--- Spell `id` can be used (true), or cannot though it may be off cooldown (false): no resource, a
+--- silence. Fires nothing; its cooldown is untouched.
+function W.SetUsable(id, usable)
+    local w = world()
+    if w and id ~= nil then w.unusable[id] = not usable or nil end
+end
+
+--- Whether spell `id` can be used, its cooldown aside.
+function W.IsUsable(id)
+    local w = world()
+    return not (w and id ~= nil and w.unusable[id])
 end
 
 --- Spell `id` has `max` charges, all of them ready.
@@ -321,9 +341,13 @@ end
 
 --- The client's positional returns for `cast`: UnitCastingInfo's nine (castID at 7,
 --- notInterruptible at 8, spellID at 9), or UnitChannelInfo's eight (notInterruptible at 7,
---- spellID at 8).
+--- spellID at 8), with isEmpowered and the stage count at 9 and 10 for an empowered one.
 local function castTuple(cast, isChannel)
     local startMS, endMS = cast.start * 1000, (cast.start + cast.duration) * 1000
+    if cast.isEmpowered then
+        return cast.name, cast.name, cast.texture, startMS, endMS, false, cast.notInterruptible, cast.spellID,
+            true, EMPOWER_STAGES
+    end
     if isChannel then
         return cast.name, cast.name, cast.texture, startMS, endMS, false, cast.notInterruptible, cast.spellID
     end
@@ -365,9 +389,9 @@ function P.GetSpellCharges(fallback, id, ...)
     return s.charges, s.maxCharges, s.chargeStart or 0, s.chargeDuration or 0
 end
 
-function P.IsSpellUsable(fallback, ...)
-    if not world() then return fallback(...) end
-    return true, false
+function P.IsSpellUsable(fallback, id, ...)
+    if not world() then return fallback(id, ...) end
+    return W.IsUsable(id), false
 end
 
 function P.UnitExists(fallback, unit, ...)

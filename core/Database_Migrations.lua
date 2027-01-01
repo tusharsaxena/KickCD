@@ -41,6 +41,72 @@ local copy               = Database._copy
 -- MigrateHudSkin, MigrateFlagsFromSkin, MigrateSkinFontPicks, MigrateFullSkin; the last four are
 -- gated on a per-profile record, not on shape).
 
+-- Every line a migration step logs sits behind the same debug guard; one place
+-- for it keeps the steps readable. Values go in as they are: the sink makes them
+-- text behind its gate (debug-logging-§4).
+local function migrateDebug(fmt, ...)
+    if NS.State and NS.State.debug then
+        NS.Debug("Migrate", fmt, ...)
+    end
+end
+
+-- ── what the login changed (debug-logging-§8; docs/debug-coverage/2026-12-30, DC-5) ─────────
+--
+-- Migrations run at login and logging is always off then, so none of the lines above can be read
+-- after one. While Database:Init runs, each step also counts here, and FinishLoginTrace holds ONE
+-- line in the console's at-enable queue, written when logging is next turned on. A login that
+-- changes nothing builds and holds nothing.
+
+-- The order the counts print in: { key, one, many }.
+local LOGIN_PARTS = {
+    { "color",   "color",                     "colors" },
+    { "flag",    "font flag",                 "font flags" },
+    { "spec",    "spec key",                  "spec keys" },
+    { "unit",    "old unit table",            "old unit tables" },
+    { "label",   "label style field",         "label style fields" },
+    { "hud",     "HUD style on the skin",     "HUD styles on the skin" },
+    { "outline", "font flag on From skin",    "font flags on From skin" },
+    { "face",    "picked font kept",          "picked fonts kept" },
+    { "skin",    "profile put on the skin",   "profiles put on the skin" },
+    { "font",    "retired font",              "retired fonts" },
+}
+
+-- The login's counts, `from` (the stamp it found) and `failed`; nil outside Database:Init.
+local login
+
+--- Count `n` changes of one kind, while a login is being traced.
+local function note(kind, n)
+    if login and n > 0 then login[kind] = (login[kind] or 0) + n end
+end
+
+--- Database:Init calls this before the first step.
+function Database.BeginLoginTrace() login = {} end
+
+--- Database:Init calls this after the last one: `seeded` is how many spell lists BuildSpells made.
+function Database.FinishLoginTrace(seeded)
+    local t = login
+    login = nil
+    if not (t and NS.DebugLog and NS.DebugLog.DebugAtEnable) then return end
+    local parts, counts = {}, {}
+    if t.from then parts[1] = ("schema v%d -> v%d"):format(t.from, t.to) end
+    if t.failed then parts[#parts + 1] = t.failed end
+    for _, p in ipairs(LOGIN_PARTS) do
+        local n = t[p[1]]
+        if n then counts[#counts + 1] = ("%d %s"):format(n, n == 1 and p[2] or p[3]) end
+    end
+    if #counts > 0 then parts[#parts + 1] = table.concat(counts, ", ") end
+    if seeded > 0 then
+        parts[#parts + 1] = ("%d spell %s seeded"):format(seeded, seeded == 1 and "list" or "lists")
+    end
+    if #parts == 0 then return end
+    NS.DebugLog.DebugAtEnable("Migrate", "at login: %s", table.concat(parts, "; "))
+end
+
+--- Log a seeding on a profile switch, copy or reset; the login's is counted above.
+function Database.TraceSeeded(n)
+    if n > 0 then migrateDebug("seeded %d spell list(s)", n) end
+end
+
 -- The legacy top-level tables that fold into units.target. The same two names
 -- appear one level down under `p.anchors`, which folds separately because it
 -- merges into an existing sub-table rather than moving wholesale.
@@ -78,6 +144,8 @@ function Database:FoldLegacyUnits(db)
     end
     if p.anchors ~= nil then foldAnchors(p, t) end
     if t.enabled == nil then t.enabled = true end
+    note("unit", 1)
+    migrateDebug("folded the old top-level tables into units.target")
 end
 
 --- Backfill units.<unit>.label.style on a profile saved before the single
@@ -95,28 +163,23 @@ function Database:BackfillLabelStyle(db)
     if not (db and db.profile and db.profile.units) then return end
     -- Read at CALL time: defaults/Profile.lua loads after core/ (see aceDBDefaults).
     local LABELSTYLE_DEFAULT = NS.LABELSTYLE_DEFAULT or {}
+    local filled = 0
     for _, unit in ipairs({ "target", "focus" }) do
         local u = db.profile.units[unit]
         if u then
             u.label = u.label or {}
-            if u.label.style == nil then
-                u.label.style = copy(LABELSTYLE_DEFAULT)
-            else
-                for k, v in pairs(LABELSTYLE_DEFAULT) do
-                    if u.label.style[k] == nil then
-                        u.label.style[k] = copy(v)
-                    end
+            u.label.style = u.label.style or {}
+            for k, v in pairs(LABELSTYLE_DEFAULT) do
+                if u.label.style[k] == nil then
+                    u.label.style[k] = copy(v)
+                    filled = filled + 1
                 end
             end
         end
     end
-end
-
--- Every line the spec-key migration logs sits behind the same debug guard;
--- one place for it keeps the three outcome arms readable.
-local function migrateDebug(fmt, ...)
-    if NS.State and NS.State.debug then
-        NS.Debug("Migrate", fmt, ...)
+    if filled > 0 then
+        note("label", filled)
+        migrateDebug("filled %d label style field(s)", filled)
     end
 end
 
@@ -139,15 +202,16 @@ local function rekeyOne(bySpec, entry, classFile)
     local specID = NS.Util.ResolveSpecID(entry.key, classFile)
     if not specID then
         migrateDebug("spells: %s/%s unresolved, left as-is",
-            tostring(classFile), tostring(entry.key))
+            classFile, entry.key)
     elseif bySpec[specID] ~= nil then
         migrateDebug("spells: %s/%s collides with %d, left as-is",
-            tostring(classFile), tostring(entry.key), specID)
+            classFile, entry.key, specID)
     else
         bySpec[specID] = entry.list
         bySpec[entry.key] = nil
+        note("spec", 1)
         migrateDebug("spells: %s/%s -> %d",
-            tostring(classFile), tostring(entry.key), specID)
+            classFile, entry.key, specID)
     end
 end
 
@@ -275,6 +339,7 @@ function NS.Database:MigrateColorShape(db)
     end
 
     walk(db.profile, NS.DEFAULT_PROFILE, 0)
+    note("color", converted)
     if converted > 0 and NS.Debug then
         NS.Debug("Init", "migrated %s color(s) to the keyed shape", converted)
     end
@@ -316,6 +381,7 @@ function NS.Database:MigrateFontFlags(db)
         end
     end
 
+    note("flag", converted)
     if converted > 0 and NS.Debug then
         NS.Debug("Init", "migrated %s font-flag token(s) off \"NONE\"", converted)
     end
@@ -411,7 +477,8 @@ function NS.Database:MigrateHudSkin(db)
 
     local n = resetHudKeys(p, hudSkinKeys(p.units))
     p.skin.hudReset = true
-    migrateDebug("put %s HUD style pick(s) on the skin (one-time reset)", tostring(n))
+    note("hud", n)
+    migrateDebug("put %s HUD style pick(s) on the skin (one-time reset)", n)
 end
 
 --- v6 -> v7: Font flags onto From skin (LibKa0s v1.82.0, ruling D-07 of Ka0sAddonsCommonTasks
@@ -450,7 +517,8 @@ function NS.Database:MigrateFlagsFromSkin(db)
         end
     end
     p.skin.flagsReset = true
-    migrateDebug("put %s Font flags pick(s) on From skin (one-time)", tostring(n))
+    note("outline", n)
+    migrateDebug("put %s Font flags pick(s) on From skin (one-time)", n)
 end
 
 --- v7 -> v8: "Use the skin's font" off where the player picked another face (ruling D-15 of
@@ -518,7 +586,8 @@ function NS.Database:MigrateSkinFontPicks(db)
         end
     end
     p.skin.fontPicksKept = true
-    migrateDebug("kept %s picked HUD face(s) off the skin's font (one-time)", tostring(n))
+    note("face", n)
+    migrateDebug("kept %s picked HUD face(s) off the skin's font (one-time)", n)
 end
 
 --- v8 -> v9: the one step onto the skin (FS-KC-FLIP; the owner's rulings of 2026-11-01). Existing
@@ -563,12 +632,21 @@ for _, unit in ipairs({ "target", "focus" }) do
 end
 Database.FULL_SKIN_PATHS = FULL_SKIN_PATHS
 
+--- The step's own line, when it ran.
+local function ranFullSkin(ran)
+    if ran then
+        note("skin", 1)
+        migrateDebug("put the profile on the skin (one-time)")
+    end
+    return ran
+end
+
 function NS.Database:MigrateFullSkin(db)
     local p = db and db.profile
     if type(p) ~= "table" then return false end
     local Skin = LibStub and LibStub("LibKa0s-Skin-1.0", true)
     if Skin and type(Skin.FollowOnce) == "function" then
-        return Skin.FollowOnce(p, FULL_SKIN_PATHS)
+        return ranFullSkin(Skin.FollowOnce(p, FULL_SKIN_PATHS))
     end
     if type(p.skin) == "table" and p.skin.fullSkinReset == true then return false end
     for _, path in ipairs(FULL_SKIN_PATHS) do
@@ -577,7 +655,7 @@ function NS.Database:MigrateFullSkin(db)
     end
     if type(p.skin) ~= "table" then p.skin = {} end
     p.skin.fullSkinReset = true
-    return true
+    return ranFullSkin(true)
 end
 
 -- v10 (R3-FRIZ): LibKa0s v1.85.0 deleted Ka0s Friz Quadrata TT (R3-L7) and WoW Default draws Ka0s
@@ -606,6 +684,7 @@ function NS.Database:RetireFonts(db)
     for _, p in pairs(store or { db.profile }) do
         if type(p) == "table" then n = n + Database.RetireFontsIn(p) end
     end
+    note("font", n)
     if n > 0 then migrateDebug("moved %d Ka0s Friz Quadrata TT pick(s) to Ka0s Ubuntu", n) end
     return n
 end
@@ -630,6 +709,7 @@ local function reportMigrationFailure(from, err)
     local msg = string.format("settings migration v%d -> v%d failed: %s",
         from, from + 1, tostring(err))
     if NS.Util and NS.Util.print then NS.Util.print(msg) end
+    if login then login.failed = ("v%d -> v%d failed: %s"):format(from, from + 1, tostring(err)) end
     migrateDebug("%s", msg)
 end
 
@@ -667,7 +747,8 @@ function Database:MigrateProfile()
         g.schemaVersion = profile.dbVersion   -- adopt the legacy version...
         profile.dbVersion = nil               -- ...and drop the orphaned field.
     end
-    local v = g.schemaVersion or 0
+    local found = g.schemaVersion or 0
+    local v = found
     if v < 1 then v = 1 end
 
     while v < SCHEMA_VERSION do
@@ -688,4 +769,5 @@ function Database:MigrateProfile()
         migrateDebug("v%d -> v%d", v, v + 1)
         v = v + 1
     end
+    if login and g.schemaVersion ~= found then login.from, login.to = found, g.schemaVersion end
 end

@@ -21,7 +21,7 @@ Each row is `{ name, description, fn }`. The dispatcher:
 - `/kcd <unknown>` → "unknown command" + help.
 - `/kcd options` is aliased to `/kcd config` for backward compat.
 
-`/kcd config` (and the `OpenSettings()` API behind `NS:OpenSettings`) lands the user on the **Ka0s KickCD parent page** (logo + slash-command list) with the subcategory tree expanded in the left nav so all four sibling pages (General / Grid / Spells / Profiles) are visible. Implementation: `NS:OpenSettings` delegates to `NS.OpenOptionsPanel`, the `settings/OptionsSetup.lua` forwarder onto LibKa0s-Options-1.0's `O.OpenOptionsPanel`. The `Settings.OpenToCategory` call, the category-ID lookup and the defensive tree expansion (`SettingsPanel:GetCategoryList():GetCategoryEntry(main):SetExpanded(true)`, wrapped in `pcall` because those are Blizzard private API) all live there. This addon used to carry a line-for-line second copy of that path against its own private page registry, plus a three-attempt, 0.5s-apart retry for the race between `/kcd config` and the `PLAYER_LOGIN`-deferred `RegisterPanel`; both went with the registry (KCD-A-09) — registration is synchronous in `OnEnable` now, so there is nothing left to race. The combat-lockdown check stays in `OpenSettings` itself (not the `/kcd config` callback) so every entry point — slash, a `/run` script, any future caller — shares the gate, and it short-circuits ahead of the library's own refusal because this one is localized; it prefers `NS.State.inCombat` (the regen-event flag, which leads `InCombatLockdown()` by a frame) and falls back to `InCombatLockdown()` only when `core/State.lua` hasn't loaded yet. On a hit the user gets a one-line `L["Cannot open settings during combat."]` print and nothing downstream runs.
+`/kcd config` (and the `OpenSettings()` API behind `NS:OpenSettings`) lands the user on the **Ka0s KickCD parent page** (logo + slash-command list) with the subcategory tree expanded in the left nav so all four sibling pages (General / Units / Spells / Profiles) are visible. Implementation: `NS:OpenSettings` delegates to `NS.OpenOptionsPanel`, the `settings/OptionsSetup.lua` forwarder onto LibKa0s-Options-1.0's `O.OpenOptionsPanel`. The `Settings.OpenToCategory` call, the category-ID lookup and the defensive tree expansion (`SettingsPanel:GetCategoryList():GetCategoryEntry(main):SetExpanded(true)`, wrapped in `pcall` because those are Blizzard private API) all live there. This addon used to carry a line-for-line second copy of that path against its own private page registry, plus a three-attempt, 0.5s-apart retry for the race between `/kcd config` and the `PLAYER_LOGIN`-deferred `RegisterPanel`; both went with the registry (KCD-A-09) — registration is synchronous in `OnEnable` now, so there is nothing left to race. The combat-lockdown check stays in `OpenSettings` itself (not the `/kcd config` callback) so every entry point — slash, a `/run` script, any future caller — shares the gate, and it short-circuits ahead of the library's own refusal because this one is localized; it prefers `NS.State.inCombat` (the regen-event flag, which leads `InCombatLockdown()` by a frame) and falls back to `InCombatLockdown()` only when `core/State.lua` hasn't loaded yet. On a hit the user gets a one-line `L["Cannot open settings during combat."]` print and nothing downstream runs.
 
 `OnSlashCommand` lowercases only the command name and preserves case in the rest of the input, so schema paths like `units.target.icons.primarySize` survive unchanged through `/kcd set ...`. `runDebug` and `runSpells` split their own subcommand through `NS.Slash.SplitVerb` (`LibKa0s-Slash-1.0`'s `lib.SplitVerb`, Slash minor 19): the verb is lowercased and the remainder keeps its case, so `/kcd spells ADD Wind Shear` adds *Wind Shear*. They look it up through `NS.Slash.FindCommand` (`lib.FindCommand`). Both are read off `NS.Slash` at call time, because `settings/Slash.lua` loads after `core/KickCD.lua`.
 
@@ -86,7 +86,8 @@ setting changed while the addon was off has to come back as it is now):
   Each module's `Resume` **is** its start-up path, and `OnEnable` is a two-line front door onto it, so
   the login path and the stand-up path cannot drift.
 - **Every timer** — Cooldowns' coalescing throttle (which is why `Util.Throttle` hands back a
-  canceller), IconGrid's 0.1s cooldown ticker, and the cast bar's `OnUpdate`, this addon's one
+  canceller), IconGrid's 0.1s cooldown ticker, the cast bar's hold after a cast ends (up to 3 s, a
+  `C_Timer.NewTimer` handle `Castbar:Stop` cancels), and the cast bar's `OnUpdate`, this addon's one
   true 60 Hz handler. Two one-shots outside the modules go too, both on cancelable handles
   because `C_Timer.After` returns none to cancel (KCD-3): the skin notice's 5 s combat retry, armed
   by the library's `O.SkinNoticeArm` (LibKa0s v1.129.0) and put out by its `Cancel`
@@ -132,7 +133,7 @@ state: the panel is setup that `slash-commands-§7` keeps standing, and it is on
 nominates for reaching the panel of an addon that is off. **Right-click opens the options menu**:
 *Enabled* stays live and is the way back on; *Locked* drives the preview switch, a feature, so the
 library grays it (`Locked (enable the addon first)`) and a click on it calls nothing and writes no
-SavedVariables.
+SavedVariables. *Sim mode* and *Open skin selector* gray the same way; *Open settings* stays live.
 
 ## The disabled state: the gate is the library's, the judgment is ours
 

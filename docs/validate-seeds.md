@@ -65,7 +65,8 @@ Forever port, MKF-KC-07).
     corrects an id the list already ships for the same ability (for example the cast id in place of
     the aura id it applies).
   - A **flag** on an id no spec learns is ruled `remove` only when a replacement id for the same
-    ability is accepted in the same run. Otherwise it is `keep`, with `needs owner review: <why>`.
+    ability is accepted in the same run, or when the owner rules the removal (the reason then
+    starts `owner, <date>:`). Otherwise it is `keep`, with `needs owner review: <why>`.
     An id the player does not know is hidden in game (`IsSpellAvailable`), so a stale id costs
     nothing, and a wrongly removed one loses a tracked spell.
 - **What to reject.** Self or ally movement (Disengage, Leap of Faith), cosmetic variants and ranks

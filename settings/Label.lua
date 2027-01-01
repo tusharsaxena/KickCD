@@ -141,36 +141,36 @@ local function addUnitRows(unit)
     -- Placement -------------------------------------------------------------
     -- Two subjects since item 020 (KIC-L23), so two headings (options-ui-§7):
     --     Position   [Attach to]                                          (solo)
-    --                [Attached widget anchor point] | [Label anchor point]
+    --                [Attached display anchor point] | [Label anchor point]
     --                [X offset (px)]                | [Y offset (px)]
     --     Alignment  [Horizontal alignment]         | [Vertical alignment]
     --                [Rotation (degrees)]
     --
     -- `attach` is solo because it is a genuine pivot rather than spacing: which
-    -- widget the label hangs off decides what the two anchor points underneath
+    -- display the label hangs off decides what the two anchor points underneath
     -- it even refer to. Below it every line is a pair read ACROSS -- the two
     -- anchor points, the two offsets, the two alignments -- because in each case
     -- the reader's question is how the two compare, not what one of them is on
     -- its own. The anchor pair names both elements, target first (XC-32,
-    -- KIC-L24): the attached widget's point, then the label's own.
+    -- KIC-L24): the attached display's point, then the label's own.
     addDep{ panel = "label", section = "label", unit = unit, group = L["Placement"],
          subgroup = L["Position"],
          path = "units." .. unit .. ".label.style.attach", type = "string",
          label = L["Attach to"],
-         desc = L["Which widget the label anchors to. Default: Icon grid."],
+         desc = L["Which display the label is attached to, the icon grid or the cast bar. Default: Icon grid."],
          default = "icons", values = ATTACH_VALUES, sorting = ATTACH_VALUES_ORDER,
          solo = true }
     addDep{ panel = "label", section = "label", unit = unit, group = L["Placement"],
          subgroup = L["Position"],
          path = "units." .. unit .. ".label.style.relPoint", type = "string",
-         label = L["Attached widget anchor point"],
-         desc = L["Which point of the widget chosen in Attach to the label attaches to. Default: Top."],
+         label = L["Attached display anchor point"],
+         desc = L["The point of the display chosen in Attach to that the label is pinned to. Default: Top."],
          default = "TOP", values = POINT_VALUES, sorting = POINT_VALUES_ORDER }
     addDep{ panel = "label", section = "label", unit = unit, group = L["Placement"],
          subgroup = L["Position"],
          path = "units." .. unit .. ".label.style.point", type = "string",
          label = L["Label anchor point"],
-         desc = L["Which point of the label attaches. Default: Bottom."],
+         desc = L["The point of the label pinned to that display. Default: Bottom."],
          default = "BOTTOM", values = POINT_VALUES, sorting = POINT_VALUES_ORDER }
     addDep{ panel = "label", section = "label", unit = unit, group = L["Placement"],
          subgroup = L["Position"],

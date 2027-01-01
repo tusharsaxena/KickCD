@@ -186,11 +186,9 @@ end)
 
 test("PlainStateMoved never compares a secret charge value", function()
     -- Proof, not inference: a landmine charge value must pass straight through.
-    local mine = setmetatable({}, {
-        __eq       = function() error("compared a secret charge count", 0) end,
-        __tostring = function() error("tostring on a secret charge count", 0) end,
-    })
-    IconGrid.PlainStateMoved(st({ charges = mine }), st({ charges = mine }))
+    -- Two secrets, because `==` answers one object against itself without the trap.
+    -- red under: `prev.charges ~= next_.charges` in PlainStateMoved
+    assertFalse(IconGrid.PlainStateMoved(st({ charges = T.secret(1) }), st({ charges = T.secret(2) })))
 end)
 
 -- ── The cooldown ticker owns time (KickCD#9) ────────────────────────────────
@@ -315,15 +313,10 @@ end)
 test("the ticker never compares a duration getter in Lua", function()
     -- Every getter on a DurationObject is secret in combat. A landmine handle
     -- whose getters return values that error on compare, arithmetic or
-    -- tostring must still pass through a whole tick cleanly.
+    -- concatenation (T.secret) must still pass through a whole tick cleanly.
     local ti, icon, _, world = tickWorld()
-    local mine = setmetatable({}, {
-        __eq  = function() error("compared a secret duration", 0) end,
-        __lt  = function() error("compared a secret duration", 0) end,
-        __le  = function() error("compared a secret duration", 0) end,
-        __add = function() error("arithmetic on a secret duration", 0) end,
-        __tostring = function() error("tostring on a secret duration", 0) end,
-    })
+    T.typedSecrets(ti.mocks)
+    local mine = T.secret(29)
     icon:Apply(fullCd(ti, 29, 30))
     local h = ti.mocks.__makeDurationObject(29, 30)
     h.GetRemainingDuration = function() return mine end

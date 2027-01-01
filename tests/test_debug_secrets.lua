@@ -113,3 +113,25 @@ test("interrupt dump: a typed secret flag at position 8 is described as secret",
     assertTrue(line ~= nil, "the position line")
     assertTrue(line:find("isSecret=true", 1, true) ~= nil and line:find("value=<secret>", 1, true) ~= nil, line)
 end)
+
+-- ── the cooldowns dump (DC-1 of docs/debug-coverage/2026-12-30) ─────────────────────────────────
+
+test("cooldowns dump: a secret spell name is rendered secret, and every row still prints", function()
+    -- red under: the name handed to the row's format call without the shared stringifier. Every field
+    -- of C_Spell.GetSpellInfo can come back secret in combat (docs/midnight-quirks.md).
+    local inst = T.load(true, true, function(m) T.typedSecrets(m) end)
+    local NS = inst.NS
+    local Cooldowns = NS:GetModule("Cooldowns")
+    local watched = 0
+    for _ in pairs(Cooldowns.watched) do watched = watched + 1 end
+    assertTrue(watched > 0, "sanity: the default list watches something")
+    NS.Compat.GetSpellInfo = function() return T.secret("Kick") end
+    local out = {}
+    local ok, err = pcall(Cooldowns.DebugDump, Cooldowns, function(line) out[#out + 1] = line end)
+    assertTrue(ok, tostring(err))
+    local rows = 0
+    for _, line in ipairs(out) do
+        if line:find("^  %[%d+%] <secret> ready=") then rows = rows + 1 end
+    end
+    assertEqual(rows, watched, "one row per watched spell, its name as the marker")
+end)
