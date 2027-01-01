@@ -17,8 +17,8 @@ collection's reference adopter, and every piece below copies its shape.
   `NS.SkinResolve` (a HUD media pick as drawn), `NS.OnSkinLooksChanged` (a HUD module's repaint) and
   `NS.SkinPaintAce` / `NS.SkinPaintAceTree` / `NS.SkinOnRelease` (the AceGUI widgets this addon acquires
   itself), and `NS.SkinPanelPainted` (whether the settings pages wear the skin, which gates the Spells
-  rows' icon edge). It registers **no owner tokens**: the M0 inventory found no color this addon draws that a
-  library token does not hold exactly. Without the library its degraded arm answers every facade name
+  rows' icon edge). It registers **one owner token**, `kc.glow`, the ready glow's color: every other
+  color it draws is one a library token holds exactly. Without the library its degraded arm answers every facade name
   (painting names are no-ops) from `NS.SKIN_FALLBACK`, the host copy of the Ka0s Default tokens it
   reads, which `tests/test_surface_parity.lua` holds to the live library key for key and value for
   value.
@@ -37,7 +37,7 @@ collection's reference adopter, and every piece below copies its shape.
   `Ka0s_KickCD_ConfigChanged`; the bus stays five messages.
 - **The HUD (skinning-§6, KC-03).** The icon grids, cast bars and labels are config-driven and never
   recorded: a pooled icon, or a bar whose tint a curve writes on a secret value, must not be handed to a
-  recording primitive. Each HUD media pick has a **"Use the skin's ..."** companion beside it (eight per
+  recording primitive. Each HUD media pick has a **"Use the skin's ..."** companion beside it (nine per
   unit, from the composers' `fromSkin`, default true, decision X3), and the config paths
   (`IconGrid:Layout` → `ApplyAppearance` / `ApplyTextConfig`, `Castbar:Reskin`, `UnitLabel:Apply`, never
   the 0.1 s ticker) draw `NS.SkinResolve(token, pick, companion)`: the skin's token while the companion
@@ -57,16 +57,17 @@ collection's reference adopter, and every piece below copies its shape.
   Semibold under Azeroth, Avant Garde under Glass, Doris PP under High Contrast, Emblem under Ember,
   Segoe UI Semibold under WoW Midnight, Fira Sans SemiBold under WoW Forever and the shipped Ka0s
   Ubuntu under WoW Default (LibKa0s R3-L6; Ka0s Friz Quadrata TT before, which v10 moves a stored pick of);
-  the charges badge, which has no setting, takes `hud.font`'s face at `NumberFontNormal`'s size. While
+  the charges badge takes `hud.font`'s face too while its own box is ticked, at the stored Charges font
+  size, which defaults to `NumberFontNormal`'s. While
   the Scope's **Ignore fonts** is on, the library's `S.Resolve` answers each text's stored pick for
-  `hud.font` whatever its box says (R-1), so every HUD text draws its own face and the badge, with no
-  pick, keeps `NumberFontNormal`'s; `NS.SkinResolve` needs no gate of its own. `core/MediaSetup.lua` registers
+  `hud.font` whatever its box says (R-1), so every HUD text draws its own face and the badge, its box
+  still ticked, draws `NumberFontNormal`'s rather than its stored pick; `NS.SkinResolve` needs no gate of its own. `core/MediaSetup.lua` registers
   LibSharedMedia's `"Solid"` border (the flat `WHITE8X8` edge the skins name). `IconGrid`, `Castbar` and
   `UnitLabel` subscribe to `OnLooksChanged` and re-run their config path, guarded on the stand-down; the
   cast bar's structure signature signs the resolved picks, so a skin switch rebuilds what moved.
 - **The colors and the shadows (FS-KC-FLIP, the owner's rulings of 2026-11-01, causes D2, D4, D5, D6).**
   Reversing X4, each color and shadow has a **"Use the skin's color"** or **"Use the skin's shadow"**
-  bool of its own (fifteen per unit, in each composed block's `extra`, default true), and the HUD draws
+  bool of its own (seventeen per unit, in each composed block's `extra`, default true), and the HUD draws
   through `NS.SkinHudColor`: a class color that resolved first, then the skin's while the box is
   ticked, then the stored swatch, so an unresolved class (an NPC, no target) follows the skin (LibKa0s
   `FollowColor`, options-ui-§17, FB-KC-01). Unlocked or in Sim mode, a Target or Focus surface with no
@@ -74,7 +75,7 @@ collection's reference adopter, and every piece below copies its shape.
   PLAYER_TARGET_CHANGED and PLAYER_FOCUS_CHANGED. Text is `hud.text` (`S.HudTextColor`), the unit label `hud.label` (`S.HudLabelColor`),
   backgrounds `bar.bg`, borders `icon.border`, and the ready glow the owner token `kc.glow`: yellow
   under Ka0s Default, `glow.color` everywhere else, so Ka0s Default keeps every pixel. The charges badge
-  has no row and simply follows `hud.text`. Shadows go through `S.HudFont`, the only way a 12.0.7 client
+  has its own boxes since SC-2 and follows `hud.text` while its color box is ticked. Shadows go through `S.HudFont`, the only way a 12.0.7 client
   draws one, on all HUD text; the cast bar's structure signature signs `S.HudShadow`'s answers
   (`Castbar.ShadowKey`), so a skin that moves only the shadow still redraws it. **Meaning stays:** the
   cooldown tint and the cast bar's interruptible and non-interruptible fills have no companion.
@@ -91,8 +92,8 @@ collection's reference adopter, and every piece below copies its shape.
   From skin per profile ([schema.md](schema.md)). A text on the skin's face draws its stored size
   through `NS.SkinHudSize` (`S.HudFontSize`), scaled to the skin's HUD face so it is as wide in
   every skin as in Ka0s Default; on its own face, or under Ignore fonts, it draws the stored size.
-  The charges badge takes the Font outline's flags and the scaled `NumberFontNormal` size, and the
-  skin's `hud.shadow` through `S.HudFont` like the countdown beside it (SD-SK-KC.1, cause D6), where
+  The charges badge takes its own flags row (From skin by default) and its scaled stored size, and, while
+  its shadow box is ticked, the skin's `hud.shadow` through `S.HudFont` like the countdown beside it (SD-SK-KC.1, cause D6), where
   a raw `SetFont` had kept the template's shadow under every skin. The
   cast bar's signature signs the resolved size and flags too. `/kcd skin` (a feature verb, refused
   while disabled) opens the picker through `O.SkinVerb` (`NS.RunSkinVerb`).

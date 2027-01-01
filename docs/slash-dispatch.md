@@ -133,7 +133,7 @@ state: the panel is setup that `slash-commands-§7` keeps standing, and it is on
 nominates for reaching the panel of an addon that is off. **Right-click opens the options menu**:
 *Enabled* stays live and is the way back on; *Locked* drives the preview switch, a feature, so the
 library grays it (`Locked (enable the addon first)`) and a click on it calls nothing and writes no
-SavedVariables.
+SavedVariables. *Sim mode* and *Open skin selector* gray the same way; *Open settings* stays live.
 
 ## The disabled state: the gate is the library's, the judgment is ours
 
