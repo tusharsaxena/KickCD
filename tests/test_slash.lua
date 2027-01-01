@@ -639,7 +639,7 @@ test("every string the Slash CLI renders resolves to prose, not to its own key",
     end
 
     -- The one override this addon declares is byte-identical to the library's
-    -- default (settings/Slash.lua:551 says so). Pinned so a future divergence in
+    -- default (the `L` table in settings/Slash.lua says so). Pinned so a future divergence in
     -- either direction is a decision rather than a surprise.
     assertEqual(cli:Text("LIST_HEADER"), lib.STRINGS.LIST_HEADER)
 end)

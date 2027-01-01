@@ -53,7 +53,7 @@ local HUD_LEVEL = NS.Const.LAYERS.LEVEL.HUD   -- frame-layering-§2 (core/Consta
 --- TWO WHOLE KEYS, not ("%s castbar"):format(unitWord). localization-§1/localization-§2 make
 --- the key the English source string, and a sentence assembled at runtime is not
 --- one -- it is two fragments no translator can see the shape of. The inline
---- unit test is settings/Panel_Render.lua:133's, which picks L["Target"] /
+--- unit test is drawUnitBand's (settings/Panel_Render.lua), which picks L["Target"] /
 --- L["Focus"] the same way.
 local function handleLabel(unit)
     return (unit == "focus") and L["Focus castbar"] or L["Target castbar"]

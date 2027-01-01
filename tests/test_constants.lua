@@ -65,7 +65,7 @@ end)
 -- number, which stays green when the library stops publishing one. These two
 -- cases restore the guarantee, read off the instance instead of off Const.
 test("Constants: the library publishes every panel layout metric as a positive number", function()
-    -- NS.Settings.Helpers IS the LibKa0s-Options instance (test_options_panel.lua:70).
+    -- NS.Settings.Helpers IS the LibKa0s-Options instance (pinned in test_options_panel.lua).
     -- If a future LibKa0s stops publishing one of these, anything that binds it
     -- at file load binds nil and forwards nil.
     local H = NS.Settings.Helpers

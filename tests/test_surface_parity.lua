@@ -100,7 +100,7 @@ end)
 
 -- ── DebugLog ────────────────────────────────────────────────────────────────
 --
--- The live half is the LibKa0s-DebugLog-1.0 instance core/DebugLogSetup.lua:168 builds, which
+-- The live half is the LibKa0s-DebugLog-1.0 instance core/DebugLogSetup.lua builds, which
 -- tests/run.lua registers under that name. Read off the built instance rather than the file, which
 -- is the same list as
 --   grep -nE "^\s+function D[:.]|^\s+D\.[A-Za-z_]+\s*=" libs/LibKa0s/DebugLog.lua
@@ -117,7 +117,7 @@ test("the DebugLog stub carries the whole live surface", function()
         "Text", "CopyText",
         -- Test seams the library stamps ON THE INSTANCE when it BUILDS the console window
         -- (libs/LibKa0s/DebugLog.lua, where the window build assigns D._toggleClickForTest and D._frameForTest). They are on the live half by the time this case
-        -- runs only because tests/test_debuglogsetup.lua:70 showed the window on the shared
+        -- runs only because tests/test_debuglogsetup.lua showed the window on the shared
         -- instance; a library-less build has no window to build, so their absence from the stub is
         -- the condition under test rather than a gap in it. SINGLE underscore, so Kit.publicMembers
         -- does not filter them for us — its exclusion is the `__` prefix.
@@ -131,7 +131,7 @@ end)
 --
 -- NS.Slash is the host's own table and is identical on both paths, so it keeps the four-argument
 -- form for the reason Core does. The SEAM is NS.Slash.cli, which is `SlashLib:New(...)` live and
--- settings/Slash.lua:353's local stub degraded; tests/run.lua registers the live one under the
+-- the stub settings/Slash.lua's own `SlashLib:New` returns degraded; tests/run.lua registers the live one under the
 -- major's name.
 
 test("the Slash stub carries the whole live surface", function()
