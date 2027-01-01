@@ -1085,8 +1085,8 @@
       "recommendation": "Yes, the same as you ruled for the seven other files on 2026-12-31. It does not hold up 2.3.0, and only the record changes.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2027-01-01",
       "applied": false
     },
     {
@@ -1101,8 +1101,8 @@
       "recommendation": "Yes, the same as you ruled for the seven other files on 2026-12-31. It does not hold up 2.3.0, and only the record changes.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2027-01-01",
       "applied": false
     },
     {
@@ -1117,8 +1117,8 @@
       "recommendation": "Yes. Nine of these were in the 2026-12-31 record but never put to you as a question. The files are outside docs/, so the release battery has to run again, about two minutes. Answering no also clears B13 and keeps today's battery.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2027-01-01",
       "applied": false
     }
   ],
