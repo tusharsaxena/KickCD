@@ -1207,19 +1207,19 @@ you had before the update is still yours.
   Result: pass (owner-marked 2026-12-16)
 - **SPELLS-30. Supernova on Fire and Frost (Retail).** On a Fire or Frost Mage with Supernova
   talented, `/kcd spells reset` → the last class row is Supernova (#157980, knockback), its icon is
-  on the grid, and casting it starts its 45 s cooldown. Untalent it → the icon leaves. Result:
+  on the grid, and casting it starts its 45 s cooldown. Untalent it → the icon leaves. Result: pass (the owner's word, 2027-01-01)
 - **SPELLS-31. Gouge on every rogue spec (Retail).** On a Rogue with Gouge talented,
   `/kcd spells reset` → the last class row is Gouge (#1776, incapacitate), its icon is on the grid,
-  and casting it starts its 25 s cooldown. Repeat on a second spec. Result:
+  and casting it starts its 25 s cooldown. Repeat on a second spec. Result: pass (the owner's word, 2027-01-01)
 - **SPELLS-32. Thunderstorm on Enhancement (Retail).** On an Enhancement Shaman with Thunderstorm
   talented, `/kcd spells reset` → the last class row is Thunderstorm (#51490, knockback), its icon is
-  on the grid, and casting it starts its 30 s cooldown. Result:
+  on the grid, and casting it starts its 30 s cooldown. Result: pass (the owner's word, 2027-01-01)
 - **SPELLS-33. The entries that left (Retail).** `/kcd spells reset PALADIN <SPEC>` for each paladin
   spec → `/kcd spells list PALADIN <SPEC>` has no Repentance (#20066). The same for `PRIEST
   DISCIPLINE` → no Silence (#15487) and no Psychic Horror (#64044), and Mind Control is first; for
-  `PRIEST SHADOW` → Silence is still first and Psychic Horror is gone. Result:
+  `PRIEST SHADOW` → Silence is still first and Psychic Horror is gone. Result: pass (the owner's word, 2027-01-01)
 - **SPELLS-34. No Nightborne racial (Retail).** On a Nightborne, `/kcd spells reset` on your own spec
-  → no Arcane Pulse (#260364) row is added. Result:
+  → no Arcane Pulse (#260364) row is added. Result: pass (the owner's word, 2027-01-01)
 
 ## SIM
 
@@ -1533,14 +1533,14 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   and the cast bar carries on. At *Your kick can be used again* → the glow is back. At the next kick
   step → the cast bar ends and your kick starts its cooldown. `/kcd sim stop`, then set both glow
   triggers back. Fail: an icon or a bar during the heal, a glow on the kick while it cannot be used,
-  a swipe at that step, a refused kick that ends the cast, or a Lua error. Client: both. Result:
+  a swipe at that step, a refused kick that ends the cast, or a Lua error. Client: both. Result: pass (the owner's word, 2027-01-01)
 - **SIM-35. An empowered cast in `friend` (test and sim re-look 2026-12-30, TS-1; Retail only).** The
   set-up of SIM-34. `/kcd sim start friend` and play to *Shadowcaster starts an empowered cast* → the
   Target bar shows Eternity Surge and runs down as a channel does. At the party kick after it → the
   bar goes, and chat names the party member who kicked. Start again, pause at the empowered cast and
   wait five seconds → the bar runs out and goes by itself. On WoW Forever `friend` ends with your kick
   and has no such step. Fail: no bar for the empowered cast, a bar left on screen after it ends, or a
-  Lua error. Client: Retail. Result:
+  Lua error. Client: Retail. Result: pass (the owner's word, 2027-01-01)
 
 ## DIAG
 
@@ -1795,23 +1795,23 @@ checks, `/kcd sim stop`. A simulation casts, sends and saves nothing; if any che
   out of combat, target something that casts → one
   `[Castbar] [target] cast not shown: visibility in_combat`, and no more for its later casts. Set *Always* and
   turn the Target cast bar off → at the next cast one `cast not shown: cast bar off`. Turn it back on →
-  `cast shown`. Result:
+  `cast shown`. Result: pass (the owner's word, 2027-01-01)
 - **DIAG-53. One line at each end of a cast, over a real pull.** General visibility *When the
   tracked unit is casting an interruptible spell*, locked, `/kcd debug on`, console cleared; fight a
   few casters → each interruptible cast writes `visibility target_casting_interruptible: shown (interruptible on)` (`interruptible
   secret (combat-tainted)` where the client hides the flag) and then `: hidden`, with no
-  `[Cast] … cast gate` line between them unless the cast changed while it ran. Result:
+  `[Cast] … cast gate` line between them unless the cast changed while it ran. Result: pass (the owner's word, 2027-01-01)
 - **DIAG-54. A grid that is already hidden says so.** *In combat*, out of combat, logging off, the icons
   hidden. `/kcd debug on`, then change target → one `[IconGrid] [target] visibility in_combat: hidden`.
   `/kcd unlock` → `[IconGrid] [target] visibility: shown (unlocked)`; `/kcd lock` → the hidden line
-  again. Result:
+  again. Result: pass (the owner's word, 2027-01-01)
 - **DIAG-55. What an update changed.** Log in for the first time with KickCD's saved file set aside →
   `/kcd debug on` → after `[Init]`, one `[Migrate] at login: schema v0 -> v10; …; N spell lists seeded`.
   `/reload`, `/kcd debug on` → no `[Migrate]` line. A loading screen with logging on → one
-  `[State] loading screen: …`. Put the saved file back afterwards. Result:
+  `[State] loading screen: …`. Put the saved file back afterwards. Result: pass (the owner's word, 2027-01-01)
 - **DIAG-56. The cooldowns report in combat (secret names).** In combat against a target you can
   interrupt, `/kcd debug spells` and `/kcd diagnostics` → every watched spell has its row, with its
-  name or `<secret>`, no `section cooldowns failed` line and no Lua error. Result:
+  name or `<secret>`, no `section cooldowns failed` line and no Lua error. Result: pass (the owner's word, 2027-01-01)
 
 ## DEGRADED
 
@@ -2377,7 +2377,7 @@ through `miss`) and SIM-31 (a stop mid-cast).
 - **FADE-13. The scale tooltip names KickCD's own windows (R2-KC, LibKa0s#179).** Settings → General → Window →
   hover **Tool window scale**. The tooltip reads "Scales this addon's debug console, copy, simulator, performance
   and skin picker windows. Separate from Master scale. Default: 1." **Fail:** an export or an icon window named,
-  one of those five missing, or a Lua error. Result:
+  one of those five missing, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 
 ## Non-English client
 
@@ -2746,9 +2746,9 @@ moves: an existing profile keeps every value. Run each on both clients.
 
 | ID | Check | Result |
 |---|---|---|
-| SREV-11 | Units → Target → Icons → Ready glow: set the primary trigger to *Always* and the primary style to *Auto cast sparkles*. On a profile that never moved it, **Primary frequency (laps per second)** reads 0.125 and the sparkles look as before. Drag it away, then drag it back: it stops at 0.100, 0.125 and 0.150, so 0.125 can be picked by dragging. Do the same with the secondary style and **Secondary frequency (laps per second)**, and once on Focus (unlinked). Fail: a drag that jumps from 0.100 to 0.150. | |
-| SREV-12 | Units → Target → Cast bar → General: the hold row reads **Hold after a cast (seconds, 0 = off)** on one line, at the value it had before the update. Hover **Enable cast bar**: "Turn this unit's cast bar on. While it is off, no bar is drawn and the other Cast bar settings do nothing. Default: on." Untick it: the bar goes and the other rows gray, as before; tick it again. The same on Focus. | |
-| SREV-13 | Units → Target → Text label → Placement → Position: the anchor rows read **Attached display anchor point** and **Label anchor point**, each on one line. Hover **Attach to**: "Which display the label is attached to, the icon grid or the cast bar." Hover the two anchor rows: "The point of the display chosen in Attach to that the label is pinned to." and "The point of the label pinned to that display." Each keeps its default and "Needs Show label" at the end. The label sits where it did before the update. | |
+| SREV-11 | Units → Target → Icons → Ready glow: set the primary trigger to *Always* and the primary style to *Auto cast sparkles*. On a profile that never moved it, **Primary frequency (laps per second)** reads 0.125 and the sparkles look as before. Drag it away, then drag it back: it stops at 0.100, 0.125 and 0.150, so 0.125 can be picked by dragging. Do the same with the secondary style and **Secondary frequency (laps per second)**, and once on Focus (unlinked). Fail: a drag that jumps from 0.100 to 0.150. | pass (the owner's word, 2027-01-01) |
+| SREV-12 | Units → Target → Cast bar → General: the hold row reads **Hold after a cast (seconds, 0 = off)** on one line, at the value it had before the update. Hover **Enable cast bar**: "Turn this unit's cast bar on. While it is off, no bar is drawn and the other Cast bar settings do nothing. Default: on." Untick it: the bar goes and the other rows gray, as before; tick it again. The same on Focus. | pass (the owner's word, 2027-01-01) |
+| SREV-13 | Units → Target → Text label → Placement → Position: the anchor rows read **Attached display anchor point** and **Label anchor point**, each on one line. Hover **Attach to**: "Which display the label is attached to, the icon grid or the cast bar." Hover the two anchor rows: "The point of the display chosen in Attach to that the label is pinned to." and "The point of the label pinned to that display." Each keeps its default and "Needs Show label" at the end. The label sits where it did before the update. | pass (the owner's word, 2027-01-01) |
 
 ## Settings review (2026-12-31)
 
@@ -2757,7 +2757,7 @@ label, saved value or graying changes. Run it on both clients.
 
 | ID | Check | Result |
 |---|---|---|
-| SREV-14 | Units → Target → Icons → Ready glow, both triggers at *Never* and both styles at *Pixel border*: the rows under Pixel border and Offset are gray. Hover **Primary lines**: "Number of lines running around the icon. Pixel style only. Default: 8. Needs Primary glow trigger." Hover **Secondary lines**: it ends "Needs Secondary glow trigger." Hover each glow style and each glow color with its **Use class color** and **Use the skin's color**: each ends by naming its own row's trigger, and the style no longer says "Not read while". Set Primary glow trigger to *Always*: the primary rows come live and the secondary ones stay gray, as before. The same on Focus (unlinked). Fail: a row that names the other slot's trigger, or none. | |
+| SREV-14 | Units → Target → Icons → Ready glow, both triggers at *Never* and both styles at *Pixel border*: the rows under Pixel border and Offset are gray. Hover **Primary lines**: "Number of lines running around the icon. Pixel style only. Default: 8. Needs Primary glow trigger." Hover **Secondary lines**: it ends "Needs Secondary glow trigger." Hover each glow style and each glow color with its **Use class color** and **Use the skin's color**: each ends by naming its own row's trigger, and the style no longer says "Not read while". Set Primary glow trigger to *Always*: the primary rows come live and the secondary ones stay gray, as before. The same on Focus (unlinked). Fail: a row that names the other slot's trigger, or none. | pass (the owner's word, 2027-01-01) |
 
 ## Release load check
 
@@ -2765,4 +2765,4 @@ label, saved value or graying changes. Run it on both clients.
   (`/console scriptErrors 1`, or BugSack), log in to the world on Retail, then `/reload`; repeat on WoW
   Forever. No Lua error and no taint warning at login or after the reload, on either client. **Fail:**
   any Lua error naming this addon or LibKa0s, at login or after the reload.
-  Result: Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)
+  Result: Retail: owner reported pass (2027-01-01); Forever: owner reported pass (2027-01-01)
