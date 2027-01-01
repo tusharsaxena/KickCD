@@ -4,7 +4,7 @@
   "date": "2027-01-01",
   "moment": "check",
   "verdict": "blocked",
-  "evaluated_head": "b8261a0b45ab5290711ffa9cc88b62030aab32d3",
+  "evaluated_head": "a12910b0ac56d01fcbbba9b75bec0f452bcb803f",
   "standard_version": "2.154.0",
   "libka0s": "v1.152.0",
   "interface": {
@@ -17,11 +17,11 @@
     "B1": "pass",
     "B2": "pass",
     "B3": "pass",
-    "B4": "pass",
+    "B4": "not evaluated",
     "B5": "pass",
     "B6": "pass",
-    "B7": "block",
-    "B8": "block",
+    "B7": "pass",
+    "B8": "pass",
     "B9": "pass",
     "B10": "n/a",
     "B11": "block",
@@ -63,7 +63,14 @@
       "read_at": "docs/ARCHITECTURE.md:265"
     }
   ],
-  "waivers": [],
+  "waivers": [
+    {
+      "id": "B11",
+      "by": "owner",
+      "date": "2027-01-01",
+      "reason": "Owner, 2027-01-01: \"skip perf\". No further reason given."
+    }
+  ],
   "questions": [
     {
       "id": "KICKCD-F-01",
@@ -1186,20 +1193,5 @@
       "applied": true
     }
   ],
-  "steps": [
-    {
-      "id": "version",
-      "status": "done",
-      "head": "34770e41d0c4bfa51e1802bb8b881339e69c5629",
-      "commits": []
-    },
-    {
-      "id": "tests",
-      "status": "done",
-      "head": "b8261a0b45ab5290711ffa9cc88b62030aab32d3",
-      "commits": [
-        "b8261a0b45ab5290711ffa9cc88b62030aab32d3"
-      ]
-    }
-  ]
+  "steps": []
 }

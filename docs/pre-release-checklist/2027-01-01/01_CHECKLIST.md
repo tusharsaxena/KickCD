@@ -1,25 +1,25 @@
 # KickCD: release checklist (2027-01-01, check, standard v2.154.0)
 
-Last release: 2.2.0-release (2026-12-26), 62 commits since (merges left out). HEAD b8261a0 on `feat/2026-12-30-pre-release`.
+Last release: 2.2.0-release (2026-12-26), 65 commits since (merges left out). HEAD a12910b on `feat/2026-12-30-pre-release`.
 
 | Id | Check | State | Evidence |
 |---|---|---|---|
 | releasing-§2.B1 | Clean, current branch | pass | `git status --porcelain` empty (record folder left out); after `git fetch`, `git rev-list --count HEAD..origin/master` prints 0. Branch `feat/2026-12-30-pre-release` |
-| releasing-§2.B2 | LibKa0s is the newest tag | pass | `CLAUDE.md:44` names v1.152.0; newest tag at the remote v1.152.0; the byte-identity test passes in the B4 gate |
+| releasing-§2.B2 | LibKa0s is the newest tag | pass | `CLAUDE.md:44` names v1.152.0; newest tag at the remote v1.152.0. The byte-identity test last passed in the gate at b8261a0, and `libs/` and `tests/` have not changed since |
 | releasing-§2.B3 | Standard reference current | pass | TOC, README badge and `CLAUDE.md` all present; both quirks stamps 2.154.0, current 2.154.0 |
-| releasing-§2.B4 | Four-suite battery | pass | Commit gate green at HEAD (figures below). `docs/automated-tests/20270101-112736/manifest.json` names release 2.3.0: lint, tests, perf and complexity all pass, tests.failed 0, complexity warnings 0, blindFiles 0, crashedFiles 0; `holds --step tests --version 2.3.0` prints `holds`; its `ANALYSIS.md` records WoW Forever at 0 failed |
+| releasing-§2.B4 | Four-suite battery | not evaluated | The battery half holds: `docs/automated-tests/20270101-112736/manifest.json` names release 2.3.0: lint, tests, perf and complexity all pass, tests.failed 0, complexity warnings 0, blindFiles 0, crashedFiles 0; `holds --step tests --version 2.3.0` prints `holds`; its `ANALYSIS.md` records WoW Forever at 0 failed. The commit gate at HEAD was not run: this run was told to run no suite. It was last green at b8261a0 (below); only files under `docs/` changed since |
 | releasing-§2.B5 | Interface numbers current | pass | `KickCD.toc:1` 120107, 16001, equal to `retail=120107 forever=16001` as the chain passed them (not an owner confirmation) and to clients-§1 for Forever; `badges_match` true (12.1.7, 1.60.1) |
 | releasing-§2.B6 | Quirks catalogs current | pass | `docs/midnight-quirks.md` and `docs/forever-quirks.md` present, stamped 2.154.0; Clients is retail+forever |
-| releasing-§2.B7 | Loads clean on each client | block | REL-LOAD-1, `docs/smoke-tests.md:2768`: "Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)". Both dates are before the 2.2.0-release date, 2026-12-26 |
-| releasing-§2.B8 | No smoke debt since the tag | block | 17 of the 20 checks new or reworded since the tag have a blank Result, listed below |
+| releasing-§2.B7 | Loads clean on each client | pass | REL-LOAD-1, `docs/smoke-tests.md:2768`: "Retail: owner reported pass (2027-01-01); Forever: owner reported pass (2027-01-01)". The tag is dated 2026-12-26 |
+| releasing-§2.B8 | No smoke debt since the tag | pass | `smoke.blocking` is empty: all 20 checks new or reworded since the tag are cleared, listed below. 17 of them were recorded from the owner's word of 2027-01-01 (a12910b) |
 | releasing-§2.B9 | No open critical or high bug | pass | `gh issue list --repo tusharsaxena/KickCD --state open --label bug` with `severity:critical`, then `severity:high`: both exit 0 and list nothing |
 | releasing-§2.B10 | Schema change has an upgrade test | n/a | `NS.SCHEMA_VERSION` is 10 at the tag and at HEAD (`core/Database.lua:51`). The helper answered null because `core/Database.lua` and `core/Database_Migrations.lua` changed; the diff adds login counts and log lines, and no migration step |
-| releasing-§2.B11 | Fresh capture for changed hot paths | block | The cast event handlers in `modules/Castbar_Events.lua` and the code they call changed since the tag (below). The newest capture, `docs/perf-analysis/20261210-120710`, is older. No waiver in the attempt file |
+| releasing-§2.B11 | Fresh capture for changed hot paths | block (waived by the owner 2027-01-01: "skip perf", no further reason given) | The cast event handlers in `modules/Castbar_Events.lua` and the code they call changed since the tag (below). The newest capture, `docs/perf-analysis/20261210-120710`, is older |
 | releasing-§2.B12 | Version named everywhere | owed | Until the bump. The TOC and the README top row still say 2.2.0 |
-| releasing-§2.B13 | No doc drift outside the README | pass | No finding. The 22 stale line citations of this morning's record are corrected (2b58437), and a pass over every `file:line` citation in the addon's own source found none stale; what was read is listed below |
+| releasing-§2.B13 | No doc drift outside the README | pass | No finding, read at b8261a0 earlier today (below). Since then only `docs/smoke-tests.md` (Result text), the attempt file and this record changed |
 | releasing-§2.B14 | CurseForge page matches the repo | owed | `docs/curseforge.json` is there; after the bump (`/dev-copilot:wow-update-curseforge-project apply`) |
 | releasing-§2.B15 | Test and sim data re-looked at | pass | `docs/automated-tests/20270101-112736/ANALYSIS.md`, *Preview and simulation data*: Refreshed, by b890203. `docs/test-sim/2026-12-31-3/03_FIX_LIST.md` has no P1 row. 2b58437 touched `core/` and `modules/` after that look, comments only, in none of the files it reviewed |
-| releasing-§2.B16 | README passes its check | pass | No finding in 215 lines. Usage counter: 86, 124, 70, 47, 155, 71, 297, configuration line 29 (`README.md:83`), total 879, no table. Tests badge 2223/2223 equals `docs/test-cases.md:2756` |
+| releasing-§2.B16 | README passes its check | pass | No finding in 215 lines, read at b8261a0 earlier today; neither README.md nor the standard has changed since. Usage counter: 86, 124, 70, 47, 155, 71, 297, configuration line 29 (`README.md:83`), total 879, no table. Tests badge 2223/2223 equals `docs/test-cases.md:2756` |
 | releasing-§2.B17 | No open MUST deviation, Medium or above | pass | `docs/audits/2026-12-31/` (against v2.154.0) has one row, KICKCD-G-01, a MUST graded Low. No row is Medium or higher |
 | releasing-§2.B18 | Log explains a bug, no unsafe line | pass | `docs/debug-coverage/2026-12-31-3/03_FIX_LIST.md`: nothing to fix; `holds --step debug` prints `holds`. The rows of the earlier bundles were read as built in the diff |
 | releasing-§2.W1 | Older smoke debt | warn | 68 checks not cleared, listed below. One is failed: SKIN-37 |
@@ -30,9 +30,11 @@ Last release: 2.2.0-release (2026-12-26), 62 commits since (merges left out). HE
 | releasing-§2.W6 | Open MUST deviations graded Low | pass | 0 open. KICKCD-G-01 is closed by 2cd08f0, read at `docs/ARCHITECTURE.md:265` |
 | releasing-§2.W7 | Noisy debug output, small gaps | pass | No open row. Counts per client, Retail / WoW Forever: 102 / 102 lines in a normal session, 0 / 0 in a steady state, 91 / 88 in the report |
 
-Verdict: blocked by B7, B8 and B11. No question is open.
+Verdict: blocked by B4 (not evaluated). No question is open.
 
-## B4: the commit gate at HEAD
+## B4: the commit gate, last run at b8261a0
+
+Not run at a12910b. These are the figures of the earlier run today:
 
 - `ka0s-bounded lua tests/run.lua`: 2223 passed, 0 failed, 1 skipped
 - `KA0S_KIT_CLIENT=forever ka0s-bounded lua tests/run.lua`: 2213 passed, 0 failed, 11 skipped
@@ -41,31 +43,33 @@ Verdict: blocked by B7, B8 and B11. No question is open.
 - `ka0s-bounded luacheck .`: 0 warnings, 0 errors in 193 files
 - `python3 -m unittest discover -s tools/seeds -p 'test_*.py'`: 56 tests, OK
 
-## B8: checks new since 2.2.0-release
+## B8: checks new since 2.2.0-release, all cleared
 
-- SPELLS-30 (`docs/smoke-tests.md:1208`): new since tag, blank. Retail. Supernova on Fire and Frost Mage
-- SPELLS-31 (`docs/smoke-tests.md:1211`): new since tag, blank. Retail. Gouge on every Rogue spec
-- SPELLS-32 (`docs/smoke-tests.md:1214`): new since tag, blank. Retail. Thunderstorm on Enhancement Shaman
-- SPELLS-33 (`docs/smoke-tests.md:1217`): new since tag, blank. Retail. Repentance, Silence (Discipline) and Psychic Horror gone
-- SPELLS-34 (`docs/smoke-tests.md:1221`): new since tag, blank. Retail. No Nightborne racial
-- SIM-34 (`docs/smoke-tests.md:1525`): new since tag, blank. Both clients. A friendly caster and a kick you cannot use
-- SIM-35 (`docs/smoke-tests.md:1537`): new since tag, blank. Retail. An empowered cast in `friend`
-- DIAG-52 (`docs/smoke-tests.md:1794`): new since tag, blank. A cast that shows no bar says why
-- DIAG-53 (`docs/smoke-tests.md:1799`): new since tag, blank. One line at each end of a cast
-- DIAG-54 (`docs/smoke-tests.md:1804`): new since tag, blank. A grid already hidden says so
-- DIAG-55 (`docs/smoke-tests.md:1808`): new since tag, blank. What an update changed, at login
-- DIAG-56 (`docs/smoke-tests.md:1812`): new since tag, blank. The cooldowns report in combat
-- FADE-13 (`docs/smoke-tests.md:2377`): new since tag, blank. The Tool window scale tooltip names KickCD's windows
-- SREV-11 (`docs/smoke-tests.md:2749`): new since tag, blank. Both clients. Auto cast frequency sliders reach 0.125
-- SREV-12 (`docs/smoke-tests.md:2750`): new since tag, blank. Both clients. Hold label and Enable cast bar tooltip
-- SREV-13 (`docs/smoke-tests.md:2751`): new since tag, blank. Both clients. Text label placement wording
-- SREV-14 (`docs/smoke-tests.md:2760`): new since tag, blank. Both clients. Ready glow rows name their trigger
-- Cleared: FADE-11 (`docs/smoke-tests.md:2363`) and FADE-12 (`:2372`), 2026-12-29; SCOV-9 (`:2710`), 2026-12-25
+The owner passed the first 17 on 2027-01-01, in one answer for all the open checks.
+
+- SPELLS-30 (`docs/smoke-tests.md:1208`): new since tag, pass 2027-01-01. Retail. Supernova on Fire and Frost Mage
+- SPELLS-31 (`docs/smoke-tests.md:1211`): new since tag, pass 2027-01-01. Retail. Gouge on every Rogue spec
+- SPELLS-32 (`docs/smoke-tests.md:1214`): new since tag, pass 2027-01-01. Retail. Thunderstorm on Enhancement Shaman
+- SPELLS-33 (`docs/smoke-tests.md:1217`): new since tag, pass 2027-01-01. Retail. Repentance, Silence (Discipline) and Psychic Horror gone
+- SPELLS-34 (`docs/smoke-tests.md:1221`): new since tag, pass 2027-01-01. Retail. No Nightborne racial
+- SIM-34 (`docs/smoke-tests.md:1525`): new since tag, pass 2027-01-01. Both clients. A friendly caster and a kick you cannot use
+- SIM-35 (`docs/smoke-tests.md:1537`): new since tag, pass 2027-01-01. Retail. An empowered cast in `friend`
+- DIAG-52 (`docs/smoke-tests.md:1794`): new since tag, pass 2027-01-01. A cast that shows no bar says why
+- DIAG-53 (`docs/smoke-tests.md:1799`): new since tag, pass 2027-01-01. One line at each end of a cast
+- DIAG-54 (`docs/smoke-tests.md:1804`): new since tag, pass 2027-01-01. A grid already hidden says so
+- DIAG-55 (`docs/smoke-tests.md:1808`): new since tag, pass 2027-01-01. What an update changed, at login
+- DIAG-56 (`docs/smoke-tests.md:1812`): new since tag, pass 2027-01-01. The cooldowns report in combat
+- FADE-13 (`docs/smoke-tests.md:2377`): new since tag, pass 2027-01-01. The Tool window scale tooltip names KickCD's windows
+- SREV-11 (`docs/smoke-tests.md:2749`): new since tag, pass 2027-01-01. Both clients. Auto cast frequency sliders reach 0.125
+- SREV-12 (`docs/smoke-tests.md:2750`): new since tag, pass 2027-01-01. Both clients. Hold label and Enable cast bar tooltip
+- SREV-13 (`docs/smoke-tests.md:2751`): new since tag, pass 2027-01-01. Both clients. Text label placement wording
+- SREV-14 (`docs/smoke-tests.md:2760`): new since tag, pass 2027-01-01. Both clients. Ready glow rows name their trigger
+- Cleared before: FADE-11 (`docs/smoke-tests.md:2363`) and FADE-12 (`:2372`), 2026-12-29; SCOV-9 (`:2710`), 2026-12-25
 
 ## B11: the hot paths that changed
 
 Base: 2.2.0-release, later than the newest capture (`docs/perf-analysis/20261210-120710`, committed 2026-12-10). The
-2026-12-31 record said none had changed; the accepted fixes landed after it.
+2026-12-31 record said none had changed; the accepted fixes landed after it. The owner waived the capture on 2027-01-01.
 
 - `modules/Castbar_Events.lua`, `Castbar:OnCastStart` and `Castbar:OnChannelStart` (`UNIT_SPELLCAST_START`,
   `UNIT_SPELLCAST_CHANNEL_START`): rewritten to log why a cast shows no bar (fd1f66c).
@@ -179,6 +183,8 @@ Files in the range:
 - KICKCD-G-01 (Low): closed by 2cd08f0. `docs/ARCHITECTURE.md:265` names *Frame strata* (`general.strata`), as the code has it.
 
 ## W1: older smoke debt (68)
+
+These results are as they were: a12910b filled in the checks that blocked this release and left these alone.
 
 - SLASH (2): SLASH-15, SLASH-25
 - PANEL (6): PANEL-8, PANEL-9, PANEL-23, PANEL-37, PANEL-38, PANEL-39
